@@ -35,9 +35,9 @@ final class SessionController {
     @ObservationIgnored private var context: ModelContext?
     @ObservationIgnored private var lastSaved: Double = 0
 
-    func begin(mode: SessionMode, pattern: BreathPattern?, minutes: Int, context: ModelContext) {
+    func begin(mode: SessionMode, box: BoxTiming, minutes: Int, context: ModelContext) {
         guard stage == .idle else { return }
-        let plan = SessionPlan(minutes: minutes, pattern: pattern)
+        let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box))
         let audio = SessionAudio()
         do {
             try audio.start(plan: plan)
@@ -46,7 +46,8 @@ final class SessionController {
             return
         }
 
-        let sit = Sit(startedAt: .now, plannedSeconds: plan.totalDuration, mode: mode)
+        let sit = Sit(startedAt: .now, plannedSeconds: plan.totalDuration, mode: mode,
+                      timing: mode.timing(box: box))
         context.insert(sit)
         try? context.save()
 

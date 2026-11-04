@@ -38,8 +38,8 @@ struct HomeView: View {
         NavigationStack {
             TabView(selection: scope) {
                 ForEach(TreeScope.pages, id: \.self) { scope in
-                    TreePage(scope: scope, sits: sits) { mode, pattern, minutes in
-                        session.begin(mode: mode, pattern: pattern, minutes: minutes, context: context)
+                    TreePage(scope: scope, sits: sits) { mode, box, minutes in
+                        session.begin(mode: mode, box: box, minutes: minutes, context: context)
                     }
                     .tag(scope)
                 }
@@ -75,23 +75,43 @@ private struct GuideTopic: Identifiable {
 /// One tree and its stats. A mode's page can also start a sit in that mode.
 private struct TreePage: View {
     let scope: TreeScope
-    let begin: (SessionMode, BreathPattern?, Int) -> Void
-    private let sits: [Sit]
+    let begin: (SessionMode, BoxTiming, Int) -> Void
+    private let sources: [RingSource]
     @AppStorage private var minutes: Int
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @State private var showingSettings = false
+    /// The group whose rings stand out; the others fade back.
+    @State private var selectedGroup: String?
 
-    init(scope: TreeScope, sits: [Sit], begin: @escaping (SessionMode, BreathPattern?, Int) -> Void) {
+    init(scope: TreeScope, sits: [Sit], begin: @escaping (SessionMode, BoxTiming, Int) -> Void) {
         self.scope = scope
         self.begin = begin
         let grown = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
-        self.sits = scope.mode.map { mode in grown.filter { $0.mode == mode } } ?? grown
+        // The global tree groups rings by mode; a mode's tree groups them by timing.
+        sources = switch scope.mode {
+        case nil: grown.map { $0.ringSource(group: $0.mode.rawValue) }
+        case let mode?: grown.filter { $0.mode == mode }
+            .map { $0.ringSource(group: $0.timing.isEmpty ? nil : $0.timing) }
+        }
         // Each mode remembers its own length.
         _minutes = AppStorage(wrappedValue: 5, "sessionMinutes.\(scope.storageKey)")
     }
 
     private var rings: [TreeRing] {
-        RingLayout.rings(for: sits.map(\.ringSource), marksGaps: scope == .all)
+        RingLayout.rings(for: sources, marksGaps: scope == .all)
+    }
+
+    private var groups: [RingStats] { RingStats.byGroup(sources) }
+
+    /// Highlighting needs two groups to compare. A mode's timings show even alone,
+    /// so you can see which timing the sits used.
+    private var showsGroups: Bool {
+        groups.count >= 2 || (scope.mode != nil && !groups.isEmpty)
+    }
+
+    /// The selection, unless its group is no longer on this tree.
+    private var highlight: String? {
+        selectedGroup.flatMap { group in groups.contains { $0.group == group } ? group : nil }
     }
 
     var body: some View {
@@ -99,8 +119,11 @@ private struct TreePage: View {
             Label(scope.title, systemImage: scope.mode?.symbol ?? "tree")
                 .font(.title3.weight(.medium))
             Spacer(minLength: 0)
-            TreeRingView(rings: rings)
+            TreeRingView(rings: rings, highlight: highlight)
                 .padding(.horizontal, 24)
+            if showsGroups {
+                groupChips
+            }
             Text(caption)
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -124,7 +147,7 @@ private struct TreePage: View {
                 }
                 .pickerStyle(.segmented)
                 Button {
-                    begin(mode, mode.pattern(box: boxTiming), minutes)
+                    begin(mode, boxTiming, minutes)
                 } label: {
                     Text("Begin")
                         .font(.title3.weight(.medium))
@@ -161,14 +184,85 @@ private struct TreePage: View {
         }
     }
 
+    /// One chip per group. Tapping one highlights its rings and shows its stats; tapping it again clears.
+    private var groupChips: some View {
+        let chips = HStack(spacing: 8) {
+            ForEach(groups, id: \.group) { stats in
+                if let group = stats.group {
+                    GroupChip(label: label(for: group), swatch: swatch(for: group),
+                              isSelected: highlight == group) {
+                        selectedGroup = highlight == group ? nil : group
+                    }
+                }
+            }
+        }
+        return ViewThatFits(in: .horizontal) {
+            chips
+            // Scrolls edge to edge rather than being cut off at the page margin.
+            ScrollView(.horizontal) { chips }
+                .scrollIndicators(.hidden)
+                .contentMargins(.horizontal, 20, for: .scrollContent)
+                .padding(.horizontal, -20)
+        }
+    }
+
+    private func label(for group: String) -> String {
+        switch scope.mode {
+        case nil: SessionMode(rawValue: group)?.title ?? group
+        case let mode?: mode.timingLabel(group) ?? group
+        }
+    }
+
+    /// On the global tree each chip carries its mode's wood, which doubles as the legend.
+    private func swatch(for group: String) -> Color? {
+        scope.mode == nil ? SessionMode(rawValue: group).map { Wood.swatch(for: $0) } : nil
+    }
+
     private var caption: String {
-        let grown = rings.filter { $0.kind == .growth }
-        guard !grown.isEmpty else {
+        let total = RingStats.total(of: sources)
+        guard total.rings > 0 else {
             return scope.mode == nil ? "Your first ring will grow here." : "Your first \(scope.title.lowercased()) ring will grow here."
         }
-        let returns = grown.reduce(0) { $0 + $1.marks.count }
-        let minutes = max(1, Int((sits.reduce(0) { $0 + $1.sitSeconds } / 60).rounded()))
-        return "\(grown.count) \(grown.count == 1 ? "ring" : "rings") · \(minutes) \(minutes == 1 ? "minute" : "minutes") · \(returns) \(returns == 1 ? "return" : "returns")"
+        guard let highlight, let stats = groups.first(where: { $0.group == highlight }) else {
+            return Self.describe(total)
+        }
+        return "\(label(for: highlight)): \(Self.describe(stats))"
+    }
+
+    private static func describe(_ stats: RingStats) -> String {
+        let minutes = max(1, Int(stats.minutes.rounded()))
+        return "\(stats.rings) \(stats.rings == 1 ? "ring" : "rings") · \(minutes) \(minutes == 1 ? "minute" : "minutes") · \(stats.returns) \(stats.returns == 1 ? "return" : "returns")"
+    }
+}
+
+private struct GroupChip: View {
+    let label: String
+    let swatch: Color?
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if let swatch {
+                    Circle()
+                        .fill(swatch)
+                        .overlay(Circle().strokeBorder(Wood.latewood, lineWidth: 1))
+                        .frame(width: 12, height: 12)
+                }
+                Text(label)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
+            .font(.footnote.weight(.medium))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(isSelected ? Color.accentColor.opacity(0.18) : Color(.secondarySystemFill)))
+            .overlay(Capsule().strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint(isSelected ? "Shows every ring again." : "Highlights these rings and shows their totals.")
     }
 }
 

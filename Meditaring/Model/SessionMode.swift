@@ -29,6 +29,22 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         }
     }
 
+    /// The settings worth telling sits apart by, as stored on a `Sit`. Nil for modes without any.
+    func timing(box: BoxTiming = BoxTiming()) -> String? {
+        switch self {
+        case .natural, .cyclicSigh: nil
+        case .box: box.rawValue
+        }
+    }
+
+    /// How a stored timing reads on screen, e.g. "4 · 4 · 4 · 4 s".
+    func timingLabel(_ timing: String) -> String? {
+        switch self {
+        case .natural, .cyclicSigh: nil
+        case .box: BoxTiming(rawValue: timing).map { "\($0.inhale) · \($0.holdIn) · \($0.exhale) · \($0.holdOut) s" }
+        }
+    }
+
     /// The paced breath, or nil when the meditator breathes however they like.
     /// `box` is the meditator's own timing for box breathing.
     func pattern(box: BoxTiming = BoxTiming()) -> BreathPattern? {

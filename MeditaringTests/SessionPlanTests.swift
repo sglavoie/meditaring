@@ -88,6 +88,14 @@ struct BoxPlanTests {
         #expect(BoxTiming(rawValue: "1,4,4,4") == nil) // a breath under 2 s
         #expect(BoxTiming(rawValue: "4,4,4,-1") == nil)
     }
+
+    @Test func onlyBoxRecordsATiming() {
+        let timing = BoxTiming(inhale: 5, holdIn: 0, exhale: 7, holdOut: 2)
+        #expect(SessionMode.box.timing(box: timing) == "5,0,7,2")
+        #expect(SessionMode.box.timingLabel("5,0,7,2") == "5 · 0 · 7 · 2 s")
+        #expect(SessionMode.natural.timing(box: timing) == nil)
+        #expect(SessionMode.cyclicSigh.timing(box: timing) == nil)
+    }
 }
 
 struct CatchLogTests {

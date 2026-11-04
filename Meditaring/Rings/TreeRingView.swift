@@ -4,6 +4,8 @@ import SwiftUI
 /// and thin dormant lines where days went by. Nothing is ever taken away.
 struct TreeRingView: View {
     var rings: [TreeRing]
+    /// When set, rings of every other group fade back so this group's stand out.
+    var highlight: String? = nil
 
     /// Roughly five daily five-minute sits.
     private static let youngTreeRadius = 30.0
@@ -19,11 +21,14 @@ struct TreeRingView: View {
 
             for ring in rings.reversed() {
                 let outer = Wobble.path(center: center, radius: ring.outer * scale, seed: ring.seed)
-                context.fill(outer, with: .color(Wood.band(for: ring)))
+                let muted = ring.kind == .growth && highlight != nil && ring.group != highlight
+                context.fill(outer, with: .color(muted ? Wood.faded : Wood.band(for: ring)))
                 if ring.kind == .growth {
                     let edge = max(0.4, ring.width * scale * 0.12)
-                    context.stroke(outer, with: .color(Wood.latewood), lineWidth: edge)
-                    drawMarks(of: ring, in: &context, center: center, scale: scale)
+                    context.stroke(outer, with: .color(Wood.latewood.opacity(muted ? 0.25 : 1)), lineWidth: edge)
+                    if !muted {
+                        drawMarks(of: ring, in: &context, center: center, scale: scale)
+                    }
                 }
             }
 
@@ -57,7 +62,9 @@ struct TreeRingView: View {
         let sits = rings.filter { $0.kind == .growth }
         let returns = sits.reduce(0) { $0 + $1.marks.count }
         if sits.isEmpty { return "A seedling. Your first ring will grow here." }
-        return "Tree with \(sits.count) rings and \(returns) returns marked."
+        let lit = highlight.map { group in sits.filter { $0.group == group }.count }
+        return "Tree with \(sits.count) rings and \(returns) returns marked"
+            + (lit.map { ", \($0) of them highlighted." } ?? ".")
     }
 }
 
@@ -89,12 +96,20 @@ private enum Wobble {
     }
 }
 
-private enum Wood {
+enum Wood {
     static let latewood = Color(red: 0.62, green: 0.42, blue: 0.26)
     static let dormant = Color(red: 0.45, green: 0.29, blue: 0.17)
     static let bark = Color(red: 0.30, green: 0.20, blue: 0.13)
     static let pith = Color(red: 0.55, green: 0.38, blue: 0.24)
     static let mark = Color(red: 0.42, green: 0.26, blue: 0.15)
+    /// A ring outside the highlighted group: still there, just quiet.
+    static let faded = Color(red: 0.93, green: 0.90, blue: 0.86)
+
+    /// The mode's wood, for a legend.
+    static func swatch(for mode: SessionMode?) -> Color {
+        let base = earlywood(for: mode)
+        return Color(red: base.r, green: base.g, blue: base.b)
+    }
 
     /// Each practice is its own wood, so the global tree shows which mode grew each ring.
     static func band(for ring: TreeRing) -> Color {

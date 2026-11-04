@@ -7,6 +7,8 @@ struct RingSource: Sendable, Equatable {
     var catchFractions: [Double]
     /// Decides the ring's wood tone. Nil draws the plain default wood.
     var mode: SessionMode? = nil
+    /// What the ring can be highlighted by: its mode on the global tree, its timing on a mode's.
+    var group: String? = nil
 }
 
 struct TreeRing: Sendable, Equatable {
@@ -23,6 +25,7 @@ struct TreeRing: Sendable, Equatable {
     var marks: [Double]
     var seed: UInt64
     var mode: SessionMode? = nil
+    var group: String? = nil
 
     var width: Double { outer - inner }
 }
@@ -56,7 +59,7 @@ enum RingLayout {
             let width = growthWidth(minutes: source.minutes)
             rings.append(TreeRing(kind: .growth, inner: radius, outer: radius + width,
                                   marks: source.catchFractions.map { min(max($0, 0), 1) },
-                                  seed: seed(for: source.date), mode: source.mode))
+                                  seed: seed(for: source.date), mode: source.mode, group: source.group))
             radius += width
             previousDay = day
         }
@@ -65,5 +68,38 @@ enum RingLayout {
 
     private static func seed(for date: Date) -> UInt64 {
         UInt64(bitPattern: Int64(date.timeIntervalSince1970 * 1000))
+    }
+}
+
+/// Totals for a tree, or for one group of its rings.
+struct RingStats: Sendable, Equatable {
+    var group: String?
+    var rings = 0
+    var minutes = 0.0
+    var returns = 0
+
+    static func total(of sources: [RingSource]) -> RingStats {
+        sources.reduce(into: RingStats()) { $0.add($1) }
+    }
+
+    /// One entry per group, in the order each was first sat. Ungrouped sits are left out.
+    static func byGroup(_ sources: [RingSource]) -> [RingStats] {
+        var order: [String] = []
+        var stats: [String: RingStats] = [:]
+        for source in sources.sorted(by: { $0.date < $1.date }) {
+            guard let group = source.group else { continue }
+            if stats[group] == nil {
+                order.append(group)
+                stats[group] = RingStats(group: group)
+            }
+            stats[group]?.add(source)
+        }
+        return order.compactMap { stats[$0] }
+    }
+
+    private mutating func add(_ source: RingSource) {
+        rings += 1
+        minutes += source.minutes
+        returns += source.catchFractions.count
     }
 }

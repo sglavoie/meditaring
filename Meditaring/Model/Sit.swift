@@ -14,15 +14,19 @@ final class Sit {
     /// Stored raw so SwiftData migrates older sits without a schema version. Every sit saved
     /// before modes existed was a cyclic sigh, hence the default.
     var modeRawValue: String = SessionMode.cyclicSigh.rawValue
+    /// The mode's settings when the sit began, e.g. a box timing's raw value. Empty for modes
+    /// without settings, and for every sit saved before settings were recorded.
+    var timing: String = ""
 
     var mode: SessionMode {
         SessionMode(rawValue: modeRawValue) ?? .default
     }
 
-    init(startedAt: Date, plannedSeconds: Double, mode: SessionMode) {
+    init(startedAt: Date, plannedSeconds: Double, mode: SessionMode, timing: String?) {
         self.startedAt = startedAt
         self.plannedSeconds = plannedSeconds
         modeRawValue = mode.rawValue
+        self.timing = timing ?? ""
         sitSeconds = 0
         catchOffsets = []
         completed = false
@@ -31,10 +35,12 @@ final class Sit {
     /// Sits shorter than this are treated as accidental starts and don't grow a ring.
     static let minimumSeconds = 20.0
 
-    var ringSource: RingSource {
+    /// `group` is what the ring can be highlighted by on the tree it's drawn in.
+    func ringSource(group: String?) -> RingSource {
         RingSource(date: startedAt,
                    minutes: sitSeconds / 60,
                    catchFractions: sitSeconds > 0 ? catchOffsets.map { $0 / sitSeconds } : [],
-                   mode: mode)
+                   mode: mode,
+                   group: group)
     }
 }

@@ -51,6 +51,7 @@ struct GuideView: View {
                 }
                 Section("Rings") {
                     Text("Each sit adds a ring. Longer sits make wider rings, and each return leaves a small mark. Each practice is its own wood, so the tree of all practice shows which one grew each ring. Days away leave a thin line there; a practice's own tree skips them, since nobody does every practice every day. A tree never loses anything.")
+                    Text("Tap a practice under the tree of all practice, or a timing under a practice's own tree, to bring those rings forward and see their totals. Tap it again to see every ring.")
                 }
             }
             .navigationTitle(mode?.title ?? "How it works")

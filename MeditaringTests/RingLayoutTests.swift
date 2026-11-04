@@ -63,6 +63,28 @@ struct RingLayoutTests {
         #expect(rings[0].marks == [0, 0.5, 1])
     }
 
+    @Test func ringsKeepTheirGroup() {
+        let rings = RingLayout.rings(for: [
+            RingSource(date: day(0), minutes: 5, catchFractions: [], group: "4,4,4,4"),
+            RingSource(date: day(1), minutes: 5, catchFractions: []),
+        ], calendar: calendar)
+        #expect(rings.map(\.group) == ["4,4,4,4", nil])
+    }
+
+    @Test func statsAddUpPerGroupInTheOrderFirstSat() {
+        let sources = [
+            RingSource(date: day(3), minutes: 10, catchFractions: [0.5], group: "box"),
+            RingSource(date: day(1), minutes: 5, catchFractions: [0.2, 0.4], group: "natural"),
+            RingSource(date: day(2), minutes: 3, catchFractions: [], group: "box"),
+            RingSource(date: day(4), minutes: 7, catchFractions: [0.1]),
+        ]
+        #expect(RingStats.byGroup(sources) == [
+            RingStats(group: "natural", rings: 1, minutes: 5, returns: 2),
+            RingStats(group: "box", rings: 2, minutes: 13, returns: 1),
+        ])
+        #expect(RingStats.total(of: sources) == RingStats(rings: 4, minutes: 25, returns: 4))
+    }
+
     @Test func widthIsCappedForVeryLongSits() {
         #expect(RingLayout.growthWidth(minutes: 120) == 12)
     }
