@@ -10,12 +10,13 @@ struct BreathPattern: Sendable, Equatable {
 }
 
 enum BreathPhase: Sendable, Equatable {
-    case settling, inhale, topUp, exhale, finished
+    /// `open` is unpaced breathing: the meditator breathes however they like.
+    case settling, open, inhale, topUp, exhale, finished
 }
 
 struct BreathMoment: Sendable, Equatable {
     var phase: BreathPhase
-    /// Zero-based index of the current breath; equals `cycles` once finished.
+    /// Zero-based index of the current breath; equals `cycles` once finished. Always 0 when unpaced.
     var cycleIndex: Int
     /// Progress through the current phase, 0...1.
     var progress: Double
@@ -24,18 +25,32 @@ struct BreathMoment: Sendable, Equatable {
 /// The whole session as a pure function of elapsed time, so the audio thread and the UI
 /// can each derive the same breath from the same clock without sharing mutable state.
 struct SessionPlan: Sendable, Equatable {
-    var pattern: BreathPattern
+    /// Nil for an unpaced sit, which lasts exactly the chosen length.
+    var pattern: BreathPattern?
+    /// Paced breaths in the sit; 0 when unpaced.
     var cycles: Int
     /// Quiet seconds before the first breath, to put the phone down and close your eyes.
     var leadIn: Double
+    var breathingDuration: Double
 
-    init(minutes: Int, pattern: BreathPattern = BreathPattern(), leadIn: Double = 6) {
+    init(minutes: Int, pattern: BreathPattern?, leadIn: Double = 6) {
         self.pattern = pattern
         self.leadIn = leadIn
-        cycles = max(1, Int((Double(minutes) * 60 / pattern.cycle).rounded(.up)))
+        let seconds = Double(minutes) * 60
+        if let pattern {
+            // Paced sits round up to whole breaths so they never end mid-exhale.
+            cycles = max(1, Int((seconds / pattern.cycle).rounded(.up)))
+            breathingDuration = Double(cycles) * pattern.cycle
+        } else {
+            cycles = 0
+            breathingDuration = max(1, seconds)
+        }
     }
 
-    var breathingDuration: Double { Double(cycles) * pattern.cycle }
+    init(minutes: Int, mode: SessionMode) {
+        self.init(minutes: minutes, pattern: mode.pattern)
+    }
+
     var totalDuration: Double { leadIn + breathingDuration }
 
     func moment(at t: Double) -> BreathMoment {
@@ -45,6 +60,9 @@ struct SessionPlan: Sendable, Equatable {
         let breathing = t - leadIn
         guard breathing < breathingDuration else {
             return BreathMoment(phase: .finished, cycleIndex: cycles, progress: 1)
+        }
+        guard let pattern else {
+            return BreathMoment(phase: .open, cycleIndex: 0, progress: breathing / breathingDuration)
         }
         let index = min(cycles - 1, Int(breathing / pattern.cycle))
         var within = breathing - Double(index) * pattern.cycle

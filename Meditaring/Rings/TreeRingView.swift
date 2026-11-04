@@ -96,10 +96,19 @@ private enum Wood {
     static let pith = Color(red: 0.55, green: 0.38, blue: 0.24)
     static let mark = Color(red: 0.42, green: 0.26, blue: 0.15)
 
+    /// Each practice is its own wood, so the global tree shows which mode grew each ring.
     static func band(for ring: TreeRing) -> Color {
         guard ring.kind == .growth else { return dormant }
+        let base = earlywood(for: ring.mode)
         let shade = Double(ring.seed % 97) / 97 * 0.06 - 0.03
-        return Color(red: 0.87 + shade, green: 0.74 + shade, blue: 0.56 + shade)
+        return Color(red: base.r + shade, green: base.g + shade, blue: base.b + shade)
+    }
+
+    private static func earlywood(for mode: SessionMode?) -> (r: Double, g: Double, b: Double) {
+        switch mode {
+        case .natural, nil: (0.87, 0.74, 0.56)   // pale ash
+        case .cyclicSigh: (0.80, 0.58, 0.44)     // cherry
+        }
     }
 }
 
@@ -110,7 +119,8 @@ private enum Wood {
         guard i % 7 != 3 else { return nil }
         let minutes = Double([3, 5, 5, 10, 5][i % 5])
         let catches = (0..<(i % 6)).map { Double($0) / Double(max(1, i % 6)) + 0.07 }
-        return RingSource(date: start.addingTimeInterval(Double(i) * day), minutes: minutes, catchFractions: catches)
+        return RingSource(date: start.addingTimeInterval(Double(i) * day), minutes: minutes,
+                          catchFractions: catches, mode: i % 3 == 0 ? .cyclicSigh : .natural)
     }
     return TreeRingView(rings: RingLayout.rings(for: sources)).padding()
 }

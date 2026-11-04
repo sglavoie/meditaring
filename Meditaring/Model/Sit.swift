@@ -11,10 +11,18 @@ final class Sit {
     /// Seconds since the start of the sit at which the meditator caught themselves drifting.
     var catchOffsets: [Double]
     var completed: Bool
+    /// Stored raw so SwiftData migrates older sits without a schema version. Every sit saved
+    /// before modes existed was a cyclic sigh, hence the default.
+    var modeRawValue: String = SessionMode.cyclicSigh.rawValue
 
-    init(startedAt: Date, plannedSeconds: Double) {
+    var mode: SessionMode {
+        SessionMode(rawValue: modeRawValue) ?? .default
+    }
+
+    init(startedAt: Date, plannedSeconds: Double, mode: SessionMode) {
         self.startedAt = startedAt
         self.plannedSeconds = plannedSeconds
+        modeRawValue = mode.rawValue
         sitSeconds = 0
         catchOffsets = []
         completed = false
@@ -26,6 +34,7 @@ final class Sit {
     var ringSource: RingSource {
         RingSource(date: startedAt,
                    minutes: sitSeconds / 60,
-                   catchFractions: sitSeconds > 0 ? catchOffsets.map { $0 / sitSeconds } : [])
+                   catchFractions: sitSeconds > 0 ? catchOffsets.map { $0 / sitSeconds } : [],
+                   mode: mode)
     }
 }

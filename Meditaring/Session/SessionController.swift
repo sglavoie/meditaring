@@ -2,8 +2,10 @@ import SwiftData
 import SwiftUI
 
 struct SitSummary: Equatable {
+    var mode: SessionMode
     var minutes: Double
-    var breaths: Int
+    /// Paced breaths taken; nil for an unpaced sit.
+    var breaths: Int?
     var returns: Int
     var completed: Bool
 }
@@ -16,7 +18,8 @@ final class SessionController {
     }
 
     private(set) var stage: Stage = .idle
-    private(set) var plan = SessionPlan(minutes: 5)
+    private(set) var plan = SessionPlan(minutes: 5, mode: .default)
+    private(set) var mode = SessionMode.default
     private(set) var moment = BreathMoment(phase: .settling, cycleIndex: 0, progress: 0)
     private(set) var catches = CatchLog()
     private(set) var elapsed: Double = 0
@@ -32,9 +35,9 @@ final class SessionController {
     @ObservationIgnored private var context: ModelContext?
     @ObservationIgnored private var lastSaved: Double = 0
 
-    func begin(minutes: Int, context: ModelContext) {
+    func begin(mode: SessionMode, minutes: Int, context: ModelContext) {
         guard stage == .idle else { return }
-        let plan = SessionPlan(minutes: minutes)
+        let plan = SessionPlan(minutes: minutes, mode: mode)
         let audio = SessionAudio()
         do {
             try audio.start(plan: plan)
@@ -43,11 +46,12 @@ final class SessionController {
             return
         }
 
-        let sit = Sit(startedAt: .now, plannedSeconds: plan.totalDuration)
+        let sit = Sit(startedAt: .now, plannedSeconds: plan.totalDuration, mode: mode)
         context.insert(sit)
         try? context.save()
 
         self.plan = plan
+        self.mode = mode
         self.audio = audio
         self.sit = sit
         self.context = context
@@ -120,8 +124,10 @@ final class SessionController {
         }
         sit = nil
 
-        stage = .finished(SitSummary(minutes: sitSeconds / 60,
-                                     breaths: completed ? plan.cycles : moment.cycleIndex,
+        let breaths = plan.pattern == nil ? nil : (completed ? plan.cycles : moment.cycleIndex)
+        stage = .finished(SitSummary(mode: mode,
+                                     minutes: sitSeconds / 60,
+                                     breaths: breaths,
                                      returns: catchCount,
                                      completed: completed))
     }

@@ -5,6 +5,8 @@ struct RingSource: Sendable, Equatable {
     var minutes: Double
     /// Where each catch fell within the sit, 0...1 (drawn clockwise from twelve o'clock).
     var catchFractions: [Double]
+    /// Decides the ring's wood tone. Nil draws the plain default wood.
+    var mode: SessionMode? = nil
 }
 
 struct TreeRing: Sendable, Equatable {
@@ -20,6 +22,7 @@ struct TreeRing: Sendable, Equatable {
     var outer: Double
     var marks: [Double]
     var seed: UInt64
+    var mode: SessionMode? = nil
 
     var width: Double { outer - inner }
 }
@@ -33,14 +36,17 @@ enum RingLayout {
         min(12, 1.2 + 0.9 * max(0, minutes))
     }
 
-    static func rings(for sources: [RingSource], calendar: Calendar = .current) -> [TreeRing] {
+    /// `marksGaps` draws a dormant line for each break of two or more days. Only the global tree
+    /// does: nobody does every practice every day, so a gap in one mode means nothing.
+    static func rings(for sources: [RingSource], marksGaps: Bool = true,
+                      calendar: Calendar = .current) -> [TreeRing] {
         var rings: [TreeRing] = []
         var radius = pithRadius
         var previousDay: Date?
 
         for source in sources.sorted(by: { $0.date < $1.date }) {
             let day = calendar.startOfDay(for: source.date)
-            if let previousDay,
+            if marksGaps, let previousDay,
                let gap = calendar.dateComponents([.day], from: previousDay, to: day).day,
                gap >= 2 {
                 rings.append(TreeRing(kind: .dormant, inner: radius, outer: radius + dormantWidth,
@@ -50,7 +56,7 @@ enum RingLayout {
             let width = growthWidth(minutes: source.minutes)
             rings.append(TreeRing(kind: .growth, inner: radius, outer: radius + width,
                                   marks: source.catchFractions.map { min(max($0, 0), 1) },
-                                  seed: seed(for: source.date)))
+                                  seed: seed(for: source.date), mode: source.mode))
             radius += width
             previousDay = day
         }

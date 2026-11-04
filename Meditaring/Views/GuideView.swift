@@ -1,15 +1,33 @@
 import SwiftUI
 
+/// Explains one mode when given one, followed by what every mode shares.
+/// Without a mode it explains the global tree and the shared practice.
 struct GuideView: View {
+    var mode: SessionMode?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             List {
-                Section("The breath") {
-                    Label("Breathe in through the nose (rising tone).", systemImage: "arrow.up")
-                    Label("Take a second, shorter sip of air to fill up (brief high tone).", systemImage: "plus")
-                    Label("Breathe out slowly through the mouth, longer than the inhale (falling tone).", systemImage: "arrow.down")
+                switch mode {
+                case .natural:
+                    Section("The breath") {
+                        Text("Don't control the breath. Let it be fast or slow, deep or shallow, and simply feel it: the air at the nostrils, or the rise and fall of the belly.")
+                        Text("There are no cues to follow. A quiet drone plays and a bell rings when the time is up.")
+                    }
+                case .cyclicSigh:
+                    Section("The breath") {
+                        Label("Breathe in through the nose (rising tone).", systemImage: "arrow.up")
+                        Label("Take a second, shorter sip of air to fill up (brief high tone).", systemImage: "plus")
+                        Label("Breathe out slowly through the mouth, longer than the inhale (falling tone).", systemImage: "arrow.down")
+                    }
+                    Section("Pacing") {
+                        Text("Each breath takes 10 seconds: 3 in, 1 more in, 6 out. A sit rounds up to a whole breath, so it never ends partway through an exhale.")
+                    }
+                case nil:
+                    Section("Your trees") {
+                        Text("Every practice grows its own tree, and every sit also grows this one, which holds them all. Swipe to see each practice and begin a sit from it.")
+                    }
                 }
                 Section("The practice") {
                     Text("Your mind will wander. That's expected. When you notice, tap anywhere on the screen and return to the breath. You'll hear a soft chime.")
@@ -19,11 +37,11 @@ struct GuideView: View {
                     Text("The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return.")
                     Text("Hold anywhere on the screen to end early.")
                 }
-                Section("Your tree") {
-                    Text("Each sit adds a ring. Longer sits make wider rings, and each return leaves a small mark. Days away leave a thin line. The tree never loses anything.")
+                Section("Rings") {
+                    Text("Each sit adds a ring. Longer sits make wider rings, and each return leaves a small mark. Each practice is its own wood, so the tree of all practice shows which one grew each ring. Days away leave a thin line there; a practice's own tree skips them, since nobody does every practice every day. A tree never loses anything.")
                 }
             }
-            .navigationTitle("How it works")
+            .navigationTitle(mode?.title ?? "How it works")
             .toolbar { Button("Done") { dismiss() } }
         }
     }

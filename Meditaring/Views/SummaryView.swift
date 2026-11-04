@@ -9,7 +9,7 @@ struct SummaryView: View {
             Spacer()
             Text(summary.completed ? "A ring has grown" : "Sit ended")
                 .font(.title.weight(.light))
-            Text("\(duration) · \(summary.breaths) \(summary.breaths == 1 ? "breath" : "breaths")")
+            Text(details)
                 .foregroundStyle(.secondary)
             Text(returnsLine)
                 .font(.title3)
@@ -22,6 +22,14 @@ struct SummaryView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemBackground))
+    }
+
+    private var details: String {
+        var parts = [summary.mode.title, duration]
+        if let breaths = summary.breaths {
+            parts.append("\(breaths) \(breaths == 1 ? "breath" : "breaths")")
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var duration: String {
@@ -40,5 +48,5 @@ struct SummaryView: View {
 }
 
 #Preview {
-    SummaryView(summary: SitSummary(minutes: 5, breaths: 30, returns: 7, completed: true)) {}
+    SummaryView(summary: SitSummary(mode: .cyclicSigh, minutes: 5, breaths: 30, returns: 7, completed: true)) {}
 }

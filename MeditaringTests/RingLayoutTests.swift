@@ -47,6 +47,15 @@ struct RingLayoutTests {
         #expect(abs(rings[1].width - RingLayout.dormantWidth) < 1e-9)
     }
 
+    @Test func modeTreesSkipDormantLines() {
+        let rings = RingLayout.rings(for: [
+            RingSource(date: day(0), minutes: 5, catchFractions: [], mode: .cyclicSigh),
+            RingSource(date: day(9), minutes: 5, catchFractions: [], mode: .cyclicSigh),
+        ], marksGaps: false, calendar: calendar)
+        #expect(rings.map(\.kind) == [.growth, .growth])
+        #expect(rings.allSatisfy { $0.mode == .cyclicSigh })
+    }
+
     @Test func catchMarksAreClampedToTheRing() {
         let rings = RingLayout.rings(for: [
             RingSource(date: day(0), minutes: 5, catchFractions: [-0.1, 0.5, 1.2]),

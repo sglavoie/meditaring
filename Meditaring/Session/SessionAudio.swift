@@ -18,7 +18,7 @@ final class AudioClock: Sendable {
     }
 }
 
-/// Plays the session: a quiet drone, the cyclic-sigh cues, a chime per catch, and a closing bell.
+/// Plays the session: a quiet drone, the breath cues (paced modes only), a chime per catch, and a closing bell.
 ///
 /// The continuous drone is also what keeps the app running if the phone gets locked: with the
 /// `audio` background mode, iOS never suspends an app that is producing sound, so catches from
@@ -160,7 +160,7 @@ final class CueVoice: @unchecked Sendable {
         case .exhale:
             frequency = 294 - 147 * p
             amplitude = 0.08 * min(1, p * 10) * (1 - p)
-        case .settling, .finished:
+        case .settling, .open, .finished:
             return 0
         }
         breathPhase = (breathPhase + frequency / sampleRate).truncatingRemainder(dividingBy: 1)

@@ -39,7 +39,7 @@ struct SessionView: View {
             case .inhale: .impact(weight: .medium, intensity: 0.6)
             case .topUp: .impact(weight: .light, intensity: 0.5)
             case .exhale: .impact(flexibility: .soft, intensity: 0.4)
-            case .settling, .finished: nil
+            case .settling, .open, .finished: nil
             }
         }
         .sensoryFeedback(.success, trigger: session.catchCount)
@@ -54,6 +54,7 @@ struct SessionView: View {
     private var prompt: String {
         switch session.moment.phase {
         case .settling: "settle in, close your eyes"
+        case .open: "breathe naturally"
         case .inhale: "in through the nose"
         case .topUp: "a little more"
         case .exhale: "slowly out"
