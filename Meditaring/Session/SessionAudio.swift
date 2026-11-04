@@ -145,6 +145,7 @@ final class CueVoice: @unchecked Sendable {
     }
 
     /// Rising for the inhale, a brief higher swell for the top-up, a long fall for the exhale.
+    /// A hold keeps a soft steady tone where the breath left off: high when full, low when empty.
     private func breath(_ t: Double) -> Double {
         let moment = plan.moment(at: t)
         let p = moment.progress
@@ -157,14 +158,25 @@ final class CueVoice: @unchecked Sendable {
         case .topUp:
             frequency = 330
             amplitude = 0.07 * sin(.pi * p)
+        case .holdIn:
+            frequency = 294
+            amplitude = 0.03 * hold(p)
         case .exhale:
             frequency = 294 - 147 * p
             amplitude = 0.08 * min(1, p * 10) * (1 - p)
+        case .holdOut:
+            frequency = 147
+            amplitude = 0.04 * hold(p)
         case .settling, .open, .finished:
             return 0
         }
         breathPhase = (breathPhase + frequency / sampleRate).truncatingRemainder(dividingBy: 1)
         return amplitude * sin(2 * .pi * breathPhase)
+    }
+
+    /// Fades in and out quickly so the hold reads as one steady tone between the breaths.
+    private func hold(_ p: Double) -> Double {
+        min(1, p * 8, (1 - p) * 8)
     }
 
     private func chime() -> Double {

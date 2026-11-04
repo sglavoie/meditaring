@@ -38,8 +38,8 @@ struct HomeView: View {
         NavigationStack {
             TabView(selection: scope) {
                 ForEach(TreeScope.pages, id: \.self) { scope in
-                    TreePage(scope: scope, sits: sits) { mode, minutes in
-                        session.begin(mode: mode, minutes: minutes, context: context)
+                    TreePage(scope: scope, sits: sits) { mode, pattern, minutes in
+                        session.begin(mode: mode, pattern: pattern, minutes: minutes, context: context)
                     }
                     .tag(scope)
                 }
@@ -75,11 +75,13 @@ private struct GuideTopic: Identifiable {
 /// One tree and its stats. A mode's page can also start a sit in that mode.
 private struct TreePage: View {
     let scope: TreeScope
-    let begin: (SessionMode, Int) -> Void
+    let begin: (SessionMode, BreathPattern?, Int) -> Void
     private let sits: [Sit]
     @AppStorage private var minutes: Int
+    @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
+    @State private var showingSettings = false
 
-    init(scope: TreeScope, sits: [Sit], begin: @escaping (SessionMode, Int) -> Void) {
+    init(scope: TreeScope, sits: [Sit], begin: @escaping (SessionMode, BreathPattern?, Int) -> Void) {
         self.scope = scope
         self.begin = begin
         let grown = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
@@ -116,12 +118,13 @@ private struct TreePage: View {
     private var controls: some View {
         if let mode = scope.mode {
             VStack(spacing: 20) {
+                settings(for: mode)
                 Picker("Length", selection: $minutes) {
                     ForEach([3, 5, 10, 15], id: \.self) { Text("\($0) min").tag($0) }
                 }
                 .pickerStyle(.segmented)
                 Button {
-                    begin(mode, minutes)
+                    begin(mode, mode.pattern(box: boxTiming), minutes)
                 } label: {
                     Text("Begin")
                         .font(.title3.weight(.medium))
@@ -135,6 +138,26 @@ private struct TreePage: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(minHeight: 96)
+        }
+    }
+
+    /// A mode's own settings, shown above the length. Modes without any show nothing.
+    @ViewBuilder
+    private func settings(for mode: SessionMode) -> some View {
+        switch mode {
+        case .box:
+            Button {
+                showingSettings = true
+            } label: {
+                Label("In \(boxTiming.inhale) · Hold \(boxTiming.holdIn) · Out \(boxTiming.exhale) · Hold \(boxTiming.holdOut) s",
+                      systemImage: "slider.horizontal.3")
+                    .monospacedDigit()
+            }
+            .buttonStyle(.bordered)
+            .accessibilityHint("Changes how long each step of the breath lasts.")
+            .sheet(isPresented: $showingSettings) { BoxTimingView(timing: $boxTiming) }
+        case .natural, .cyclicSigh:
+            EmptyView()
         }
     }
 

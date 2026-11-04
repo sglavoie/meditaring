@@ -38,6 +38,7 @@ struct SessionView: View {
             switch phase {
             case .inhale: .impact(weight: .medium, intensity: 0.6)
             case .topUp: .impact(weight: .light, intensity: 0.5)
+            case .holdIn, .holdOut: .impact(weight: .light, intensity: 0.3)
             case .exhale: .impact(flexibility: .soft, intensity: 0.4)
             case .settling, .open, .finished: nil
             }
@@ -57,6 +58,8 @@ struct SessionView: View {
         case .open: "breathe naturally"
         case .inhale: "in through the nose"
         case .topUp: "a little more"
+        case .holdIn: "hold"
+        case .holdOut: "rest, empty"
         case .exhale: "slowly out"
         case .finished: ""
         }

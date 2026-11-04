@@ -6,6 +6,8 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     case natural
     /// Two inhales and one long exhale, cued by sound and haptics.
     case cyclicSigh
+    /// In, hold, out, hold, each for a count the meditator sets.
+    case box
 
     static let `default` = SessionMode.natural
 
@@ -15,6 +17,7 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         switch self {
         case .natural: "Natural breath"
         case .cyclicSigh: "Cyclic sigh"
+        case .box: "Box breathing"
         }
     }
 
@@ -22,14 +25,17 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         switch self {
         case .natural: "wind"
         case .cyclicSigh: "arrow.up.arrow.down"
+        case .box: "arrow.clockwise.square"
         }
     }
 
     /// The paced breath, or nil when the meditator breathes however they like.
-    var pattern: BreathPattern? {
+    /// `box` is the meditator's own timing for box breathing.
+    func pattern(box: BoxTiming = BoxTiming()) -> BreathPattern? {
         switch self {
         case .natural: nil
-        case .cyclicSigh: BreathPattern()
+        case .cyclicSigh: .cyclicSigh()
+        case .box: .box(box)
         }
     }
 }

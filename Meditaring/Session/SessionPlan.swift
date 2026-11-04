@@ -1,17 +1,73 @@
 import Foundation
 
-/// One cyclic sigh: a long nasal inhale, a short top-up inhale, then a long, slow exhale.
-struct BreathPattern: Sendable, Equatable {
-    var inhale: Double = 3
-    var topUp: Double = 1
-    var exhale: Double = 6
-
-    var cycle: Double { inhale + topUp + exhale }
-}
-
 enum BreathPhase: Sendable, Equatable {
     /// `open` is unpaced breathing: the meditator breathes however they like.
-    case settling, open, inhale, topUp, exhale, finished
+    /// `holdIn` holds with full lungs, `holdOut` with empty ones.
+    case settling, open, inhale, topUp, holdIn, exhale, holdOut, finished
+}
+
+struct BreathStep: Sendable, Equatable {
+    var phase: BreathPhase
+    var seconds: Double
+}
+
+/// One breath, as the steps it walks through in order.
+struct BreathPattern: Sendable, Equatable {
+    /// Never empty, and every step lasts longer than zero.
+    let steps: [BreathStep]
+
+    /// Steps of zero length are dropped, so a box with no holds is plain paced breathing.
+    init(_ steps: [BreathStep]) {
+        let kept = steps.filter { $0.seconds > 0 }
+        self.steps = kept.isEmpty ? [BreathStep(phase: .inhale, seconds: 1)] : kept
+    }
+
+    var cycle: Double { steps.reduce(0) { $0 + $1.seconds } }
+
+    /// A long nasal inhale, a short top-up inhale, then a long, slow exhale.
+    static func cyclicSigh(inhale: Double = 3, topUp: Double = 1, exhale: Double = 6) -> BreathPattern {
+        BreathPattern([BreathStep(phase: .inhale, seconds: inhale),
+                       BreathStep(phase: .topUp, seconds: topUp),
+                       BreathStep(phase: .exhale, seconds: exhale)])
+    }
+
+    static func box(_ timing: BoxTiming) -> BreathPattern {
+        BreathPattern([BreathStep(phase: .inhale, seconds: Double(timing.inhale)),
+                       BreathStep(phase: .holdIn, seconds: Double(timing.holdIn)),
+                       BreathStep(phase: .exhale, seconds: Double(timing.exhale)),
+                       BreathStep(phase: .holdOut, seconds: Double(timing.holdOut))])
+    }
+}
+
+/// The four counts of box breathing, in whole seconds. Persisted as "in,hold,out,hold".
+struct BoxTiming: Sendable, Equatable, RawRepresentable {
+    static let storageKey = "boxTiming"
+    static let breathRange = 2...10
+    static let holdRange = 0...10
+
+    var inhale = 4
+    var holdIn = 4
+    var exhale = 4
+    var holdOut = 4
+
+    init() {}
+
+    init(inhale: Int, holdIn: Int, exhale: Int, holdOut: Int) {
+        self.inhale = inhale
+        self.holdIn = holdIn
+        self.exhale = exhale
+        self.holdOut = holdOut
+    }
+
+    init?(rawValue: String) {
+        let counts = rawValue.split(separator: ",").compactMap { Int($0) }
+        guard counts.count == 4,
+              Self.breathRange.contains(counts[0]), Self.holdRange.contains(counts[1]),
+              Self.breathRange.contains(counts[2]), Self.holdRange.contains(counts[3]) else { return nil }
+        self.init(inhale: counts[0], holdIn: counts[1], exhale: counts[2], holdOut: counts[3])
+    }
+
+    var rawValue: String { "\(inhale),\(holdIn),\(exhale),\(holdOut)" }
 }
 
 struct BreathMoment: Sendable, Equatable {
@@ -47,9 +103,6 @@ struct SessionPlan: Sendable, Equatable {
         }
     }
 
-    init(minutes: Int, mode: SessionMode) {
-        self.init(minutes: minutes, pattern: mode.pattern)
-    }
 
     var totalDuration: Double { leadIn + breathingDuration }
 
@@ -66,15 +119,14 @@ struct SessionPlan: Sendable, Equatable {
         }
         let index = min(cycles - 1, Int(breathing / pattern.cycle))
         var within = breathing - Double(index) * pattern.cycle
-        if within < pattern.inhale {
-            return BreathMoment(phase: .inhale, cycleIndex: index, progress: within / pattern.inhale)
+        for step in pattern.steps.dropLast() {
+            if within < step.seconds {
+                return BreathMoment(phase: step.phase, cycleIndex: index, progress: within / step.seconds)
+            }
+            within -= step.seconds
         }
-        within -= pattern.inhale
-        if within < pattern.topUp {
-            return BreathMoment(phase: .topUp, cycleIndex: index, progress: within / pattern.topUp)
-        }
-        within -= pattern.topUp
-        return BreathMoment(phase: .exhale, cycleIndex: index, progress: min(1, within / pattern.exhale))
+        let last = pattern.steps[pattern.steps.count - 1]
+        return BreathMoment(phase: last.phase, cycleIndex: index, progress: min(1, within / last.seconds))
     }
 }
 

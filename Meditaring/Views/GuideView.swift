@@ -5,6 +5,7 @@ import SwiftUI
 struct GuideView: View {
     var mode: SessionMode?
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
 
     var body: some View {
         NavigationStack {
@@ -23,6 +24,17 @@ struct GuideView: View {
                     }
                     Section("Pacing") {
                         Text("Each breath takes 10 seconds: 3 in, 1 more in, 6 out. A sit rounds up to a whole breath, so it never ends partway through an exhale.")
+                    }
+                case .box:
+                    Section("The breath") {
+                        Label("Breathe in through the nose (rising tone).", systemImage: "arrow.up")
+                        Label("Hold with full lungs, relaxed, not straining (soft high hum).", systemImage: "pause")
+                        Label("Breathe out slowly (falling tone).", systemImage: "arrow.down")
+                        Label("Rest with empty lungs (soft low hum).", systemImage: "pause")
+                    }
+                    Section("Timing") {
+                        Text("Your box is \(boxTiming.inhale) s in, \(boxTiming.holdIn) s hold, \(boxTiming.exhale) s out, \(boxTiming.holdOut) s hold. Change it with the timing button above Begin. A hold set to 0 is skipped.")
+                        Text("If a hold feels like a struggle, shorten it. The breath should stay easy.")
                     }
                 case nil:
                     Section("Your trees") {

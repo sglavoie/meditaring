@@ -108,6 +108,7 @@ private enum Wood {
         switch mode {
         case .natural, nil: (0.87, 0.74, 0.56)   // pale ash
         case .cyclicSigh: (0.80, 0.58, 0.44)     // cherry
+        case .box: (0.80, 0.72, 0.46)            // oak
         }
     }
 }

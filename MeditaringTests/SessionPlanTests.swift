@@ -2,11 +2,11 @@ import Testing
 @testable import Meditaring
 
 struct SessionPlanTests {
-    let plan = SessionPlan(minutes: 5, mode: .cyclicSigh)
+    let plan = SessionPlan(minutes: 5, pattern: .cyclicSigh())
 
     @Test func roundsUpToWholeBreaths() {
         #expect(plan.cycles == 30)
-        #expect(SessionPlan(minutes: 3, pattern: BreathPattern(inhale: 3, topUp: 1, exhale: 7)).cycles == 17)
+        #expect(SessionPlan(minutes: 3, pattern: .cyclicSigh(exhale: 7)).cycles == 17)
         #expect(plan.totalDuration == plan.leadIn + 300)
     }
 
@@ -35,7 +35,7 @@ struct SessionPlanTests {
 }
 
 struct NaturalPlanTests {
-    let plan = SessionPlan(minutes: 5, mode: .natural)
+    let plan = SessionPlan(minutes: 5, pattern: SessionMode.natural.pattern())
 
     @Test func lastsExactlyTheChosenLength() {
         #expect(plan.pattern == nil)
@@ -55,8 +55,38 @@ struct NaturalPlanTests {
 struct SessionModeTests {
     @Test func naturalIsTheDefaultAndUnpaced() {
         #expect(SessionMode.default == .natural)
-        #expect(SessionMode.natural.pattern == nil)
-        #expect(SessionMode.cyclicSigh.pattern == BreathPattern())
+        #expect(SessionMode.natural.pattern() == nil)
+        #expect(SessionMode.cyclicSigh.pattern() == .cyclicSigh())
+    }
+}
+
+struct BoxPlanTests {
+    @Test func walksTheFourSidesInOrder() {
+        let timing = BoxTiming(inhale: 4, holdIn: 2, exhale: 6, holdOut: 3)
+        let plan = SessionPlan(minutes: 1, pattern: SessionMode.box.pattern(box: timing))
+        let start = plan.leadIn
+        #expect(plan.cycles == 4) // 60 s / 15 s
+        #expect(plan.moment(at: start + 1).phase == .inhale)
+        #expect(plan.moment(at: start + 5).phase == .holdIn)
+        #expect(plan.moment(at: start + 7).phase == .exhale)
+        let empty = plan.moment(at: start + 13.5)
+        #expect(empty.phase == .holdOut && abs(empty.progress - 0.5) < 1e-9)
+        #expect(plan.moment(at: start + 15).cycleIndex == 1)
+        #expect(plan.moment(at: plan.totalDuration - 0.01).phase == .holdOut)
+    }
+
+    @Test func skipsHoldsSetToZero() {
+        let pattern = BreathPattern.box(BoxTiming(inhale: 4, holdIn: 0, exhale: 4, holdOut: 0))
+        #expect(pattern.steps.map(\.phase) == [.inhale, .exhale])
+        #expect(pattern.cycle == 8)
+    }
+
+    @Test func storesAsTextAndRejectsBadValues() {
+        let timing = BoxTiming(inhale: 5, holdIn: 0, exhale: 7, holdOut: 2)
+        #expect(BoxTiming(rawValue: timing.rawValue) == timing)
+        #expect(BoxTiming(rawValue: "4,4,4") == nil)
+        #expect(BoxTiming(rawValue: "1,4,4,4") == nil) // a breath under 2 s
+        #expect(BoxTiming(rawValue: "4,4,4,-1") == nil)
     }
 }
 
