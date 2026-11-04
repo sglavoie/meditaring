@@ -37,13 +37,21 @@ Presses less than 0.8 s apart count once. Holding the screen for 1.5 s ends the 
 
 ## Build
 
-Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The `.xcodeproj` is
-generated and not committed.
+Requires Xcode 16+, [XcodeGen](https://github.com/yonaskolb/XcodeGen), [just](https://github.com/casey/just)
+and `jq`. The `.xcodeproj` is generated and not committed.
 
-```bash
-xcodegen generate
-xcodebuild test -project Meditaring.xcodeproj -scheme Meditaring -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
-```
+| Command | What it does |
+|---|---|
+| `just device` | Build, sign, install and launch on your paired iPhone |
+| `just sim` | Build, install and launch on the simulator |
+| `just test` | Run the unit tests on the simulator |
+| `just build` | Compile for the simulator |
+| `just open` | Open the generated project in Xcode |
+| `just devices` | List paired iPhones and simulators |
+| `just clean` | Remove build output and the generated project |
+
+Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
+`MEDITARING_SIMULATOR` (simulator name).
 
 ## Not yet verified (needs a real device)
 
