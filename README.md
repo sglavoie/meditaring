@@ -1,0 +1,52 @@
+# Meditaring
+
+An eyes-free meditation companion for iOS. Each sit is paced by **cyclic sighing**: a nasal
+inhale, a short top-up inhale, then a long exhale through the mouth. When you notice your mind
+has wandered, you tap to mark a **return**. Every sit grows a ring on your tree.
+
+## Principles
+
+- **Eyes-free.** Sound and haptics carry the breath. The screen is black and works as one big
+  catch button.
+- **Noticing is the practice.** A return is a success, never a mistake.
+- **Nothing is taken away.** Missed days leave a thin dormant line. The tree never withers.
+- **No medical claims.**
+
+## A catch always gets through
+
+| Situation | How the catch arrives |
+|---|---|
+| Phone awake (the default during a sit) | Tap anywhere. The idle timer is disabled for the whole session. |
+| Phone locked anyway | AirPods stem or headset button, or the Lock Screen play/pause control (`MPRemoteCommandCenter`). |
+| App in the background | Same as locked. The `audio` background mode plus a continuous drone keep the app running. |
+| Phone call or Siri interruption | The session clock is the audio sample clock, so the sit pauses and resumes where it left off. |
+
+Presses less than 0.8 s apart count once. Holding the screen for 1.5 s ends the sit early.
+
+## Architecture
+
+- `Session/SessionPlan.swift` describes the whole session as a pure function of elapsed time.
+  The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
+- `Session/SessionAudio.swift` synthesizes the drone, cues, chime and bell in an
+  `AVAudioSourceNode`. Only `Atomic`s cross between threads: frames rendered and chime requests.
+- `Session/RemoteCatchInput.swift` handles headset and Lock Screen catches.
+- `Session/SessionController.swift` is the main-actor state machine. It keeps the screen awake,
+  ticks the session and saves the `Sit` every 10 s, so a killed app still keeps its ring.
+- `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
+  or more days). `Rings/TreeRingView.swift` draws it with `Canvas`.
+
+## Build
+
+Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The `.xcodeproj` is
+generated and not committed.
+
+```bash
+xcodegen generate
+xcodebuild test -project Meditaring.xcodeproj -scheme Meditaring -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+```
+
+## Not yet verified (needs a real device)
+
+- Catches from AirPods and the Lock Screen while locked. The simulator has no media remote.
+- How the cue tones sound and how well the haptics pace the breath.
+- Battery use over a 15-minute sit with the screen on.

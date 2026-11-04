@@ -1,0 +1,188 @@
+import AVFoundation
+import Synchronization
+
+/// The bridge between the main actor and the audio render thread. Only atomics cross it.
+final class AudioClock: Sendable {
+    let sampleRate: Double
+    let framesRendered = Atomic<Int>(0)
+    let chimeRequests = Atomic<Int>(0)
+
+    init(sampleRate: Double) {
+        self.sampleRate = sampleRate
+    }
+
+    /// Seconds of session audio actually played. This is the session's source of truth for time,
+    /// so the session naturally pauses while audio is interrupted (a phone call, Siri).
+    var elapsed: Double {
+        Double(framesRendered.load(ordering: .relaxed)) / sampleRate
+    }
+}
+
+/// Plays the session: a quiet drone, the cyclic-sigh cues, a chime per catch, and a closing bell.
+///
+/// The continuous drone is also what keeps the app running if the phone gets locked: with the
+/// `audio` background mode, iOS never suspends an app that is producing sound, so catches from
+/// AirPods or the Lock Screen keep arriving.
+@MainActor
+final class SessionAudio {
+    private let engine = AVAudioEngine()
+    private var observers: [NSObjectProtocol] = []
+    private(set) var clock: AudioClock?
+
+    func start(plan: SessionPlan) throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback, mode: .default)
+        try session.setActive(true)
+
+        let hardwareRate = engine.outputNode.outputFormat(forBus: 0).sampleRate
+        let sampleRate = hardwareRate > 0 ? hardwareRate : 48_000
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else {
+            throw CocoaError(.featureUnsupported)
+        }
+        let clock = AudioClock(sampleRate: sampleRate)
+        let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock))
+        engine.attach(node)
+        engine.connect(node, to: engine.mainMixerNode, format: format)
+        engine.prepare()
+        try engine.start()
+        self.clock = clock
+        observeDisruptions()
+    }
+
+    func chime() {
+        clock?.chimeRequests.add(1, ordering: .relaxed)
+    }
+
+    func stop(after delay: Duration = .zero) {
+        Task {
+            if delay > .zero { try? await Task.sleep(for: delay) }
+            engine.stop()
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+
+    /// Built outside the main actor so the render block isn't main-actor isolated:
+    /// it runs on the real-time audio thread.
+    private nonisolated static func makeSourceNode(format: AVAudioFormat, voice: CueVoice) -> AVAudioSourceNode {
+        AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList in
+            voice.render(frameCount: Int(frameCount), into: UnsafeMutableAudioBufferListPointer(audioBufferList))
+            return noErr
+        }
+    }
+
+    private func observeDisruptions() {
+        let center = NotificationCenter.default
+        // The system stops the engine for interruptions and route changes (AirPods removed);
+        // restarting resumes the session from the same sample clock.
+        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification,
+                                            object: nil, queue: .main) { [weak self] note in
+            let type = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            MainActor.assumeIsolated {
+                guard type == AVAudioSession.InterruptionType.ended.rawValue else { return }
+                self?.restart()
+            }
+        })
+        observers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange,
+                                            object: engine, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.restart() }
+        })
+    }
+
+    private func restart() {
+        guard !engine.isRunning else { return }
+        try? AVAudioSession.sharedInstance().setActive(true)
+        try? engine.start()
+    }
+}
+
+/// Synthesizes every sample from the plan and the frame count. Its mutable state is touched
+/// only by the render thread, which is what makes the unchecked conformance sound.
+final class CueVoice: @unchecked Sendable {
+    private let plan: SessionPlan
+    private let clock: AudioClock
+    private let sampleRate: Double
+
+    private var frame = 0
+    private var breathPhase = 0.0
+    private var lastChimeRequest = 0
+    private var chimeStartFrame: Int?
+
+    init(plan: SessionPlan, clock: AudioClock) {
+        self.plan = plan
+        self.clock = clock
+        sampleRate = clock.sampleRate
+    }
+
+    func render(frameCount: Int, into buffers: UnsafeMutableAudioBufferListPointer) {
+        let requests = clock.chimeRequests.load(ordering: .relaxed)
+        if requests != lastChimeRequest {
+            lastChimeRequest = requests
+            chimeStartFrame = frame
+        }
+        for i in 0..<frameCount {
+            let sample = Float(max(-1, min(1, nextSample())))
+            for buffer in buffers {
+                buffer.mData?.assumingMemoryBound(to: Float.self)[i] = sample
+            }
+            frame += 1
+        }
+        clock.framesRendered.store(frame, ordering: .relaxed)
+    }
+
+    private func nextSample() -> Double {
+        let t = Double(frame) / sampleRate
+        return drone(t) + breath(t) + chime() + bell(t)
+    }
+
+    private func drone(_ t: Double) -> Double {
+        let fadeIn = min(1, t / 3)
+        let fadeOut = max(0, 1 - (t - plan.totalDuration) / 5)
+        let swell = 0.85 + 0.15 * sin(2 * .pi * 0.1 * t)
+        let tone = 0.035 * sin(2 * .pi * 110 * t) + 0.022 * sin(2 * .pi * 165 * t)
+        return tone * swell * min(fadeIn, fadeOut)
+    }
+
+    /// Rising for the inhale, a brief higher swell for the top-up, a long fall for the exhale.
+    private func breath(_ t: Double) -> Double {
+        let moment = plan.moment(at: t)
+        let p = moment.progress
+        let frequency: Double
+        let amplitude: Double
+        switch moment.phase {
+        case .inhale:
+            frequency = 196 + 98 * p
+            amplitude = 0.09 * sin(.pi * p)
+        case .topUp:
+            frequency = 330
+            amplitude = 0.07 * sin(.pi * p)
+        case .exhale:
+            frequency = 294 - 147 * p
+            amplitude = 0.08 * min(1, p * 10) * (1 - p)
+        case .settling, .finished:
+            return 0
+        }
+        breathPhase = (breathPhase + frequency / sampleRate).truncatingRemainder(dividingBy: 1)
+        return amplitude * sin(2 * .pi * breathPhase)
+    }
+
+    private func chime() -> Double {
+        guard let start = chimeStartFrame else { return 0 }
+        let dt = Double(frame - start) / sampleRate
+        guard dt < 1.5 else {
+            chimeStartFrame = nil
+            return 0
+        }
+        let envelope = exp(-dt * 3.5) * min(1, dt * 200)
+        return 0.08 * envelope * (sin(2 * .pi * 880 * dt) + 0.5 * sin(2 * .pi * 1320 * dt))
+    }
+
+    private func bell(_ t: Double) -> Double {
+        let dt = t - plan.totalDuration
+        guard dt >= 0, dt < 6 else { return 0 }
+        let envelope = exp(-dt * 0.9) * min(1, dt * 200)
+        let partials = sin(2 * .pi * 523.25 * dt) + 0.4 * sin(2 * .pi * 784 * dt) + 0.2 * sin(2 * .pi * 1046.5 * dt)
+        return 0.1 * envelope * partials
+    }
+}

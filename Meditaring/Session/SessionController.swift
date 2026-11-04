@@ -1,0 +1,136 @@
+import SwiftData
+import SwiftUI
+
+struct SitSummary: Equatable {
+    var minutes: Double
+    var breaths: Int
+    var returns: Int
+    var completed: Bool
+}
+
+@MainActor
+@Observable
+final class SessionController {
+    enum Stage: Equatable {
+        case idle, running, finished(SitSummary)
+    }
+
+    private(set) var stage: Stage = .idle
+    private(set) var plan = SessionPlan(minutes: 5)
+    private(set) var moment = BreathMoment(phase: .settling, cycleIndex: 0, progress: 0)
+    private(set) var catches = CatchLog()
+    private(set) var elapsed: Double = 0
+    var errorMessage: String?
+
+    var catchCount: Int { catches.offsets.count }
+    var isPresented: Bool { stage != .idle }
+
+    @ObservationIgnored private var audio: SessionAudio?
+    @ObservationIgnored private let remote = RemoteCatchInput()
+    @ObservationIgnored private var ticker: Task<Void, Never>?
+    @ObservationIgnored private var sit: Sit?
+    @ObservationIgnored private var context: ModelContext?
+    @ObservationIgnored private var lastSaved: Double = 0
+
+    func begin(minutes: Int, context: ModelContext) {
+        guard stage == .idle else { return }
+        let plan = SessionPlan(minutes: minutes)
+        let audio = SessionAudio()
+        do {
+            try audio.start(plan: plan)
+        } catch {
+            errorMessage = "Couldn't start the session audio: \(error.localizedDescription)"
+            return
+        }
+
+        let sit = Sit(startedAt: .now, plannedSeconds: plan.totalDuration)
+        context.insert(sit)
+        try? context.save()
+
+        self.plan = plan
+        self.audio = audio
+        self.sit = sit
+        self.context = context
+        catches = CatchLog()
+        elapsed = 0
+        lastSaved = 0
+        moment = plan.moment(at: 0)
+
+        // Keep the screen from auto-locking so a tap anywhere always lands.
+        UIApplication.shared.isIdleTimerDisabled = true
+        remote.activate(duration: plan.totalDuration) { [weak self] in self?.markCatch() }
+        stage = .running
+
+        ticker = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(100))
+                self?.tick()
+            }
+        }
+    }
+
+    func markCatch() {
+        guard stage == .running, let clock = audio?.clock else { return }
+        elapsed = clock.elapsed
+        if catches.record(at: elapsed) {
+            audio?.chime()
+        }
+    }
+
+    /// Ends the sit early. Whatever was sat still grows a ring.
+    func end() {
+        finish(completed: false)
+    }
+
+    func dismissSummary() {
+        stage = .idle
+    }
+
+    private func tick() {
+        guard stage == .running, let clock = audio?.clock else { return }
+        elapsed = clock.elapsed
+        moment = plan.moment(at: elapsed)
+        if moment.phase == .finished {
+            finish(completed: true)
+        } else if elapsed - lastSaved >= 10 {
+            save()
+        }
+    }
+
+    private func finish(completed: Bool) {
+        guard stage == .running else { return }
+        ticker?.cancel()
+        ticker = nil
+        remote.deactivate()
+        UIApplication.shared.isIdleTimerDisabled = false
+        // Let the closing bell ring out; an early end stops at once.
+        audio?.stop(after: completed ? .seconds(6) : .zero)
+        audio = nil
+
+        let sitSeconds = min(elapsed, plan.totalDuration)
+        if let sit, let context {
+            if !completed && sitSeconds < Sit.minimumSeconds {
+                context.delete(sit)
+            } else {
+                sit.sitSeconds = sitSeconds
+                sit.catchOffsets = catches.offsets
+                sit.completed = completed
+            }
+            try? context.save()
+        }
+        sit = nil
+
+        stage = .finished(SitSummary(minutes: sitSeconds / 60,
+                                     breaths: completed ? plan.cycles : moment.cycleIndex,
+                                     returns: catchCount,
+                                     completed: completed))
+    }
+
+    private func save() {
+        guard let sit, let context else { return }
+        sit.sitSeconds = elapsed
+        sit.catchOffsets = catches.offsets
+        try? context.save()
+        lastSaved = elapsed
+    }
+}
