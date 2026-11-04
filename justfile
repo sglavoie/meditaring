@@ -6,6 +6,10 @@ project := "Meditaring.xcodeproj"
 scheme := "Meditaring"
 bundle_id := "com.sglavoie.meditaring"
 derived := "build"
+# The dev variant installs beside the real app, with its own data.
+dev_bundle_id := bundle_id + ".dev"
+dev_derived := "build-dev"
+dev_settings := "PRODUCT_BUNDLE_IDENTIFIER=" + dev_bundle_id + " MEDITARING_DISPLAY_NAME='Meditaring Dev'"
 # Signing team for device builds. Override with MEDITARING_TEAM.
 team := env("MEDITARING_TEAM", "MH33GYKDAW")
 # Simulator used by `build`, `test` and `sim`. Override with MEDITARING_SIMULATOR.
@@ -34,7 +38,7 @@ sim: gen
     udid=$({{just_executable()}} _sim-udid)
     xcodebuild build -project {{project}} -scheme {{scheme}} -destination "id=$udid" -derivedDataPath {{derived}} -quiet
     xcrun simctl bootstatus "$udid" -b >/dev/null
-    open -a Simulator
+    open -a Simulator 2>/dev/null || echo "No Simulator app to open; the app still runs headless."
     xcrun simctl install "$udid" {{derived}}/Build/Products/Debug-iphonesimulator/Meditaring.app
     xcrun simctl launch --terminate-running-process "$udid" {{bundle_id}}
 
@@ -51,6 +55,35 @@ device: gen
     xcrun devicectl device process launch --terminate-existing --device "$udid" {{bundle_id}} \
         || echo "Installed, but couldn't launch it. Unlock your iPhone and open Meditaring."
 
+# Install "Meditaring Dev" on your iPhone, freshly seeded with `days` of sample history
+device-dev days="2555": gen
+    #!/usr/bin/env bash
+    set -euo pipefail
+    udid=$({{just_executable()}} _device-udid)
+    echo "Building Meditaring Dev for device $udid with {{days}} days of sample sits…"
+    xcodebuild build -project {{project}} -scheme {{scheme}} -configuration Debug \
+        -destination "platform=iOS,id=$udid" -derivedDataPath {{dev_derived}} \
+        -allowProvisioningUpdates DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic \
+        {{dev_settings}} MEDITARING_SAMPLE_DAYS={{days}} -quiet
+    # Start from an empty store so it reseeds with the current generator.
+    xcrun devicectl device uninstall app --device "$udid" {{dev_bundle_id}} >/dev/null 2>&1 || true
+    xcrun devicectl device install app --device "$udid" {{dev_derived}}/Build/Products/Debug-iphoneos/Meditaring.app
+    xcrun devicectl device process launch --terminate-existing --device "$udid" {{dev_bundle_id}} \
+        || echo "Installed, but couldn't launch it. Unlock your iPhone and open Meditaring Dev."
+
+# Install "Meditaring Dev" on the simulator, freshly seeded with `days` of sample history
+sim-dev days="2555": gen
+    #!/usr/bin/env bash
+    set -euo pipefail
+    udid=$({{just_executable()}} _sim-udid)
+    xcodebuild build -project {{project}} -scheme {{scheme}} -destination "id=$udid" \
+        -derivedDataPath {{dev_derived}} {{dev_settings}} MEDITARING_SAMPLE_DAYS={{days}} -quiet
+    xcrun simctl bootstatus "$udid" -b >/dev/null
+    open -a Simulator 2>/dev/null || echo "No Simulator app to open; the app still runs headless."
+    xcrun simctl uninstall "$udid" {{dev_bundle_id}} 2>/dev/null || true
+    xcrun simctl install "$udid" {{dev_derived}}/Build/Products/Debug-iphonesimulator/Meditaring.app
+    xcrun simctl launch "$udid" {{dev_bundle_id}}
+
 # List paired iPhones and available simulators
 devices:
     xcrun devicectl list devices
@@ -63,7 +96,7 @@ open: gen
 
 # Remove build output and the generated project
 clean:
-    rm -rf {{derived}} {{project}}
+    rm -rf {{derived}} {{dev_derived}} {{project}}
 
 [private]
 _sim-udid:
