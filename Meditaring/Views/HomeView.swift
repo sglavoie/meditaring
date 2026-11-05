@@ -321,7 +321,7 @@ private struct TreePage: View {
             .buttonStyle(.bordered)
             .accessibilityHint("Changes how long the inhale and the exhale last.")
             .sheet(isPresented: $showingSettings) { SighTimingView(timing: $sighTiming) }
-        case .natural:
+        case .natural, .bodyScan, .lovingKindness, .openAwareness:
             EmptyView()
         }
     }

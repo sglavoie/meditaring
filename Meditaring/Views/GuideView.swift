@@ -8,6 +8,17 @@ struct GuideView: View {
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
 
+    /// Where a return goes back to, which depends on what the practice rests on.
+    private var returnTo: String {
+        switch mode {
+        case .bodyScan: "to the part of the body you were feeling"
+        case .lovingKindness: "to the wish and the person you were offering it to"
+        case .openAwareness: "to simply being aware"
+        case .natural, .cyclicSigh, .box: "to the breath"
+        case nil: "to what the practice rests on: the breath, the body, a wish, or simply awareness"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -39,13 +50,43 @@ struct GuideView: View {
                         Text("If a hold feels like a struggle, shorten it. The breath should stay easy.")
                         Text("When the bell rings, let the breath go back to its own pace.")
                     }
+                case .bodyScan:
+                    Section("The scan") {
+                        Text("Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell.")
+                        Text("At each part, simply feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change.")
+                    }
+                    Section("Cues") {
+                        Text("A soft tone and two gentle taps mark each move. The tone rises a little each time, so you can tell where you are with your eyes closed.")
+                        Text("The \(SessionMode.bodyScan.focuses.count) parts share the sit equally, so a longer sit gives each more time.")
+                    }
+                    Section("The parts, in order") {
+                        ForEach(SessionMode.bodyScan.focuses, id: \.self) { Text($0.capitalizedFirst) }
+                    }
+                case .lovingKindness:
+                    Section("The wishes") {
+                        Text("Silently offer good wishes to one person at a time, in a widening circle. You might use: may you be safe, may you be well, may you be at ease. Your own words are fine if others feel truer.")
+                        Text("Warm feelings don't have to come. Offering the wish is the practice, whatever you feel.")
+                    }
+                    Section("The circle, in order") {
+                        ForEach(SessionMode.lovingKindness.focuses, id: \.self) { Text($0.capitalizedFirst) }
+                    }
+                    Section("Cues") {
+                        Text("A soft tone and two gentle taps mark each move to the next person. Each gets an equal share of the sit.")
+                        Text("For someone difficult, start with a person who is only mildly so, not the hardest person in your life.")
+                    }
+                case .openAwareness:
+                    Section("Awareness") {
+                        Text("There's no anchor. Let sounds, sensations, thoughts and feelings come and go, noticing each one without holding on or pushing it away.")
+                        Text("A soft tone opens the sit once you've settled, and the bell closes it. There are no other cues.")
+                        Text("If it feels too open, rest with the breath for a few moments, then widen again.")
+                    }
                 case nil:
                     Section("Your trees") {
                         Text("Every practice grows its own tree, and every sit also grows this one, which holds them all. Swipe to see each practice and begin a sit from it.")
                     }
                 }
                 Section("The practice") {
-                    Text("Your mind will wander. That's expected. When you notice, tap anywhere on the screen and return to the breath. You'll hear a soft chime, or feel a tap if the sit is silent.")
+                    Text("Your mind will wander. That's expected. When you notice, tap anywhere on the screen and return \(returnTo). You'll hear a soft chime, or feel a tap if the sit is silent.")
                     Text("Noticing is the skill being trained, so every return is a success, not a mistake.")
                 }
                 Section("Eyes-free") {
@@ -58,6 +99,12 @@ struct GuideView: View {
                     }
                     if mode == .box {
                         Text("If you're pregnant, or have a heart, lung or anxiety condition, keep holds short or set them to 0.")
+                    }
+                    if mode == .bodyScan {
+                        Text("If a part of the body hurts or is hard to stay with, you can move on early, or rest with the breath or the whole body instead.")
+                    }
+                    if mode == .lovingKindness {
+                        Text("If someone brings up strong pain, return to someone easier, or to yourself, until the next tone.")
                     }
                     Text("You can open your eyes, pause or end a sit at any time.")
                     Text("Sitting quietly sometimes stirs up difficult feelings. If they stay with you after a sit, take a break from practice and talk to someone you trust or a health professional.")
@@ -73,4 +120,9 @@ struct GuideView: View {
             .toolbar { Button("Done") { dismiss() } }
         }
     }
+}
+
+private extension String {
+    /// "the feet" → "The feet", for a list.
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }

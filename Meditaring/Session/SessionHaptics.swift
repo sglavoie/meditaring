@@ -28,13 +28,15 @@ final class SessionHaptics {
         engine = nil
     }
 
-    /// The start of a breath step.
+    /// The start of a breath step, or of a new focus.
     func cue(_ phase: BreathPhase) {
         switch phase {
         case .inhale: play([(0, 0.7, 0.4)])
         case .topUp: play([(0, 0.55, 0.6)])
         case .holdIn, .holdOut: play([(0, 0.35, 0.3)])
         case .exhale: play([(0, 0.5, 0.1)])
+        // Two soft, rounded taps, slower and gentler than a return's.
+        case .focus: play([(0, 0.45, 0.15), (0.3, 0.35, 0.15)])
         case .settling, .open, .overtime, .finished: break
         }
     }

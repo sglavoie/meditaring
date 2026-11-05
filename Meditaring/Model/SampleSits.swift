@@ -77,12 +77,16 @@ enum SampleSits {
         return sit
     }
 
-    /// Starts with natural breath, picks up the cyclic sigh, then box breathing.
+    /// Starts with natural breath, picks up the cyclic sigh and the body scan, then box breathing,
+    /// loving-kindness and open awareness.
     private static func mode(experience: Double, rng: inout SplitMix64) -> SessionMode {
         let weights: [(SessionMode, Double)] = [
             (.natural, 1),
             (.cyclicSigh, experience < 0.2 ? 0 : 0.8),
             (.box, experience < 0.5 ? 0 : 0.6),
+            (.bodyScan, experience < 0.2 ? 0 : 0.5),
+            (.lovingKindness, experience < 0.5 ? 0 : 0.4),
+            (.openAwareness, experience < 0.7 ? 0 : 0.4),
         ]
         var pick = rng.unit() * weights.reduce(0) { $0 + $1.1 }
         for (mode, weight) in weights {

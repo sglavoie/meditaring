@@ -82,7 +82,7 @@ final class SessionController {
                background: BackgroundSound = BackgroundSound(), context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
-                               continuesAfterBell: keepSitting, minuteBells: minuteBells)
+                               focuses: mode.focuses.count, continuesAfterBell: keepSitting, minuteBells: minuteBells)
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
@@ -228,10 +228,11 @@ final class SessionController {
         case .running:
             guard let clock = audio?.clock else { return }
             let previous = moment.phase
+            let previousFocus = moment.focus
             let previousBell = plan.minuteBell(at: elapsed)?.minute
             elapsed = clock.elapsed
             moment = plan.moment(at: elapsed)
-            if moment.phase != previous { haptics.cue(moment.phase) }
+            if moment.phase != previous || moment.focus != previousFocus { haptics.cue(moment.phase) }
             // The minute bell rings from the audio; a silent sit feels it instead.
             if hapticsOnly, let bell = plan.minuteBell(at: elapsed)?.minute, bell != previousBell {
                 haptics.minute()

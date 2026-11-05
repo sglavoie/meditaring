@@ -231,7 +231,7 @@ final class CueVoice: @unchecked Sendable {
 
     private func nextSample() -> Double {
         let t = Double(frame) / sampleRate
-        return drone(t) + background(t) + breath(t) + chime() + minuteBell(t) + bell(t)
+        return drone(t) + background(t) + breath(t) + focusCue(t) + chime() + minuteBell(t) + bell(t)
     }
 
     /// The practice's noise or tone, from the very first moment of the sit. Its swell starts
@@ -288,7 +288,7 @@ final class CueVoice: @unchecked Sendable {
         case .holdOut:
             frequency = 147
             amplitude = 0.04 * hold(p)
-        case .settling, .open, .overtime, .finished:
+        case .settling, .open, .focus, .overtime, .finished:
             return 0
         }
         breathPhase = (breathPhase + frequency / sampleRate).truncatingRemainder(dividingBy: 1)
@@ -323,6 +323,27 @@ final class CueVoice: @unchecked Sendable {
     }
 
     static let minuteBellSeconds = 4.0
+
+    /// A soft, rounded tone at the start of each focus, swelling in rather than struck, so it
+    /// invites attention to move without startling it. It climbs an octave across the sequence,
+    /// so a body scan's cue rises with attention from the feet to the crown.
+    private func focusCue(_ t: Double) -> Double {
+        guard let start = plan.focusStart(at: t) else { return 0 }
+        let dt = t - start
+        guard dt < Self.focusCueSeconds else { return 0 }
+        let frequency = Self.focusCueFrequency(index: plan.moment(at: t).focus, of: plan.focuses)
+        let envelope = exp(-dt * 1.2) * min(1, dt / 0.15)
+        let partials = sin(2 * .pi * frequency * dt) + 0.25 * sin(2 * .pi * 2 * frequency * dt)
+        return 0.05 * envelope * partials
+    }
+
+    static let focusCueSeconds = 4.0
+
+    /// From G3 up an octave to G4 across the focuses; a single focus sounds in the middle.
+    static func focusCueFrequency(index: Int, of count: Int) -> Double {
+        guard count > 1 else { return 196 * pow(2, 0.5) }
+        return 196 * pow(2, Double(index) / Double(count - 1))
+    }
 
     private func bell(_ t: Double) -> Double {
         let dt = t - plan.totalDuration

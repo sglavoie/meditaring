@@ -4,7 +4,8 @@ enum BreathPhase: Sendable, Equatable {
     /// `open` is unpaced breathing: the meditator breathes however they like.
     /// `holdIn` holds with full lungs, `holdOut` with empty ones.
     /// `overtime` follows the bell when the meditator chose to keep sitting: unpaced, until they end it.
-    case settling, open, inhale, topUp, holdIn, exhale, holdOut, overtime, finished
+    /// `focus` rests attention on one of a practice's focuses, as `BreathMoment.focus` says which.
+    case settling, open, inhale, topUp, holdIn, exhale, holdOut, focus, overtime, finished
 }
 
 struct BreathStep: Sendable, Equatable {
@@ -120,6 +121,8 @@ struct BreathMoment: Sendable, Equatable {
     var cycleIndex: Int
     /// Progress through the current phase, 0...1.
     var progress: Double
+    /// Zero-based index of the current focus while the phase is `focus`; 0 otherwise.
+    var focus = 0
 }
 
 /// The whole session as a pure function of elapsed time, so the audio thread and the UI
@@ -129,6 +132,8 @@ struct SessionPlan: Sendable, Equatable {
     var pattern: BreathPattern?
     /// Paced breaths in the sit; 0 when unpaced.
     var cycles: Int
+    /// How many focuses an unpaced sit moves through, each for an equal share; 0 for none.
+    var focuses: Int
     /// Quiet seconds before the first breath, to put the phone down and close your eyes.
     var leadIn: Double
     var breathingDuration: Double
@@ -143,9 +148,11 @@ struct SessionPlan: Sendable, Equatable {
     /// A minute bell this close to the closing bell, either side, is left out so the two don't blur.
     static let minuteBellClearance = 10.0
 
-    init(minutes: Int, pattern: BreathPattern?, leadIn: Double = 6, continuesAfterBell: Bool = false,
-         minuteBells: Bool = false) {
+    /// `focuses` only applies to an unpaced sit: a paced one follows its breath instead.
+    init(minutes: Int, pattern: BreathPattern?, focuses: Int = 0, leadIn: Double = 6,
+         continuesAfterBell: Bool = false, minuteBells: Bool = false) {
         self.pattern = pattern
+        self.focuses = pattern == nil ? max(0, focuses) : 0
         self.leadIn = leadIn
         self.continuesAfterBell = continuesAfterBell
         self.minuteBells = minuteBells
@@ -161,6 +168,16 @@ struct SessionPlan: Sendable, Equatable {
     }
 
     var totalDuration: Double { leadIn + breathingDuration }
+
+    /// How long attention rests on each focus; 0 when the sit has none.
+    var focusSeconds: Double { focuses > 0 ? breathingDuration / Double(focuses) : 0 }
+
+    /// When the focus under way at `t` began, for timing its cue. Nil outside the focuses.
+    func focusStart(at t: Double) -> Double? {
+        let moment = moment(at: t)
+        guard moment.phase == .focus else { return nil }
+        return leadIn + Double(moment.focus) * focusSeconds
+    }
 
     /// The latest minute bell due by `t`, as its minute (1 for the first) and when it rang.
     /// Nil before the first one, when minute bells are off, or when the latest one is left out:
@@ -197,7 +214,12 @@ struct SessionPlan: Sendable, Equatable {
                 : BreathMoment(phase: .finished, cycleIndex: cycles, progress: 1)
         }
         guard let pattern else {
-            return BreathMoment(phase: .open, cycleIndex: 0, progress: breathing / breathingDuration)
+            guard focuses > 0 else {
+                return BreathMoment(phase: .open, cycleIndex: 0, progress: breathing / breathingDuration)
+            }
+            let index = min(focuses - 1, Int(breathing / focusSeconds))
+            let within = breathing - Double(index) * focusSeconds
+            return BreathMoment(phase: .focus, cycleIndex: 0, progress: min(1, within / focusSeconds), focus: index)
         }
         let index = min(cycles - 1, Int(breathing / pattern.cycle))
         var within = breathing - Double(index) * pattern.cycle

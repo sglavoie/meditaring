@@ -60,6 +60,71 @@ struct SessionModeTests {
     }
 }
 
+struct FocusPlanTests {
+    let plan = SessionPlan(minutes: 5, pattern: nil, focuses: SessionMode.bodyScan.focuses.count)
+
+    @Test func sharesTheSitEquallyBetweenTheFocuses() {
+        #expect(plan.focuses == 10)
+        #expect(plan.focusSeconds == 30)
+        #expect(plan.totalDuration == plan.leadIn + 300)
+        #expect(plan.moment(at: 1).phase == .settling)
+        let first = plan.moment(at: plan.leadIn + 15)
+        #expect(first.phase == .focus && first.focus == 0 && abs(first.progress - 0.5) < 1e-9)
+        #expect(plan.moment(at: plan.leadIn + 30).focus == 1)
+        let last = plan.moment(at: plan.totalDuration - 0.01)
+        #expect(last.phase == .focus && last.focus == 9)
+        #expect(plan.moment(at: plan.totalDuration).phase == .finished)
+    }
+
+    @Test func knowsWhenEachFocusBegan() {
+        #expect(plan.focusStart(at: 2) == nil)
+        #expect(plan.focusStart(at: plan.leadIn + 75) == plan.leadIn + 60)
+        #expect(plan.focusStart(at: plan.totalDuration + 1) == nil)
+    }
+
+    @Test func aPacedSitIgnoresFocuses() {
+        let paced = SessionPlan(minutes: 5, pattern: .cyclicSigh(), focuses: 4)
+        #expect(paced.focuses == 0)
+        #expect(paced.moment(at: paced.leadIn + 0.5).phase == .inhale)
+    }
+
+    @Test func openAwarenessIsOneFocusAndCarriesOnAfterTheBell() {
+        let open = SessionPlan(minutes: 5, pattern: SessionMode.openAwareness.pattern(),
+                               focuses: SessionMode.openAwareness.focuses.count, continuesAfterBell: true)
+        #expect(open.moment(at: open.leadIn + 200) == BreathMoment(phase: .focus, cycleIndex: 0,
+                                                                   progress: 200.0 / 300, focus: 0))
+        #expect(open.moment(at: open.totalDuration + 10).phase == .overtime)
+    }
+
+    @Test func theCueClimbsAnOctave() {
+        #expect(CueVoice.focusCueFrequency(index: 0, of: 10) == 196)
+        #expect(abs(CueVoice.focusCueFrequency(index: 9, of: 10) - 392) < 1e-9)
+        #expect(CueVoice.focusCueFrequency(index: 0, of: 1) > 196)
+    }
+}
+
+struct NewPracticeTests {
+    @Test func onlyTheBreathPracticesHaveNoFocuses() {
+        for mode in SessionMode.allCases {
+            #expect(mode.isBreathPractice == mode.focuses.isEmpty)
+        }
+    }
+
+    @Test func theNewPracticesAreUnpacedWithoutTiming() {
+        for mode in [SessionMode.bodyScan, .lovingKindness, .openAwareness] {
+            #expect(mode.pattern() == nil)
+            #expect(mode.timing() == nil)
+            #expect(mode.storedTiming("") == nil)
+        }
+    }
+
+    @Test func lovingKindnessWidensFromYourselfToEveryone() {
+        #expect(SessionMode.lovingKindness.focuses.first == "yourself")
+        #expect(SessionMode.lovingKindness.focuses.last == "all beings")
+        #expect(SessionMode.bodyScan.focuses.first == "the feet")
+    }
+}
+
 struct BoxPlanTests {
     @Test func walksTheFourSidesInOrder() {
         let timing = BoxTiming(inhale: 4, holdIn: 2, exhale: 6, holdOut: 3)

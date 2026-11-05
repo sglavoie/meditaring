@@ -12,6 +12,22 @@ has wandered, you tap to mark a **return**. Every sit grows a ring on your tree.
 - **Nothing is taken away.** Missed days leave a thin dormant line. The tree never withers.
 - **No medical claims.**
 
+## Practices
+
+Three practices rest on the breath: **Natural breath** (unpaced), **Cyclic sigh** and **Box
+breathing**. Three train other capacities, still eyes-free:
+
+- **Body scan**: attention moves up through ten parts of the body, from the feet to the whole
+  body.
+- **Loving-kindness**: good wishes to yourself, someone you love, someone you barely know,
+  someone difficult, then all beings.
+- **Open awareness**: no anchor. One soft tone opens the sit, and the bell closes it.
+
+These split the sit equally between their focuses. A soft rising tone and two gentle taps mark
+the start of each one, so a body scan's cue climbs an octave from the feet to the crown. The
+screen names the focus, and a return goes back to it. Each practice grows its own tree in its own
+wood, and the guide gives its steps and its own **Take care** notes.
+
 ## Breath timing
 
 The cyclic sigh's page sets its two counts, the first inhale (2 to 6 s) and the long exhale (3 to

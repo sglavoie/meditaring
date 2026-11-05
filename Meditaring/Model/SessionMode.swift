@@ -8,6 +8,13 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     case cyclicSigh
     /// In, hold, out, hold, each for a count the meditator sets.
     case box
+    /// Attention moves up through the body, from the feet to the crown, at a soft cue.
+    case bodyScan
+    /// Good wishes offered to a widening circle: yourself, someone you love, someone neutral,
+    /// someone difficult, then everyone.
+    case lovingKindness
+    /// No anchor at all: resting in awareness of whatever arises. One bell opens it.
+    case openAwareness
 
     static let `default` = SessionMode.natural
 
@@ -18,6 +25,9 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         case .natural: "Natural breath"
         case .cyclicSigh: "Cyclic sigh"
         case .box: "Box breathing"
+        case .bodyScan: "Body scan"
+        case .lovingKindness: "Loving-kindness"
+        case .openAwareness: "Open awareness"
         }
     }
 
@@ -26,13 +36,16 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         case .natural: "wind"
         case .cyclicSigh: "arrow.up.arrow.down"
         case .box: "arrow.clockwise.square"
+        case .bodyScan: "figure.stand"
+        case .lovingKindness: "heart"
+        case .openAwareness: "circle.dashed"
         }
     }
 
     /// The settings worth telling sits apart by, as stored on a `Sit`. Nil for modes without any.
     func timing(box: BoxTiming = BoxTiming(), sigh: SighTiming = SighTiming()) -> String? {
         switch self {
-        case .natural: nil
+        case .natural, .bodyScan, .lovingKindness, .openAwareness: nil
         case .cyclicSigh: sigh.rawValue
         case .box: box.rawValue
         }
@@ -48,7 +61,7 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     /// How a stored timing reads on screen, e.g. "4 · 4 · 4 · 4 s" or "3 + 1 in · 6 out s".
     func timingLabel(_ timing: String) -> String? {
         switch self {
-        case .natural: nil
+        case .natural, .bodyScan, .lovingKindness, .openAwareness: nil
         case .cyclicSigh: SighTiming(rawValue: timing).map { "\($0.inhale) + \(SighTiming.topUp) in · \($0.exhale) out s" }
         case .box: BoxTiming(rawValue: timing).map { "\($0.inhale) · \($0.holdIn) · \($0.exhale) · \($0.holdOut) s" }
         }
@@ -58,9 +71,31 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     /// `box` and `sigh` are the meditator's own timings for those modes.
     func pattern(box: BoxTiming = BoxTiming(), sigh: SighTiming = SighTiming()) -> BreathPattern? {
         switch self {
-        case .natural: nil
+        case .natural, .bodyScan, .lovingKindness, .openAwareness: nil
         case .cyclicSigh: .cyclicSigh(sigh)
         case .box: .box(box)
+        }
+    }
+
+    /// Whether the practice rests on the breath. The others never mention it, even after the bell.
+    var isBreathPractice: Bool {
+        switch self {
+        case .natural, .cyclicSigh, .box: true
+        case .bodyScan, .lovingKindness, .openAwareness: false
+        }
+    }
+
+    /// What attention rests on, in order, as the sit screen words it. The sit is shared equally
+    /// between them, and a soft cue marks the start of each. Empty for the breath practices.
+    var focuses: [String] {
+        switch self {
+        case .natural, .cyclicSigh, .box: []
+        case .bodyScan: ["the feet", "the lower legs", "the knees and thighs", "the hips and pelvis",
+                         "the belly and lower back", "the chest and upper back", "the hands and arms",
+                         "the shoulders and neck", "the face and head", "the whole body"]
+        case .lovingKindness: ["yourself", "someone you love", "someone you barely know",
+                               "someone difficult", "all beings"]
+        case .openAwareness: ["whatever arises"]
         }
     }
 }

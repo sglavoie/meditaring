@@ -33,6 +33,7 @@ struct SessionView: View {
                 hintOpacity: dimmed && dims ? SitTextBrightness.hint(forPrompt: level) : SitTextBrightness.brightHint
             )
             .animation(.easeInOut(duration: 0.6), value: session.moment.phase)
+            .animation(.easeInOut(duration: 0.6), value: session.moment.focus)
             SitTouchSurface(onTap: session.markCatch, onTwoFingerTap: { session.pause() })
                 .ignoresSafeArea()
         }
@@ -50,6 +51,18 @@ struct SessionView: View {
         .accessibilityAction(.escape) { session.pause() }
     }
 
+    /// Names where attention rests now, in the practice's own words.
+    private var focusPrompt: String {
+        let focuses = session.mode.focuses
+        guard focuses.indices.contains(session.moment.focus) else { return "" }
+        let focus = focuses[session.moment.focus]
+        return switch session.mode {
+        case .bodyScan: "feel \(focus)"
+        case .lovingKindness: "wish \(focus) well"
+        default: "rest with \(focus)"
+        }
+    }
+
     private var promptOpacity: Double {
         dimmed && dims ? level : SitTextBrightness.brightPrompt
     }
@@ -63,7 +76,8 @@ struct SessionView: View {
         case .holdIn: "hold"
         case .holdOut: "rest, empty"
         case .exhale: "slowly out"
-        case .overtime: "time is up, breathe naturally"
+        case .focus: focusPrompt
+        case .overtime: session.mode.isBreathPractice ? "time is up, breathe naturally" : "time is up, rest as you are"
         case .finished: ""
         }
     }
