@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Meditaring">
+  <!-- The Meditaring mark, on a transparent background. Draw it on Night (#142029) or darker. -->
+  <!-- An open breath ring, a gold ring for the return, and the drop that comes back through the gap. -->
+  <path d="M61.11 13.66 A38 38 0 1 1 38.89 13.66" fill="none" stroke="#CFE0E6" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="50" cy="50" r="19" fill="none" stroke="#DEBD8F" stroke-width="4.4"/>
+  <circle cx="50" cy="12" r="5.4" fill="#DEBD8F"/>
+</svg>

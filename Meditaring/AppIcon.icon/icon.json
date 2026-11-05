@@ -1,0 +1,25 @@
+{
+  "fill" : {
+    "solid" : "srgb:0.07843,0.12549,0.16078,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        { "glass" : true, "image-name" : "drop.svg", "name" : "drop" },
+        { "glass" : true, "image-name" : "return-ring.svg", "name" : "return-ring" }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.4 }
+    },
+    {
+      "layers" : [
+        { "glass" : true, "image-name" : "breath-ring.svg", "name" : "breath-ring" }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.4 }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [ "iOS" ]
+  }
+}

@@ -87,6 +87,19 @@ sim-dev days="2555": gen
     xcrun simctl install "$udid" {{dev_derived}}/Build/Products/Debug-iphonesimulator/Meditaring.app
     xcrun simctl launch "$udid" {{dev_bundle_id}}
 
+# Render the app icon PNGs from the SVG sources in Design/Logo
+icon:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=Meditaring/Assets.xcassets/AppIcon.appiconset
+    resvg -w 1024 -h 1024 --background "#142029" Design/Logo/app-icon.svg "$out/AppIcon.png"
+    resvg -w 1024 -h 1024 Design/Logo/app-icon-dark.svg "$out/AppIcon-Dark.png"
+    resvg -w 1024 -h 1024 Design/Logo/app-icon-tinted.svg "$out/AppIcon-Tinted.png"
+    # The light icon must have no alpha channel, or App Store validation rejects it.
+    sips -s format jpeg -s formatOptions 100 "$out/AppIcon.png" --out "$out/AppIcon.jpg" >/dev/null
+    sips -s format png "$out/AppIcon.jpg" --out "$out/AppIcon.png" >/dev/null
+    rm "$out/AppIcon.jpg"
+
 # List paired iPhones and available simulators
 devices:
     xcrun devicectl list devices
