@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
+    @AppStorage(SessionView.showHintKey) private var showHint = true
 
     var body: some View {
         NavigationStack {
@@ -29,6 +30,15 @@ struct SettingsView: View {
                     Text("Cues")
                 } footer: {
                     Text("Sits are silent: no drone, tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.")
+                }
+                Section {
+                    Toggle(isOn: $showHint) {
+                        Label("Show tap hint", systemImage: "hand.tap")
+                    }
+                } header: {
+                    Text("Sit screen")
+                } footer: {
+                    Text("Shows \"Tap anywhere when you notice you've drifted · Hold to end\" at the bottom of the screen during a sit. Turn it off once you know the gestures.")
                 }
             }
             .navigationTitle("Settings")

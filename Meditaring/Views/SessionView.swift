@@ -4,6 +4,14 @@ import SwiftUI
 /// It's built to be used with eyes closed; sound and haptics carry the breath.
 struct SessionView: View {
     let session: SessionController
+    @AppStorage(SessionView.showHintKey) private var showHint = true
+    /// The text starts brighter so it can be read while settling in, then fades to its resting dimness.
+    @State private var dimmed = false
+
+    /// `@AppStorage` key for showing the "tap anywhere / hold to end" hint during a sit.
+    static let showHintKey = "showSessionHint"
+    /// How long the text stays at full brightness before fading.
+    private static let brightSeconds: Double = 5
 
     var body: some View {
         switch session.stage {
@@ -22,15 +30,21 @@ struct SessionView: View {
                 Spacer()
                 Text(prompt)
                     .font(.title2.weight(.light))
-                    .foregroundStyle(.white.opacity(0.22))
+                    .foregroundStyle(.white.opacity(dimmed ? 0.22 : 0.6))
                     .animation(.easeInOut(duration: 0.6), value: session.moment.phase)
                 Spacer()
-                Text("Tap anywhere when you notice you've drifted\nHold to end")
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.white.opacity(0.12))
-                    .padding(.bottom, 24)
+                if showHint {
+                    Text("Tap anywhere when you notice you've drifted\nHold to end")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.white.opacity(dimmed ? 0.12 : 0.45))
+                        .padding(.bottom, 24)
+                }
             }
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(Self.brightSeconds))
+            withAnimation(.easeInOut(duration: 2)) { dimmed = true }
         }
         .contentShape(Rectangle())
         .onTapGesture { session.markCatch() }
