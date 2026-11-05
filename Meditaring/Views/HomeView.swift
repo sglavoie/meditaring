@@ -34,6 +34,7 @@ struct HomeView: View {
     @State private var guide: GuideTopic?
     @State private var showingSettings = false
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
+    @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     /// The app opens on the page last used, the default mode the first time.
     @AppStorage("homePage") private var page = SessionMode.default.rawValue
 
@@ -46,7 +47,8 @@ struct HomeView: View {
             TabView(selection: scope) {
                 ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
                     TreePage(scope: scope, sits: sits) { mode, box, minutes in
-                        session.begin(mode: mode, box: box, minutes: minutes, context: context)
+                        session.begin(mode: mode, box: box, minutes: minutes, hapticsOnly: hapticsOnly,
+                                      context: context)
                     }
                     .tag(scope)
                 }

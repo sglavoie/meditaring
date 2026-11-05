@@ -19,6 +19,8 @@ final class AudioClock: Sendable {
 }
 
 /// Plays the session: a quiet drone, the breath cues (paced modes only), a chime per catch, and a closing bell.
+/// When `audible` is false it plays silence instead, so haptics alone carry the cues while the
+/// engine still keeps the session clock and the app alive with the phone locked.
 ///
 /// The continuous drone is also what keeps the app running if the phone gets locked: with the
 /// `audio` background mode, iOS never suspends an app that is producing sound, so catches from
@@ -29,7 +31,7 @@ final class SessionAudio {
     private var observers: [NSObjectProtocol] = []
     private(set) var clock: AudioClock?
 
-    func start(plan: SessionPlan) throws {
+    func start(plan: SessionPlan, audible: Bool = true) throws {
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default)
         try session.setActive(true)
@@ -40,7 +42,7 @@ final class SessionAudio {
             throw CocoaError(.featureUnsupported)
         }
         let clock = AudioClock(sampleRate: sampleRate)
-        let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock))
+        let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, audible: audible))
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
         engine.prepare()
@@ -103,19 +105,30 @@ final class CueVoice: @unchecked Sendable {
     private let plan: SessionPlan
     private let clock: AudioClock
     private let sampleRate: Double
+    private let audible: Bool
 
     private var frame = 0
     private var breathPhase = 0.0
     private var lastChimeRequest = 0
     private var chimeStartFrame: Int?
 
-    init(plan: SessionPlan, clock: AudioClock) {
+    init(plan: SessionPlan, clock: AudioClock, audible: Bool = true) {
         self.plan = plan
         self.clock = clock
+        self.audible = audible
         sampleRate = clock.sampleRate
     }
 
     func render(frameCount: Int, into buffers: UnsafeMutableAudioBufferListPointer) {
+        guard audible else {
+            // Silence still advances the clock: time is counted in frames played.
+            for buffer in buffers {
+                buffer.mData?.initializeMemory(as: Float.self, repeating: 0, count: frameCount)
+            }
+            frame += frameCount
+            clock.framesRendered.store(frame, ordering: .relaxed)
+            return
+        }
         let requests = clock.chimeRequests.load(ordering: .relaxed)
         if requests != lastChimeRequest {
             lastChimeRequest = requests

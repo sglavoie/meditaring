@@ -17,6 +17,9 @@ final class SessionController {
         case idle, running, finished(SitSummary)
     }
 
+    /// `@AppStorage` key for replacing every sound with haptics.
+    static let hapticsOnlyKey = "hapticsOnly"
+
     private(set) var stage: Stage = .idle
     private(set) var plan = SessionPlan(minutes: 5, pattern: nil)
     private(set) var mode = SessionMode.default
@@ -34,13 +37,15 @@ final class SessionController {
     @ObservationIgnored private var sit: Sit?
     @ObservationIgnored private var context: ModelContext?
     @ObservationIgnored private var lastSaved: Double = 0
+    @ObservationIgnored private var hapticsOnly = false
 
-    func begin(mode: SessionMode, box: BoxTiming, minutes: Int, context: ModelContext) {
+    func begin(mode: SessionMode, box: BoxTiming, minutes: Int, hapticsOnly: Bool = false,
+               context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box))
         let audio = SessionAudio()
         do {
-            try audio.start(plan: plan)
+            try audio.start(plan: plan, audible: !hapticsOnly)
         } catch {
             errorMessage = "Couldn't start the session audio: \(error.localizedDescription)"
             return
@@ -56,6 +61,7 @@ final class SessionController {
         self.audio = audio
         self.sit = sit
         self.context = context
+        self.hapticsOnly = hapticsOnly
         catches = CatchLog()
         elapsed = 0
         lastSaved = 0
@@ -108,9 +114,10 @@ final class SessionController {
         ticker = nil
         remote.deactivate()
         UIApplication.shared.isIdleTimerDisabled = false
-        // Let the closing bell ring out; an early end stops at once.
-        audio?.stop(after: completed ? .seconds(6) : .zero)
+        // Let the closing bell ring out; an early end, or a silent sit, stops at once.
+        audio?.stop(after: completed && !hapticsOnly ? .seconds(6) : .zero)
         audio = nil
+        if completed && hapticsOnly { Self.closingTaps() }
 
         let sitSeconds = min(elapsed, plan.totalDuration)
         if let sit, let context {
@@ -131,6 +138,18 @@ final class SessionController {
                                      breaths: breaths,
                                      returns: catchCount,
                                      completed: completed))
+    }
+
+    /// Stands in for the closing bell: three firm taps, unmistakable with eyes closed.
+    private static func closingTaps() {
+        let generator = UIImpactFeedbackGenerator(style: .heavy)
+        generator.prepare()
+        Task { @MainActor in
+            for tap in 0..<3 {
+                if tap > 0 { try? await Task.sleep(for: .milliseconds(450)) }
+                generator.impactOccurred()
+            }
+        }
     }
 
     private func save() {
