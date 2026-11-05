@@ -22,7 +22,7 @@ struct LastSitView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaletteForm {
                 Section {
                     LabeledContent("Practice", value: sit.mode.title)
                     if let timing = sit.mode.storedTiming(sit.timing).flatMap(sit.mode.timingLabel) {

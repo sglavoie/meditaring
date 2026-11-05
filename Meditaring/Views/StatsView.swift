@@ -43,6 +43,7 @@ struct StatsView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
             }
+            .background(Palette.background.ignoresSafeArea())
             .navigationTitle(mode?.title ?? "All practice")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -229,7 +230,7 @@ private struct StatTile: View {
         }
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .topLeading)
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Palette.surface))
         .accessibilityElement(children: .combine)
     }
 }

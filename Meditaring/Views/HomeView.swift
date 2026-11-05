@@ -84,6 +84,7 @@ struct HomeView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
+            .background(Palette.background.ignoresSafeArea())
             // The dots sit down in the home indicator's strip rather than above it.
             .ignoresSafeArea(edges: .bottom)
             .navigationBarTitleDisplayMode(.inline)

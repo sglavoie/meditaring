@@ -7,7 +7,7 @@ struct BoxTimingView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaletteForm {
                 Section {
                     step("Breathe in", systemImage: "arrow.up", value: $timing.inhale, range: BoxTiming.breathRange)
                     step("Hold, full", systemImage: "pause", value: $timing.holdIn, range: BoxTiming.holdRange)

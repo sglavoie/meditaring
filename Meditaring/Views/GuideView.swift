@@ -21,7 +21,7 @@ struct GuideView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            PaletteList {
                 switch mode {
                 case .natural:
                     Section("The breath") {

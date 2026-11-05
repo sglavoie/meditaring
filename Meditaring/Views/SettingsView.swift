@@ -13,7 +13,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaletteForm {
                 Section {
                     ForEach(practices.ordered) { mode in
                         Toggle(isOn: binding(for: mode)) {

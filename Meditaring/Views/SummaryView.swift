@@ -58,7 +58,7 @@ struct SummaryView: View {
             .padding(.bottom, 32)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        .background(Palette.background.ignoresSafeArea())
     }
 
     private var details: String {

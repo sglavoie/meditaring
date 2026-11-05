@@ -25,7 +25,7 @@ struct SessionView: View {
 
     private var running: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Palette.night.ignoresSafeArea()
             SitScreenText(
                 prompt: prompt,
                 showHint: showHint,

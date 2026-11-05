@@ -7,7 +7,7 @@ struct SighTimingView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaletteForm {
                 Section {
                     step("Breathe in", systemImage: "arrow.up", value: $timing.inhale, range: SighTiming.inhaleRange)
                     step("Breathe out", systemImage: "arrow.down", value: $timing.exhale, range: SighTiming.exhaleRange)

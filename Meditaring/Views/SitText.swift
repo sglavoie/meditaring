@@ -22,7 +22,7 @@ enum SitTextBrightness {
     static func hint(forPrompt prompt: Double) -> Double { prompt * 0.55 }
 }
 
-/// The text of the sit screen on its black background, shared by the sit itself and the preview in Settings.
+/// The text of the sit screen on its night background, shared by the sit itself and the preview in Settings.
 struct SitScreenText: View {
     let prompt: String
     let showHint: Bool
@@ -31,7 +31,7 @@ struct SitScreenText: View {
 
     var body: some View {
         ZStack {
-            Color.black
+            Palette.night
             VStack {
                 Spacer()
                 Text(prompt)

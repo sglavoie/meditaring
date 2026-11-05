@@ -23,7 +23,7 @@ struct PracticeSettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            PaletteForm {
                 if !mode.focuses.isEmpty {
                     Section {
                         Toggle(isOn: $speaksFocuses) {
