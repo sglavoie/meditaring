@@ -6,7 +6,10 @@ enum TreeScope: Hashable {
     case all
     case mode(SessionMode)
 
-    static let pages: [TreeScope] = [.all] + SessionMode.allCases.map(TreeScope.mode)
+    /// The tree of all practice first, then one page per practice that's on.
+    static func pages(for practices: PracticeSet) -> [TreeScope] {
+        [.all] + practices.enabled.map(TreeScope.mode)
+    }
 
     var mode: SessionMode? {
         if case .mode(let mode) = self { mode } else { nil }
@@ -17,8 +20,10 @@ enum TreeScope: Hashable {
     /// For `@AppStorage`, which can't hold an enum with associated values.
     var storageKey: String { mode?.rawValue ?? "all" }
 
-    init(storageKey: String) {
+    /// A practice that's off has no page, so it opens on the tree of all practice instead.
+    init(storageKey: String, practices: PracticeSet = PracticeSet()) {
         self = SessionMode(rawValue: storageKey).map(TreeScope.mode) ?? (storageKey == "all" ? .all : .mode(.default))
+        if let mode, !practices.isEnabled(mode) { self = .all }
     }
 }
 
@@ -27,17 +32,19 @@ struct HomeView: View {
     @Query(sort: \Sit.startedAt) private var sits: [Sit]
     @State private var session = SessionController()
     @State private var guide: GuideTopic?
+    @State private var showingSettings = false
+    @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     /// The app opens on the page last used, the default mode the first time.
     @AppStorage("homePage") private var page = SessionMode.default.rawValue
 
     private var scope: Binding<TreeScope> {
-        Binding { TreeScope(storageKey: page) } set: { page = $0.storageKey }
+        Binding { TreeScope(storageKey: page, practices: practices) } set: { page = $0.storageKey }
     }
 
     var body: some View {
         NavigationStack {
             TabView(selection: scope) {
-                ForEach(TreeScope.pages, id: \.self) { scope in
+                ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
                     TreePage(scope: scope, sits: sits) { mode, box, minutes in
                         session.begin(mode: mode, box: box, minutes: minutes, context: context)
                     }
@@ -48,12 +55,20 @@ struct HomeView: View {
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                let scope = TreeScope(storageKey: page)
-                Button("How \(scope.mode?.title.lowercased() ?? "it") works", systemImage: "questionmark.circle") {
-                    guide = GuideTopic(mode: scope.mode)
+                let scope = scope.wrappedValue
+                if scope == .all {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Settings", systemImage: "gearshape") { showingSettings = true }
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("How \(scope.mode?.title.lowercased() ?? "it") works", systemImage: "questionmark.circle") {
+                        guide = GuideTopic(mode: scope.mode)
+                    }
                 }
             }
             .sheet(item: $guide) { GuideView(mode: $0.mode) }
+            .sheet(isPresented: $showingSettings) { SettingsView() }
             .fullScreenCover(isPresented: .constant(session.isPresented)) {
                 SessionView(session: session)
             }
