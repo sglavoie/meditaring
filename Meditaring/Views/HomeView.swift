@@ -59,9 +59,9 @@ struct HomeView: View {
         NavigationStack {
             TabView(selection: scope) {
                 ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
-                    TreePage(scope: scope, sits: sits, editingBoxTiming: $editingBoxTiming) { mode, box, minutes in
+                    TreePage(scope: scope, sits: sits, editingBoxTiming: $editingBoxTiming) { mode, box, minutes, minuteBells in
                         session.begin(mode: mode, box: box, minutes: minutes, hapticsOnly: hapticsOnly,
-                                      keepSitting: keepSitting,
+                                      keepSitting: keepSitting, minuteBells: minuteBells,
                                       context: context)
                     }
                     .tag(scope)
@@ -123,18 +123,20 @@ private struct GuideTopic: Identifiable {
 /// One tree and its stats. A mode's page can also start a sit in that mode.
 private struct TreePage: View {
     let scope: TreeScope
-    let begin: (SessionMode, BoxTiming, Int) -> Void
+    let begin: (SessionMode, BoxTiming, Int, Bool) -> Void
     private let sources: [RingSource]
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
     @AppStorage private var customMinutes: Int
+    /// Each practice remembers whether it rings a bell each minute. Off for a page with no practice.
+    @AppStorage private var minuteBells: Bool
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @Binding private var showingSettings: Bool
     /// The group whose rings stand out; the others fade back.
     @State private var selectedGroup: String?
 
     init(scope: TreeScope, sits: [Sit], editingBoxTiming: Binding<Bool>,
-         begin: @escaping (SessionMode, BoxTiming, Int) -> Void) {
+         begin: @escaping (SessionMode, BoxTiming, Int, Bool) -> Void) {
         self.scope = scope
         _showingSettings = editingBoxTiming
         self.begin = begin
@@ -151,6 +153,8 @@ private struct TreePage: View {
             minutes: UserDefaults.standard.object(forKey: "sessionMinutes.\(scope.storageKey)") as? Int)
         _lengthSlot = AppStorage(wrappedValue: start.slot, LengthChoice.storageKey(scope.storageKey))
         _customMinutes = AppStorage(wrappedValue: start.custom, LengthChoice.customKey(scope.storageKey))
+        _minuteBells = AppStorage(wrappedValue: false,
+                                  scope.mode.map(SessionController.minuteBellKey) ?? "minuteBell.none")
     }
 
     private var rings: [TreeRing] {
@@ -198,9 +202,13 @@ private struct TreePage: View {
         if let mode = scope.mode {
             VStack(spacing: 20) {
                 settings(for: mode)
+                Toggle(isOn: $minuteBells) {
+                    Label("Bell each minute", systemImage: "bell")
+                }
+                .accessibilityHint("Rings a soft bell at every minute of the sit, or taps gently when sits are silent.")
                 lengthPicker
                 Button {
-                    begin(mode, boxTiming, choice.minutes(lengths: lengths, custom: customMinutes))
+                    begin(mode, boxTiming, choice.minutes(lengths: lengths, custom: customMinutes), minuteBells)
                 } label: {
                     Text("Begin")
                         .font(.title3.weight(.medium))

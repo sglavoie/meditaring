@@ -204,7 +204,7 @@ final class CueVoice: @unchecked Sendable {
 
     private func nextSample() -> Double {
         let t = Double(frame) / sampleRate
-        return drone(t) + breath(t) + chime() + bell(t)
+        return drone(t) + breath(t) + chime() + minuteBell(t) + bell(t)
     }
 
     private func drone(_ t: Double) -> Double {
@@ -265,6 +265,19 @@ final class CueVoice: @unchecked Sendable {
         let envelope = exp(-dt * 3.5) * min(1, dt * 200)
         return 0.08 * envelope * (sin(2 * .pi * 880 * dt) + 0.5 * sin(2 * .pi * 1320 * dt))
     }
+
+    /// A soft, low bell that swells in gently and fades, quieter than the closing bell,
+    /// so it marks the minute without pulling attention away from the breath.
+    private func minuteBell(_ t: Double) -> Double {
+        guard let bell = plan.minuteBell(at: t) else { return 0 }
+        let dt = t - bell.time
+        guard dt < Self.minuteBellSeconds else { return 0 }
+        let envelope = exp(-dt * 1.4) * min(1, dt / 0.04)
+        let partials = sin(2 * .pi * 392 * dt) + 0.3 * sin(2 * .pi * 784 * dt) + 0.1 * sin(2 * .pi * 1176 * dt)
+        return 0.045 * envelope * partials
+    }
+
+    static let minuteBellSeconds = 4.0
 
     private func bell(_ t: Double) -> Double {
         let dt = t - plan.totalDuration

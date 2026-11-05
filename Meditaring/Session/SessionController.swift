@@ -34,6 +34,8 @@ final class SessionController {
     static let hapticsOnlyKey = "hapticsOnly"
     /// `@AppStorage` key for carrying on past the bell until the meditator ends the sit.
     static let keepSittingKey = "keepSittingAfterBell"
+    /// `@AppStorage` key for a practice's bell each minute, kept per practice.
+    static func minuteBellKey(_ mode: SessionMode) -> String { "minuteBell.\(mode.rawValue)" }
 
     private(set) var stage: Stage = .idle
     private(set) var plan = SessionPlan(minutes: 5, pattern: nil)
@@ -76,10 +78,10 @@ final class SessionController {
     @ObservationIgnored private let haptics = SessionHaptics()
 
     func begin(mode: SessionMode, box: BoxTiming, minutes: Int, hapticsOnly: Bool = false,
-               keepSitting: Bool = false, context: ModelContext) {
+               keepSitting: Bool = false, minuteBells: Bool = false, context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box),
-                               continuesAfterBell: keepSitting)
+                               continuesAfterBell: keepSitting, minuteBells: minuteBells)
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
@@ -224,10 +226,15 @@ final class SessionController {
         switch stage {
         case .running:
             guard let clock = audio?.clock else { return }
-            elapsed = clock.elapsed
             let previous = moment.phase
+            let previousBell = plan.minuteBell(at: elapsed)?.minute
+            elapsed = clock.elapsed
             moment = plan.moment(at: elapsed)
             if moment.phase != previous { haptics.cue(moment.phase) }
+            // The minute bell rings from the audio; a silent sit feels it instead.
+            if hapticsOnly, let bell = plan.minuteBell(at: elapsed)?.minute, bell != previousBell {
+                haptics.minute()
+            }
             if moment.phase == .finished {
                 finish(completed: true)
                 return

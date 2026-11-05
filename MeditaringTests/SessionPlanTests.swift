@@ -149,3 +149,47 @@ struct OvertimePlanTests {
         #expect(plain.extraSeconds(sitSeconds: sat) == 0)
     }
 }
+
+struct MinuteBellTests {
+    @Test func offByDefault() {
+        let plan = SessionPlan(minutes: 5, pattern: nil)
+        #expect(plan.minuteBell(at: plan.leadIn + 61) == nil)
+    }
+
+    @Test func ringsEachMinuteFromTheFirstBreath() {
+        let plan = SessionPlan(minutes: 5, pattern: nil, minuteBells: true)
+        #expect(plan.minuteBell(at: plan.leadIn + 59.9) == nil)
+        #expect(plan.minuteBell(at: plan.leadIn + 60)?.minute == 1)
+        #expect(plan.minuteBell(at: plan.leadIn + 61)?.time == plan.leadIn + 60)
+        #expect(plan.minuteBell(at: plan.leadIn + 240.5)?.minute == 4)
+    }
+
+    @Test func leavesTheClosingBellAlone() {
+        // The fifth minute is the closing bell itself, and a sit that ends there rings nothing after.
+        let plan = SessionPlan(minutes: 5, pattern: nil, minuteBells: true)
+        #expect(plan.minuteBell(at: plan.totalDuration) == nil)
+        #expect(plan.minuteBell(at: plan.totalDuration + 61) == nil)
+    }
+
+    @Test func skipsAMinuteJustBeforeTheClosingBell() {
+        // Box 10·10·10·10 rounds 5 minutes up to 320 s, so minute 5 lands 20 s before the bell and rings.
+        let roomy = SessionPlan(minutes: 5, pattern: .box(BoxTiming(inhale: 10, holdIn: 10, exhale: 10, holdOut: 10)),
+                                minuteBells: true)
+        #expect(roomy.minuteBell(at: roomy.leadIn + 301)?.minute == 5)
+        let close = SessionPlan(minutes: 1, pattern: .box(BoxTiming(inhale: 7, holdIn: 0, exhale: 7, holdOut: 0)),
+                                minuteBells: true)
+        // 1 minute rounds up to 5 breaths of 14 s: 70 s, so minute 1 lands 10 s before the bell.
+        #expect(close.breathingDuration == 70)
+        #expect(close.minuteBell(at: close.leadIn + 60.5)?.minute == 1)
+        let tight = SessionPlan(minutes: 1, pattern: .box(BoxTiming(inhale: 4, holdIn: 4, exhale: 4, holdOut: 4)),
+                                minuteBells: true)
+        // 1 minute rounds up to 4 breaths of 16 s: 64 s, so minute 1 lands 4 s before the bell.
+        #expect(tight.minuteBell(at: tight.leadIn + 60.5) == nil)
+    }
+
+    @Test func carriesOnAfterTheBellWhenTheSitDoes() {
+        let plan = SessionPlan(minutes: 5, pattern: nil, continuesAfterBell: true, minuteBells: true)
+        #expect(plan.minuteBell(at: plan.totalDuration + 1) == nil)
+        #expect(plan.minuteBell(at: plan.totalDuration + 60.5)?.minute == 6)
+    }
+}

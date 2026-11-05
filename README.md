@@ -44,6 +44,13 @@ as a full sit. The extra time is part of the sit and grows its ring: the sit kee
 length and, separately, how much of it came after the bell, shown on the summary and in **Last sit**.
 A sit carries on for up to an hour past the bell, then ends on its own and is kept.
 
+## A bell each minute
+
+Each practice's page has a **Bell each minute** switch, remembered per practice. With it on, a
+soft, low bell marks every whole minute from the first breath, to keep the rhythm or as a gentle
+reminder to carry on. A silent sit feels one soft tap instead. A minute bell within 10 s of the
+closing bell is left out, and minute bells carry on after the bell when the sit does.
+
 ## Fixing a sit
 
 A sit ended before 20 s is not kept. A sit under a minute shows **Undo sit** on its summary,

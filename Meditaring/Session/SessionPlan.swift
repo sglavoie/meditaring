@@ -91,14 +91,21 @@ struct SessionPlan: Sendable, Equatable {
     var breathingDuration: Double
     /// Whether the sit carries on past the bell, unpaced, until the meditator ends it.
     var continuesAfterBell: Bool
+    /// Whether a soft bell marks each whole minute since the first breath.
+    var minuteBells: Bool
 
     /// The longest a sit carries on past the bell before it ends on its own and is kept.
     static let overtimeLimit = 60.0 * 60
 
-    init(minutes: Int, pattern: BreathPattern?, leadIn: Double = 6, continuesAfterBell: Bool = false) {
+    /// A minute bell this close to the closing bell, either side, is left out so the two don't blur.
+    static let minuteBellClearance = 10.0
+
+    init(minutes: Int, pattern: BreathPattern?, leadIn: Double = 6, continuesAfterBell: Bool = false,
+         minuteBells: Bool = false) {
         self.pattern = pattern
         self.leadIn = leadIn
         self.continuesAfterBell = continuesAfterBell
+        self.minuteBells = minuteBells
         let seconds = Double(minutes) * 60
         if let pattern {
             // Paced sits round up to whole breaths so they never end mid-exhale.
@@ -110,8 +117,19 @@ struct SessionPlan: Sendable, Equatable {
         }
     }
 
-
     var totalDuration: Double { leadIn + breathingDuration }
+
+    /// The latest minute bell due by `t`, as its minute (1 for the first) and when it rang.
+    /// Nil before the first one, when minute bells are off, or when the latest one is left out:
+    /// too close to the closing bell, or past it in a sit that ends there.
+    func minuteBell(at t: Double) -> (minute: Int, time: Double)? {
+        guard minuteBells, t >= leadIn else { return nil }
+        let minute = Int((t - leadIn) / 60)
+        let time = leadIn + Double(minute) * 60
+        guard minute >= 1, abs(time - totalDuration) >= Self.minuteBellClearance,
+              continuesAfterBell || time < totalDuration else { return nil }
+        return (minute, time)
+    }
 
     /// The sit's length once `elapsed` seconds have played: the whole of it, extra time included,
     /// when it carries on past the bell, otherwise never more than planned.

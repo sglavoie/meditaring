@@ -54,6 +54,11 @@ final class SessionHaptics {
         play([(0, 0.3, 0.5), (0.18, 0.6, 0.5), (0.36, 0.9, 0.5)])
     }
 
+    /// Stands in for a minute bell: one soft, rounded tap.
+    func minute() {
+        play([(0, 0.45, 0.1)])
+    }
+
     /// Stands in for the closing bell: three firm taps, unmistakable with eyes closed.
     func closing() {
         play([(0, 1, 0.4), (0.45, 1, 0.4), (0.9, 1, 0.4)])
