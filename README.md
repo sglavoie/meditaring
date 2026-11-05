@@ -24,8 +24,15 @@ breathing**. Three train other capacities, still eyes-free:
 - **Open awareness**: no anchor. One soft tone opens the sit, and the bell closes it.
 
 These split the sit equally between their focuses. A soft rising tone and two gentle taps mark
-the start of each one, so a body scan's cue climbs an octave from the feet to the crown. The
-screen names the focus, and a return goes back to it. Each practice grows its own tree in its own
+the start of each one, so a body scan's cue climbs an octave from the feet to the crown. A soft
+voice then names it ("feet", "lower legs", "someone you love"), so it can be followed with eyes
+closed; **Speak each part** (or person, or step) in the practice's settings turns the voice off,
+**Voice volume** sets how loud it is, and **Hear the voice** plays a sample. The names are short
+recordings mixed into the sit's own audio, so they pause with it and play with the phone locked; a
+sit with **Haptics only** on says nothing. Recordings come in sets, and each sit reads from a
+different set than the last one, so the same words don't always sound the same. Any name not yet recorded falls back to the system's synthesized voice. To record them,
+see [Design/Voice](Design/Voice/README.md) and run `just voice`. The screen names the focus
+too, and a return goes back to it. Each practice grows its own tree in its own
 wood, and the guide gives its steps and its own **Take care** notes.
 
 ## Breath timing
@@ -144,6 +151,7 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just build` | Compile for the simulator |
 | `just open` | Open the generated project in Xcode |
 | `just devices` | List paired iPhones and simulators |
+| `just voice` | Clean, trim, level and bundle each set of spoken focus names in `Design/Voice/raw` |
 | `just clean` | Remove build output and the generated project |
 
 `just device-dev` and `just sim-dev` install **Meditaring Dev** beside the real app, with its own
@@ -163,5 +171,6 @@ CloudKit Console, and again whenever `Sit` gains a property.
 - Sits syncing between two iPhones, and coming back after a reinstall.
 - Catches from AirPods and the Lock Screen while locked. The simulator has no media remote.
 - How the cue tones sound and how well the haptics pace the breath.
+- How the spoken focus names sound over the drone, and whether they carry on with the phone locked.
 - Battery use over a 15-minute sit with the screen on.
 - Two-finger taps on glass, and pausing for a real call or for AirPods taken out.

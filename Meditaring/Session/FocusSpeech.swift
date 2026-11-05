@@ -1,0 +1,92 @@
+import AVFoundation
+
+/// Speaks a focus's name with the system's synthesized voice, for a focus with no recording
+/// (`FocusClips`), and plays samples in settings. It speaks through the app's own audio session,
+/// so it mixes with the drone and keeps working with the phone locked.
+@MainActor
+final class FocusSpeech {
+    private let synthesizer = AVSpeechSynthesizer()
+    private var player: AVAudioPlayer?
+    /// The practice's voice volume, 0...1.
+    var volume: Double
+    /// The set the last sample came from, so tapping again plays another voice.
+    private var lastSampleSet: String?
+
+    init(volume: Double = CueVoice.defaultVoiceVolume) {
+        self.volume = volume
+    }
+
+    /// Lets the focus tone swell in before the word, so the two don't step on each other.
+    nonisolated static let delayAfterCue = 0.7
+
+    /// The first focus's name, as a sit would say it: a recording, from a different set each
+    /// time there's more than one, or the synthesized voice.
+    func sample(_ mode: SessionMode, bundle: Bundle = .main) {
+        guard let name = mode.focusClipNames.first, let words = mode.spokenFocuses.first else { return }
+        stop()
+        var random = SystemRandomNumberGenerator()
+        let choice = VoiceSets(bundle: bundle).choose(for: [name], avoiding: lastSampleSet, using: &random)
+        if let set = choice.set, let url = VoiceSets.url(set: set, line: name, bundle: bundle),
+           let player = try? AVAudioPlayer(contentsOf: url) {
+            lastSampleSet = set
+            activatePlayback()
+            player.volume = Float(CueVoice.voiceLevel(volume: volume))
+            player.play()
+            self.player = player
+        } else {
+            speak(words, delay: 0)
+        }
+    }
+
+    func speak(_ text: String, delay: Double = FocusSpeech.delayAfterCue) {
+        synthesizer.stopSpeaking(at: .immediate)
+        activatePlayback()
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = Self.voice
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.82
+        utterance.pitchMultiplier = 0.95
+        utterance.volume = Float(min(1, 0.4 + volume * 0.6))
+        utterance.preUtteranceDelay = delay
+        synthesizer.speak(utterance)
+    }
+
+    /// Holds a word mid-sentence for a pause, to finish it on resuming.
+    func setPaused(_ paused: Bool) {
+        if paused {
+            synthesizer.pauseSpeaking(at: .word)
+        } else {
+            synthesizer.continueSpeaking()
+        }
+    }
+
+    func stop() {
+        synthesizer.stopSpeaking(at: .word)
+        player?.stop()
+        player = nil
+    }
+
+    /// A sample heard from settings, outside a sit, still plays with the ring switch on silent.
+    private func activatePlayback() {
+        let session = AVAudioSession.sharedInstance()
+        if session.category != .playback {
+            try? session.setCategory(.playback, mode: .default)
+        }
+        try? session.setActive(true)
+    }
+
+    /// The clearest English voice installed: the meditator's own English (en-GB, en-AU…) when a
+    /// voice speaks it, then the best quality (premium, enhanced, default), then American English.
+    static let voice: AVSpeechSynthesisVoice? = {
+        let preferred = Locale.preferredLanguages.first { $0.hasPrefix("en") } ?? "en-US"
+        let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") }
+        func rank(_ voice: AVSpeechSynthesisVoice) -> (Int, Int, Int) {
+            let quality = switch voice.quality {
+            case .premium: 2
+            case .enhanced: 1
+            default: 0
+            }
+            return (voice.language == preferred ? 1 : 0, quality, voice.language == "en-US" ? 1 : 0)
+        }
+        return english.max { rank($0) < rank($1) } ?? AVSpeechSynthesisVoice(language: preferred)
+    }()
+}

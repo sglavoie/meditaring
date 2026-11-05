@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Meditaring
 
@@ -122,6 +123,25 @@ struct NewPracticeTests {
         #expect(SessionMode.lovingKindness.focuses.first == "yourself")
         #expect(SessionMode.lovingKindness.focuses.last == "all beings")
         #expect(SessionMode.bodyScan.focuses.first == "the feet")
+    }
+
+    @Test func theVoiceSaysJustTheName() {
+        #expect(SessionMode.bodyScan.spokenFocuses.prefix(2) == ["feet", "lower legs"])
+        #expect(SessionMode.bodyScan.spokenFocuses.last == "whole body")
+        #expect(SessionMode.lovingKindness.spokenFocuses == SessionMode.lovingKindness.focuses)
+        #expect(SessionMode.openAwareness.spokenFocuses == ["open awareness"])
+        for mode in SessionMode.allCases {
+            #expect(mode.spokenFocuses.count == mode.focuses.count)
+        }
+    }
+
+    @Test func speakingIsOnUntilTurnedOff() {
+        let defaults = UserDefaults(suiteName: "speaksFocusesTest")!
+        defaults.removePersistentDomain(forName: "speaksFocusesTest")
+        #expect(SessionController.speaksFocuses(.bodyScan, defaults: defaults))
+        defaults.set(false, forKey: SessionController.speaksFocusesKey(.bodyScan))
+        #expect(!SessionController.speaksFocuses(.bodyScan, defaults: defaults))
+        #expect(SessionController.speaksFocuses(.lovingKindness, defaults: defaults))
     }
 }
 

@@ -35,12 +35,15 @@ final class SessionAudio {
     private let engine = AVAudioEngine()
     private var observers: [NSObjectProtocol] = []
     private(set) var clock: AudioClock?
+    /// The recorded focus names this sit plays, if any. Focuses missing one are left to `FocusSpeech`.
+    private(set) var clips = FocusClips.none
     /// Called when the system takes the audio away (a call, Siri) or the headphones are disconnected.
     private var onDisruption: (@MainActor (PauseCause) -> Void)?
 
     /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
+    /// `voice` holds the recorded name of each focus (nil where there's none) and how loud to play them.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(), audible: Bool = true,
-               startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
+               voice: (urls: [URL?], level: Double)? = nil, startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
         self.onDisruption = onDisruption
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default)
@@ -52,13 +55,17 @@ final class SessionAudio {
             throw CocoaError(.featureUnsupported)
         }
         let clock = AudioClock(sampleRate: sampleRate)
+        let clips = audible ? voice.map { FocusClips(urls: $0.urls, sampleRate: sampleRate) } ?? .none : .none
         let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, background: background,
-                                                                              audible: audible, startAt: startAt))
+                                                                              clips: clips, voiceLevel: voice?.level ?? 0,
+                                                                              audible: audible,
+                                                                              startAt: startAt))
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
         engine.prepare()
         try engine.start()
         self.clock = clock
+        self.clips = clips
         observeDisruptions()
     }
 
@@ -153,6 +160,8 @@ final class CueVoice: @unchecked Sendable {
     /// and again after each pause, so it never starts abruptly.
     private var noiseLevel = 0.0
     private let noiseStep: Double
+    private let clips: FocusClips
+    private let voiceLevel: Double
 
     private var frame = 0
     private var breathPhase = 0.0
@@ -163,8 +172,11 @@ final class CueVoice: @unchecked Sendable {
     private let gainStep: Double
 
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
+         clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
          audible: Bool = true, startAt: Double = 0) {
         self.plan = plan
+        self.clips = clips
+        self.voiceLevel = voiceLevel
         self.clock = clock
         self.audible = audible
         sampleRate = clock.sampleRate
@@ -231,7 +243,7 @@ final class CueVoice: @unchecked Sendable {
 
     private func nextSample() -> Double {
         let t = Double(frame) / sampleRate
-        return drone(t) + background(t) + breath(t) + focusCue(t) + chime() + minuteBell(t) + bell(t)
+        return drone(t) + background(t) + breath(t) + focusCue(t) + spokenFocus(t) + chime() + minuteBell(t) + bell(t)
     }
 
     /// The practice's noise or tone, from the very first moment of the sit. Its swell starts
@@ -338,6 +350,21 @@ final class CueVoice: @unchecked Sendable {
     }
 
     static let focusCueSeconds = 4.0
+
+    /// The recorded name of the focus, a moment after its tone has begun to swell.
+    private func spokenFocus(_ t: Double) -> Double {
+        guard !clips.clips.isEmpty, let start = plan.focusStart(at: t) else { return 0 }
+        let index = Int((t - start - FocusSpeech.delayAfterCue) * sampleRate)
+        guard index >= 0, let clip = clips.clip(for: plan.moment(at: t).focus), index < clip.count else { return 0 }
+        return voiceLevel * Double(clip[index])
+    }
+
+    /// The recordings are levelled to about -26 LUFS, peaking near -12 dB. At the default volume
+    /// they then peak near -20 dB, alongside the breath cues and well under the closing bell.
+    static func voiceLevel(volume: Double) -> Double { 0.6 * min(1, max(0, volume)) }
+
+    /// The voice volume a practice starts with, out of 1.
+    static let defaultVoiceVolume = 0.6
 
     /// From G3 up an octave to G4 across the focuses; a single focus sounds in the middle.
     static func focusCueFrequency(index: Int, of count: Int) -> Double {

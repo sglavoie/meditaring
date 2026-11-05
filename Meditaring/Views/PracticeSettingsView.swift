@@ -6,6 +6,9 @@ struct PracticeSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage private var sound: BackgroundSound
     @AppStorage private var minuteBells: Bool
+    @AppStorage private var speaksFocuses: Bool
+    @AppStorage private var voiceVolume: Double
+    @State private var sampleVoice = FocusSpeech()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @State private var preview = SoundPreview()
     @State private var listening = false
@@ -14,11 +17,40 @@ struct PracticeSettingsView: View {
         self.mode = mode
         _sound = AppStorage(wrappedValue: BackgroundSound(), BackgroundSound.storageKey(mode))
         _minuteBells = AppStorage(wrappedValue: false, SessionController.minuteBellKey(mode))
+        _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
+        _voiceVolume = AppStorage(wrappedValue: CueVoice.defaultVoiceVolume, SessionController.voiceVolumeKey(mode))
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                if !mode.focuses.isEmpty {
+                    Section {
+                        Toggle(isOn: $speaksFocuses) {
+                            Label(mode == .openAwareness ? "Speak at the start" : "Speak each \(focusNoun)",
+                                  systemImage: "waveform")
+                        }
+                        .accessibilityHint("A soft voice names each \(focusNoun) as it begins, so you can keep your eyes closed.")
+                        Group {
+                            HStack {
+                                Image(systemName: "speaker.fill")
+                                    .foregroundStyle(.secondary)
+                                Slider(value: $voiceVolume, in: 0.1...1) { editing in
+                                    if !editing { playSample() }
+                                }
+                                .accessibilityLabel("Voice volume")
+                                Image(systemName: "speaker.wave.3.fill")
+                                    .foregroundStyle(.secondary)
+                            }
+                            Button("Hear the voice", systemImage: "play.fill", action: playSample)
+                        }
+                        .disabled(!speaksFocuses)
+                    } header: {
+                        Text("Voice")
+                    } footer: {
+                        Text(voiceFooter)
+                    }
+                }
                 Section {
                     choice(.off)
                 } header: {
@@ -70,7 +102,37 @@ struct PracticeSettingsView: View {
         .onChange(of: sound) { _, sound in
             if sound.kind == .off { listening = false } else { preview.update(sound) }
         }
-        .onDisappear { preview.stop() }
+        .onDisappear {
+            preview.stop()
+            sampleVoice.stop()
+        }
+    }
+
+    private func playSample() {
+        sampleVoice.volume = voiceVolume
+        sampleVoice.sample(mode)
+    }
+
+    /// What one step of the practice is called, for the voice setting.
+    private var focusNoun: String {
+        switch mode {
+        case .bodyScan: "part of the body"
+        case .lovingKindness: "person"
+        default: "step"
+        }
+    }
+
+    private var voiceFooter: String {
+        var text = mode == .openAwareness
+            ? "A soft voice says \u{201C}open awareness\u{201D} as the sit begins, after the opening tone."
+            : "A soft voice names each \(focusNoun) just after its tone, such as \u{201C}\(mode.spokenFocuses[0])\u{201D}. Off, the tone and taps alone mark each move."
+        if VoiceSets().lines.count > 1 {
+            text += " Each sit uses a different recording than the last."
+        }
+        if hapticsOnly {
+            text += " Haptics only is on in Settings, so sits are silent and nothing is spoken."
+        }
+        return text
     }
 
     private var soundFooter: String {

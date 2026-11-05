@@ -56,7 +56,7 @@ struct GuideView: View {
                         Text("At each part, simply feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change.")
                     }
                     Section("Cues") {
-                        Text("A soft tone and two gentle taps mark each move. The tone rises a little each time, so you can tell where you are with your eyes closed.")
+                        Text("A soft tone and two gentle taps mark each move, and a quiet voice names the next part: \u{201C}feet\u{201D}, \u{201C}lower legs\u{201D}, and so on. The tone rises a little each time, so you can tell where you are even with the voice turned off in this practice's settings.")
                         Text("The \(SessionMode.bodyScan.focuses.count) parts share the sit equally, so a longer sit gives each more time.")
                     }
                     Section("The parts, in order") {
@@ -71,13 +71,13 @@ struct GuideView: View {
                         ForEach(SessionMode.lovingKindness.focuses, id: \.self) { Text($0.capitalizedFirst) }
                     }
                     Section("Cues") {
-                        Text("A soft tone and two gentle taps mark each move to the next person. Each gets an equal share of the sit.")
+                        Text("A soft tone and two gentle taps mark each move to the next person, and a quiet voice names who comes next. Each gets an equal share of the sit. The voice can be turned off in this practice's settings.")
                         Text("For someone difficult, start with a person who is only mildly so, not the hardest person in your life.")
                     }
                 case .openAwareness:
                     Section("Awareness") {
                         Text("There's no anchor. Let sounds, sensations, thoughts and feelings come and go, noticing each one without holding on or pushing it away.")
-                        Text("A soft tone opens the sit once you've settled, and the bell closes it. There are no other cues.")
+                        Text("A soft tone and a quiet \u{201C}open awareness\u{201D} open the sit once you've settled, and the bell closes it. There are no other cues. The voice can be turned off in this practice's settings.")
                         Text("If it feels too open, rest with the breath for a few moments, then widen again.")
                     }
                 case nil:

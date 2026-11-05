@@ -1,0 +1,16 @@
+feet	feet
+lower-legs	lower legs
+knees-and-thighs	knees and thighs
+hips-and-pelvis	hips and pelvis
+belly-and-lower-back	belly and lower back
+chest-and-upper-back	chest and upper back
+hands-and-arms	hands and arms
+shoulders-and-neck	shoulders and neck
+face-and-head	face and head
+whole-body	whole body
+yourself	yourself
+someone-you-love	someone you love
+someone-you-barely-know	someone you barely know
+someone-difficult	someone difficult
+all-beings	all beings
+open-awareness	open awareness

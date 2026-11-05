@@ -98,4 +98,20 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         case .openAwareness: ["whatever arises"]
         }
     }
+
+    /// The recorded clip for each spoken focus, by file name without extension: "lower-legs".
+    /// Each is a line in `Design/Voice/lines.txt`, which is what gets recorded.
+    var focusClipNames: [String] { spokenFocuses.map(Self.clipName) }
+
+    static func clipName(_ words: String) -> String {
+        words.lowercased().replacingOccurrences(of: " ", with: "-")
+    }
+
+    /// What the voice says as each focus begins: just its name, as plainly as it can be said.
+    var spokenFocuses: [String] {
+        switch self {
+        case .openAwareness: ["open awareness"]
+        default: focuses.map { $0.hasPrefix("the ") ? String($0.dropFirst(4)) : $0 }
+        }
+    }
 }

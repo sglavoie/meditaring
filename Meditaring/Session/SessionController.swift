@@ -36,6 +36,19 @@ final class SessionController {
     static let keepSittingKey = "keepSittingAfterBell"
     /// `@AppStorage` key for a practice's bell each minute, kept per practice.
     static func minuteBellKey(_ mode: SessionMode) -> String { "minuteBell.\(mode.rawValue)" }
+    /// `@AppStorage` key for speaking each focus as it begins, kept per practice. On unless turned off.
+    nonisolated static func speaksFocusesKey(_ mode: SessionMode) -> String { "speaksFocuses.\(mode.rawValue)" }
+
+    /// Whether a practice names its focuses aloud: on until the meditator turns it off.
+    nonisolated static func speaksFocuses(_ mode: SessionMode, defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: speaksFocusesKey(mode)) as? Bool ?? true
+    }
+    /// `@AppStorage` key for how loud a practice's voice is, 0...1, kept per practice.
+    nonisolated static func voiceVolumeKey(_ mode: SessionMode) -> String { "voiceVolume.\(mode.rawValue)" }
+
+    nonisolated static func voiceVolume(_ mode: SessionMode, defaults: UserDefaults = .standard) -> Double {
+        defaults.object(forKey: voiceVolumeKey(mode)) as? Double ?? CueVoice.defaultVoiceVolume
+    }
 
     private(set) var stage: Stage = .idle
     private(set) var plan = SessionPlan(minutes: 5, pattern: nil)
@@ -76,9 +89,12 @@ final class SessionController {
     /// Whether the running sit is silent, so a return is felt as a tap instead of heard as a chime.
     @ObservationIgnored private var hapticsOnly = false
     @ObservationIgnored private let haptics = SessionHaptics()
+    /// Names each focus aloud as it begins; nil when the practice has none, speech is off, or the sit is silent.
+    @ObservationIgnored private var speech: FocusSpeech?
 
     func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int, hapticsOnly: Bool = false,
-               keepSitting: Bool = false, minuteBells: Bool = false,
+               keepSitting: Bool = false, minuteBells: Bool = false, speaksFocuses: Bool = true,
+               voiceVolume: Double = CueVoice.defaultVoiceVolume,
                background: BackgroundSound = BackgroundSound(), context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
@@ -86,7 +102,9 @@ final class SessionController {
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
-            try audio.start(plan: plan, background: background, audible: !hapticsOnly, startAt: startAt) { [weak self] cause in
+            try audio.start(plan: plan, background: background, audible: !hapticsOnly,
+                            voice: speaksFocuses && !hapticsOnly ? voiceClips(for: mode, volume: voiceVolume) : nil,
+                            startAt: startAt) { [weak self] cause in
                 self?.pause(cause: cause)
             }
         } catch {
@@ -107,6 +125,9 @@ final class SessionController {
         self.sit = sit
         self.context = context
         self.hapticsOnly = hapticsOnly
+        // Recordings play from the audio itself; the synthesized voice only fills in for missing ones.
+        speech = speaksFocuses && !hapticsOnly && !mode.focuses.isEmpty && !audio.clips.isComplete
+            ? FocusSpeech(volume: voiceVolume) : nil
         catches = CatchLog()
         pauses = PauseLog()
         pauseElapsed = 0
@@ -145,6 +166,7 @@ final class SessionController {
         pauses.begin(at: elapsed, cause: cause, now: wallNow)
         pauseElapsed = 0
         audio.setPaused(true)
+        speech?.setPaused(true)
         remote.setPaused(true, elapsed: elapsed)
         haptics.paused()
         stage = .paused(cause)
@@ -156,6 +178,7 @@ final class SessionController {
         pauses.end(now: wallNow)
         pauseElapsed = 0
         audio?.setPaused(false)
+        speech?.setPaused(false)
         remote.setPaused(false, elapsed: elapsed)
         haptics.resumed()
         stage = .running
@@ -232,7 +255,10 @@ final class SessionController {
             let previousBell = plan.minuteBell(at: elapsed)?.minute
             elapsed = clock.elapsed
             moment = plan.moment(at: elapsed)
-            if moment.phase != previous || moment.focus != previousFocus { haptics.cue(moment.phase) }
+            if moment.phase != previous || moment.focus != previousFocus {
+                haptics.cue(moment.phase)
+                if moment.phase == .focus { speakFocus() }
+            }
             // The minute bell rings from the audio; a silent sit feels it instead.
             if hapticsOnly, let bell = plan.minuteBell(at: elapsed)?.minute, bell != previousBell {
                 haptics.minute()
@@ -281,6 +307,8 @@ final class SessionController {
             audio?.fadeOutAndStop()
         }
         audio = nil
+        speech?.stop()
+        speech = nil
         if atBell && hapticsOnly { haptics.closing() }
         haptics.stop()
 
@@ -315,6 +343,26 @@ final class SessionController {
                                      pauses: pauses.pauses,
                                      endedWhilePaused: endedWhilePaused,
                                      endedAtOvertimeLimit: endedAtOvertimeLimit))
+    }
+
+    /// The recordings this sit's voice reads from: one set for the whole sit, another than last time.
+    private func voiceClips(for mode: SessionMode, volume: Double) -> (urls: [URL?], level: Double)? {
+        let needed = mode.focusClipNames
+        guard !needed.isEmpty else { return nil }
+        let defaults = UserDefaults.standard
+        var random = SystemRandomNumberGenerator()
+        let choice = VoiceSets().choose(for: needed, avoiding: defaults.string(forKey: VoiceSets.lastSetKey(mode)),
+                                        using: &random)
+        if let set = choice.set { defaults.set(set, forKey: VoiceSets.lastSetKey(mode)) }
+        let urls = zip(choice.sources, needed).map { set, line in set.flatMap { VoiceSets.url(set: $0, line: line) } }
+        return (urls, CueVoice.voiceLevel(volume: volume))
+    }
+
+    private func speakFocus() {
+        let words = mode.spokenFocuses
+        guard let speech, words.indices.contains(moment.focus), audio?.clips.clip(for: moment.focus) == nil
+        else { return }
+        speech.speak(words[moment.focus])
     }
 
     /// Also runs while paused, so a sit killed mid-pause keeps that pause, close to its length.
