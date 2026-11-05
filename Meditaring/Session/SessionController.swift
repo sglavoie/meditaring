@@ -78,14 +78,15 @@ final class SessionController {
     @ObservationIgnored private let haptics = SessionHaptics()
 
     func begin(mode: SessionMode, box: BoxTiming, minutes: Int, hapticsOnly: Bool = false,
-               keepSitting: Bool = false, minuteBells: Bool = false, context: ModelContext) {
+               keepSitting: Bool = false, minuteBells: Bool = false,
+               background: BackgroundSound = BackgroundSound(), context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box),
                                continuesAfterBell: keepSitting, minuteBells: minuteBells)
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
-            try audio.start(plan: plan, audible: !hapticsOnly, startAt: startAt) { [weak self] cause in
+            try audio.start(plan: plan, background: background, audible: !hapticsOnly, startAt: startAt) { [weak self] cause in
                 self?.pause(cause: cause)
             }
         } catch {
@@ -270,14 +271,13 @@ final class SessionController {
         ticker = nil
         remote.deactivate()
         UIApplication.shared.isIdleTimerDisabled = false
-        // Ending at the bell lets it ring out. Past the bell it has already rung, so the drone
-        // fades quickly; an early end, or a silent sit, stops at once.
+        // Ending at the bell lets it ring out while the drone and background sound fade under it.
+        // Any other end fades everything out gently; a silent sit stops at once.
         let atBell = moment.phase == .finished
-        if moment.phase == .overtime && stage == .running {
-            audio?.setPaused(true)
-            audio?.stop(after: .seconds(CueVoice.fadeSeconds * 2))
-        } else {
+        if atBell || hapticsOnly {
             audio?.stop(after: atBell && !hapticsOnly ? .seconds(6) : .zero)
+        } else {
+            audio?.fadeOutAndStop()
         }
         audio = nil
         if atBell && hapticsOnly { haptics.closing() }

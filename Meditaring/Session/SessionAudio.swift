@@ -8,6 +8,8 @@ final class AudioClock: Sendable {
     let chimeRequests = Atomic<Int>(0)
     /// While set, the voice fades to silence and stops counting frames, so the sit's time stands still.
     let paused = Atomic<Bool>(false)
+    /// Set once the sit has ended early: everything fades out gently before the engine stops.
+    let ending = Atomic<Bool>(false)
 
     init(sampleRate: Double) {
         self.sampleRate = sampleRate
@@ -20,7 +22,8 @@ final class AudioClock: Sendable {
     }
 }
 
-/// Plays the session: a quiet drone, the breath cues (paced modes only), a chime per catch, and a closing bell.
+/// Plays the session: a quiet drone, the breath cues (paced modes only), a chime per catch, a closing bell,
+/// and the practice's background sound, if it has one.
 /// When `audible` is false it plays silence instead, so haptics alone carry the cues while the
 /// engine still keeps the session clock and the app alive with the phone locked.
 ///
@@ -36,8 +39,8 @@ final class SessionAudio {
     private var onDisruption: (@MainActor (PauseCause) -> Void)?
 
     /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
-    func start(plan: SessionPlan, audible: Bool = true, startAt: Double = 0,
-               onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
+    func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(), audible: Bool = true,
+               startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
         self.onDisruption = onDisruption
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default)
@@ -49,8 +52,8 @@ final class SessionAudio {
             throw CocoaError(.featureUnsupported)
         }
         let clock = AudioClock(sampleRate: sampleRate)
-        let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, audible: audible,
-                                                                              startAt: startAt))
+        let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, background: background,
+                                                                              audible: audible, startAt: startAt))
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
         engine.prepare()
@@ -67,6 +70,12 @@ final class SessionAudio {
     func setPaused(_ paused: Bool) {
         clock?.paused.store(paused, ordering: .relaxed)
         if !paused { restart() }
+    }
+
+    /// Fades everything out, then stops: for a sit ended before the bell.
+    func fadeOutAndStop() {
+        clock?.ending.store(true, ordering: .relaxed)
+        stop(after: .seconds(CueVoice.endingFadeSeconds + 0.1))
     }
 
     func stop(after delay: Duration = .zero) {
@@ -138,6 +147,12 @@ final class CueVoice: @unchecked Sendable {
     private let clock: AudioClock
     private let sampleRate: Double
     private let audible: Bool
+    private var noise: NoiseGenerator?
+    private let noiseAmplitude: Double
+    /// The background sound's own level, 0...1. It rises slowly from silence when the sit begins
+    /// and again after each pause, so it never starts abruptly.
+    private var noiseLevel = 0.0
+    private let noiseStep: Double
 
     private var frame = 0
     private var breathPhase = 0.0
@@ -147,12 +162,16 @@ final class CueVoice: @unchecked Sendable {
     private var gain = 1.0
     private let gainStep: Double
 
-    init(plan: SessionPlan, clock: AudioClock, audible: Bool = true, startAt: Double = 0) {
+    init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
+         audible: Bool = true, startAt: Double = 0) {
         self.plan = plan
         self.clock = clock
         self.audible = audible
         sampleRate = clock.sampleRate
         gainStep = 1 / (Self.fadeSeconds * clock.sampleRate)
+        noise = background.isOn ? NoiseGenerator(kind: background.kind, sampleRate: clock.sampleRate) : nil
+        noiseAmplitude = background.amplitude
+        noiseStep = 1 / (Self.noiseFadeSeconds * clock.sampleRate)
         if startAt > 0 {
             // Joining partway through: fade in rather than start at full level.
             frame = Int(startAt * clock.sampleRate)
@@ -163,9 +182,16 @@ final class CueVoice: @unchecked Sendable {
 
     /// Short, so a pause adds almost nothing to the sit's time while fading out.
     static let fadeSeconds = 0.25
+    /// How long the background sound takes to swell in, at the start and after a pause.
+    static let noiseFadeSeconds = 4.0
+    /// How long a sit ended early takes to fall silent.
+    static let endingFadeSeconds = 1.5
+    /// How long the background sound takes to fade away under the closing bell.
+    static let noiseTailSeconds = 6.0
 
     func render(frameCount: Int, into buffers: UnsafeMutableAudioBufferListPointer) {
-        let paused = clock.paused.load(ordering: .relaxed)
+        let ending = clock.ending.load(ordering: .relaxed)
+        let paused = clock.paused.load(ordering: .relaxed) || ending
         if paused && (gain == 0 || !audible) {
             // Silence that doesn't advance the clock: paused time isn't sit time.
             gain = 0
@@ -189,7 +215,8 @@ final class CueVoice: @unchecked Sendable {
             chimeStartFrame = frame
         }
         for i in 0..<frameCount {
-            gain = paused ? max(0, gain - gainStep) : min(1, gain + gainStep)
+            gain = paused ? max(0, gain - (ending ? gainStep * Self.fadeSeconds / Self.endingFadeSeconds : gainStep))
+                : min(1, gain + gainStep)
             var sample: Float = 0
             if gain > 0 {
                 sample = Float(max(-1, min(1, nextSample() * gain)))
@@ -204,7 +231,25 @@ final class CueVoice: @unchecked Sendable {
 
     private func nextSample() -> Double {
         let t = Double(frame) / sampleRate
-        return drone(t) + breath(t) + chime() + minuteBell(t) + bell(t)
+        return drone(t) + background(t) + breath(t) + chime() + minuteBell(t) + bell(t)
+    }
+
+    /// The practice's noise or tone, from the very first moment of the sit. Its swell starts
+    /// over after a pause, and past the bell it fades away under the bell, or plays on when the sit does.
+    private func background(_ t: Double) -> Double {
+        guard noise != nil else { return 0 }
+        // Paused, the output is already fading out; let the next resume swell in from silence.
+        noiseLevel = gain < 1 && clock.paused.load(ordering: .relaxed) ? 0 : min(1, noiseLevel + noiseStep)
+        let afterBell = max(0, t - plan.totalDuration)
+        let tail = plan.continuesAfterBell ? 1 : max(0, 1 - afterBell / Self.noiseTailSeconds)
+        let level = Self.ease(noiseLevel) * Self.ease(tail)
+        guard level > 0 else { return 0 }
+        return noiseAmplitude * level * noise!.next()
+    }
+
+    /// An S-curve, so fades start and end softly instead of at a sudden slope.
+    static func ease(_ x: Double) -> Double {
+        x * x * (3 - 2 * x)
     }
 
     private func drone(_ t: Double) -> Double {

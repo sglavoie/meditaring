@@ -46,10 +46,19 @@ A sit carries on for up to an hour past the bell, then ends on its own and is ke
 
 ## A bell each minute
 
-Each practice's page has a **Bell each minute** switch, remembered per practice. With it on, a
+Each practice's settings (the gear on its page) have a **Bell each minute** switch, remembered per practice. With it on, a
 soft, low bell marks every whole minute from the first breath, to keep the rhythm or as a gentle
 reminder to carry on. A silent sit feels one soft tap instead. A minute bell within 10 s of the
 closing bell is left out, and minute bells carry on after the bell when the sit does.
+
+## Background sound
+
+Each practice's settings can add a steady sound under the whole sit: white, pink, brown or grey
+noise, or a pure tone from 60 Hz to 8 kHz, at a volume of your choosing. **Listen** plays it
+there, so you can choose by ear. It starts with the sit and swells in over a few seconds, fades
+out and back in around a pause, and fades away under the closing bell, or plays on when the sit
+carries on past it. Ending a sit early fades everything out rather than cutting it off. Sits
+with **Haptics only** on stay silent.
 
 ## Stats
 
@@ -72,6 +81,8 @@ widest gaps, so the marks stay spread around the ring.
 
 - `Session/SessionPlan.swift` describes the whole session as a pure function of elapsed time.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
+- `Session/NoiseGenerator.swift` synthesizes the background noises and tones; `Session/SoundPreview.swift`
+  plays one alone while it's being chosen.
 - `Session/SessionAudio.swift` synthesizes the drone, cues, chime and bell in an
   `AVAudioSourceNode`. Only `Atomic`s cross between threads: frames rendered and chime requests.
 - `Session/RemoteCatchInput.swift` handles headset and Lock Screen catches, and resumes a paused sit.
