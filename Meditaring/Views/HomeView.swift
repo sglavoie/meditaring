@@ -31,6 +31,7 @@ enum TreeScope: Hashable, Identifiable {
 
 struct HomeView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Sit.startedAt) private var sits: [Sit]
     @State private var session = SessionController()
     @State private var guide: GuideTopic?
@@ -123,6 +124,15 @@ struct HomeView: View {
                 SessionView(session: session)
             }
             .shakeToUndoSit(session: session) { canOfferUndo }
+            // The reminder leaves out a day already sat, so it follows the latest sit kept,
+            // here or synced from another phone, and tops up its days whenever the app opens.
+            .onChange(of: lastSit?.startedAt, initial: true) { _, start in
+                Reminders.lastSitAt = start
+                Reminders.reschedule()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Reminders.reschedule() }
+            }
             .alert("Something went wrong", isPresented: .constant(session.errorMessage != nil)) {
                 Button("OK") { session.errorMessage = nil }
             } message: {

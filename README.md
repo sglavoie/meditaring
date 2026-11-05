@@ -110,6 +110,20 @@ stats then show **How you felt**: the average change from before to after, in st
 sits rated both times, and in **All practice** the same for each practice. It's off by default,
 and **Last sit** shows both ratings.
 
+## A daily reminder
+
+**Settings → Reminder** can send one gentle note a day, at a time you choose. It invites and
+never scolds: nothing about streaks, missed days or falling behind, and the wording changes a
+little from day to day. It stays quiet on a day you've already sat, here or on another iPhone.
+It's off by default, and asking to send notifications happens when it's turned on.
+
+**Linked to** ties the sit to something you already do every day: waking up, your morning
+coffee, lunch, getting home or going to bed. A routine you already have reminds you better than a
+bare alarm, so the note names it ("With your coffee done, a few quiet minutes are here if you'd
+like them."), and choosing one moves the time to when it usually happens, which you can still
+change. **Something else…** takes a routine in your own words, written as it would begin a
+sentence ("after I walk the dog", "when the kids are asleep"), and the note opens with it. Reminders are scheduled a day at a time, 60 days ahead, and top up whenever the app opens.
+
 ## Apple Health
 
 **Settings → Apple Health** saves each sit from then on as **Mindful Minutes**, split around its
@@ -154,6 +168,8 @@ sync is on. Settings themselves stay on each phone.
   ticks the session and saves the `Sit` every 10 s, so a killed app still keeps its ring.
 - `App/HealthSync.swift` writes Mindful Minutes and State of Mind samples, and removes a sit's
   samples when it's undone or deleted. `Model/Mood.swift` is the seven-step rating.
+- `Model/Reminder.swift` decides when the daily reminder comes and what it says;
+  `App/Reminders.swift` schedules it as local notifications.
 - `Model/SitStats.swift` works out the stats screen's numbers from plain `SitRecord`s.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`.
@@ -194,5 +210,6 @@ CloudKit Console, and again whenever `Sit` gains a property.
 - How the spoken focus names sound over the background sound, and whether they carry on with the phone locked.
 - Saving to Apple Health: the access prompt, the samples in the Health app, and their removal on undo.
   The dev variant signs without entitlements, so Health is unavailable there.
+- The daily reminder: the permission prompt, the notes arriving, and today's going quiet after a sit.
 - Battery use over a 15-minute sit with the screen on.
 - Two-finger taps on glass, and pausing for a real call or for AirPods taken out.

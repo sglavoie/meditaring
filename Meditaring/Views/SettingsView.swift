@@ -17,6 +17,13 @@ struct SettingsView: View {
     @State private var healthUnavailable = false
     /// Bumped after asking for access, so the footer reads the new answer.
     @State private var healthAsked = 0
+    @AppStorage(DailyReminder.enabledKey) private var remindsDaily = false
+    @AppStorage(DailyReminder.minutesKey) private var reminderMinutes = DailyReminder.defaultMinutes
+    @AppStorage(DailyReminder.anchorKey) private var reminderAnchor = ReminderAnchor.none
+    @AppStorage(DailyReminder.customRoutineKey) private var customRoutine = ""
+    @FocusState private var editingRoutine: Bool
+    /// Set when the meditator said no to notifications, so the footer points to the Settings app.
+    @State private var remindersDenied = false
 
     var body: some View {
         NavigationStack {
@@ -114,6 +121,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped.")
                 }
+                reminderSection
                 if HealthSync.isAvailable {
                     healthSection
                 }
@@ -133,6 +141,86 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
+    }
+
+    private var reminder: DailyReminder {
+        DailyReminder(minutes: reminderMinutes, anchor: reminderAnchor, customRoutine: customRoutine)
+    }
+
+    private var reminderSection: some View {
+        Section {
+            Toggle(isOn: Binding { remindsDaily && !remindersDenied } set: { on in
+                withAnimation { remindsDaily = on }
+                if on { askReminders() } else { Reminders.reschedule() }
+            }) {
+                Label("Daily reminder", systemImage: "bell")
+            }
+            if remindsDaily && !remindersDenied {
+                Picker(selection: Binding { reminderAnchor } set: { anchor in
+                    reminderAnchor = anchor
+                    // A routine has a usual time, so the reminder moves there; it can still be set by hand.
+                    if let usual = anchor.usualMinutes { reminderMinutes = usual }
+                    // Writing their own routine starts right away, unless it's already written.
+                    if anchor == .custom, customRoutine.isEmpty { editingRoutine = true }
+                    Reminders.reschedule()
+                }) {
+                    ForEach(ReminderAnchor.allCases) { Text($0.title).tag($0) }
+                } label: {
+                    Label("Linked to", systemImage: "link")
+                }
+                if reminderAnchor == .custom {
+                    TextField("Your routine", text: Binding { customRoutine } set: {
+                        customRoutine = String($0.prefix(DailyReminder.customRoutineLimit))
+                    }, prompt: Text("after I walk the dog"))
+                    .focused($editingRoutine)
+                    .submitLabel(.done)
+                    .textInputAutocapitalization(.never)
+                    .accessibilityLabel("Your routine")
+                }
+                DatePicker(selection: Binding { reminder.time() } set: { time in
+                    reminderMinutes = DailyReminder.minutes(of: time)
+                    Reminders.reschedule()
+                }, displayedComponents: .hourAndMinute) {
+                    Label("Time", systemImage: "clock")
+                }
+            }
+        } header: {
+            Text("Reminder")
+        } footer: {
+            Text(reminderFooter)
+        }
+        // Rescheduled once typing pauses, not on every letter.
+        .task(id: customRoutine) {
+            guard reminderAnchor == .custom, (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+            Reminders.reschedule()
+        }
+        .task {
+            let denied = await Reminders.isDenied()
+            remindersDenied = remindsDaily && denied
+        }
+    }
+
+    private func askReminders() {
+        Task {
+            let allowed = await Reminders.requestAccess()
+            remindersDenied = !allowed
+            if !allowed { remindsDaily = false }
+            Reminders.reschedule()
+        }
+    }
+
+    private var reminderFooter: String {
+        if remindersDenied {
+            return "Meditaring isn't allowed to send notifications. To allow it, open the Settings app, then Apps, then Meditaring, then Notifications."
+        }
+        let habit = "Linking the sit to something you already do every day, like your morning coffee or going to bed, helps it become a habit more than a bare alarm. Pick that moment under Linked to, or write your own with Something else, then set the time it usually happens."
+        if remindsDaily, reminderAnchor == .custom, reminder.cue == nil {
+            return "Write your routine as it would begin a sentence, like \u{201C}after I walk the dog\u{201D} or \u{201C}when the kids are asleep\u{201D}. The reminder opens with it. \(habit)"
+        }
+        guard remindsDaily else {
+            return "A gentle note once a day, at a time you choose. It never mentions streaks or missed days, and stays quiet on a day you've already sat. \(habit)"
+        }
+        return "It reads: \u{201C}\(reminder.nextBody(lastSitAt: Reminders.lastSitAt))\u{201D} The wording changes a little from day to day, and it stays quiet on a day you've already sat. \(habit)"
     }
 
     private var healthSection: some View {
