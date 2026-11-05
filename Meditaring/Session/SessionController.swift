@@ -18,6 +18,10 @@ struct SitSummary: Equatable {
     var endedWhilePaused = false
     /// True when the sit carried on past the bell until the overtime limit ended it.
     var endedAtOvertimeLimit = false
+    /// Whether the summary asks how the meditator feels now.
+    var asksMood = false
+    var moodBefore: Mood?
+    var moodAfter: Mood?
 
     /// A short sit that was kept can be undone, in case it began by mistake.
     var canUndo: Bool { saved && minutes * 60 < Sit.undoSeconds }
@@ -27,6 +31,8 @@ struct SitSummary: Equatable {
 @Observable
 final class SessionController {
     enum Stage: Equatable {
+        /// Asking how the meditator feels before the sit begins.
+        case checkingIn
         case idle, running, paused(PauseCause), finished(SitSummary)
     }
 
@@ -70,7 +76,7 @@ final class SessionController {
     var isSitting: Bool {
         switch stage {
         case .running, .paused: true
-        case .idle, .finished: false
+        case .idle, .checkingIn, .finished: false
         }
     }
 
@@ -91,11 +97,40 @@ final class SessionController {
     @ObservationIgnored private let haptics = SessionHaptics()
     /// Names each focus aloud as it begins; nil when the practice has none, speech is off, or the sit is silent.
     @ObservationIgnored private var speech: FocusSpeech?
+    /// Starts the sit once the meditator has said how they feel, or skipped it.
+    @ObservationIgnored private var pendingBegin: ((Mood?) -> Void)?
+    /// Whether this sit asks how the meditator feels, before and after.
+    @ObservationIgnored private var ratesMood = false
+    @ObservationIgnored private let health = HealthSync.shared
+
+    /// Asks how the meditator feels, then calls `begin` with the answer (nil when skipped).
+    func checkIn(then begin: @escaping (Mood?) -> Void) {
+        guard stage == .idle else { return }
+        pendingBegin = begin
+        stage = .checkingIn
+    }
+
+    /// The rating before the sit, or nil to skip it. Either way the sit begins.
+    func checkedIn(_ mood: Mood?) {
+        guard stage == .checkingIn, let begin = pendingBegin else { return }
+        pendingBegin = nil
+        stage = .idle
+        begin(mood)
+        // The sit asks again afterwards, unless it couldn't start.
+        if stage == .running { ratesMood = true }
+    }
+
+    /// Closes the check-in without sitting.
+    func cancelCheckIn() {
+        guard stage == .checkingIn else { return }
+        pendingBegin = nil
+        stage = .idle
+    }
 
     func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int, hapticsOnly: Bool = false,
                keepSitting: Bool = false, minuteBells: Bool = false, speaksFocuses: Bool = true,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
-               background: BackgroundSound = BackgroundSound(), context: ModelContext) {
+               background: BackgroundSound = BackgroundSound(), moodBefore: Mood? = nil, context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
                                focuses: mode.focuses.count, continuesAfterBell: keepSitting, minuteBells: minuteBells)
@@ -114,11 +149,13 @@ final class SessionController {
 
         let sit = Sit(startedAt: .now, plannedSeconds: plan.totalDuration, mode: mode,
                       timing: mode.timing(box: box, sigh: sigh))
+        sit.moodBefore = moodBefore?.rawValue
         context.insert(sit)
         try? context.save()
 
         finishedSit = nil
         undoneSit = nil
+        ratesMood = false
         self.plan = plan
         self.mode = mode
         self.audio = audio
@@ -202,7 +239,20 @@ final class SessionController {
     }
 
     func dismissSummary() {
+        // The rating after is final once the summary closes, so it goes to Health now.
+        if case .finished(let summary) = stage, summary.moodAfter != nil, let sit = undoableSit {
+            health.saveMoodAfter(of: sit.snapshot)
+        }
         stage = .idle
+    }
+
+    /// How the meditator feels after the sit, from its summary. Tapping another step changes it.
+    func rateMood(_ mood: Mood) {
+        guard case .finished(var summary) = stage, summary.asksMood, let sit = undoableSit else { return }
+        summary.moodAfter = mood
+        sit.moodAfter = mood.rawValue
+        try? context?.save()
+        stage = .finished(summary)
     }
 
     /// Removes the sit the summary is showing, as if it never began.
@@ -230,6 +280,7 @@ final class SessionController {
     func undoLastSit() {
         guard let sit = undoableSit, let context else { return }
         undoneSit = sit.snapshot
+        health.remove(sitStartedAt: sit.startedAt)
         context.delete(sit)
         try? context.save()
         finishedSit = nil
@@ -242,6 +293,7 @@ final class SessionController {
         let sit = undoneSit.makeSit()
         context.insert(sit)
         try? context.save()
+        health.save(undoneSit)
         finishedSit = sit
         self.undoneSit = nil
     }
@@ -285,7 +337,7 @@ final class SessionController {
                 finish(completed: false, endedWhilePaused: true)
                 return
             }
-        case .idle, .finished:
+        case .idle, .checkingIn, .finished:
             return
         }
         if ContinuousClock.now - lastSaved >= .seconds(10) { save() }
@@ -298,7 +350,7 @@ final class SessionController {
         ticker = nil
         remote.deactivate()
         UIApplication.shared.isIdleTimerDisabled = false
-        // Ending at the bell lets it ring out while the drone and background sound fade under it.
+        // Ending at the bell lets it ring out while the background sound fades under it.
         // Any other end fades everything out gently; a silent sit stops at once.
         let atBell = moment.phase == .finished
         if atBell || hapticsOnly {
@@ -328,7 +380,9 @@ final class SessionController {
                 sit.pauses = pauses.pauses
             }
             try? context.save()
+            if saved { health.save(sit.snapshot) }
         }
+        let moodBefore = Mood(stored: sit?.moodBefore)
         finishedSit = saved ? sit : nil
         sit = nil
 
@@ -342,7 +396,9 @@ final class SessionController {
                                      saved: saved,
                                      pauses: pauses.pauses,
                                      endedWhilePaused: endedWhilePaused,
-                                     endedAtOvertimeLimit: endedAtOvertimeLimit))
+                                     endedAtOvertimeLimit: endedAtOvertimeLimit,
+                                     asksMood: ratesMood && saved,
+                                     moodBefore: moodBefore))
     }
 
     /// The recordings this sit's voice reads from: one set for the whole sit, another than last time.

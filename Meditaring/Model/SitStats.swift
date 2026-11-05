@@ -43,6 +43,8 @@ struct SitRecord: Sendable, Equatable {
     var extraSeconds: Double = 0
     var pauses: Int = 0
     var pauseSeconds: Double = 0
+    var moodBefore: Int?
+    var moodAfter: Int?
 
     var minutes: Double { seconds / 60 }
 }
@@ -52,7 +54,28 @@ extension Sit {
         let pauses = self.pauses
         return SitRecord(date: startedAt, seconds: sitSeconds, returns: catchOffsets.count, mode: mode,
                          completed: completed, extraSeconds: extraSeconds, pauses: pauses.count,
-                         pauseSeconds: pauses.reduce(0) { $0 + $1.seconds })
+                         pauseSeconds: pauses.reduce(0) { $0 + $1.seconds },
+                         moodBefore: Mood(stored: moodBefore)?.rawValue, moodAfter: Mood(stored: moodAfter)?.rawValue)
+    }
+}
+
+/// How a meditator's own ratings moved over the sits rated both before and after.
+/// A sit rated only once says nothing about change, so it's left out.
+struct MoodChange: Sendable, Equatable {
+    var sits = 0
+    private var beforeTotal = 0
+    private var afterTotal = 0
+
+    var averageBefore: Double { sits > 0 ? Double(beforeTotal) / Double(sits) : 0 }
+    var averageAfter: Double { sits > 0 ? Double(afterTotal) / Double(sits) : 0 }
+    /// In steps of the seven-point scale: +1 is one step more pleasant after than before.
+    var averageChange: Double { averageAfter - averageBefore }
+
+    mutating func add(_ record: SitRecord) {
+        guard let before = record.moodBefore, let after = record.moodAfter else { return }
+        sits += 1
+        beforeTotal += before
+        afterTotal += after
     }
 }
 
@@ -114,6 +137,7 @@ struct SitStats: Sendable, Equatable {
         var sits = 0
         var minutes = 0.0
         var returns = 0
+        var mood = MoodChange()
         var id: SessionMode { mode }
     }
 
@@ -137,6 +161,7 @@ struct SitStats: Sendable, Equatable {
     /// Practices in the order they were first sat in the period.
     var byMode: [ModeShare] = []
     var byDayPart: [DayPart: Int] = [:]
+    var mood = MoodChange()
 
     var averageMinutes: Double { sits > 0 ? minutes / Double(sits) : 0 }
     /// Returns per ten minutes of sitting, which reads better than per minute.
@@ -171,6 +196,8 @@ struct SitStats: Sendable, Equatable {
             modeShares[record.mode]?.sits += 1
             modeShares[record.mode]?.minutes += record.minutes
             modeShares[record.mode]?.returns += record.returns
+            modeShares[record.mode]?.mood.add(record)
+            mood.add(record)
         }
         byMode = modeOrder.compactMap { modeShares[$0] }
 

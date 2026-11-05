@@ -14,8 +14,11 @@ struct SessionView: View {
     var body: some View {
         switch session.stage {
         case .finished(let summary):
-            SummaryView(summary: summary, onUndo: session.undo, onDone: session.dismissSummary)
+            SummaryView(summary: summary, onRate: session.rateMood, onUndo: session.undo,
+                        onDone: session.dismissSummary)
                 .shakeToUndoSit(session: session) { true }
+        case .checkingIn:
+            CheckInView(session: session)
         case .paused(let cause):
             PausedView(session: session, cause: cause)
         case .idle, .running:

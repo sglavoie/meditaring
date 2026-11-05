@@ -51,7 +51,7 @@ you feel lightheaded, and that difficult feelings after a sit are worth talking 
 |---|---|
 | Phone awake (the default during a sit) | Tap anywhere. The idle timer is disabled for the whole session. |
 | Phone locked anyway | AirPods stem or headset button, or the Lock Screen play/pause control (`MPRemoteCommandCenter`). |
-| App in the background | Same as locked. The `audio` background mode plus a continuous drone keep the app running. |
+| App in the background | Same as locked. The `audio` background mode plus the running audio engine (even when silent) keep the app running. |
 | Phone call or Siri interruption | The session clock is the audio sample clock, so the sit pauses and resumes where it left off. |
 
 Presses less than 0.8 s apart count once.
@@ -101,6 +101,24 @@ score), how often a sit reached the bell, the streaks, a chart of time sat, the 
 (7 days, 30 days, a year or all time) and by practice. It opens on the practice of the tree you
 tapped. The current streak counts until a whole day goes by without a sit, whatever the period.
 
+## How you feel
+
+With **Rate how you feel** on in Settings, **Begin** first asks how you feel right now, on the
+seven steps Apple Health uses for State of Mind, from very unpleasant to very pleasant. One tap
+rates it and begins the sit; **Skip and begin** begins without it. The summary asks again. The
+stats then show **How you felt**: the average change from before to after, in steps, over the
+sits rated both times, and in **All practice** the same for each practice. It's off by default,
+and **Last sit** shows both ratings.
+
+## Apple Health
+
+**Settings → Apple Health** saves each sit from then on as **Mindful Minutes**, split around its
+pauses so only time sat counts, and, with ratings on, each rating as a **State of Mind**
+(a momentary emotion) at the start and end of the sit. Both are off until turned on, and asking
+for access happens then. Only the phone a sit was sat on saves it. Undoing, redoing or deleting a
+sit takes its samples out of Health or puts them back: each sample carries the sit's start in its
+metadata. The rating after a sit is saved when its summary closes, so it's final.
+
 ## Fixing a sit
 
 A sit ended before 20 s is not kept. A sit under a minute shows **Undo sit** on its summary,
@@ -127,13 +145,15 @@ sync is on. Settings themselves stay on each phone.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
 - `Session/NoiseGenerator.swift` synthesizes the background noises and tones; `Session/SoundPreview.swift`
   plays one alone while it's being chosen.
-- `Session/SessionAudio.swift` synthesizes the drone, cues, chime and bell in an
+- `Session/SessionAudio.swift` synthesizes the cues, chime and bells in an
   `AVAudioSourceNode`. Only `Atomic`s cross between threads: frames rendered and chime requests.
 - `Session/RemoteCatchInput.swift` handles headset and Lock Screen catches, and resumes a paused sit.
 - `Session/PauseLog.swift` holds a sit's pauses. Sit time comes from the audio clock, which stands
   still while paused; pause lengths come from a wall clock.
 - `Session/SessionController.swift` is the main-actor state machine. It keeps the screen awake,
   ticks the session and saves the `Sit` every 10 s, so a killed app still keeps its ring.
+- `App/HealthSync.swift` writes Mindful Minutes and State of Mind samples, and removes a sit's
+  samples when it's undone or deleted. `Model/Mood.swift` is the seven-step rating.
 - `Model/SitStats.swift` works out the stats screen's numbers from plain `SitRecord`s.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`.
@@ -171,6 +191,8 @@ CloudKit Console, and again whenever `Sit` gains a property.
 - Sits syncing between two iPhones, and coming back after a reinstall.
 - Catches from AirPods and the Lock Screen while locked. The simulator has no media remote.
 - How the cue tones sound and how well the haptics pace the breath.
-- How the spoken focus names sound over the drone, and whether they carry on with the phone locked.
+- How the spoken focus names sound over the background sound, and whether they carry on with the phone locked.
+- Saving to Apple Health: the access prompt, the samples in the Health app, and their removal on undo.
+  The dev variant signs without entitlements, so Health is unavailable there.
 - Battery use over a 15-minute sit with the screen on.
 - Two-finger taps on glass, and pausing for a real call or for AirPods taken out.

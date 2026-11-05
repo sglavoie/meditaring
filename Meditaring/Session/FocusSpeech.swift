@@ -2,7 +2,7 @@ import AVFoundation
 
 /// Speaks a focus's name with the system's synthesized voice, for a focus with no recording
 /// (`FocusClips`), and plays samples in settings. It speaks through the app's own audio session,
-/// so it mixes with the drone and keeps working with the phone locked.
+/// so it mixes with the cues and keeps working with the phone locked.
 @MainActor
 final class FocusSpeech {
     private let synthesizer = AVSpeechSynthesizer()

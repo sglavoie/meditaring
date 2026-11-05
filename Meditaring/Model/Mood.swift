@@ -1,0 +1,58 @@
+import Foundation
+
+/// How a meditator feels, rated with one tap before and after a sit. The seven steps are the
+/// ones Apple Health uses for State of Mind, so a rating saved there reads the same as in the app.
+enum Mood: Int, CaseIterable, Identifiable, Sendable {
+    case veryUnpleasant = -3
+    case unpleasant = -2
+    case slightlyUnpleasant = -1
+    case neutral = 0
+    case slightlyPleasant = 1
+    case pleasant = 2
+    case veryPleasant = 3
+
+    var id: Int { rawValue }
+
+    /// `@AppStorage` key for asking how the meditator feels before and after each sit. Off until turned on.
+    static let ratingsKey = "moodRatings"
+
+    /// Ratings from a later version, or out of range, read as nothing rated.
+    init?(stored: Int?) {
+        guard let stored, let mood = Mood(rawValue: stored) else { return nil }
+        self = mood
+    }
+
+    var title: String {
+        switch self {
+        case .veryUnpleasant: "Very unpleasant"
+        case .unpleasant: "Unpleasant"
+        case .slightlyUnpleasant: "Slightly unpleasant"
+        case .neutral: "Neutral"
+        case .slightlyPleasant: "Slightly pleasant"
+        case .pleasant: "Pleasant"
+        case .veryPleasant: "Very pleasant"
+        }
+    }
+
+    /// Health's valence, -1 to 1. Each step lands in the middle of Health's band for it.
+    var valence: Double { Double(rawValue) / 3 }
+
+    /// The step nearest an average rating, to name it in words.
+    static func nearest(_ value: Double) -> Mood {
+        Mood(rawValue: Int(value.rounded()).clamped(to: -3...3)) ?? .neutral
+    }
+
+    /// A change between ratings, in steps: "+1.5 steps", "−0.3 steps", "no change".
+    static func change(_ steps: Double) -> String {
+        let rounded = (steps * 10).rounded() / 10
+        guard rounded != 0 else { return "no change" }
+        let number = abs(rounded).formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "en_US")))
+        return "\(rounded > 0 ? "+" : "−")\(number) \(abs(rounded) == 1 ? "step" : "steps")"
+    }
+}
+
+extension Comparable {
+    func clamped(to range: ClosedRange<Self>) -> Self {
+        min(max(self, range.lowerBound), range.upperBound)
+    }
+}

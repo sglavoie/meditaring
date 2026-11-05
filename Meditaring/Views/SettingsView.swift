@@ -10,6 +10,13 @@ struct SettingsView: View {
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
+    @AppStorage(Mood.ratingsKey) private var ratesMood = false
+    @AppStorage(HealthSync.mindfulKey) private var savesMindful = false
+    @AppStorage(HealthSync.stateOfMindKey) private var savesStateOfMind = false
+    /// Set when this build can't reach Health at all, like the dev variant.
+    @State private var healthUnavailable = false
+    /// Bumped after asking for access, so the footer reads the new answer.
+    @State private var healthAsked = 0
 
     var body: some View {
         NavigationStack {
@@ -54,7 +61,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Cues")
                 } footer: {
-                    Text("Sits are silent: no drone, tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.")
+                    Text("Sits are silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.")
                 }
                 Section {
                     Toggle(isOn: $keepSitting) {
@@ -99,6 +106,18 @@ struct SettingsView: View {
                     Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") can go once you know the gestures.")
                 }
                 Section {
+                    Toggle(isOn: $ratesMood) {
+                        Label("Rate how you feel", systemImage: "face.smiling")
+                    }
+                } header: {
+                    Text("How you feel")
+                } footer: {
+                    Text("Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped.")
+                }
+                if HealthSync.isAvailable {
+                    healthSection
+                }
+                Section {
                     LabeledContent {
                         Text(iCloudStatus)
                     } label: {
@@ -114,6 +133,52 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
+    }
+
+    private var healthSection: some View {
+        Section {
+            Toggle(isOn: Binding { savesMindful } set: { on in
+                savesMindful = on
+                if on { askHealth() }
+            }) {
+                Label("Mindful Minutes", systemImage: "heart")
+            }
+            Toggle(isOn: Binding { savesStateOfMind && ratesMood } set: { on in
+                savesStateOfMind = on
+                if on { askHealth() }
+            }) {
+                Label("Ratings as State of Mind", systemImage: "heart.text.square")
+            }
+            .disabled(!ratesMood)
+        } header: {
+            Text("Apple Health")
+        } footer: {
+            Text(healthFooter)
+        }
+    }
+
+    private func askHealth() {
+        Task {
+            do {
+                try await HealthSync.shared.requestAccess(stateOfMind: savesStateOfMind && ratesMood)
+            } catch {
+                healthUnavailable = true
+                savesMindful = false
+                savesStateOfMind = false
+            }
+            healthAsked += 1
+        }
+    }
+
+    private var healthFooter: String {
+        _ = healthAsked
+        if healthUnavailable { return "Apple Health isn't available in this build." }
+        let health = HealthSync.shared
+        if (savesMindful && health.isDenied(HealthSync.mindfulType))
+            || (savesStateOfMind && ratesMood && health.isDenied(HealthSync.stateOfMindType)) {
+            return "Meditaring isn't allowed to save this to Health. To allow it, open the Health app, tap your picture, then Apps, then Meditaring."
+        }
+        return "Each sit you sit from now on is saved as Mindful Minutes, with its pauses left out, next to your sleep and heart rate variability. Ratings go to State of Mind as momentary emotions, one as the sit begins and one as it ends. Undoing or deleting a sit takes it out of Health too."
     }
 
     private var iCloudStatus: String {

@@ -74,6 +74,18 @@ enum SampleSits {
         // Drifting gets noticed less often as the mind steadies: 0.6 a minute early on, 0.2 later.
         let returns = Int((seconds / 60 * (0.6 - 0.4 * experience) * (0.5 + rng.unit())).rounded())
         sit.catchOffsets = (0..<returns).map { _ in seconds * rng.unit() }.sorted()
+        // Ratings from the last year only, as if they'd just been turned on. Their own generator
+        // leaves the rest of the history as it was.
+        if start > Date.now.addingTimeInterval(-365 * 86_400) {
+            var moods = SplitMix64(seed: UInt64(start.timeIntervalSince1970))
+            if moods.chance(0.8) {
+                let before = moods.int(in: -2...1)
+                // Breathwork lifts the mood a little more, in this made-up history.
+                let lift = mode.isBreathPractice ? moods.int(in: 0...2) : moods.int(in: -1...2)
+                sit.moodBefore = before
+                sit.moodAfter = moods.chance(0.9) ? min(3, before + lift) : nil
+            }
+        }
         return sit
     }
 

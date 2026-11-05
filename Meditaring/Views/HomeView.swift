@@ -45,6 +45,7 @@ struct HomeView: View {
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
+    @AppStorage(Mood.ratingsKey) private var ratesMood = false
     /// The app opens on the page last used, the default mode the first time.
     @AppStorage("homePage") private var page = SessionMode.default.rawValue
 
@@ -72,12 +73,15 @@ struct HomeView: View {
                         let defaults = UserDefaults.standard
                         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
                             .flatMap(BackgroundSound.init(rawValue:)) ?? BackgroundSound()
-                        session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
-                                      keepSitting: keepSitting,
-                                      minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
-                                      speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
-                                      voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
-                                      background: background, context: context)
+                        let begin = { [session, context, hapticsOnly, keepSitting] (mood: Mood?) in
+                            session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
+                                          keepSitting: keepSitting,
+                                          minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
+                                          speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
+                                          voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
+                                          background: background, moodBefore: mood, context: context)
+                        }
+                        if ratesMood { session.checkIn(then: begin) } else { begin(nil) }
                     }
                     .tag(scope)
                 }

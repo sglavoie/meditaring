@@ -26,7 +26,7 @@ struct GuideView: View {
                 case .natural:
                     Section("The breath") {
                         Text("Don't control the breath. Let it be fast or slow, deep or shallow, and simply feel it: the air at the nostrils, or the rise and fall of the belly.")
-                        Text("There are no cues to follow. A quiet drone plays and a bell rings when the time is up.")
+                        Text("There are no cues to follow. The sit is quiet, and a bell rings when the time is up.")
                     }
                 case .cyclicSigh:
                     Section("The breath") {

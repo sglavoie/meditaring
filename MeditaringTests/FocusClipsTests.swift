@@ -35,7 +35,7 @@ struct FocusClipsTests {
         let rate = 48_000.0
         let plan = SessionPlan(minutes: 1, pattern: nil, focuses: 1, leadIn: 0)
         let clock = AudioClock(sampleRate: rate)
-        let clip = [Float](repeating: 1, count: Int(rate)) // a loud second, unmistakable over the drone
+        let clip = [Float](repeating: 1, count: Int(rate)) // a loud second, unmistakable over the cue tone
         let voice = CueVoice(plan: plan, clock: clock, clips: FocusClips(clips: [clip]), voiceLevel: 0.5)
         let frames = Int(rate * 2)
         let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1)!

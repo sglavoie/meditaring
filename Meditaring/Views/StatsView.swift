@@ -35,6 +35,7 @@ struct StatsView: View {
                     } else {
                         overview(stats)
                         tiles(stats)
+                        if stats.mood.sits > 0 { feelings(stats) }
                         chart(stats)
                         if mode == nil && stats.byMode.count > 1 { practices(stats) }
                         dayParts(stats)
@@ -111,6 +112,53 @@ struct StatsView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    // MARK: Feelings
+
+    /// The meditator's own ratings, before and after: how much a sit tends to shift how they feel.
+    private func feelings(_ stats: SitStats) -> some View {
+        let rated = stats.byMode.filter { $0.mood.sits > 0 }
+        return section("How you felt") {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(Mood.change(stats.mood.averageChange))
+                        .font(.title2.weight(.medium))
+                        .monospacedDigit()
+                    Text(feelingsLine(stats.mood))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Palette.surface))
+                .accessibilityElement(children: .combine)
+                if mode == nil && rated.count > 1 {
+                    ForEach(rated) { share in
+                        HStack {
+                            Circle().fill(Wood.swatch(for: share.mode)).frame(width: 10, height: 10)
+                            Text(share.mode.title)
+                            Spacer()
+                            Text("\(Mood.change(share.mood.averageChange)) · \(Format.count(share.mood.sits, "sit"))")
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                        .font(.subheadline)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                Text("The average change from before a sit to after it, in steps of the seven from very unpleasant to very pleasant. Only sits rated both times count, and a handful says little: the average settles as they add up.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func feelingsLine(_ mood: MoodChange) -> String {
+        let before = Mood.nearest(mood.averageBefore).title.lowercased()
+        let after = Mood.nearest(mood.averageAfter).title.lowercased()
+        let feeling = before == after ? "Around \(before) before and after" : "From around \(before) to \(after)"
+        return "\(feeling), over \(Format.count(mood.sits, "sit")) rated before and after"
     }
 
     // MARK: Chart

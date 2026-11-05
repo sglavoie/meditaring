@@ -22,14 +22,14 @@ final class AudioClock: Sendable {
     }
 }
 
-/// Plays the session: a quiet drone, the breath cues (paced modes only), a chime per catch, a closing bell,
-/// and the practice's background sound, if it has one.
+/// Plays the session: the breath cues (paced modes only), a chime per catch, the bells,
+/// and the practice's background sound, if it has one. Between cues it's silent.
 /// When `audible` is false it plays silence instead, so haptics alone carry the cues while the
 /// engine still keeps the session clock and the app alive with the phone locked.
 ///
-/// The continuous drone is also what keeps the app running if the phone gets locked: with the
-/// `audio` background mode, iOS never suspends an app that is producing sound, so catches from
-/// AirPods or the Lock Screen keep arriving.
+/// The running engine, silence included, is what keeps the app alive if the phone gets locked:
+/// with the `audio` background mode, iOS doesn't suspend an app whose audio engine is playing,
+/// so catches from AirPods or the Lock Screen keep arriving.
 @MainActor
 final class SessionAudio {
     private let engine = AVAudioEngine()
@@ -243,7 +243,7 @@ final class CueVoice: @unchecked Sendable {
 
     private func nextSample() -> Double {
         let t = Double(frame) / sampleRate
-        return drone(t) + background(t) + breath(t) + focusCue(t) + spokenFocus(t) + chime() + minuteBell(t) + bell(t)
+        return background(t) + breath(t) + focusCue(t) + spokenFocus(t) + chime() + minuteBell(t) + bell(t)
     }
 
     /// The practice's noise or tone, from the very first moment of the sit. Its swell starts
@@ -262,19 +262,6 @@ final class CueVoice: @unchecked Sendable {
     /// An S-curve, so fades start and end softly instead of at a sudden slope.
     static func ease(_ x: Double) -> Double {
         x * x * (3 - 2 * x)
-    }
-
-    private func drone(_ t: Double) -> Double {
-        let fadeIn = min(1, t / 3)
-        let afterBell = max(0, t - plan.totalDuration)
-        // Past the bell the drone fades out, or, when the sit carries on, settles a little quieter:
-        // it has to keep sounding, since it's what keeps the app running with the phone locked.
-        let tail = plan.continuesAfterBell
-            ? 1 - 0.4 * min(1, afterBell / 5)
-            : max(0, 1 - afterBell / 5)
-        let swell = 0.85 + 0.15 * sin(2 * .pi * 0.1 * t)
-        let tone = 0.035 * sin(2 * .pi * 110 * t) + 0.022 * sin(2 * .pi * 165 * t)
-        return tone * swell * min(fadeIn, tail)
     }
 
     /// Rising for the inhale, a brief higher swell for the top-up, a long fall for the exhale.

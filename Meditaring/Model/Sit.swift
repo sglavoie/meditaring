@@ -28,6 +28,10 @@ final class Sit {
     var pauseOffsets: [Double] = []
     var pauseSeconds: [Double] = []
     var pauseCauses: [String] = []
+    /// How the meditator felt just before and just after, as a `Mood` raw value (-3 to 3).
+    /// Nil when not rated: ratings are optional, and older sits have none.
+    var moodBefore: Int?
+    var moodAfter: Int?
 
     var mode: SessionMode {
         SessionMode(rawValue: modeRawValue) ?? .default
@@ -68,7 +72,7 @@ final class Sit {
     var snapshot: SitSnapshot {
         SitSnapshot(startedAt: startedAt, plannedSeconds: plannedSeconds, sitSeconds: sitSeconds,
                     catchOffsets: catchOffsets, completed: completed, mode: mode, timing: timing,
-                    pauses: pauses, extraSeconds: extraSeconds)
+                    pauses: pauses, extraSeconds: extraSeconds, moodBefore: moodBefore, moodAfter: moodAfter)
     }
 
     /// `group` is what the ring can be highlighted by on the tree it's drawn in.
@@ -92,6 +96,8 @@ struct SitSnapshot: Equatable {
     var timing: String
     var pauses: [SitPause] = []
     var extraSeconds: Double = 0
+    var moodBefore: Int?
+    var moodAfter: Int?
 
     /// A new sit with these values, ready to insert.
     func makeSit() -> Sit {
@@ -101,6 +107,8 @@ struct SitSnapshot: Equatable {
         sit.completed = completed
         sit.pauses = pauses
         sit.extraSeconds = extraSeconds
+        sit.moodBefore = moodBefore
+        sit.moodAfter = moodAfter
         return sit
     }
 }

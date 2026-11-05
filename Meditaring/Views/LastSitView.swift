@@ -38,6 +38,12 @@ struct LastSitView: View {
                         }
                     }
                 }
+                if Mood(stored: sit.moodBefore) != nil || Mood(stored: sit.moodAfter) != nil {
+                    Section("How you felt") {
+                        LabeledContent("Before", value: Mood(stored: sit.moodBefore)?.title ?? "Not rated")
+                        LabeledContent("After", value: Mood(stored: sit.moodAfter)?.title ?? "Not rated")
+                    }
+                }
                 if !sit.pauses.isEmpty {
                     Section {
                         ForEach(Array(sit.pauses.enumerated()), id: \.offset) { _, pause in
@@ -66,7 +72,7 @@ struct LastSitView: View {
                 Section {
                     Button("Delete sit", role: .destructive) { confirmingDelete = true }
                 } footer: {
-                    Text("For a sit started by mistake. It and its ring are removed.")
+                    Text("For a sit started by mistake. It and its ring are removed, and so is anything it saved to Apple Health.")
                 }
             }
             .navigationTitle("Last sit")
@@ -95,6 +101,7 @@ struct LastSitView: View {
     }
 
     private func delete() {
+        HealthSync.shared.remove(sitStartedAt: sit.startedAt)
         context.delete(sit)
         try? context.save()
         dismiss()

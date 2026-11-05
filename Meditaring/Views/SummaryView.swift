@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SummaryView: View {
     let summary: SitSummary
+    let onRate: (Mood) -> Void
     let onUndo: () -> Void
     let onDone: () -> Void
 
@@ -16,6 +17,9 @@ struct SummaryView: View {
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
+            if summary.asksMood {
+                mood
+            }
             if summary.completed && summary.mode.pattern() != nil && summary.extraMinutes * 60 < 1 {
                 Text("Let your breath find its own pace again.")
                     .font(.footnote)
@@ -61,6 +65,22 @@ struct SummaryView: View {
         .background(Palette.background.ignoresSafeArea())
     }
 
+    /// How the meditator feels now, beside how they felt before when they said.
+    private var mood: some View {
+        VStack(spacing: 8) {
+            Text("How do you feel now?")
+                .font(.headline)
+            MoodScale(selection: summary.moodAfter, onSelect: onRate)
+            if let before = summary.moodBefore {
+                Text("Before: \(before.title.lowercased())")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 32)
+        .padding(.top, 8)
+    }
+
     private var details: String {
         var parts = [summary.mode.title, duration]
         if summary.extraMinutes * 60 >= 1 {
@@ -87,6 +107,7 @@ struct SummaryView: View {
 
 #Preview {
     SummaryView(summary: SitSummary(mode: .cyclicSigh, minutes: 9, extraMinutes: 4, breaths: 30, returns: 7, completed: true,
-                                    pauses: [SitPause(offset: 90, seconds: 140, cause: .interruption)]),
-                onUndo: {}, onDone: {})
+                                    pauses: [SitPause(offset: 90, seconds: 140, cause: .interruption)],
+                                    asksMood: true, moodBefore: .slightlyUnpleasant),
+                onRate: { _ in }, onUndo: {}, onDone: {})
 }

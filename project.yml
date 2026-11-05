@@ -30,6 +30,7 @@ targets:
         UIBackgroundModes: [audio, remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSHealthUpdateUsageDescription: Meditaring saves each sit as Mindful Minutes and, if you rate how you feel, each rating as a State of Mind, when you turn these on in Settings.
     entitlements:
       path: Meditaring/Meditaring.entitlements
       properties:
@@ -37,6 +38,9 @@ targets:
         com.apple.developer.icloud-container-identifiers: [iCloud.com.sglavoie.meditaring]
         # CloudKit wakes the app with silent pushes when another device saves a sit.
         aps-environment: development
+        # Saves sits as Mindful Minutes and ratings as State of Mind, when turned on in Settings.
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sglavoie.meditaring
