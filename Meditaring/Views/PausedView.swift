@@ -54,7 +54,10 @@ struct PausedView: View {
     }
 
     private var context: String {
-        let sat = "\(Format.sitLength(seconds: session.elapsed)) sat so far"
+        let extra = session.extraSeconds
+        let sat = extra > 0
+            ? "Time is up. \(Format.sitLength(seconds: session.elapsed)) sat so far, \(Format.sitLength(seconds: extra)) of it extra"
+            : "\(Format.sitLength(seconds: session.elapsed)) sat so far"
         switch cause {
         case .you: return sat
         case .interruption: return "Interrupted by a call or Siri. \(sat)."

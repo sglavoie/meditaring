@@ -35,7 +35,7 @@ final class SessionHaptics {
         case .topUp: play([(0, 0.55, 0.6)])
         case .holdIn, .holdOut: play([(0, 0.35, 0.3)])
         case .exhale: play([(0, 0.5, 0.1)])
-        case .settling, .open, .finished: break
+        case .settling, .open, .overtime, .finished: break
         }
     }
 

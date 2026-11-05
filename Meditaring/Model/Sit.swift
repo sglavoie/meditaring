@@ -7,7 +7,11 @@ import SwiftData
 final class Sit {
     var startedAt: Date
     var plannedSeconds: Double
+    /// The whole sit, including any time sat on after the bell.
     var sitSeconds: Double
+    /// The part of `sitSeconds` sat after the bell, by choice. 0 for every sit that ended at the
+    /// bell or early, and for every sit saved before sitting on was possible.
+    var extraSeconds: Double = 0
     /// Seconds since the start of the sit at which the meditator caught themselves drifting.
     var catchOffsets: [Double]
     var completed: Bool
@@ -62,7 +66,7 @@ final class Sit {
     var snapshot: SitSnapshot {
         SitSnapshot(startedAt: startedAt, plannedSeconds: plannedSeconds, sitSeconds: sitSeconds,
                     catchOffsets: catchOffsets, completed: completed, mode: mode, timing: timing,
-                    pauses: pauses)
+                    pauses: pauses, extraSeconds: extraSeconds)
     }
 
     /// `group` is what the ring can be highlighted by on the tree it's drawn in.
@@ -85,6 +89,7 @@ struct SitSnapshot: Equatable {
     var mode: SessionMode
     var timing: String
     var pauses: [SitPause] = []
+    var extraSeconds: Double = 0
 
     /// A new sit with these values, ready to insert.
     func makeSit() -> Sit {
@@ -93,6 +98,7 @@ struct SitSnapshot: Equatable {
         sit.catchOffsets = catchOffsets
         sit.completed = completed
         sit.pauses = pauses
+        sit.extraSeconds = extraSeconds
         return sit
     }
 }

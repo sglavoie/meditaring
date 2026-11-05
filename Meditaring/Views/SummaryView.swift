@@ -21,6 +21,13 @@ struct SummaryView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            if summary.endedAtOvertimeLimit {
+                Text("Sat \(Int(SessionPlan.overtimeLimit / 60)) minutes past the bell, so the sit ended on its own and was kept.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+            }
             if summary.endedWhilePaused {
                 Text(summary.saved ? "Paused for 30 minutes, so the sit ended on its own and was kept."
                                    : "Paused for 30 minutes, so the sit ended on its own.")
@@ -51,6 +58,9 @@ struct SummaryView: View {
 
     private var details: String {
         var parts = [summary.mode.title, duration]
+        if summary.extraMinutes * 60 >= 1 {
+            parts.append("\(Format.sitLength(seconds: summary.extraMinutes * 60)) extra")
+        }
         if let breaths = summary.breaths {
             parts.append(Format.count(breaths, "breath"))
         }
@@ -71,7 +81,7 @@ struct SummaryView: View {
 }
 
 #Preview {
-    SummaryView(summary: SitSummary(mode: .cyclicSigh, minutes: 5, breaths: 30, returns: 7, completed: true,
+    SummaryView(summary: SitSummary(mode: .cyclicSigh, minutes: 9, extraMinutes: 4, breaths: 30, returns: 7, completed: true,
                                     pauses: [SitPause(offset: 90, seconds: 140, cause: .interruption)]),
                 onUndo: {}, onDone: {})
 }

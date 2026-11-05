@@ -6,11 +6,15 @@ import MediaPlayer
 @MainActor
 final class RemoteCatchInput {
     private var registrations: [(MPRemoteCommand, Any)] = []
+    /// What the Lock Screen says while the sit runs; it changes once the sit carries on past the bell.
+    private var runningHint = RemoteCatchInput.sittingHint
 
-    private static let runningHint = "Press play/pause when you notice you've drifted"
+    private static let sittingHint = "Press play/pause when you notice you've drifted"
+    private static let overtimeHint = "Time is up. Sit as long as you like"
     private static let pausedHint = "Paused. Press play to carry on"
 
     func activate(duration: Double, onPress: @escaping @MainActor @Sendable () -> Void) {
+        runningHint = Self.sittingHint
         let center = MPRemoteCommandCenter.shared()
         let commands = [center.togglePlayPauseCommand, center.playCommand, center.pauseCommand,
                         center.nextTrackCommand, center.previousTrackCommand]
@@ -20,7 +24,7 @@ final class RemoteCatchInput {
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = [
             MPMediaItemPropertyTitle: "Meditaring",
-            MPMediaItemPropertyArtist: Self.runningHint,
+            MPMediaItemPropertyArtist: Self.sittingHint,
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: 0.0,
             MPNowPlayingInfoPropertyPlaybackRate: 1.0,
@@ -31,9 +35,20 @@ final class RemoteCatchInput {
     func setPaused(_ paused: Bool, elapsed: Double) {
         let center = MPNowPlayingInfoCenter.default()
         guard var info = center.nowPlayingInfo else { return }
-        info[MPMediaItemPropertyArtist] = paused ? Self.pausedHint : Self.runningHint
+        info[MPMediaItemPropertyArtist] = paused ? Self.pausedHint : runningHint
         info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed
         info[MPNowPlayingInfoPropertyPlaybackRate] = paused ? 0.0 : 1.0
+        center.nowPlayingInfo = info
+    }
+
+    /// The bell has rung and the sit carries on: the Lock Screen counts up with no end.
+    func enterOvertime(elapsed: Double) {
+        runningHint = Self.overtimeHint
+        let center = MPNowPlayingInfoCenter.default()
+        guard var info = center.nowPlayingInfo else { return }
+        info[MPMediaItemPropertyArtist] = runningHint
+        info[MPMediaItemPropertyPlaybackDuration] = nil
+        info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed
         center.nowPlayingInfo = info
     }
 

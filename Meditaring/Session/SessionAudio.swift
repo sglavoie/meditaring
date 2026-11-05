@@ -202,10 +202,15 @@ final class CueVoice: @unchecked Sendable {
 
     private func drone(_ t: Double) -> Double {
         let fadeIn = min(1, t / 3)
-        let fadeOut = max(0, 1 - (t - plan.totalDuration) / 5)
+        let afterBell = max(0, t - plan.totalDuration)
+        // Past the bell the drone fades out, or, when the sit carries on, settles a little quieter:
+        // it has to keep sounding, since it's what keeps the app running with the phone locked.
+        let tail = plan.continuesAfterBell
+            ? 1 - 0.4 * min(1, afterBell / 5)
+            : max(0, 1 - afterBell / 5)
         let swell = 0.85 + 0.15 * sin(2 * .pi * 0.1 * t)
         let tone = 0.035 * sin(2 * .pi * 110 * t) + 0.022 * sin(2 * .pi * 165 * t)
-        return tone * swell * min(fadeIn, fadeOut)
+        return tone * swell * min(fadeIn, tail)
     }
 
     /// Rising for the inhale, a brief higher swell for the top-up, a long fall for the exhale.
@@ -231,7 +236,7 @@ final class CueVoice: @unchecked Sendable {
         case .holdOut:
             frequency = 147
             amplitude = 0.04 * hold(p)
-        case .settling, .open, .finished:
+        case .settling, .open, .overtime, .finished:
             return 0
         }
         breathPhase = (breathPhase + frequency / sampleRate).truncatingRemainder(dividingBy: 1)

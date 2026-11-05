@@ -29,7 +29,14 @@ struct LastSitView: View {
                         LabeledContent("Timing", value: timing)
                     }
                     LabeledContent("Started", value: sit.startedAt.formatted(date: .abbreviated, time: .shortened))
-                    LabeledContent("Length", value: Format.sitLength(seconds: sit.sitSeconds))
+                    LabeledContent {
+                        Text(Format.sitLength(seconds: sit.sitSeconds))
+                    } label: {
+                        Text("Length")
+                        if sit.extraSeconds >= 1 {
+                            Text("Including \(Format.sitLength(seconds: sit.extraSeconds)) after the bell")
+                        }
+                    }
                 }
                 if !sit.pauses.isEmpty {
                     Section {

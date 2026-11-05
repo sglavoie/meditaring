@@ -3,7 +3,10 @@ import SwiftUI
 
 struct SitSummary: Equatable {
     var mode: SessionMode
+    /// The whole sit, extra time included.
     var minutes: Double
+    /// The part of `minutes` sat after the bell.
+    var extraMinutes: Double = 0
     /// Paced breaths taken; nil for an unpaced sit.
     var breaths: Int?
     var returns: Int
@@ -13,6 +16,8 @@ struct SitSummary: Equatable {
     var pauses: [SitPause] = []
     /// True when the sit ended on its own after a long pause.
     var endedWhilePaused = false
+    /// True when the sit carried on past the bell until the overtime limit ended it.
+    var endedAtOvertimeLimit = false
 
     /// A short sit that was kept can be undone, in case it began by mistake.
     var canUndo: Bool { saved && minutes * 60 < Sit.undoSeconds }
@@ -27,6 +32,8 @@ final class SessionController {
 
     /// `@AppStorage` key for replacing every sound with haptics.
     static let hapticsOnlyKey = "hapticsOnly"
+    /// `@AppStorage` key for carrying on past the bell until the meditator ends the sit.
+    static let keepSittingKey = "keepSittingAfterBell"
 
     private(set) var stage: Stage = .idle
     private(set) var plan = SessionPlan(minutes: 5, pattern: nil)
@@ -40,6 +47,8 @@ final class SessionController {
     var errorMessage: String?
 
     var catchCount: Int { catches.offsets.count }
+    /// Seconds sat so far after the bell; 0 until it rings, and for sits that end at it.
+    var extraSeconds: Double { plan.extraSeconds(sitSeconds: plan.sitSeconds(elapsed: elapsed)) }
     var isPresented: Bool { stage != .idle }
 
     /// Whether a sit is under way, running or paused.
@@ -67,9 +76,10 @@ final class SessionController {
     @ObservationIgnored private let haptics = SessionHaptics()
 
     func begin(mode: SessionMode, box: BoxTiming, minutes: Int, hapticsOnly: Bool = false,
-               context: ModelContext) {
+               keepSitting: Bool = false, context: ModelContext) {
         guard stage == .idle else { return }
-        let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box))
+        let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box),
+                               continuesAfterBell: keepSitting)
         let audio = SessionAudio()
         do {
             try audio.start(plan: plan, audible: !hapticsOnly) { [weak self] cause in
@@ -220,6 +230,18 @@ final class SessionController {
                 finish(completed: true)
                 return
             }
+            if moment.phase == .overtime {
+                if previous != .overtime {
+                    // The bell rings from the audio; a silent sit feels it instead. Then it carries on.
+                    if hapticsOnly { haptics.closing() }
+                    remote.enterOvertime(elapsed: elapsed)
+                    save()
+                }
+                if elapsed >= plan.totalDuration + SessionPlan.overtimeLimit {
+                    finish(completed: true, endedAtOvertimeLimit: true)
+                    return
+                }
+            }
         case .paused:
             pauseElapsed = pauses.current(now: wallNow)
             if pauseElapsed >= PauseLog.limitSeconds {
@@ -232,26 +254,37 @@ final class SessionController {
         if ContinuousClock.now - lastSaved >= .seconds(10) { save() }
     }
 
-    private func finish(completed: Bool, endedWhilePaused: Bool = false) {
+    private func finish(completed: Bool, endedWhilePaused: Bool = false, endedAtOvertimeLimit: Bool = false) {
         guard isSitting else { return }
         pauses.end(now: wallNow)
         ticker?.cancel()
         ticker = nil
         remote.deactivate()
         UIApplication.shared.isIdleTimerDisabled = false
-        // Let the closing bell ring out; an early end, or a silent sit, stops at once.
-        audio?.stop(after: completed && !hapticsOnly ? .seconds(6) : .zero)
+        // Ending at the bell lets it ring out. Past the bell it has already rung, so the drone
+        // fades quickly; an early end, or a silent sit, stops at once.
+        let atBell = moment.phase == .finished
+        if moment.phase == .overtime && stage == .running {
+            audio?.setPaused(true)
+            audio?.stop(after: .seconds(CueVoice.fadeSeconds * 2))
+        } else {
+            audio?.stop(after: atBell && !hapticsOnly ? .seconds(6) : .zero)
+        }
         audio = nil
-        if completed && hapticsOnly { haptics.closing() }
+        if atBell && hapticsOnly { haptics.closing() }
         haptics.stop()
 
-        let sitSeconds = min(elapsed, plan.totalDuration)
+        // A sit ended any time after the bell, from the paused screen too, was sat in full.
+        let completed = completed || elapsed >= plan.totalDuration
+        let sitSeconds = plan.sitSeconds(elapsed: elapsed)
+        let extraSeconds = plan.extraSeconds(sitSeconds: sitSeconds)
         let saved = completed || sitSeconds >= Sit.minimumSeconds
         if let sit, let context {
             if !saved {
                 context.delete(sit)
             } else {
                 sit.sitSeconds = sitSeconds
+                sit.extraSeconds = extraSeconds
                 sit.catchOffsets = catches.offsets
                 sit.completed = completed
                 sit.pauses = pauses.pauses
@@ -264,19 +297,24 @@ final class SessionController {
         let breaths = plan.pattern == nil ? nil : (completed ? plan.cycles : moment.cycleIndex)
         stage = .finished(SitSummary(mode: mode,
                                      minutes: sitSeconds / 60,
+                                     extraMinutes: extraSeconds / 60,
                                      breaths: breaths,
                                      returns: catchCount,
                                      completed: completed,
                                      saved: saved,
                                      pauses: pauses.pauses,
-                                     endedWhilePaused: endedWhilePaused))
+                                     endedWhilePaused: endedWhilePaused,
+                                     endedAtOvertimeLimit: endedAtOvertimeLimit))
     }
 
     /// Also runs while paused, so a sit killed mid-pause keeps that pause, close to its length.
     private func save() {
         guard let sit, let context else { return }
         pauses.update(now: wallNow)
-        sit.sitSeconds = elapsed
+        sit.sitSeconds = plan.sitSeconds(elapsed: elapsed)
+        sit.extraSeconds = plan.extraSeconds(sitSeconds: sit.sitSeconds)
+        // Once the bell has rung the sit was sat in full, so it stays complete if the app is killed.
+        if elapsed >= plan.totalDuration { sit.completed = true }
         sit.catchOffsets = catches.offsets
         sit.pauses = pauses.pauses
         try? context.save()

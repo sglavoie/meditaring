@@ -37,6 +37,7 @@ struct HomeView: View {
     @State private var editingBoxTiming = false
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
+    @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
     /// The app opens on the page last used, the default mode the first time.
     @AppStorage("homePage") private var page = SessionMode.default.rawValue
 
@@ -60,6 +61,7 @@ struct HomeView: View {
                 ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
                     TreePage(scope: scope, sits: sits, editingBoxTiming: $editingBoxTiming) { mode, box, minutes in
                         session.begin(mode: mode, box: box, minutes: minutes, hapticsOnly: hapticsOnly,
+                                      keepSitting: keepSitting,
                                       context: context)
                     }
                     .tag(scope)

@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
+    @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
@@ -50,6 +51,15 @@ struct SettingsView: View {
                     Text("Cues")
                 } footer: {
                     Text("Sits are silent: no drone, tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.")
+                }
+                Section {
+                    Toggle(isOn: $keepSitting) {
+                        Label("Keep sitting after the bell", systemImage: "hourglass")
+                    }
+                } header: {
+                    Text("When time is up")
+                } footer: {
+                    Text("The bell still rings, then the sit carries on unpaced for as long as you like. Taps still mark returns. To end it, tap with two fingers, then End sit. The extra time is counted in the sit and grows its ring. A sit carries on for up to \(Int(SessionPlan.overtimeLimit / 60)) minutes past the bell, then ends on its own and is kept.")
                 }
                 Section {
                     SitScreenText(

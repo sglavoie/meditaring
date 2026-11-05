@@ -3,7 +3,8 @@ import Foundation
 enum BreathPhase: Sendable, Equatable {
     /// `open` is unpaced breathing: the meditator breathes however they like.
     /// `holdIn` holds with full lungs, `holdOut` with empty ones.
-    case settling, open, inhale, topUp, holdIn, exhale, holdOut, finished
+    /// `overtime` follows the bell when the meditator chose to keep sitting: unpaced, until they end it.
+    case settling, open, inhale, topUp, holdIn, exhale, holdOut, overtime, finished
 }
 
 struct BreathStep: Sendable, Equatable {
@@ -88,10 +89,16 @@ struct SessionPlan: Sendable, Equatable {
     /// Quiet seconds before the first breath, to put the phone down and close your eyes.
     var leadIn: Double
     var breathingDuration: Double
+    /// Whether the sit carries on past the bell, unpaced, until the meditator ends it.
+    var continuesAfterBell: Bool
 
-    init(minutes: Int, pattern: BreathPattern?, leadIn: Double = 6) {
+    /// The longest a sit carries on past the bell before it ends on its own and is kept.
+    static let overtimeLimit = 60.0 * 60
+
+    init(minutes: Int, pattern: BreathPattern?, leadIn: Double = 6, continuesAfterBell: Bool = false) {
         self.pattern = pattern
         self.leadIn = leadIn
+        self.continuesAfterBell = continuesAfterBell
         let seconds = Double(minutes) * 60
         if let pattern {
             // Paced sits round up to whole breaths so they never end mid-exhale.
@@ -106,13 +113,27 @@ struct SessionPlan: Sendable, Equatable {
 
     var totalDuration: Double { leadIn + breathingDuration }
 
+    /// The sit's length once `elapsed` seconds have played: the whole of it, extra time included,
+    /// when it carries on past the bell, otherwise never more than planned.
+    func sitSeconds(elapsed: Double) -> Double {
+        let end = continuesAfterBell ? totalDuration + Self.overtimeLimit : totalDuration
+        return max(0, min(elapsed, end))
+    }
+
+    /// The part of a sit of `sitSeconds` sat after the bell.
+    func extraSeconds(sitSeconds: Double) -> Double {
+        continuesAfterBell ? max(0, sitSeconds - totalDuration) : 0
+    }
+
     func moment(at t: Double) -> BreathMoment {
         if t < leadIn {
             return BreathMoment(phase: .settling, cycleIndex: 0, progress: max(0, t) / leadIn)
         }
         let breathing = t - leadIn
         guard breathing < breathingDuration else {
-            return BreathMoment(phase: .finished, cycleIndex: cycles, progress: 1)
+            return continuesAfterBell
+                ? BreathMoment(phase: .overtime, cycleIndex: cycles, progress: 0)
+                : BreathMoment(phase: .finished, cycleIndex: cycles, progress: 1)
         }
         guard let pattern else {
             return BreathMoment(phase: .open, cycleIndex: 0, progress: breathing / breathingDuration)

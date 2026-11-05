@@ -63,6 +63,7 @@ struct SessionView: View {
         case .holdIn: "hold"
         case .holdOut: "rest, empty"
         case .exhale: "slowly out"
+        case .overtime: "time is up, stay as long as you like"
         case .finished: ""
         }
     }

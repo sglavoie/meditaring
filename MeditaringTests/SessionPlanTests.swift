@@ -120,3 +120,32 @@ struct CatchLogTests {
         #expect(CatchLog.adjusted([10], to: 3, duration: 100) == [10, 32.5, 55])
     }
 }
+
+struct OvertimePlanTests {
+    let plan = SessionPlan(minutes: 5, pattern: .cyclicSigh(), continuesAfterBell: true)
+
+    @Test func carriesOnUnpacedAfterTheBell() {
+        #expect(plan.moment(at: plan.totalDuration - 0.01).phase == .exhale)
+        #expect(plan.moment(at: plan.totalDuration) == BreathMoment(phase: .overtime, cycleIndex: 30, progress: 0))
+        #expect(plan.moment(at: plan.totalDuration + 600).phase == .overtime)
+    }
+
+    @Test func countsTheExtraTimeInTheSit() {
+        let sat = plan.sitSeconds(elapsed: plan.totalDuration + 240)
+        #expect(sat == plan.totalDuration + 240)
+        #expect(plan.extraSeconds(sitSeconds: sat) == 240)
+        #expect(plan.extraSeconds(sitSeconds: 100) == 0)
+    }
+
+    @Test func stopsCountingAtTheLimit() {
+        let sat = plan.sitSeconds(elapsed: plan.totalDuration + SessionPlan.overtimeLimit + 50)
+        #expect(plan.extraSeconds(sitSeconds: sat) == SessionPlan.overtimeLimit)
+    }
+
+    @Test func aSitThatEndsAtTheBellHasNoExtraTime() {
+        let plain = SessionPlan(minutes: 5, pattern: .cyclicSigh())
+        let sat = plain.sitSeconds(elapsed: plain.totalDuration + 3)
+        #expect(sat == plain.totalDuration)
+        #expect(plain.extraSeconds(sitSeconds: sat) == 0)
+    }
+}

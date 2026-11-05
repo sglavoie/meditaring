@@ -35,6 +35,15 @@ Each pause is kept with the sit: where it began, how long it lasted and why. A p
 is treated as a slip and not kept. A sit paused for 30 minutes ends on its own and keeps what was
 sat. The summary and **Last sit** show the interruptions.
 
+## Sitting on after the bell
+
+With **Keep sitting after the bell** on in Settings, the bell still rings when time is up (or the
+three closing taps, for a silent sit), then the sit carries on unpaced for as long as you like.
+Taps still mark returns. It ends the usual way, with a two-finger tap then **End sit**, and counts
+as a full sit. The extra time is part of the sit and grows its ring: the sit keeps its total
+length and, separately, how much of it came after the bell, shown on the summary and in **Last sit**.
+A sit carries on for up to an hour past the bell, then ends on its own and is kept.
+
 ## Fixing a sit
 
 A sit ended before 20 s is not kept. A sit under a minute shows **Undo sit** on its summary,
