@@ -40,8 +40,10 @@ final class SessionController {
     @ObservationIgnored private let remote = RemoteCatchInput()
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var sit: Sit?
-    /// The sit the summary is showing, kept so it can be undone.
+    /// The sit that last finished and was kept, until the next one begins. Shaking undoes it.
     @ObservationIgnored private var finishedSit: Sit?
+    /// The sit last undone, until the next one begins. Shaking redoes it.
+    @ObservationIgnored private var undoneSit: SitSnapshot?
     @ObservationIgnored private var context: ModelContext?
     @ObservationIgnored private var lastSaved: Double = 0
     @ObservationIgnored private var hapticsOnly = false
@@ -63,6 +65,8 @@ final class SessionController {
         context.insert(sit)
         try? context.save()
 
+        finishedSit = nil
+        undoneSit = nil
         self.plan = plan
         self.mode = mode
         self.audio = audio
@@ -101,18 +105,48 @@ final class SessionController {
     }
 
     func dismissSummary() {
-        finishedSit = nil
         stage = .idle
     }
 
     /// Removes the sit the summary is showing, as if it never began.
     func undo() {
         guard case .finished(let summary) = stage, summary.canUndo else { return }
-        if let finishedSit, let context {
-            context.delete(finishedSit)
-            try? context.save()
-        }
-        dismissSummary()
+        undoLastSit()
+    }
+
+    /// The sit a shake would undo: the last one kept since the app opened, if it's still there.
+    /// Nothing can be undone while a sit is running.
+    var undoableSit: Sit? {
+        guard stage != .running, let finishedSit, finishedSit.modelContext != nil,
+              !finishedSit.isDeleted else { return nil }
+        return finishedSit
+    }
+
+    /// What a shake would offer: undoing the last sit kept, or redoing the one just undone.
+    var shakeAction: ShakeAction? {
+        guard stage != .running else { return nil }
+        if let sit = undoableSit { return .undo(sit.snapshot) }
+        return undoneSit.map(ShakeAction.redo)
+    }
+
+    /// Removes the last sit kept, as if it never began, and leaves its summary if it's showing.
+    func undoLastSit() {
+        guard let sit = undoableSit, let context else { return }
+        undoneSit = sit.snapshot
+        context.delete(sit)
+        try? context.save()
+        finishedSit = nil
+        stage = .idle
+    }
+
+    /// Puts back the sit just undone, ring and all.
+    func redoLastSit() {
+        guard stage != .running, let undoneSit, let context else { return }
+        let sit = undoneSit.makeSit()
+        context.insert(sit)
+        try? context.save()
+        finishedSit = sit
+        self.undoneSit = nil
     }
 
     private func tick() {

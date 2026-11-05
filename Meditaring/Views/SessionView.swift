@@ -9,6 +9,7 @@ struct SessionView: View {
         switch session.stage {
         case .finished(let summary):
             SummaryView(summary: summary, onUndo: session.undo, onDone: session.dismissSummary)
+                .shakeToUndoSit(session: session) { true }
         case .idle, .running:
             running
         }

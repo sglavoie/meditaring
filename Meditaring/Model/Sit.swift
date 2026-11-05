@@ -37,6 +37,12 @@ final class Sit {
     /// Sits shorter than this can be undone from their summary, in case they began by mistake.
     static let undoSeconds = 60.0
 
+    /// Everything the sit holds, so it can be put back after it's undone.
+    var snapshot: SitSnapshot {
+        SitSnapshot(startedAt: startedAt, plannedSeconds: plannedSeconds, sitSeconds: sitSeconds,
+                    catchOffsets: catchOffsets, completed: completed, mode: mode, timing: timing)
+    }
+
     /// `group` is what the ring can be highlighted by on the tree it's drawn in.
     func ringSource(group: String?) -> RingSource {
         RingSource(date: startedAt,
@@ -44,5 +50,25 @@ final class Sit {
                    catchFractions: sitSeconds > 0 ? catchOffsets.map { $0 / sitSeconds } : [],
                    mode: mode,
                    group: group)
+    }
+}
+
+/// A sit's values, held outside the store so an undone sit can be redone.
+struct SitSnapshot: Equatable {
+    var startedAt: Date
+    var plannedSeconds: Double
+    var sitSeconds: Double
+    var catchOffsets: [Double]
+    var completed: Bool
+    var mode: SessionMode
+    var timing: String
+
+    /// A new sit with these values, ready to insert.
+    func makeSit() -> Sit {
+        let sit = Sit(startedAt: startedAt, plannedSeconds: plannedSeconds, mode: mode, timing: timing)
+        sit.sitSeconds = sitSeconds
+        sit.catchOffsets = catchOffsets
+        sit.completed = completed
+        return sit
     }
 }

@@ -26,7 +26,9 @@ Presses less than 0.8 s apart count once. Holding the screen for 1.5 s ends the 
 ## Fixing a sit
 
 A sit ended before 20 s is not kept. A sit under a minute shows **Undo sit** on its summary,
-for one started by mistake. **Last sit** on the home screen opens the latest sit, where you can
+for one started by mistake. Shaking the phone, as in Notes, offers to undo the last sit kept
+since the app opened, whatever its length, and shaking again right after offers to redo it; it does nothing during a sit, and follows the Shake to
+Undo setting in Accessibility. **Last sit** on the home screen opens the latest sit, where you can
 correct how many times you came back or delete it. Returns you add go in the middle of the
 widest gaps, so the marks stay spread around the ring.
 

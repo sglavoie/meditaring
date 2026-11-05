@@ -1,0 +1,87 @@
+import SwiftUI
+import UIKit
+
+extension UIWindow {
+    /// SwiftUI has no shake event, so the window reports every shake it receives.
+    override open func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        if motion == .motionShake {
+            NotificationCenter.default.post(name: .deviceDidShake, object: self)
+        }
+        super.motionEnded(motion, with: event)
+    }
+}
+
+extension Notification.Name {
+    static let deviceDidShake = Notification.Name("deviceDidShake")
+}
+
+/// What shaking the phone offers, as in Notes: undo the last sit, or redo the one just undone.
+enum ShakeAction: Equatable {
+    case undo(SitSnapshot)
+    case redo(SitSnapshot)
+
+    var title: String {
+        switch self {
+        case .undo: "Undo Sit"
+        case .redo: "Redo Sit"
+        }
+    }
+
+    var button: String {
+        switch self {
+        case .undo: "Undo"
+        case .redo: "Redo"
+        }
+    }
+
+    /// Undoing deletes a sit; redoing only puts one back.
+    var role: ButtonRole? {
+        if case .undo = self { .destructive } else { nil }
+    }
+
+    var message: String {
+        switch self {
+        case .undo(let sit): "Removes your last sit (\(Self.describe(sit))) and its ring."
+        case .redo(let sit): "Brings back the sit you undid (\(Self.describe(sit))) and its ring."
+        }
+    }
+
+    private static func describe(_ sit: SitSnapshot) -> String {
+        "\(sit.mode.title), \(Format.sitLength(seconds: sit.sitSeconds))"
+    }
+}
+
+extension View {
+    /// Offers the system-style Undo or Redo prompt when the phone is shaken and `isAllowed` says
+    /// this screen may. Follows the Shake to Undo setting in Accessibility.
+    func shakeToUndoSit(session: SessionController, isAllowed: @escaping () -> Bool) -> some View {
+        modifier(ShakeToUndoSit(session: session, isAllowed: isAllowed))
+    }
+}
+
+private struct ShakeToUndoSit: ViewModifier {
+    let session: SessionController
+    let isAllowed: () -> Bool
+    /// Taken when the phone is shaken, so the prompt describes what it will do.
+    @State private var offer: ShakeAction?
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
+                guard UIAccessibility.isShakeToUndoEnabled, isAllowed() else { return }
+                offer = session.shakeAction
+            }
+            .alert(offer?.title ?? "", isPresented: Binding { offer != nil } set: { if !$0 { offer = nil } },
+                   presenting: offer) { action in
+                Button("Cancel", role: .cancel) {}
+                Button(action.button, role: action.role) {
+                    switch action {
+                    case .undo: session.undoLastSit()
+                    case .redo: session.redoLastSit()
+                    }
+                }
+            } message: { action in
+                Text(action.message)
+            }
+    }
+}

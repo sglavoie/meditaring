@@ -34,6 +34,7 @@ struct HomeView: View {
     @State private var guide: GuideTopic?
     @State private var showingSettings = false
     @State private var editingSit: Sit?
+    @State private var editingBoxTiming = false
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     /// The app opens on the page last used, the default mode the first time.
@@ -48,11 +49,16 @@ struct HomeView: View {
         sits.last { $0.sitSeconds >= Sit.minimumSeconds }
     }
 
+    /// Shaking offers to undo or redo only from the trees themselves, with nothing open over them.
+    private var canOfferUndo: Bool {
+        !session.isPresented && guide == nil && !showingSettings && editingSit == nil && !editingBoxTiming
+    }
+
     var body: some View {
         NavigationStack {
             TabView(selection: scope) {
                 ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
-                    TreePage(scope: scope, sits: sits) { mode, box, minutes in
+                    TreePage(scope: scope, sits: sits, editingBoxTiming: $editingBoxTiming) { mode, box, minutes in
                         session.begin(mode: mode, box: box, minutes: minutes, hapticsOnly: hapticsOnly,
                                       context: context)
                     }
@@ -87,6 +93,7 @@ struct HomeView: View {
             .fullScreenCover(isPresented: .constant(session.isPresented)) {
                 SessionView(session: session)
             }
+            .shakeToUndoSit(session: session) { canOfferUndo }
             .alert("Something went wrong", isPresented: .constant(session.errorMessage != nil)) {
                 Button("OK") { session.errorMessage = nil }
             } message: {
@@ -108,12 +115,14 @@ private struct TreePage: View {
     private let sources: [RingSource]
     @AppStorage private var minutes: Int
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
-    @State private var showingSettings = false
+    @Binding private var showingSettings: Bool
     /// The group whose rings stand out; the others fade back.
     @State private var selectedGroup: String?
 
-    init(scope: TreeScope, sits: [Sit], begin: @escaping (SessionMode, BoxTiming, Int) -> Void) {
+    init(scope: TreeScope, sits: [Sit], editingBoxTiming: Binding<Bool>,
+         begin: @escaping (SessionMode, BoxTiming, Int) -> Void) {
         self.scope = scope
+        _showingSettings = editingBoxTiming
         self.begin = begin
         let grown = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
         // The global tree groups rings by mode; a mode's tree groups them by timing.
