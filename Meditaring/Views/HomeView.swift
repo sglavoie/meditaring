@@ -189,6 +189,9 @@ private struct TreePage: View {
         VStack(spacing: 24) {
             Label(scope.title, systemImage: scope.mode?.symbol ?? "tree")
                 .font(.title3.weight(.medium))
+                // Some symbols, like the wind's curl, rise above the label's frame, and the
+                // paged view clips at its top edge.
+                .padding(.top, 4)
             Spacer(minLength: 0)
             TreeRingView(rings: rings, highlight: highlight)
                 .contentShape(Circle())
