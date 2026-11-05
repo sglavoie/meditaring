@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// Which tree a home page shows: every sit, or the sits of one mode.
-enum TreeScope: Hashable {
+enum TreeScope: Hashable, Identifiable {
     case all
     case mode(SessionMode)
 
@@ -16,6 +16,8 @@ enum TreeScope: Hashable {
     }
 
     var title: String { mode?.title ?? "All practice" }
+
+    var id: String { storageKey }
 
     /// For `@AppStorage`, which can't hold an enum with associated values.
     var storageKey: String { mode?.rawValue ?? "all" }
@@ -35,6 +37,8 @@ struct HomeView: View {
     @State private var showingSettings = false
     @State private var editingSit: Sit?
     @State private var editingBoxTiming = false
+    /// The tree whose stats are open, if any.
+    @State private var statsScope: TreeScope?
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
@@ -53,13 +57,15 @@ struct HomeView: View {
     /// Shaking offers to undo or redo only from the trees themselves, with nothing open over them.
     private var canOfferUndo: Bool {
         !session.isPresented && guide == nil && !showingSettings && editingSit == nil && !editingBoxTiming
+            && statsScope == nil
     }
 
     var body: some View {
         NavigationStack {
             TabView(selection: scope) {
                 ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
-                    TreePage(scope: scope, sits: sits, editingBoxTiming: $editingBoxTiming) { mode, box, minutes, minuteBells in
+                    TreePage(scope: scope, sits: sits, editingBoxTiming: $editingBoxTiming,
+                             showStats: { statsScope = scope }) { mode, box, minutes, minuteBells in
                         session.begin(mode: mode, box: box, minutes: minutes, hapticsOnly: hapticsOnly,
                                       keepSitting: keepSitting, minuteBells: minuteBells,
                                       context: context)
@@ -94,6 +100,7 @@ struct HomeView: View {
             .sheet(item: $guide) { GuideView(mode: $0.mode) }
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .sheet(item: $editingSit) { LastSitView(sit: $0) }
+            .fullScreenCover(item: $statsScope) { StatsView(mode: $0.mode) }
             .fullScreenCover(isPresented: .constant(session.isPresented)) {
                 SessionView(session: session)
             }
@@ -126,6 +133,7 @@ private struct GuideTopic: Identifiable {
 private struct TreePage: View {
     let scope: TreeScope
     let begin: (SessionMode, BoxTiming, Int, Bool) -> Void
+    let showStats: () -> Void
     private let sources: [RingSource]
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
@@ -137,9 +145,10 @@ private struct TreePage: View {
     /// The group whose rings stand out; the others fade back.
     @State private var selectedGroup: String?
 
-    init(scope: TreeScope, sits: [Sit], editingBoxTiming: Binding<Bool>,
+    init(scope: TreeScope, sits: [Sit], editingBoxTiming: Binding<Bool>, showStats: @escaping () -> Void,
          begin: @escaping (SessionMode, BoxTiming, Int, Bool) -> Void) {
         self.scope = scope
+        self.showStats = showStats
         _showingSettings = editingBoxTiming
         self.begin = begin
         let grown = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
@@ -182,6 +191,10 @@ private struct TreePage: View {
                 .font(.title3.weight(.medium))
             Spacer(minLength: 0)
             TreeRingView(rings: rings, highlight: highlight)
+                .contentShape(Circle())
+                .onTapGesture(perform: showStats)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Shows the numbers behind this tree.")
                 .padding(.horizontal, 24)
             if showsGroups {
                 groupChips

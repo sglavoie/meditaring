@@ -51,6 +51,14 @@ soft, low bell marks every whole minute from the first breath, to keep the rhyth
 reminder to carry on. A silent sit feels one soft tap instead. A minute bell within 10 s of the
 closing bell is left out, and minute bells carry on after the bell when the sit does.
 
+## Stats
+
+Tapping a tree opens its numbers full screen: practice time, sits and returns first, then the
+average and longest sit, days sat, returns per 10 minutes, streaks and how often a sit reached the
+bell, a chart of time sat, the split by practice and the time of day you sit. Filter by period
+(7 days, 30 days, a year or all time) and by practice. It opens on the practice of the tree you
+tapped. The current streak counts until a whole day goes by without a sit, whatever the period.
+
 ## Fixing a sit
 
 A sit ended before 20 s is not kept. A sit under a minute shows **Undo sit** on its summary,
@@ -71,6 +79,7 @@ widest gaps, so the marks stay spread around the ring.
   still while paused; pause lengths come from a wall clock.
 - `Session/SessionController.swift` is the main-actor state machine. It keeps the screen awake,
   ticks the session and saves the `Sit` every 10 s, so a killed app still keeps its ring.
+- `Model/SitStats.swift` works out the stats screen's numbers from plain `SitRecord`s.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`.
 
