@@ -10,7 +10,8 @@ derived := "build"
 dev_bundle_id := bundle_id + ".dev"
 dev_derived := "build-dev"
 # A 3-minute sit in the dev variant starts this many seconds before its end, to test the finish quickly.
-dev_settings := "PRODUCT_BUNDLE_IDENTIFIER=" + dev_bundle_id + " MEDITARING_DISPLAY_NAME='Meditaring Dev' MEDITARING_FAST_FINISH_SECONDS=5"
+# Its sits stay on the device: sample history reseeded on every install must never reach iCloud.
+dev_settings := "PRODUCT_BUNDLE_IDENTIFIER=" + dev_bundle_id + " MEDITARING_DISPLAY_NAME='Meditaring Dev' MEDITARING_FAST_FINISH_SECONDS=5 MEDITARING_CLOUDKIT_CONTAINER=''"
 # Signing team for device builds. Override with MEDITARING_TEAM.
 team := env("MEDITARING_TEAM", "MH33GYKDAW")
 # Simulator used by `build`, `test` and `sim`. Override with MEDITARING_SIMULATOR.

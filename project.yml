@@ -21,17 +21,27 @@ targets:
         MeditaringSampleDays: $(MEDITARING_SAMPLE_DAYS)
         # Seconds before the end that a 3-minute sit starts in the dev variant; 0 plays it in full.
         MeditaringFastFinishSeconds: $(MEDITARING_FAST_FINISH_SECONDS)
+        # The CloudKit container sits sync through; empty keeps them on this phone only.
+        MeditaringCloudKitContainer: $(MEDITARING_CLOUDKIT_CONTAINER)
         UILaunchScreen: {}
-        UIBackgroundModes: [audio]
+        UIBackgroundModes: [audio, remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: Meditaring/Meditaring.entitlements
+      properties:
+        com.apple.developer.icloud-services: [CloudKit]
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.sglavoie.meditaring]
+        # CloudKit wakes the app with silent pushes when another device saves a sit.
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sglavoie.meditaring
-        # `just device-dev` and `just sim-dev` override these four to build "Meditaring Dev".
+        # `just device-dev` and `just sim-dev` override these five to build "Meditaring Dev".
         MEDITARING_DISPLAY_NAME: Meditaring
         MEDITARING_SAMPLE_DAYS: "0"
         MEDITARING_FAST_FINISH_SECONDS: "0"
+        MEDITARING_CLOUDKIT_CONTAINER: iCloud.com.sglavoie.meditaring
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

@@ -77,8 +77,19 @@ Undo setting in Accessibility. **Last sit** on the home screen opens the latest 
 correct how many times you came back or delete it. Returns you add go in the middle of the
 widest gaps, so the marks stay spread around the ring.
 
+## Kept in iCloud
+
+Every sit is mirrored to your private iCloud database as it's saved, so a lost or replaced
+iPhone keeps every ring, and each iPhone signed in to the same account grows the same trees.
+Sits saved before sync existed upload on the first launch with it. Without an iCloud account
+they're kept on the phone and upload once you sign in. **Settings → Your sits** shows whether
+sync is on. Settings themselves stay on each phone.
+
 ## Architecture
 
+- `App/SitStore.swift` opens the SwiftData store with CloudKit mirroring to
+  `iCloud.com.sglavoie.meditaring`. If CloudKit can't be set up it opens the same local store
+  without sync, so no sit is lost.
 - `Session/SessionPlan.swift` describes the whole session as a pure function of elapsed time.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
 - `Session/NoiseGenerator.swift` synthesizes the background noises and tones; `Session/SoundPreview.swift`
@@ -110,14 +121,20 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just clean` | Remove build output and the generated project |
 
 `just device-dev` and `just sim-dev` install **Meditaring Dev** beside the real app, with its own
-sample history. In it, a 3-minute sit starts 5 seconds before its end, to test the bell, the
+sample history that never syncs to iCloud. In it, a 3-minute sit starts 5 seconds before its end, to test the bell, the
 summary and sitting on after the bell without waiting. Other lengths play in full.
 
 Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
 `MEDITARING_SIMULATOR` (simulator name).
 
+iCloud sync needs a paid Apple Developer team: the first `just device` registers the
+`iCloud.com.sglavoie.meditaring` container. Debug builds use CloudKit's development
+environment. Before a TestFlight or App Store build, deploy the schema to production in the
+CloudKit Console, and again whenever `Sit` gains a property.
+
 ## Not yet verified (needs a real device)
 
+- Sits syncing between two iPhones, and coming back after a reinstall.
 - Catches from AirPods and the Lock Screen while locked. The simulator has no media remote.
 - How the cue tones sound and how well the haptics pace the breath.
 - Battery use over a 15-minute sit with the screen on.

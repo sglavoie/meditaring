@@ -94,11 +94,37 @@ struct SettingsView: View {
                 } footer: {
                     Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") can go once you know the gestures.")
                 }
+                Section {
+                    LabeledContent {
+                        Text(iCloudStatus)
+                    } label: {
+                        Label("iCloud", systemImage: SitStore.syncing && SitStore.hasAccount ? "checkmark.icloud" : "icloud.slash")
+                    }
+                } header: {
+                    Text("Your sits")
+                } footer: {
+                    Text(iCloudFooter)
+                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
+    }
+
+    private var iCloudStatus: String {
+        if !SitStore.syncing { return "Off" }
+        return SitStore.hasAccount ? "On" : "Signed out"
+    }
+
+    private var iCloudFooter: String {
+        if !SitStore.syncing {
+            return "Sits are kept on this phone only."
+        }
+        if !SitStore.hasAccount {
+            return "Sign in to iCloud in the Settings app to back up your sits. Until then they're kept on this phone only."
+        }
+        return "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Settings stay on each phone."
     }
 
     private var restingPrompt: Double {

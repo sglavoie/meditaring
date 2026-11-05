@@ -3,18 +3,20 @@ import SwiftData
 
 /// One meditation session. Saved when it starts and updated as it goes,
 /// so a sit survives the app being killed partway through.
+///
+/// Every property has a default because CloudKit sync requires it.
 @Model
 final class Sit {
-    var startedAt: Date
-    var plannedSeconds: Double
+    var startedAt: Date = Date.distantPast
+    var plannedSeconds: Double = 0
     /// The whole sit, including any time sat on after the bell.
-    var sitSeconds: Double
+    var sitSeconds: Double = 0
     /// The part of `sitSeconds` sat after the bell, by choice. 0 for every sit that ended at the
     /// bell or early, and for every sit saved before sitting on was possible.
     var extraSeconds: Double = 0
     /// Seconds since the start of the sit at which the meditator caught themselves drifting.
-    var catchOffsets: [Double]
-    var completed: Bool
+    var catchOffsets: [Double] = []
+    var completed: Bool = false
     /// Stored raw so SwiftData migrates older sits without a schema version. Every sit saved
     /// before modes existed was a cyclic sigh, hence the default.
     var modeRawValue: String = SessionMode.cyclicSigh.rawValue
@@ -84,8 +86,8 @@ struct SitSnapshot: Equatable {
     var startedAt: Date
     var plannedSeconds: Double
     var sitSeconds: Double
-    var catchOffsets: [Double]
-    var completed: Bool
+    var catchOffsets: [Double] = []
+    var completed: Bool = false
     var mode: SessionMode
     var timing: String
     var pauses: [SitPause] = []

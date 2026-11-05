@@ -7,7 +7,7 @@ struct MeditaringApp: App {
 
     init() {
         do {
-            container = try ModelContainer(for: Sit.self)
+            container = try SitStore.open()
         } catch {
             fatalError("Couldn't open the sit store: \(error)")
         }
