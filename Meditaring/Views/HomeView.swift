@@ -46,7 +46,6 @@ struct HomeView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
-            .navigationTitle("Meditaring")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 let scope = TreeScope(storageKey: page)
