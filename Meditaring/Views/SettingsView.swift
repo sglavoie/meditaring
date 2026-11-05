@@ -64,7 +64,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Sit screen")
                 } footer: {
-                    Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Hold to end\") can go once you know the gestures.")
+                    Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") can go once you know the gestures.")
                 }
             }
             .navigationTitle("Settings")

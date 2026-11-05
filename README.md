@@ -21,7 +21,19 @@ has wandered, you tap to mark a **return**. Every sit grows a ring on your tree.
 | App in the background | Same as locked. The `audio` background mode plus a continuous drone keep the app running. |
 | Phone call or Siri interruption | The session clock is the audio sample clock, so the sit pauses and resumes where it left off. |
 
-Presses less than 0.8 s apart count once. Holding the screen for 1.5 s ends the sit early.
+Presses less than 0.8 s apart count once.
+
+## Pausing and ending early
+
+A two-finger tap anywhere pauses the sit (VoiceOver's Magic Tap does too). One finger marks a
+return and two fingers pause, so the two can't be mistaken for each other. A phone call, Siri or
+disconnected headphones also pause it, and it stays paused when they're done. Paused, the clock
+and the breath stand still. **Resume** carries on where it left off, as does a headset or Lock
+Screen press. **End sit** is the only way to end a sit early, so ending always takes two steps.
+
+Each pause is kept with the sit: where it began, how long it lasted and why. A pause under 5 s
+is treated as a slip and not kept. A sit paused for 30 minutes ends on its own and keeps what was
+sat. The summary and **Last sit** show the interruptions.
 
 ## Fixing a sit
 
@@ -38,7 +50,9 @@ widest gaps, so the marks stay spread around the ring.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
 - `Session/SessionAudio.swift` synthesizes the drone, cues, chime and bell in an
   `AVAudioSourceNode`. Only `Atomic`s cross between threads: frames rendered and chime requests.
-- `Session/RemoteCatchInput.swift` handles headset and Lock Screen catches.
+- `Session/RemoteCatchInput.swift` handles headset and Lock Screen catches, and resumes a paused sit.
+- `Session/PauseLog.swift` holds a sit's pauses. Sit time comes from the audio clock, which stands
+  still while paused; pause lengths come from a wall clock.
 - `Session/SessionController.swift` is the main-actor state machine. It keeps the screen awake,
   ticks the session and saves the `Sit` every 10 s, so a killed app still keeps its ring.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
@@ -67,3 +81,4 @@ Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iP
 - Catches from AirPods and the Lock Screen while locked. The simulator has no media remote.
 - How the cue tones sound and how well the haptics pace the breath.
 - Battery use over a 15-minute sit with the screen on.
+- Two-finger taps on glass, and pausing for a real call or for AirPods taken out.

@@ -17,6 +17,11 @@ final class Sit {
     /// The mode's settings when the sit began, e.g. a box timing's raw value. Empty for modes
     /// without settings, and for every sit saved before settings were recorded.
     var timing: String = ""
+    /// The sit's interruptions, as parallel arrays (like `catchOffsets`) so older sits migrate
+    /// without a schema version. Read and write them through `pauses`.
+    var pauseOffsets: [Double] = []
+    var pauseSeconds: [Double] = []
+    var pauseCauses: [String] = []
 
     var mode: SessionMode {
         SessionMode(rawValue: modeRawValue) ?? .default
@@ -32,6 +37,22 @@ final class Sit {
         completed = false
     }
 
+    /// Every time the sit was paused, in order.
+    var pauses: [SitPause] {
+        get {
+            let count = min(pauseOffsets.count, pauseSeconds.count)
+            return (0..<count).map { i in
+                SitPause(offset: pauseOffsets[i], seconds: pauseSeconds[i],
+                         cause: i < pauseCauses.count ? PauseCause(stored: pauseCauses[i]) : .you)
+            }
+        }
+        set {
+            pauseOffsets = newValue.map(\.offset)
+            pauseSeconds = newValue.map(\.seconds)
+            pauseCauses = newValue.map(\.cause.rawValue)
+        }
+    }
+
     /// Sits shorter than this are treated as accidental starts and don't grow a ring.
     static let minimumSeconds = 20.0
     /// Sits shorter than this can be undone from their summary, in case they began by mistake.
@@ -40,7 +61,8 @@ final class Sit {
     /// Everything the sit holds, so it can be put back after it's undone.
     var snapshot: SitSnapshot {
         SitSnapshot(startedAt: startedAt, plannedSeconds: plannedSeconds, sitSeconds: sitSeconds,
-                    catchOffsets: catchOffsets, completed: completed, mode: mode, timing: timing)
+                    catchOffsets: catchOffsets, completed: completed, mode: mode, timing: timing,
+                    pauses: pauses)
     }
 
     /// `group` is what the ring can be highlighted by on the tree it's drawn in.
@@ -62,6 +84,7 @@ struct SitSnapshot: Equatable {
     var completed: Bool
     var mode: SessionMode
     var timing: String
+    var pauses: [SitPause] = []
 
     /// A new sit with these values, ready to insert.
     func makeSit() -> Sit {
@@ -69,6 +92,7 @@ struct SitSnapshot: Equatable {
         sit.sitSeconds = sitSeconds
         sit.catchOffsets = catchOffsets
         sit.completed = completed
+        sit.pauses = pauses
         return sit
     }
 }

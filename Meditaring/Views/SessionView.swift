@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Deliberately almost nothing: a black screen (OLED pixels off) that's one big catch button.
-/// It's built to be used with eyes closed; sound and haptics carry the breath.
+/// It's built to be used with eyes closed; sound and haptics carry the breath. A two-finger tap
+/// pauses, and ending a sit early is done from the paused screen.
 struct SessionView: View {
     let session: SessionController
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
@@ -15,6 +16,8 @@ struct SessionView: View {
         case .finished(let summary):
             SummaryView(summary: summary, onUndo: session.undo, onDone: session.dismissSummary)
                 .shakeToUndoSit(session: session) { true }
+        case .paused(let cause):
+            PausedView(session: session, cause: cause)
         case .idle, .running:
             running
         }
@@ -30,20 +33,21 @@ struct SessionView: View {
                 hintOpacity: dimmed && dims ? SitTextBrightness.hint(forPrompt: level) : SitTextBrightness.brightHint
             )
             .animation(.easeInOut(duration: 0.6), value: session.moment.phase)
+            SitTouchSurface(onTap: session.markCatch, onTwoFingerTap: { session.pause() })
+                .ignoresSafeArea()
         }
         .task {
             try? await Task.sleep(for: .seconds(SitTextBrightness.brightSeconds))
             withAnimation(.easeInOut(duration: 2)) { dimmed = true }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { session.markCatch() }
-        .onLongPressGesture(minimumDuration: 1.5) { session.end() }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .accessibilityElement()
         .accessibilityLabel("Meditation in progress. \(prompt)")
-        .accessibilityHint("Double-tap when you notice your mind has wandered.")
+        .accessibilityHint("Tap when you notice your mind has wandered. Tap with two fingers to pause.")
         .accessibilityAddTraits(.allowsDirectInteraction)
+        .accessibilityAction(.magicTap) { session.pause() }
+        .accessibilityAction(.escape) { session.pause() }
     }
 
     private var promptOpacity: Double {

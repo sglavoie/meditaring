@@ -38,6 +38,16 @@ enum Format {
         return parts.joined(separator: ", ")
     }
 
+    /// A sit's interruptions in a line: "Paused once for 40 sec", "Paused 3 times for 12 minutes in all".
+    /// Nil when it wasn't paused.
+    static func pauses(_ pauses: [SitPause]) -> String? {
+        guard !pauses.isEmpty else { return nil }
+        let length = sitLength(seconds: pauses.reduce(0) { $0 + $1.seconds })
+        return pauses.count == 1
+            ? "Paused once for \(length)"
+            : "Paused \(number(pauses.count)) times for \(length) in all"
+    }
+
     /// How long one sit lasted: seconds under a minute ("40 sec"), practice time above it.
     static func sitLength(seconds: Double) -> String {
         seconds < 60 ? "\(Int(seconds.rounded())) sec" : practiceTime(minutes: seconds / 60)

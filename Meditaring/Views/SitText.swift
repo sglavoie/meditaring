@@ -7,7 +7,7 @@ enum SitTextBrightness {
     static let dimKey = "dimSessionText"
     /// `@AppStorage` key for the resting opacity of the breath prompt once dimmed.
     static let levelKey = "sessionDimLevel"
-    /// `@AppStorage` key for showing the "tap anywhere / hold to end" hint during a sit.
+    /// `@AppStorage` key for showing the "tap anywhere / two-finger tap to pause" hint during a sit.
     static let showHintKey = "showSessionHint"
 
     static let defaultLevel = 0.22
@@ -39,7 +39,7 @@ struct SitScreenText: View {
                     .foregroundStyle(.white.opacity(promptOpacity))
                 Spacer()
                 if showHint {
-                    Text("Tap anywhere when you notice you've drifted\nHold to end")
+                    Text("Tap anywhere when you notice you've drifted\nTwo-finger tap to pause")
                         .font(.footnote)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.white.opacity(hintOpacity))

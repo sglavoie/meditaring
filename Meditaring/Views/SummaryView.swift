@@ -16,6 +16,19 @@ struct SummaryView: View {
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
+            if let pauses = Format.pauses(summary.pauses) {
+                Text(pauses)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            if summary.endedWhilePaused {
+                Text(summary.saved ? "Paused for 30 minutes, so the sit ended on its own and was kept."
+                                   : "Paused for 30 minutes, so the sit ended on its own.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+            }
             if !summary.saved {
                 Text("Too short to keep, so no ring grew.")
                     .font(.footnote)
@@ -58,6 +71,7 @@ struct SummaryView: View {
 }
 
 #Preview {
-    SummaryView(summary: SitSummary(mode: .cyclicSigh, minutes: 5, breaths: 30, returns: 7, completed: true),
+    SummaryView(summary: SitSummary(mode: .cyclicSigh, minutes: 5, breaths: 30, returns: 7, completed: true,
+                                    pauses: [SitPause(offset: 90, seconds: 140, cause: .interruption)]),
                 onUndo: {}, onDone: {})
 }

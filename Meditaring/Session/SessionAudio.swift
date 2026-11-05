@@ -6,6 +6,8 @@ final class AudioClock: Sendable {
     let sampleRate: Double
     let framesRendered = Atomic<Int>(0)
     let chimeRequests = Atomic<Int>(0)
+    /// While set, the voice fades to silence and stops counting frames, so the sit's time stands still.
+    let paused = Atomic<Bool>(false)
 
     init(sampleRate: Double) {
         self.sampleRate = sampleRate
@@ -30,8 +32,12 @@ final class SessionAudio {
     private let engine = AVAudioEngine()
     private var observers: [NSObjectProtocol] = []
     private(set) var clock: AudioClock?
+    /// Called when the system takes the audio away (a call, Siri) or the headphones are disconnected.
+    private var onDisruption: (@MainActor (PauseCause) -> Void)?
 
-    func start(plan: SessionPlan, audible: Bool = true) throws {
+    func start(plan: SessionPlan, audible: Bool = true,
+               onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
+        self.onDisruption = onDisruption
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default)
         try session.setActive(true)
@@ -55,12 +61,19 @@ final class SessionAudio {
         clock?.chimeRequests.add(1, ordering: .relaxed)
     }
 
+    /// Freezes or restarts the session clock. Resuming also restarts an engine the system stopped.
+    func setPaused(_ paused: Bool) {
+        clock?.paused.store(paused, ordering: .relaxed)
+        if !paused { restart() }
+    }
+
     func stop(after delay: Duration = .zero) {
         Task {
             if delay > .zero { try? await Task.sleep(for: delay) }
             engine.stop()
             observers.forEach(NotificationCenter.default.removeObserver)
             observers = []
+            onDisruption = nil
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
@@ -77,13 +90,31 @@ final class SessionAudio {
     private func observeDisruptions() {
         let center = NotificationCenter.default
         // The system stops the engine for interruptions and route changes (AirPods removed);
-        // restarting resumes the session from the same sample clock.
+        // restarting resumes from the same sample clock. Both also pause the sit, so the
+        // meditator chooses when to carry on, and the interruption is recorded.
         observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification,
                                             object: nil, queue: .main) { [weak self] note in
             let type = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            let reason = note.userInfo?[AVAudioSessionInterruptionReasonKey] as? UInt
             MainActor.assumeIsolated {
-                guard type == AVAudioSession.InterruptionType.ended.rawValue else { return }
-                self?.restart()
+                switch type {
+                case AVAudioSession.InterruptionType.began.rawValue:
+                    // A stale notice delivered after the app was suspended isn't a new interruption.
+                    guard reason != AVAudioSession.InterruptionReason.appWasSuspended.rawValue else { return }
+                    self?.onDisruption?(.interruption)
+                case AVAudioSession.InterruptionType.ended.rawValue:
+                    self?.restart()
+                default:
+                    break
+                }
+            }
+        })
+        observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification,
+                                            object: nil, queue: .main) { [weak self] note in
+            let reason = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            MainActor.assumeIsolated {
+                guard reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+                self?.onDisruption?(.headphones)
             }
         })
         observers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange,
@@ -111,15 +142,31 @@ final class CueVoice: @unchecked Sendable {
     private var breathPhase = 0.0
     private var lastChimeRequest = 0
     private var chimeStartFrame: Int?
+    /// Output level, ramped so pausing and resuming fade rather than click.
+    private var gain = 1.0
+    private let gainStep: Double
 
     init(plan: SessionPlan, clock: AudioClock, audible: Bool = true) {
         self.plan = plan
         self.clock = clock
         self.audible = audible
         sampleRate = clock.sampleRate
+        gainStep = 1 / (Self.fadeSeconds * clock.sampleRate)
     }
 
+    /// Short, so a pause adds almost nothing to the sit's time while fading out.
+    static let fadeSeconds = 0.25
+
     func render(frameCount: Int, into buffers: UnsafeMutableAudioBufferListPointer) {
+        let paused = clock.paused.load(ordering: .relaxed)
+        if paused && (gain == 0 || !audible) {
+            // Silence that doesn't advance the clock: paused time isn't sit time.
+            gain = 0
+            for buffer in buffers {
+                buffer.mData?.initializeMemory(as: Float.self, repeating: 0, count: frameCount)
+            }
+            return
+        }
         guard audible else {
             // Silence still advances the clock: time is counted in frames played.
             for buffer in buffers {
@@ -135,11 +182,15 @@ final class CueVoice: @unchecked Sendable {
             chimeStartFrame = frame
         }
         for i in 0..<frameCount {
-            let sample = Float(max(-1, min(1, nextSample())))
+            gain = paused ? max(0, gain - gainStep) : min(1, gain + gainStep)
+            var sample: Float = 0
+            if gain > 0 {
+                sample = Float(max(-1, min(1, nextSample() * gain)))
+                frame += 1
+            }
             for buffer in buffers {
                 buffer.mData?.assumingMemoryBound(to: Float.self)[i] = sample
             }
-            frame += 1
         }
         clock.framesRendered.store(frame, ordering: .relaxed)
     }

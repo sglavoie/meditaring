@@ -47,7 +47,7 @@ struct GuideView: View {
                 }
                 Section("Eyes-free") {
                     Text("The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return.")
-                    Text("Hold anywhere on the screen to end early.")
+                    Text("Tap with two fingers to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. A call, Siri or disconnected headphones pause it too, and each pause is kept with the sit.")
                 }
                 Section("Rings") {
                     Text("Each recent sit adds a ring to the pale outer wood. Longer sits make wider rings, and each return leaves a small mark.")

@@ -1,0 +1,64 @@
+import SwiftUI
+
+/// Shown while a sit is paused. Unlike the sit screen it's meant to be looked at: the eyes are
+/// open anyway to deal with whatever interrupted, and this is where a sit is ended on purpose.
+struct PausedView: View {
+    let session: SessionController
+    let cause: PauseCause
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Text("Paused")
+                .font(.largeTitle.weight(.light))
+            Text(Duration.seconds(session.pauseElapsed).formatted(.time(pattern: .minuteSecond)))
+                .font(.title2.weight(.light))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .contentTransition(.numericText())
+            Text(context)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+            Spacer()
+            VStack(spacing: 14) {
+                Button(action: session.resume) {
+                    Text("Resume").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityHint("Carries on the sit where it left off.")
+                Button(action: session.end) {
+                    Text("End sit").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .accessibilityHint("Ends the sit and keeps what you sat.")
+                Text("Or press play on your headphones to resume. A sit paused for 30 minutes ends on its own and is kept.")
+                    .font(.footnote)
+                    .foregroundStyle(.tertiary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 4)
+            }
+            .padding(.horizontal, 32)
+            .padding(.bottom, 24)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+        // VoiceOver's two-finger double-tap, the usual play/pause.
+        .accessibilityAction(.magicTap) { session.resume() }
+    }
+
+    private var context: String {
+        let sat = "\(Format.sitLength(seconds: session.elapsed)) sat so far"
+        switch cause {
+        case .you: return sat
+        case .interruption: return "Interrupted by a call or Siri. \(sat)."
+        case .headphones: return "Your headphones disconnected. \(sat)."
+        }
+    }
+}

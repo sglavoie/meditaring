@@ -44,6 +44,16 @@ final class SessionHaptics {
         play([(0, 1, 0.7), (0.12, 1, 0.7)])
     }
 
+    /// Three taps fading away: the sit has stopped.
+    func paused() {
+        play([(0, 0.9, 0.2), (0.22, 0.6, 0.2), (0.44, 0.3, 0.2)])
+    }
+
+    /// Three taps growing: the sit carries on.
+    func resumed() {
+        play([(0, 0.3, 0.5), (0.18, 0.6, 0.5), (0.36, 0.9, 0.5)])
+    }
+
     /// Stands in for the closing bell: three firm taps, unmistakable with eyes closed.
     func closing() {
         play([(0, 1, 0.4), (0.45, 1, 0.4), (0.9, 1, 0.4)])

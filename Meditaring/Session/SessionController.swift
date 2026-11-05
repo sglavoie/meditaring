@@ -10,6 +10,9 @@ struct SitSummary: Equatable {
     var completed: Bool
     /// False when the sit was too short to keep, so it grew no ring.
     var saved = true
+    var pauses: [SitPause] = []
+    /// True when the sit ended on its own after a long pause.
+    var endedWhilePaused = false
 
     /// A short sit that was kept can be undone, in case it began by mistake.
     var canUndo: Bool { saved && minutes * 60 < Sit.undoSeconds }
@@ -19,7 +22,7 @@ struct SitSummary: Equatable {
 @Observable
 final class SessionController {
     enum Stage: Equatable {
-        case idle, running, finished(SitSummary)
+        case idle, running, paused(PauseCause), finished(SitSummary)
     }
 
     /// `@AppStorage` key for replacing every sound with haptics.
@@ -31,10 +34,21 @@ final class SessionController {
     private(set) var moment = BreathMoment(phase: .settling, cycleIndex: 0, progress: 0)
     private(set) var catches = CatchLog()
     private(set) var elapsed: Double = 0
+    private(set) var pauses = PauseLog()
+    /// How long the open pause has lasted, by the wall clock.
+    private(set) var pauseElapsed: Double = 0
     var errorMessage: String?
 
     var catchCount: Int { catches.offsets.count }
     var isPresented: Bool { stage != .idle }
+
+    /// Whether a sit is under way, running or paused.
+    var isSitting: Bool {
+        switch stage {
+        case .running, .paused: true
+        case .idle, .finished: false
+        }
+    }
 
     @ObservationIgnored private var audio: SessionAudio?
     @ObservationIgnored private let remote = RemoteCatchInput()
@@ -45,7 +59,9 @@ final class SessionController {
     /// The sit last undone, until the next one begins. Shaking redoes it.
     @ObservationIgnored private var undoneSit: SitSnapshot?
     @ObservationIgnored private var context: ModelContext?
-    @ObservationIgnored private var lastSaved: Double = 0
+    @ObservationIgnored private var lastSaved = ContinuousClock.now
+    /// When the sit began, for timing pauses: the audio clock stands still during them.
+    @ObservationIgnored private var wallStart = ContinuousClock.now
     /// Whether the running sit is silent, so a return is felt as a tap instead of heard as a chime.
     @ObservationIgnored private var hapticsOnly = false
     @ObservationIgnored private let haptics = SessionHaptics()
@@ -56,7 +72,9 @@ final class SessionController {
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box))
         let audio = SessionAudio()
         do {
-            try audio.start(plan: plan, audible: !hapticsOnly)
+            try audio.start(plan: plan, audible: !hapticsOnly) { [weak self] cause in
+                self?.pause(cause: cause)
+            }
         } catch {
             errorMessage = "Couldn't start the session audio: \(error.localizedDescription)"
             return
@@ -76,14 +94,17 @@ final class SessionController {
         self.context = context
         self.hapticsOnly = hapticsOnly
         catches = CatchLog()
+        pauses = PauseLog()
+        pauseElapsed = 0
         elapsed = 0
-        lastSaved = 0
+        wallStart = .now
+        lastSaved = .now
         moment = plan.moment(at: 0)
         haptics.start()
 
         // Keep the screen from auto-locking so a tap anywhere always lands.
         UIApplication.shared.isIdleTimerDisabled = true
-        remote.activate(duration: plan.totalDuration) { [weak self] in self?.markCatch() }
+        remote.activate(duration: plan.totalDuration) { [weak self] in self?.remotePress() }
         stage = .running
 
         ticker = Task { [weak self] in
@@ -102,9 +123,44 @@ final class SessionController {
         if hapticsOnly { haptics.returned() } else { audio?.chime() }
     }
 
+    /// Stops the sit's clock, for an interruption. The breath picks up where it left off on resuming.
+    func pause(cause: PauseCause = .you) {
+        guard stage == .running, let audio, let clock = audio.clock else { return }
+        elapsed = clock.elapsed
+        pauses.begin(at: elapsed, cause: cause, now: wallNow)
+        pauseElapsed = 0
+        audio.setPaused(true)
+        remote.setPaused(true, elapsed: elapsed)
+        haptics.paused()
+        stage = .paused(cause)
+        save()
+    }
+
+    func resume() {
+        guard case .paused = stage else { return }
+        pauses.end(now: wallNow)
+        pauseElapsed = 0
+        audio?.setPaused(false)
+        remote.setPaused(false, elapsed: elapsed)
+        haptics.resumed()
+        stage = .running
+        save()
+    }
+
     /// Ends the sit early. Whatever was sat still grows a ring.
     func end() {
         finish(completed: false)
+    }
+
+    /// A headset or Lock Screen press: a return while sitting, carrying on while paused.
+    private func remotePress() {
+        if case .paused = stage { resume() } else { markCatch() }
+    }
+
+    /// Seconds since the sit began by a clock that keeps going while paused and while the phone sleeps.
+    private var wallNow: Double {
+        let since = ContinuousClock.now - wallStart
+        return Double(since.components.seconds) + Double(since.components.attoseconds) * 1e-18
     }
 
     func dismissSummary() {
@@ -120,14 +176,14 @@ final class SessionController {
     /// The sit a shake would undo: the last one kept since the app opened, if it's still there.
     /// Nothing can be undone while a sit is running.
     var undoableSit: Sit? {
-        guard stage != .running, let finishedSit, finishedSit.modelContext != nil,
+        guard !isSitting, let finishedSit, finishedSit.modelContext != nil,
               !finishedSit.isDeleted else { return nil }
         return finishedSit
     }
 
     /// What a shake would offer: undoing the last sit kept, or redoing the one just undone.
     var shakeAction: ShakeAction? {
-        guard stage != .running else { return nil }
+        guard !isSitting else { return nil }
         if let sit = undoableSit { return .undo(sit.snapshot) }
         return undoneSit.map(ShakeAction.redo)
     }
@@ -144,7 +200,7 @@ final class SessionController {
 
     /// Puts back the sit just undone, ring and all.
     func redoLastSit() {
-        guard stage != .running, let undoneSit, let context else { return }
+        guard !isSitting, let undoneSit, let context else { return }
         let sit = undoneSit.makeSit()
         context.insert(sit)
         try? context.save()
@@ -153,20 +209,32 @@ final class SessionController {
     }
 
     private func tick() {
-        guard stage == .running, let clock = audio?.clock else { return }
-        elapsed = clock.elapsed
-        let previous = moment.phase
-        moment = plan.moment(at: elapsed)
-        if moment.phase != previous { haptics.cue(moment.phase) }
-        if moment.phase == .finished {
-            finish(completed: true)
-        } else if elapsed - lastSaved >= 10 {
-            save()
+        switch stage {
+        case .running:
+            guard let clock = audio?.clock else { return }
+            elapsed = clock.elapsed
+            let previous = moment.phase
+            moment = plan.moment(at: elapsed)
+            if moment.phase != previous { haptics.cue(moment.phase) }
+            if moment.phase == .finished {
+                finish(completed: true)
+                return
+            }
+        case .paused:
+            pauseElapsed = pauses.current(now: wallNow)
+            if pauseElapsed >= PauseLog.limitSeconds {
+                finish(completed: false, endedWhilePaused: true)
+                return
+            }
+        case .idle, .finished:
+            return
         }
+        if ContinuousClock.now - lastSaved >= .seconds(10) { save() }
     }
 
-    private func finish(completed: Bool) {
-        guard stage == .running else { return }
+    private func finish(completed: Bool, endedWhilePaused: Bool = false) {
+        guard isSitting else { return }
+        pauses.end(now: wallNow)
         ticker?.cancel()
         ticker = nil
         remote.deactivate()
@@ -186,6 +254,7 @@ final class SessionController {
                 sit.sitSeconds = sitSeconds
                 sit.catchOffsets = catches.offsets
                 sit.completed = completed
+                sit.pauses = pauses.pauses
             }
             try? context.save()
         }
@@ -198,14 +267,19 @@ final class SessionController {
                                      breaths: breaths,
                                      returns: catchCount,
                                      completed: completed,
-                                     saved: saved))
+                                     saved: saved,
+                                     pauses: pauses.pauses,
+                                     endedWhilePaused: endedWhilePaused))
     }
 
+    /// Also runs while paused, so a sit killed mid-pause keeps that pause, close to its length.
     private func save() {
         guard let sit, let context else { return }
+        pauses.update(now: wallNow)
         sit.sitSeconds = elapsed
         sit.catchOffsets = catches.offsets
+        sit.pauses = pauses.pauses
         try? context.save()
-        lastSaved = elapsed
+        lastSaved = .now
     }
 }

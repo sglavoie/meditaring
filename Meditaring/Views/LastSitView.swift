@@ -31,6 +31,22 @@ struct LastSitView: View {
                     LabeledContent("Started", value: sit.startedAt.formatted(date: .abbreviated, time: .shortened))
                     LabeledContent("Length", value: Format.sitLength(seconds: sit.sitSeconds))
                 }
+                if !sit.pauses.isEmpty {
+                    Section {
+                        ForEach(Array(sit.pauses.enumerated()), id: \.offset) { _, pause in
+                            LabeledContent {
+                                Text(Format.sitLength(seconds: pause.seconds))
+                            } label: {
+                                Text(pause.cause.title)
+                                Text("After \(Format.sitLength(seconds: pause.offset)) of sitting")
+                            }
+                        }
+                    } header: {
+                        Text("Interruptions")
+                    } footer: {
+                        Text(Format.pauses(sit.pauses) ?? "")
+                    }
+                }
                 Section {
                     Stepper(value: $returns, in: 0...maxReturns) {
                         Text(Format.count(returns, "return")).monospacedDigit()
