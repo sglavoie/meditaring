@@ -69,6 +69,8 @@ struct HomeView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
+            // The dots sit down in the home indicator's strip rather than above it.
+            .ignoresSafeArea(edges: .bottom)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 let scope = scope.wrappedValue
@@ -193,8 +195,8 @@ private struct TreePage: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
-        // Room for the page dots.
-        .padding(.bottom, 52)
+        // Room for the page dots, which sit at the very bottom of the screen.
+        .padding(.bottom, 36)
     }
 
     @ViewBuilder
