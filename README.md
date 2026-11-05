@@ -82,6 +82,10 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just devices` | List paired iPhones and simulators |
 | `just clean` | Remove build output and the generated project |
 
+`just device-dev` and `just sim-dev` install **Meditaring Dev** beside the real app, with its own
+sample history. In it, a 3-minute sit starts 5 seconds before its end, to test the bell, the
+summary and sitting on after the bell without waiting. Other lengths play in full.
+
 Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
 `MEDITARING_SIMULATOR` (simulator name).
 

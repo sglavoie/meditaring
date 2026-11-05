@@ -19,6 +19,8 @@ targets:
         CFBundleDisplayName: $(MEDITARING_DISPLAY_NAME)
         # Days of sample history the dev variant seeds on first launch; 0 seeds nothing.
         MeditaringSampleDays: $(MEDITARING_SAMPLE_DAYS)
+        # Seconds before the end that a 3-minute sit starts in the dev variant; 0 plays it in full.
+        MeditaringFastFinishSeconds: $(MEDITARING_FAST_FINISH_SECONDS)
         UILaunchScreen: {}
         UIBackgroundModes: [audio]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -26,9 +28,10 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sglavoie.meditaring
-        # `just device-dev` and `just sim-dev` override these three to build "Meditaring Dev".
+        # `just device-dev` and `just sim-dev` override these four to build "Meditaring Dev".
         MEDITARING_DISPLAY_NAME: Meditaring
         MEDITARING_SAMPLE_DAYS: "0"
+        MEDITARING_FAST_FINISH_SECONDS: "0"
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

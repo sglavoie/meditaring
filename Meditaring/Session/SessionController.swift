@@ -80,9 +80,10 @@ final class SessionController {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box),
                                continuesAfterBell: keepSitting)
+        let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
-            try audio.start(plan: plan, audible: !hapticsOnly) { [weak self] cause in
+            try audio.start(plan: plan, audible: !hapticsOnly, startAt: startAt) { [weak self] cause in
                 self?.pause(cause: cause)
             }
         } catch {
@@ -106,15 +107,16 @@ final class SessionController {
         catches = CatchLog()
         pauses = PauseLog()
         pauseElapsed = 0
-        elapsed = 0
+        elapsed = startAt
         wallStart = .now
         lastSaved = .now
-        moment = plan.moment(at: 0)
+        moment = plan.moment(at: startAt)
         haptics.start()
 
         // Keep the screen from auto-locking so a tap anywhere always lands.
         UIApplication.shared.isIdleTimerDisabled = true
         remote.activate(duration: plan.totalDuration) { [weak self] in self?.remotePress() }
+        if startAt > 0 { remote.setPaused(false, elapsed: startAt) }
         stage = .running
 
         ticker = Task { [weak self] in

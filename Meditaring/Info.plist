@@ -22,6 +22,8 @@
 	<string>1</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>MeditaringFastFinishSeconds</key>
+	<string>$(MEDITARING_FAST_FINISH_SECONDS)</string>
 	<key>MeditaringSampleDays</key>
 	<string>$(MEDITARING_SAMPLE_DAYS)</string>
 	<key>UIBackgroundModes</key>

@@ -35,7 +35,8 @@ final class SessionAudio {
     /// Called when the system takes the audio away (a call, Siri) or the headphones are disconnected.
     private var onDisruption: (@MainActor (PauseCause) -> Void)?
 
-    func start(plan: SessionPlan, audible: Bool = true,
+    /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
+    func start(plan: SessionPlan, audible: Bool = true, startAt: Double = 0,
                onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
         self.onDisruption = onDisruption
         let session = AVAudioSession.sharedInstance()
@@ -48,7 +49,8 @@ final class SessionAudio {
             throw CocoaError(.featureUnsupported)
         }
         let clock = AudioClock(sampleRate: sampleRate)
-        let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, audible: audible))
+        let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, audible: audible,
+                                                                              startAt: startAt))
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
         engine.prepare()
@@ -95,12 +97,11 @@ final class SessionAudio {
         observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification,
                                             object: nil, queue: .main) { [weak self] note in
             let type = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
-            let reason = note.userInfo?[AVAudioSessionInterruptionReasonKey] as? UInt
             MainActor.assumeIsolated {
                 switch type {
                 case AVAudioSession.InterruptionType.began.rawValue:
-                    // A stale notice delivered after the app was suspended isn't a new interruption.
-                    guard reason != AVAudioSession.InterruptionReason.appWasSuspended.rawValue else { return }
+                    // Since iOS 16 the system no longer sends stale "app was suspended" notices,
+                    // so every one that begins is a real interruption.
                     self?.onDisruption?(.interruption)
                 case AVAudioSession.InterruptionType.ended.rawValue:
                     self?.restart()
@@ -146,12 +147,18 @@ final class CueVoice: @unchecked Sendable {
     private var gain = 1.0
     private let gainStep: Double
 
-    init(plan: SessionPlan, clock: AudioClock, audible: Bool = true) {
+    init(plan: SessionPlan, clock: AudioClock, audible: Bool = true, startAt: Double = 0) {
         self.plan = plan
         self.clock = clock
         self.audible = audible
         sampleRate = clock.sampleRate
         gainStep = 1 / (Self.fadeSeconds * clock.sampleRate)
+        if startAt > 0 {
+            // Joining partway through: fade in rather than start at full level.
+            frame = Int(startAt * clock.sampleRate)
+            gain = 0
+            clock.framesRendered.store(frame, ordering: .relaxed)
+        }
     }
 
     /// Short, so a pause adds almost nothing to the sit's time while fading out.
