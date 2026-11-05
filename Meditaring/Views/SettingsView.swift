@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
+    @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
 
     var body: some View {
         NavigationStack {
@@ -23,6 +24,23 @@ struct SettingsView: View {
                     Text("Practices")
                 } footer: {
                     Text("A practice that's off has no page to swipe to. Its sits stay in the tree of all practice, and its own tree comes back when you turn it on again. One practice always stays on.")
+                }
+                Section {
+                    ForEach(0..<SitLengths.count, id: \.self) { slot in
+                        Stepper(value: $lengths[slot], in: SitLengths.range) {
+                            LabeledContent("Length \(slot + 1)") {
+                                Text(SitLengths.label(lengths[slot])).monospacedDigit()
+                            }
+                        }
+                    }
+                    Button("Reset to \(SitLengths.standard.map(String.init).joined(separator: " · ")) min") {
+                        lengths = SitLengths()
+                    }
+                    .disabled(lengths == SitLengths())
+                } header: {
+                    Text("Sit lengths")
+                } footer: {
+                    Text("Every practice offers these four lengths. Each practice also has a custom length of its own, set on its page just before you begin.")
                 }
                 Section {
                     Toggle(isOn: $hapticsOnly) {

@@ -103,6 +103,16 @@ struct HomeView: View {
     }
 }
 
+/// A length split for the hour and minute dials.
+private struct HoursMinutes {
+    var hours: Int
+    var minutes: Int
+
+    init(_ total: Int) { (hours, minutes) = total.quotientAndRemainder(dividingBy: 60) }
+
+    var total: Int { hours * 60 + minutes }
+}
+
 private struct GuideTopic: Identifiable {
     var mode: SessionMode?
     var id: String { mode?.rawValue ?? "all" }
@@ -113,7 +123,9 @@ private struct TreePage: View {
     let scope: TreeScope
     let begin: (SessionMode, BoxTiming, Int) -> Void
     private let sources: [RingSource]
-    @AppStorage private var minutes: Int
+    @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
+    @AppStorage private var lengthSlot: Int
+    @AppStorage private var customMinutes: Int
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @Binding private var showingSettings: Bool
     /// The group whose rings stand out; the others fade back.
@@ -131,8 +143,12 @@ private struct TreePage: View {
         case let mode?: grown.filter { $0.mode == mode }
             .map { $0.ringSource(group: $0.timing.isEmpty ? nil : $0.timing) }
         }
-        // Each mode remembers its own length.
-        _minutes = AppStorage(wrappedValue: 5, "sessionMinutes.\(scope.storageKey)")
+        // Each mode remembers which length it picked, and its own custom length.
+        // The first time, it starts from the length it kept before lengths could be set.
+        let start = LengthChoice.migrating(
+            minutes: UserDefaults.standard.object(forKey: "sessionMinutes.\(scope.storageKey)") as? Int)
+        _lengthSlot = AppStorage(wrappedValue: start.slot, LengthChoice.storageKey(scope.storageKey))
+        _customMinutes = AppStorage(wrappedValue: start.custom, LengthChoice.customKey(scope.storageKey))
     }
 
     private var rings: [TreeRing] {
@@ -180,12 +196,9 @@ private struct TreePage: View {
         if let mode = scope.mode {
             VStack(spacing: 20) {
                 settings(for: mode)
-                Picker("Length", selection: $minutes) {
-                    ForEach([3, 5, 10, 15], id: \.self) { Text("\($0) min").tag($0) }
-                }
-                .pickerStyle(.segmented)
+                lengthPicker
                 Button {
-                    begin(mode, boxTiming, minutes)
+                    begin(mode, boxTiming, choice.minutes(lengths: lengths, custom: customMinutes))
                 } label: {
                     Text("Begin")
                         .font(.title3.weight(.medium))
@@ -193,12 +206,60 @@ private struct TreePage: View {
                         .padding(.vertical, 6)
                 }
                 .buttonStyle(.borderedProminent)
+                // Extra room so a thumb picking a length doesn't land on Begin.
+                .padding(.top, 20)
             }
         } else {
             Text("Swipe to a practice to begin a sit.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(minHeight: 96)
+        }
+    }
+
+    private var choice: LengthChoice { LengthChoice(slot: lengthSlot) }
+
+    /// The four shared lengths, then this practice's own. Picking it shows hour and minute
+    /// dials above the lengths, away from Begin, so turning them can't start a sit by accident.
+    private var lengthPicker: some View {
+        VStack(spacing: 12) {
+            if choice == .custom {
+                HStack(spacing: 0) {
+                    dial("Hours", selection: customPart(\.hours), in: 0...SitLengths.maxHours, unit: "h")
+                    dial("Minutes", selection: customPart(\.minutes), in: 0...59, unit: "min")
+                }
+                .frame(height: 120)
+                .transition(.opacity)
+            }
+            Picker("Length", selection: $lengthSlot.animation()) {
+                ForEach(0..<SitLengths.count, id: \.self) { slot in
+                    Text(SitLengths.label(lengths[slot])).tag(slot)
+                }
+                Text("Custom").tag(SitLengths.count)
+            }
+            .pickerStyle(.segmented)
+        }
+    }
+
+    private func dial(_ title: String, selection: Binding<Int>, in values: ClosedRange<Int>,
+                      unit: String) -> some View {
+        Picker(title, selection: selection) {
+            ForEach(values, id: \.self) { Text("\($0) \(unit)").monospacedDigit().tag($0) }
+        }
+        .pickerStyle(.wheel)
+        .frame(maxWidth: .infinity, maxHeight: 120)
+        .clipped()
+    }
+
+    /// One dial's share of the custom length. A sit lasts at least a minute, so 0 h 0 min
+    /// settles on 0 h 1 min.
+    private func customPart(_ part: WritableKeyPath<HoursMinutes, Int>) -> Binding<Int> {
+        Binding {
+            HoursMinutes(SitLengths.clamped(customMinutes))[keyPath: part]
+        } set: {
+            var length = HoursMinutes(SitLengths.clamped(customMinutes))
+            length[keyPath: part] = $0
+            customMinutes = SitLengths.clamped(length.total)
         }
     }
 
