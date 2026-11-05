@@ -143,4 +143,19 @@ struct CatchLog: Sendable, Equatable {
         offsets.append(t)
         return true
     }
+
+    /// `offsets` changed to hold `count` returns, for correcting a sit after the fact. Fewer keeps
+    /// the earliest. More adds each one in the middle of the widest gap, so the marks on the ring
+    /// stay spread through the sit.
+    static func adjusted(_ offsets: [Double], to count: Int, duration: Double) -> [Double] {
+        var result = offsets.sorted()
+        guard count > result.count else { return Array(result.prefix(max(0, count))) }
+        let end = max(duration, result.last ?? 0)
+        while result.count < count {
+            let bounds = [0] + result + [end]
+            let widest = (0..<bounds.count - 1).max { bounds[$0 + 1] - bounds[$0] < bounds[$1 + 1] - bounds[$1] }!
+            result.insert((bounds[widest] + bounds[widest + 1]) / 2, at: widest)
+        }
+        return result
+    }
 }

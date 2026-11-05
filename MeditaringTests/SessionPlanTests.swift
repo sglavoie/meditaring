@@ -105,4 +105,18 @@ struct CatchLogTests {
         #expect(recorded == [true, false, true])
         #expect(log.offsets == [10, 11])
     }
+
+    @Test func fewerReturnsKeepsTheEarliest() {
+        #expect(CatchLog.adjusted([30, 10, 20], to: 2, duration: 60) == [10, 20])
+        #expect(CatchLog.adjusted([10, 20], to: 0, duration: 60) == [])
+        #expect(CatchLog.adjusted([10, 20], to: 2, duration: 60) == [10, 20])
+    }
+
+    @Test func addedReturnsFillTheWidestGaps() {
+        #expect(CatchLog.adjusted([], to: 1, duration: 60) == [30])
+        #expect(CatchLog.adjusted([], to: 3, duration: 80) == [20, 40, 60])
+        // The gap after 10 is the widest, then the one before it is.
+        #expect(CatchLog.adjusted([10], to: 2, duration: 100) == [10, 55])
+        #expect(CatchLog.adjusted([10], to: 3, duration: 100) == [10, 32.5, 55])
+    }
 }

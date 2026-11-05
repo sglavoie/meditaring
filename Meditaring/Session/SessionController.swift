@@ -8,6 +8,11 @@ struct SitSummary: Equatable {
     var breaths: Int?
     var returns: Int
     var completed: Bool
+    /// False when the sit was too short to keep, so it grew no ring.
+    var saved = true
+
+    /// A short sit that was kept can be undone, in case it began by mistake.
+    var canUndo: Bool { saved && minutes * 60 < Sit.undoSeconds }
 }
 
 @MainActor
@@ -35,6 +40,8 @@ final class SessionController {
     @ObservationIgnored private let remote = RemoteCatchInput()
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var sit: Sit?
+    /// The sit the summary is showing, kept so it can be undone.
+    @ObservationIgnored private var finishedSit: Sit?
     @ObservationIgnored private var context: ModelContext?
     @ObservationIgnored private var lastSaved: Double = 0
     @ObservationIgnored private var hapticsOnly = false
@@ -94,7 +101,18 @@ final class SessionController {
     }
 
     func dismissSummary() {
+        finishedSit = nil
         stage = .idle
+    }
+
+    /// Removes the sit the summary is showing, as if it never began.
+    func undo() {
+        guard case .finished(let summary) = stage, summary.canUndo else { return }
+        if let finishedSit, let context {
+            context.delete(finishedSit)
+            try? context.save()
+        }
+        dismissSummary()
     }
 
     private func tick() {
@@ -120,8 +138,9 @@ final class SessionController {
         if completed && hapticsOnly { Self.closingTaps() }
 
         let sitSeconds = min(elapsed, plan.totalDuration)
+        let saved = completed || sitSeconds >= Sit.minimumSeconds
         if let sit, let context {
-            if !completed && sitSeconds < Sit.minimumSeconds {
+            if !saved {
                 context.delete(sit)
             } else {
                 sit.sitSeconds = sitSeconds
@@ -130,6 +149,7 @@ final class SessionController {
             }
             try? context.save()
         }
+        finishedSit = saved ? sit : nil
         sit = nil
 
         let breaths = plan.pattern == nil ? nil : (completed ? plan.cycles : moment.cycleIndex)
@@ -137,7 +157,8 @@ final class SessionController {
                                      minutes: sitSeconds / 60,
                                      breaths: breaths,
                                      returns: catchCount,
-                                     completed: completed))
+                                     completed: completed,
+                                     saved: saved))
     }
 
     /// Stands in for the closing bell: three firm taps, unmistakable with eyes closed.

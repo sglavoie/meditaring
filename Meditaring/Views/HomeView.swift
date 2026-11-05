@@ -33,6 +33,7 @@ struct HomeView: View {
     @State private var session = SessionController()
     @State private var guide: GuideTopic?
     @State private var showingSettings = false
+    @State private var editingSit: Sit?
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     /// The app opens on the page last used, the default mode the first time.
@@ -40,6 +41,11 @@ struct HomeView: View {
 
     private var scope: Binding<TreeScope> {
         Binding { TreeScope(storageKey: page, practices: practices) } set: { page = $0.storageKey }
+    }
+
+    /// The latest sit that grew a ring, which can be corrected or deleted.
+    private var lastSit: Sit? {
+        sits.last { $0.sitSeconds >= Sit.minimumSeconds }
     }
 
     var body: some View {
@@ -63,6 +69,12 @@ struct HomeView: View {
                         Button("Settings", systemImage: "gearshape") { showingSettings = true }
                     }
                 }
+                if let lastSit {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Last sit", systemImage: "clock.arrow.circlepath") { editingSit = lastSit }
+                            .accessibilityHint("Corrects the returns of your last sit, or deletes it.")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("How \(scope.mode?.title.lowercased() ?? "it") works", systemImage: "questionmark.circle") {
                         guide = GuideTopic(mode: scope.mode)
@@ -71,6 +83,7 @@ struct HomeView: View {
             }
             .sheet(item: $guide) { GuideView(mode: $0.mode) }
             .sheet(isPresented: $showingSettings) { SettingsView() }
+            .sheet(item: $editingSit) { LastSitView(sit: $0) }
             .fullScreenCover(isPresented: .constant(session.isPresented)) {
                 SessionView(session: session)
             }

@@ -34,6 +34,8 @@ final class Sit {
 
     /// Sits shorter than this are treated as accidental starts and don't grow a ring.
     static let minimumSeconds = 20.0
+    /// Sits shorter than this can be undone from their summary, in case they began by mistake.
+    static let undoSeconds = 60.0
 
     /// `group` is what the ring can be highlighted by on the tree it's drawn in.
     func ringSource(group: String?) -> RingSource {

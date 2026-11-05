@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SummaryView: View {
     let summary: SitSummary
+    let onUndo: () -> Void
     let onDone: () -> Void
 
     var body: some View {
@@ -15,10 +16,21 @@ struct SummaryView: View {
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
+            if !summary.saved {
+                Text("Too short to keep, so no ring grew.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
             Spacer()
-            Button("Done", action: onDone)
-                .buttonStyle(.bordered)
-                .padding(.bottom, 32)
+            VStack(spacing: 16) {
+                if summary.canUndo {
+                    Button("Undo sit", systemImage: "arrow.uturn.backward", action: onUndo)
+                        .accessibilityHint("Removes this sit and its ring, for a sit started by mistake.")
+                }
+                Button("Done", action: onDone)
+                    .buttonStyle(.bordered)
+            }
+            .padding(.bottom, 32)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemBackground))
@@ -33,9 +45,7 @@ struct SummaryView: View {
     }
 
     private var duration: String {
-        summary.minutes < 1
-            ? "\(Int((summary.minutes * 60).rounded())) sec"
-            : Format.practiceTime(minutes: summary.minutes)
+        Format.sitLength(seconds: summary.minutes * 60)
     }
 
     private var returnsLine: String {
@@ -48,5 +58,6 @@ struct SummaryView: View {
 }
 
 #Preview {
-    SummaryView(summary: SitSummary(mode: .cyclicSigh, minutes: 5, breaths: 30, returns: 7, completed: true)) {}
+    SummaryView(summary: SitSummary(mode: .cyclicSigh, minutes: 5, breaths: 30, returns: 7, completed: true),
+                onUndo: {}, onDone: {})
 }

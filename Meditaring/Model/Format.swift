@@ -37,4 +37,9 @@ enum Format {
         }
         return parts.joined(separator: ", ")
     }
+
+    /// How long one sit lasted: seconds under a minute ("40 sec"), practice time above it.
+    static func sitLength(seconds: Double) -> String {
+        seconds < 60 ? "\(Int(seconds.rounded())) sec" : practiceTime(minutes: seconds / 60)
+    }
 }

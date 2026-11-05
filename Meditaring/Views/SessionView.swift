@@ -8,7 +8,7 @@ struct SessionView: View {
     var body: some View {
         switch session.stage {
         case .finished(let summary):
-            SummaryView(summary: summary) { session.dismissSummary() }
+            SummaryView(summary: summary, onUndo: session.undo, onDone: session.dismissSummary)
         case .idle, .running:
             running
         }

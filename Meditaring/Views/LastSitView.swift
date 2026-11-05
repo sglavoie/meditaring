@@ -1,0 +1,79 @@
+import SwiftData
+import SwiftUI
+
+/// The last sit, opened from the home screen: correct how many times you came back, or delete
+/// a sit that began by mistake.
+struct LastSitView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    let sit: Sit
+    @State private var returns: Int
+    @State private var confirmingDelete = false
+
+    init(sit: Sit) {
+        self.sit = sit
+        _returns = State(initialValue: sit.catchOffsets.count)
+    }
+
+    /// Returns can't come closer together than a catch allows.
+    private var maxReturns: Int {
+        max(sit.catchOffsets.count, Int(sit.sitSeconds / CatchLog().minimumSpacing))
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent("Practice", value: sit.mode.title)
+                    if let timing = sit.mode.timingLabel(sit.timing) {
+                        LabeledContent("Timing", value: timing)
+                    }
+                    LabeledContent("Started", value: sit.startedAt.formatted(date: .abbreviated, time: .shortened))
+                    LabeledContent("Length", value: Format.sitLength(seconds: sit.sitSeconds))
+                }
+                Section {
+                    Stepper(value: $returns, in: 0...maxReturns) {
+                        Text(Format.count(returns, "return")).monospacedDigit()
+                    }
+                } header: {
+                    Text("Times you came back")
+                } footer: {
+                    Text("Fix the count if a tap was missed or landed by accident. Returns you add are spread through the sit.")
+                }
+                Section {
+                    Button("Delete sit", role: .destructive) { confirmingDelete = true }
+                } footer: {
+                    Text("For a sit started by mistake. It and its ring are removed.")
+                }
+            }
+            .navigationTitle("Last sit")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save", action: save)
+                        .disabled(returns == sit.catchOffsets.count)
+                }
+            }
+            .confirmationDialog("Delete this sit?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete sit", role: .destructive, action: delete)
+            } message: {
+                Text("Its ring is removed from your tree. This can't be undone.")
+            }
+        }
+    }
+
+    private func save() {
+        sit.catchOffsets = CatchLog.adjusted(sit.catchOffsets, to: returns, duration: sit.sitSeconds)
+        try? context.save()
+        dismiss()
+    }
+
+    private func delete() {
+        context.delete(sit)
+        try? context.save()
+        dismiss()
+    }
+}
