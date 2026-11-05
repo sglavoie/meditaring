@@ -35,16 +35,6 @@ struct SessionView: View {
         .contentShape(Rectangle())
         .onTapGesture { session.markCatch() }
         .onLongPressGesture(minimumDuration: 1.5) { session.end() }
-        .sensoryFeedback(trigger: session.moment.phase) { _, phase in
-            switch phase {
-            case .inhale: .impact(weight: .medium, intensity: 0.6)
-            case .topUp: .impact(weight: .light, intensity: 0.5)
-            case .holdIn, .holdOut: .impact(weight: .light, intensity: 0.3)
-            case .exhale: .impact(flexibility: .soft, intensity: 0.4)
-            case .settling, .open, .finished: nil
-            }
-        }
-        .sensoryFeedback(.success, trigger: session.catchCount)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .accessibilityElement()

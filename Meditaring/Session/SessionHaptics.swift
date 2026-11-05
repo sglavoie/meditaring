@@ -1,0 +1,68 @@
+import CoreHaptics
+
+/// Every tap a sit makes: the breath cues, each return, and the closing taps.
+///
+/// Plays through Core Haptics rather than SwiftUI's `sensoryFeedback` or UIKit's feedback
+/// generators. Those are meant for UI feedback, and iOS quietly drops them in cases that
+/// matter here (System Haptics turned off, or while the app is holding a session for audio).
+@MainActor
+final class SessionHaptics {
+    private var engine: CHHapticEngine?
+
+    func start() {
+        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
+        do {
+            let engine = try CHHapticEngine()
+            engine.playsHapticsOnly = true
+            engine.isAutoShutdownEnabled = false
+            try engine.start()
+            self.engine = engine
+        } catch {
+            engine = nil
+        }
+    }
+
+    func stop() {
+        // Let any pattern still playing (the closing taps) finish first.
+        engine?.notifyWhenPlayersFinished { _ in .stopEngine }
+        engine = nil
+    }
+
+    /// The start of a breath step.
+    func cue(_ phase: BreathPhase) {
+        switch phase {
+        case .inhale: play([(0, 0.7, 0.4)])
+        case .topUp: play([(0, 0.55, 0.6)])
+        case .holdIn, .holdOut: play([(0, 0.35, 0.3)])
+        case .exhale: play([(0, 0.5, 0.1)])
+        case .settling, .open, .finished: break
+        }
+    }
+
+    /// Two crisp taps, unlike any breath cue.
+    func returned() {
+        play([(0, 1, 0.7), (0.12, 1, 0.7)])
+    }
+
+    /// Stands in for the closing bell: three firm taps, unmistakable with eyes closed.
+    func closing() {
+        play([(0, 1, 0.4), (0.45, 1, 0.4), (0.9, 1, 0.4)])
+    }
+
+    /// Transient taps as (seconds from now, intensity, sharpness).
+    private func play(_ taps: [(Double, Float, Float)]) {
+        guard let engine else { return }
+        let events = taps.map { time, intensity, sharpness in
+            CHHapticEvent(eventType: .hapticTransient,
+                          parameters: [CHHapticEventParameter(parameterID: .hapticIntensity, value: intensity),
+                                       CHHapticEventParameter(parameterID: .hapticSharpness, value: sharpness)],
+                          relativeTime: time)
+        }
+        do {
+            // The system stops the engine on interruptions and when the app is backgrounded;
+            // starting a running engine is a no-op.
+            try engine.start()
+            try engine.makePlayer(with: CHHapticPattern(events: events, parameters: [])).start(atTime: CHHapticTimeImmediate)
+        } catch {}
+    }
+}

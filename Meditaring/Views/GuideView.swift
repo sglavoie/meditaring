@@ -42,7 +42,7 @@ struct GuideView: View {
                     }
                 }
                 Section("The practice") {
-                    Text("Your mind will wander. That's expected. When you notice, tap anywhere on the screen and return to the breath. You'll hear a soft chime.")
+                    Text("Your mind will wander. That's expected. When you notice, tap anywhere on the screen and return to the breath. You'll hear a soft chime, or feel a tap if the sit is silent.")
                     Text("Noticing is the skill being trained, so every return is a success, not a mistake.")
                 }
                 Section("Eyes-free") {
