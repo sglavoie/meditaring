@@ -7,6 +7,10 @@ struct TreeRingView: View {
     var rings: [TreeRing]
     /// When set, rings of every other group fade back so this group's stand out.
     var highlight: String? = nil
+    /// The trunk's outline. Each practice grows its own shape, so its tree is recognisable.
+    var shape: TrunkShape = .all
+
+    private var wobble: Wobble { Wobble(shape: shape) }
 
     /// Roughly five daily five-minute sits.
     private static let youngTreeRadius = 30.0
@@ -18,11 +22,11 @@ struct TreeRingView: View {
             let bark = max(1.5, min(size.width, size.height) * 0.012)
             // A young tree is drawn at its true size so it visibly grows; it only fills the frame later.
             let displayed = max(outermost, Self.youngTreeRadius)
-            let scale = (min(size.width, size.height) / 2 - bark) / (displayed * (1 + Wobble.maxShape))
+            let scale = (min(size.width, size.height) / 2 - bark) / (displayed * (1 + wobble.maxShape))
 
             // Outermost first: each ring fills its whole disc and the next ring in covers the middle.
             for ring in rings.reversed() {
-                let disc = Wobble.path(center: center, radius: ring.outer * scale, seed: ring.seed)
+                let disc = wobble.path(center: center, radius: ring.outer * scale, seed: ring.seed)
                 guard ring.kind == .growth else {
                     context.fill(disc, with: .color(Wood.dormant))
                     // However small the tree draws a break, it stays visible.
@@ -42,10 +46,10 @@ struct TreeRingView: View {
                 }
             }
 
-            let pith = Wobble.path(center: center, radius: RingLayout.pithRadius * scale, seed: 0)
+            let pith = wobble.path(center: center, radius: RingLayout.pithRadius * scale, seed: 0)
             context.fill(pith, with: .color(Wood.pith))
             if let last = rings.last {
-                let rim = Wobble.path(center: center, radius: last.outer * scale + bark / 2, seed: last.seed)
+                let rim = wobble.path(center: center, radius: last.outer * scale + bark / 2, seed: last.seed)
                 context.stroke(rim, with: .color(Wood.bark), lineWidth: bark)
             }
         }
@@ -67,13 +71,13 @@ struct TreeRingView: View {
         let radius = ring.outer * scale
         guard ring.segments.count > 1 else {
             let only = ring.segments.first ?? TreeRing.Segment(mode: nil, group: nil, fraction: 1)
-            context.fill(Wobble.path(center: center, radius: radius, seed: ring.seed), with: .color(color(only)))
+            context.fill(wobble.path(center: center, radius: radius, seed: ring.seed), with: .color(color(only)))
             return
         }
         var start = 0.0
         for segment in ring.segments {
             let end = start + segment.fraction
-            context.fill(Wobble.wedge(center: center, radius: radius, from: start, to: end, seed: ring.seed),
+            context.fill(wobble.wedge(center: center, radius: radius, from: start, to: end, seed: ring.seed),
                          with: .color(color(segment)))
             start = end
         }
@@ -83,9 +87,9 @@ struct TreeRingView: View {
         guard !ring.marks.isEmpty else { return }
         let lineWidth = max(0.6, ring.width * scale * 0.18)
         for fraction in ring.marks {
-            let angle = Wobble.angle(fraction)
-            let from = Wobble.point(center: center, radius: (ring.inner + ring.width * 0.2) * scale, angle: angle, seed: ring.seed)
-            let to = Wobble.point(center: center, radius: (ring.outer - ring.width * 0.2) * scale, angle: angle, seed: ring.seed)
+            let angle = wobble.angle(fraction)
+            let from = wobble.point(center: center, radius: (ring.inner + ring.width * 0.2) * scale, angle: angle, seed: ring.seed)
+            let to = wobble.point(center: center, radius: (ring.outer - ring.width * 0.2) * scale, angle: angle, seed: ring.seed)
             var tick = Path()
             tick.move(to: from)
             tick.addLine(to: to)
@@ -107,8 +111,8 @@ struct TreeRingView: View {
             let fraction = rng.unit()
             let depth = 0.15 + 0.7 * rng.unit()
             if let segment = segment(of: ring, at: fraction), isMuted(segment) { continue }
-            let p = Wobble.point(center: center, radius: inner + (outer - inner) * depth,
-                                 angle: Wobble.angle(fraction), seed: ring.seed)
+            let p = wobble.point(center: center, radius: inner + (outer - inner) * depth,
+                                 angle: wobble.angle(fraction), seed: ring.seed)
             context.fill(Path(ellipseIn: CGRect(x: p.x - dot / 2, y: p.y - dot / 2, width: dot, height: dot)),
                          with: .color(Wood.mark.opacity(0.8)))
         }
@@ -139,27 +143,30 @@ struct TreeRingView: View {
 }
 
 /// The tree's shared, slightly irregular outline, so rings stay roughly concentric like real wood.
-private enum Wobble {
-    static let maxShape = 0.05
+private struct Wobble {
+    var shape: TrunkShape
 
-    static func radius(_ r: Double, angle a: Double, seed: UInt64) -> Double {
-        let shape = 0.025 * sin(2 * a + 1.3) + 0.015 * sin(3 * a + 0.4) + 0.008 * sin(5 * a + 2.1)
+    /// The furthest the outline strays from a circle, as a fraction of the radius.
+    var maxShape: Double { shape.lobes.reduce(0.003) { $0 + abs($1.amplitude) } }
+
+    func radius(_ r: Double, angle a: Double, seed: UInt64) -> Double {
+        let outline = shape.lobes.reduce(0) { $0 + $1.amplitude * sin(Double($1.count) * a + $1.phase) }
         let ringPhase = Double(seed % 6283) / 1000
-        return r * (1 + shape + 0.003 * sin(7 * a + ringPhase))
+        return r * (1 + outline + 0.003 * sin(7 * a + ringPhase))
     }
 
-    static func point(center: CGPoint, radius r: Double, angle a: Double, seed: UInt64) -> CGPoint {
+    func point(center: CGPoint, radius r: Double, angle a: Double, seed: UInt64) -> CGPoint {
         let rr = radius(r, angle: a, seed: seed)
         return CGPoint(x: center.x + rr * cos(a), y: center.y + rr * sin(a))
     }
 
     /// Where a fraction of the way round falls, clockwise from twelve o'clock.
-    static func angle(_ fraction: Double) -> Double {
+    func angle(_ fraction: Double) -> Double {
         -Double.pi / 2 + 2 * .pi * fraction
     }
 
     /// A pie slice from the centre, between two fractions of the way round.
-    static func wedge(center: CGPoint, radius r: Double, from start: Double, to end: Double, seed: UInt64) -> Path {
+    func wedge(center: CGPoint, radius r: Double, from start: Double, to end: Double, seed: UInt64) -> Path {
         var path = Path()
         path.move(to: center)
         let steps = max(2, Int(180 * (end - start)))
@@ -171,7 +178,7 @@ private enum Wobble {
         return path
     }
 
-    static func path(center: CGPoint, radius r: Double, seed: UInt64) -> Path {
+    func path(center: CGPoint, radius r: Double, seed: UInt64) -> Path {
         var path = Path()
         let steps = 180
         for step in 0...steps {
@@ -181,6 +188,52 @@ private enum Wobble {
         }
         path.closeSubpath()
         return path
+    }
+}
+
+/// How a trunk's outline strays from a circle: a few gentle lobes added together. Every ring
+/// shares it, so they stay concentric. Angles are in screen space, so 3π/2 is twelve o'clock.
+struct TrunkShape: Equatable {
+    struct Lobe: Equatable {
+        /// How many bulges go round the trunk.
+        var count: Int
+        /// How far each bulge stands out, as a fraction of the radius.
+        var amplitude: Double
+        var phase: Double
+    }
+
+    var lobes: [Lobe]
+
+    /// The tree of all practice: the familiar, slightly lopsided round.
+    static let all = TrunkShape(lobes: [.init(count: 2, amplitude: 0.025, phase: 1.3),
+                                        .init(count: 3, amplitude: 0.015, phase: 0.4),
+                                        .init(count: 5, amplitude: 0.008, phase: 2.1)])
+
+    static func of(_ mode: SessionMode?) -> TrunkShape {
+        switch mode {
+        case nil: .all
+        // A soft oval leaning a little, like a trunk grown in a steady wind.
+        case .natural: TrunkShape(lobes: [.init(count: 2, amplitude: 0.045, phase: 0.9),
+                                          .init(count: 3, amplitude: 0.008, phase: 1.9)])
+        // An egg, fuller on one side: the long exhale.
+        case .cyclicSigh: TrunkShape(lobes: [.init(count: 1, amplitude: 0.045, phase: 2.4),
+                                             .init(count: 2, amplitude: 0.015, phase: 0.9),
+                                             .init(count: 4, amplitude: 0.005, phase: 0.3)])
+        // A rounded square, corners on the diagonals.
+        case .box: TrunkShape(lobes: [.init(count: 4, amplitude: 0.03, phase: -.pi / 2),
+                                      .init(count: 2, amplitude: 0.008, phase: 0.7)])
+        // Taller than wide, from feet to crown.
+        case .bodyScan: TrunkShape(lobes: [.init(count: 2, amplitude: 0.04, phase: -.pi / 2),
+                                           .init(count: 5, amplitude: 0.006, phase: 1.1)])
+        // Gently lobed, one lobe per widening circle.
+        case .lovingKindness: TrunkShape(lobes: [.init(count: 5, amplitude: 0.018, phase: 0.6),
+                                                 .init(count: 2, amplitude: 0.015, phase: 2.0),
+                                                 .init(count: 3, amplitude: 0.008, phase: 0.2)])
+        // Almost round, with many fine ripples: nothing to hold on to.
+        case .openAwareness: TrunkShape(lobes: [.init(count: 2, amplitude: 0.012, phase: 0.5),
+                                                .init(count: 7, amplitude: 0.009, phase: 1.4),
+                                                .init(count: 11, amplitude: 0.005, phase: 2.6)])
+        }
     }
 }
 

@@ -203,7 +203,7 @@ private struct TreePage: View {
                 // paged view clips at its top edge.
                 .padding(.top, 4)
             Spacer(minLength: 0)
-            TreeRingView(rings: rings, highlight: highlight)
+            TreeRingView(rings: rings, highlight: highlight, shape: .of(scope.mode))
                 .contentShape(Circle())
                 .onTapGesture(perform: showStats)
                 .accessibilityAddTraits(.isButton)
