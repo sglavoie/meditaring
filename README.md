@@ -12,6 +12,16 @@ has wandered, you tap to mark a **return**. Every sit grows a ring on your tree.
 - **Nothing is taken away.** Missed days leave a thin dormant line. The tree never withers.
 - **No medical claims.**
 
+## Breath timing
+
+The cyclic sigh's page sets its two counts, the first inhale (2 to 6 s) and the long exhale (3 to
+15 s); a 1 s top-up always sits between them. Box breathing sets all four counts. Each sit keeps
+the timing it was sat with. Neither sheet stops a choice, but each gives a short note when a timing
+works against calm: an exhale that doesn't outlast the inhale, or a box hold longer than its
+breaths. When a paced sit ends at the bell, the summary suggests letting the breath find its own
+pace again. The guide for each practice ends with a short **Take care** section: what to do if
+you feel lightheaded, and that difficult feelings after a sit are worth talking about.
+
 ## A catch always gets through
 
 | Situation | How the catch arrives |
@@ -38,8 +48,8 @@ sat. The summary and **Last sit** show the interruptions.
 ## Sitting on after the bell
 
 With **Keep sitting after the bell** on in Settings, the bell still rings when time is up (or the
-three closing taps, for a silent sit), then the sit carries on unpaced for as long as you like.
-Taps still mark returns. It ends the usual way, with a two-finger tap then **End sit**, and counts
+three closing taps, for a silent sit), then the sit carries on unpaced for as long as you like,
+and the screen suggests breathing naturally. Taps still mark returns. It ends the usual way, with a two-finger tap then **End sit**, and counts
 as a full sit. The extra time is part of the sit and grows its ring: the sit keeps its total
 length and, separately, how much of it came after the bell, shown on the summary and in **Last sit**.
 A sit carries on for up to an hour past the bell, then ends on its own and is kept.
@@ -62,9 +72,9 @@ with **Haptics only** on stay silent.
 
 ## Stats
 
-Tapping a tree opens its numbers full screen: practice time, sits and returns first, then the
-average and longest sit, days sat, returns per 10 minutes, streaks and how often a sit reached the
-bell, a chart of time sat, the split by practice and the time of day you sit. Filter by period
+Tapping a tree opens its numbers full screen: practice time, days sat, sits and returns first,
+then the average and longest sit, returns per 10 minutes (with a reminder that returns aren't a
+score), how often a sit reached the bell, the streaks, a chart of time sat, the split by practice and the time of day you sit. Filter by period
 (7 days, 30 days, a year or all time) and by practice. It opens on the practice of the tree you
 tapped. The current streak counts until a whole day goes by without a sit, whatever the period.
 

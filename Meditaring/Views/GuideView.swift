@@ -6,6 +6,7 @@ struct GuideView: View {
     var mode: SessionMode?
     @Environment(\.dismiss) private var dismiss
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
+    @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
 
     var body: some View {
         NavigationStack {
@@ -23,7 +24,8 @@ struct GuideView: View {
                         Label("Breathe out slowly through the mouth, longer than the inhale (falling tone).", systemImage: "arrow.down")
                     }
                     Section("Pacing") {
-                        Text("Each breath takes 10 seconds: 3 in, 1 more in, 6 out. A sit rounds up to a whole breath, so it never ends partway through an exhale.")
+                        Text("Each breath takes \(sighTiming.cycle) seconds: \(sighTiming.inhale) in, \(SighTiming.topUp) more in, \(sighTiming.exhale) out. Change it with the timing button above Begin. A sit rounds up to a whole breath, so it never ends partway through an exhale.")
+                        Text("A few minutes of sighing is enough. When the bell rings, let the breath go back to its own pace.")
                     }
                 case .box:
                     Section("The breath") {
@@ -35,6 +37,7 @@ struct GuideView: View {
                     Section("Timing") {
                         Text("Your box is \(boxTiming.inhale) s in, \(boxTiming.holdIn) s hold, \(boxTiming.exhale) s out, \(boxTiming.holdOut) s hold. Change it with the timing button above Begin. A hold set to 0 is skipped.")
                         Text("If a hold feels like a struggle, shorten it. The breath should stay easy.")
+                        Text("When the bell rings, let the breath go back to its own pace.")
                     }
                 case nil:
                     Section("Your trees") {
@@ -48,6 +51,16 @@ struct GuideView: View {
                 Section("Eyes-free") {
                     Text("The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return.")
                     Text("Tap with two fingers to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. A call, Siri or disconnected headphones pause it too, and each pause is kept with the sit.")
+                }
+                Section("Take care") {
+                    if mode == .cyclicSigh || mode == .box {
+                        Text("If you feel lightheaded, dizzy or tingly, stop following the cues and breathe normally until it passes.")
+                    }
+                    if mode == .box {
+                        Text("If you're pregnant, or have a heart, lung or anxiety condition, keep holds short or set them to 0.")
+                    }
+                    Text("You can open your eyes, pause or end a sit at any time.")
+                    Text("Sitting quietly sometimes stirs up difficult feelings. If they stay with you after a sit, take a break from practice and talk to someone you trust or a health professional.")
                 }
                 Section("Rings") {
                     Text("Each recent sit adds a ring to the pale outer wood. Longer sits make wider rings, and each return leaves a small mark.")

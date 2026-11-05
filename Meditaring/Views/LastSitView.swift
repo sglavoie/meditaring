@@ -25,7 +25,7 @@ struct LastSitView: View {
             Form {
                 Section {
                     LabeledContent("Practice", value: sit.mode.title)
-                    if let timing = sit.mode.timingLabel(sit.timing) {
+                    if let timing = sit.mode.storedTiming(sit.timing).flatMap(sit.mode.timingLabel) {
                         LabeledContent("Timing", value: timing)
                     }
                     LabeledContent("Started", value: sit.startedAt.formatted(date: .abbreviated, time: .shortened))

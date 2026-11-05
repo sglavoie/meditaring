@@ -77,11 +77,11 @@ final class SessionController {
     @ObservationIgnored private var hapticsOnly = false
     @ObservationIgnored private let haptics = SessionHaptics()
 
-    func begin(mode: SessionMode, box: BoxTiming, minutes: Int, hapticsOnly: Bool = false,
+    func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int, hapticsOnly: Bool = false,
                keepSitting: Bool = false, minuteBells: Bool = false,
                background: BackgroundSound = BackgroundSound(), context: ModelContext) {
         guard stage == .idle else { return }
-        let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box),
+        let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
                                continuesAfterBell: keepSitting, minuteBells: minuteBells)
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
@@ -95,7 +95,7 @@ final class SessionController {
         }
 
         let sit = Sit(startedAt: .now, plannedSeconds: plan.totalDuration, mode: mode,
-                      timing: mode.timing(box: box))
+                      timing: mode.timing(box: box, sigh: sigh))
         context.insert(sit)
         try? context.save()
 

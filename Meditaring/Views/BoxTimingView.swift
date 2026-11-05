@@ -14,7 +14,15 @@ struct BoxTimingView: View {
                     step("Breathe out", systemImage: "arrow.down", value: $timing.exhale, range: BoxTiming.breathRange)
                     step("Hold, empty", systemImage: "pause", value: $timing.holdOut, range: BoxTiming.holdRange)
                 } footer: {
-                    Text("One breath takes \(cycle) seconds. A hold set to 0 is skipped.")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("One breath takes \(cycle) seconds. A hold set to 0 is skipped.")
+                        if timing.exhaleIsShort {
+                            TimingNote("Out is shorter than in. A longer exhale tends to calm; a shorter one tends to rouse.")
+                        }
+                        if timing.holdIsLong {
+                            TimingNote("A hold longer than the breaths can leave you short of air. Shorten it if it feels like a strain.")
+                        }
+                    }
                 }
                 Section {
                     Button("Reset to 4 · 4 · 4 · 4") { timing = BoxTiming() }

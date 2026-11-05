@@ -16,6 +16,11 @@ struct SummaryView: View {
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
+            if summary.completed && summary.mode.pattern() != nil && summary.extraMinutes * 60 < 1 {
+                Text("Let your breath find its own pace again.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
             if let pauses = Format.pauses(summary.pauses) {
                 Text(pauses)
                     .font(.footnote)

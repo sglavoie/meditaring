@@ -89,12 +89,49 @@ struct BoxPlanTests {
         #expect(BoxTiming(rawValue: "4,4,4,-1") == nil)
     }
 
-    @Test func onlyBoxRecordsATiming() {
+    @Test func boxRecordsItsTiming() {
         let timing = BoxTiming(inhale: 5, holdIn: 0, exhale: 7, holdOut: 2)
         #expect(SessionMode.box.timing(box: timing) == "5,0,7,2")
         #expect(SessionMode.box.timingLabel("5,0,7,2") == "5 · 0 · 7 · 2 s")
         #expect(SessionMode.natural.timing(box: timing) == nil)
-        #expect(SessionMode.cyclicSigh.timing(box: timing) == nil)
+    }
+
+    @Test func cyclicSighRecordsItsTiming() {
+        let sigh = SighTiming(inhale: 4, exhale: 8)
+        #expect(SessionMode.cyclicSigh.timing(sigh: sigh) == "4,8")
+        #expect(SessionMode.cyclicSigh.timingLabel("4,8") == "4 + 1 in · 8 out s")
+        #expect(SessionMode.cyclicSigh.pattern(sigh: sigh) == .cyclicSigh(inhale: 4, topUp: 1, exhale: 8))
+        #expect(SessionMode.cyclicSigh.pattern() == .cyclicSigh())
+    }
+
+    @Test func oldCyclicSighsReadAsTheOriginalTiming() {
+        #expect(SessionMode.cyclicSigh.storedTiming("") == "3,6")
+        #expect(SessionMode.cyclicSigh.storedTiming("4,8") == "4,8")
+        #expect(SessionMode.natural.storedTiming("") == nil)
+        #expect(SessionMode.box.storedTiming("") == nil)
+    }
+
+    @Test func sighTimingRoundTripsAndRejectsOutOfRange() {
+        let sigh = SighTiming(inhale: 5, exhale: 12)
+        #expect(SighTiming(rawValue: sigh.rawValue) == sigh)
+        #expect(SighTiming(rawValue: "1,6") == nil)
+        #expect(SighTiming(rawValue: "3,16") == nil)
+        #expect(SighTiming(rawValue: "3,6,1") == nil)
+        #expect(SighTiming().cycle == 10)
+    }
+
+    @Test func sighNotesAShortExhale() {
+        #expect(!SighTiming().exhaleIsShort)
+        #expect(SighTiming(inhale: 4, exhale: 5).exhaleIsShort)
+        #expect(!SighTiming(inhale: 4, exhale: 6).exhaleIsShort)
+    }
+
+    @Test func boxNotesAShortExhaleAndALongHold() {
+        #expect(!BoxTiming().exhaleIsShort)
+        #expect(!BoxTiming().holdIsLong)
+        #expect(BoxTiming(inhale: 8, holdIn: 0, exhale: 2, holdOut: 0).exhaleIsShort)
+        #expect(BoxTiming(inhale: 2, holdIn: 10, exhale: 2, holdOut: 10).holdIsLong)
+        #expect(!BoxTiming(inhale: 4, holdIn: 7, exhale: 8, holdOut: 0).holdIsLong)
     }
 }
 

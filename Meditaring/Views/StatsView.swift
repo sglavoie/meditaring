@@ -80,6 +80,8 @@ struct StatsView: View {
             Text(Format.practiceTime(minutes: stats.minutes))
                 .font(.title.weight(.light))
                 .multilineTextAlignment(.center)
+            Text("Sat on \(Format.number(stats.daysSat)) of \(Format.count(stats.daysInPeriod, "day"))")
+                .font(.title3)
             Text("\(Format.count(stats.sits, "sit")) · \(Format.count(stats.returns, "return"))")
                 .foregroundStyle(.secondary)
         }
@@ -89,19 +91,23 @@ struct StatsView: View {
     }
 
     private func tiles(_ stats: SitStats) -> some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            StatTile(title: "Average sit", value: Format.sitLength(seconds: stats.averageMinutes * 60))
-            StatTile(title: "Longest sit", value: Format.sitLength(seconds: stats.longestSeconds))
-            StatTile(title: "Days sat", value: "\(Format.number(stats.daysSat)) of \(Format.number(stats.daysInPeriod))")
-            StatTile(title: "Returns per 10 min", value: stats.returnsPerTenMinutes.formatted(.number.precision(.fractionLength(1))))
-            StatTile(title: "Current streak", value: Format.count(stats.currentStreak, "day"))
-            StatTile(title: "Longest streak", value: Format.count(stats.longestStreak, "day"))
-            StatTile(title: "Reached the bell", value: stats.completedShare.formatted(.percent.precision(.fractionLength(0))))
-            if stats.extraMinutes >= 1 {
-                StatTile(title: "After the bell", value: Format.practiceTime(minutes: stats.extraMinutes))
-            } else {
-                StatTile(title: "Pauses", value: Format.number(stats.pauses))
+        VStack(alignment: .leading, spacing: 8) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                StatTile(title: "Average sit", value: Format.sitLength(seconds: stats.averageMinutes * 60))
+                StatTile(title: "Longest sit", value: Format.sitLength(seconds: stats.longestSeconds))
+                StatTile(title: "Returns per 10 min", value: stats.returnsPerTenMinutes.formatted(.number.precision(.fractionLength(1))))
+                StatTile(title: "Reached the bell", value: stats.completedShare.formatted(.percent.precision(.fractionLength(0))))
+                if stats.extraMinutes >= 1 {
+                    StatTile(title: "After the bell", value: Format.practiceTime(minutes: stats.extraMinutes))
+                } else {
+                    StatTile(title: "Pauses", value: Format.number(stats.pauses))
+                }
+                StatTile(title: "Streak, now · longest",
+                         value: "\(Format.number(stats.currentStreak)) · \(Format.count(stats.longestStreak, "day"))")
             }
+            Text("Returns aren't a score. They count the moments you noticed a drift, and more or fewer is neither better nor worse.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 

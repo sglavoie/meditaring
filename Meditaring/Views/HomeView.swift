@@ -36,7 +36,8 @@ struct HomeView: View {
     @State private var guide: GuideTopic?
     @State private var showingSettings = false
     @State private var editingSit: Sit?
-    @State private var editingBoxTiming = false
+    /// Whether a practice's breath timing is being set, from its page.
+    @State private var editingTiming = false
     /// The practice whose own settings are open, if any.
     @State private var practiceSettings: SessionMode?
     /// The tree whose stats are open, if any.
@@ -58,7 +59,7 @@ struct HomeView: View {
 
     /// Shaking offers to undo or redo only from the trees themselves, with nothing open over them.
     private var canOfferUndo: Bool {
-        !session.isPresented && guide == nil && !showingSettings && editingSit == nil && !editingBoxTiming
+        !session.isPresented && guide == nil && !showingSettings && editingSit == nil && !editingTiming
             && statsScope == nil && practiceSettings == nil
     }
 
@@ -66,12 +67,12 @@ struct HomeView: View {
         NavigationStack {
             TabView(selection: scope) {
                 ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
-                    TreePage(scope: scope, sits: sits, editingBoxTiming: $editingBoxTiming,
-                             showStats: { statsScope = scope }) { mode, box, minutes in
+                    TreePage(scope: scope, sits: sits, editingTiming: $editingTiming,
+                             showStats: { statsScope = scope }) { mode, box, sigh, minutes in
                         let defaults = UserDefaults.standard
                         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
                             .flatMap(BackgroundSound.init(rawValue:)) ?? BackgroundSound()
-                        session.begin(mode: mode, box: box, minutes: minutes, hapticsOnly: hapticsOnly,
+                        session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
                                       keepSitting: keepSitting,
                                       minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
                                       background: background, context: context)
@@ -142,29 +143,30 @@ private struct GuideTopic: Identifiable {
 /// One tree and its stats. A mode's page can also start a sit in that mode.
 private struct TreePage: View {
     let scope: TreeScope
-    let begin: (SessionMode, BoxTiming, Int) -> Void
+    let begin: (SessionMode, BoxTiming, SighTiming, Int) -> Void
     let showStats: () -> Void
     private let sources: [RingSource]
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
     @AppStorage private var customMinutes: Int
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
+    @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
     @Binding private var showingSettings: Bool
     /// The group whose rings stand out; the others fade back.
     @State private var selectedGroup: String?
 
-    init(scope: TreeScope, sits: [Sit], editingBoxTiming: Binding<Bool>, showStats: @escaping () -> Void,
-         begin: @escaping (SessionMode, BoxTiming, Int) -> Void) {
+    init(scope: TreeScope, sits: [Sit], editingTiming: Binding<Bool>, showStats: @escaping () -> Void,
+         begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
         self.scope = scope
         self.showStats = showStats
-        _showingSettings = editingBoxTiming
+        _showingSettings = editingTiming
         self.begin = begin
         let grown = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
         // The global tree groups rings by mode; a mode's tree groups them by timing.
         sources = switch scope.mode {
         case nil: grown.map { $0.ringSource(group: $0.mode.rawValue) }
         case let mode?: grown.filter { $0.mode == mode }
-            .map { $0.ringSource(group: $0.timing.isEmpty ? nil : $0.timing) }
+            .map { $0.ringSource(group: mode.storedTiming($0.timing)) }
         }
         // Each mode remembers which length it picked, and its own custom length.
         // The first time, it starts from the length it kept before lengths could be set.
@@ -228,7 +230,7 @@ private struct TreePage: View {
                 settings(for: mode)
                 lengthPicker
                 Button {
-                    begin(mode, boxTiming, choice.minutes(lengths: lengths, custom: customMinutes))
+                    begin(mode, boxTiming, sighTiming, choice.minutes(lengths: lengths, custom: customMinutes))
                 } label: {
                     Text("Begin")
                         .font(.title3.weight(.medium))
@@ -308,7 +310,18 @@ private struct TreePage: View {
             .buttonStyle(.bordered)
             .accessibilityHint("Changes how long each step of the breath lasts.")
             .sheet(isPresented: $showingSettings) { BoxTimingView(timing: $boxTiming) }
-        case .natural, .cyclicSigh:
+        case .cyclicSigh:
+            Button {
+                showingSettings = true
+            } label: {
+                Label("In \(sighTiming.inhale) + \(SighTiming.topUp) · Out \(sighTiming.exhale) s",
+                      systemImage: "slider.horizontal.3")
+                    .monospacedDigit()
+            }
+            .buttonStyle(.bordered)
+            .accessibilityHint("Changes how long the inhale and the exhale last.")
+            .sheet(isPresented: $showingSettings) { SighTimingView(timing: $sighTiming) }
+        case .natural:
             EmptyView()
         }
     }

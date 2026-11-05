@@ -32,6 +32,10 @@ struct BreathPattern: Sendable, Equatable {
                        BreathStep(phase: .exhale, seconds: exhale)])
     }
 
+    static func cyclicSigh(_ timing: SighTiming) -> BreathPattern {
+        cyclicSigh(inhale: Double(timing.inhale), topUp: Double(SighTiming.topUp), exhale: Double(timing.exhale))
+    }
+
     static func box(_ timing: BoxTiming) -> BreathPattern {
         BreathPattern([BreathStep(phase: .inhale, seconds: Double(timing.inhale)),
                        BreathStep(phase: .holdIn, seconds: Double(timing.holdIn)),
@@ -69,6 +73,45 @@ struct BoxTiming: Sendable, Equatable, RawRepresentable {
     }
 
     var rawValue: String { "\(inhale),\(holdIn),\(exhale),\(holdOut)" }
+
+    /// An exhale shorter than the inhale tends to rouse rather than calm.
+    var exhaleIsShort: Bool { exhale < inhale }
+
+    /// A hold longer than both breaths can leave the meditator short of air.
+    var holdIsLong: Bool { max(holdIn, holdOut) > max(inhale, exhale) }
+}
+
+/// The two counts of a cyclic sigh, in whole seconds: the first inhale and the long exhale.
+/// The top-up between them is always a short sip. Persisted as "in,out".
+struct SighTiming: Sendable, Equatable, RawRepresentable {
+    static let storageKey = "sighTiming"
+    static let inhaleRange = 2...6
+    static let exhaleRange = 3...15
+    static let topUp = 1
+
+    var inhale = 3
+    var exhale = 6
+
+    init() {}
+
+    init(inhale: Int, exhale: Int) {
+        self.inhale = inhale
+        self.exhale = exhale
+    }
+
+    init?(rawValue: String) {
+        let counts = rawValue.split(separator: ",").compactMap { Int($0) }
+        guard counts.count == 2, Self.inhaleRange.contains(counts[0]), Self.exhaleRange.contains(counts[1])
+        else { return nil }
+        self.init(inhale: counts[0], exhale: counts[1])
+    }
+
+    var rawValue: String { "\(inhale),\(exhale)" }
+
+    var cycle: Int { inhale + Self.topUp + exhale }
+
+    /// The sigh calms through its long exhale, so it should outlast both inhales together.
+    var exhaleIsShort: Bool { exhale <= inhale + Self.topUp }
 }
 
 struct BreathMoment: Sendable, Equatable {

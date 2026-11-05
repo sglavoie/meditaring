@@ -10,7 +10,7 @@ final class RemoteCatchInput {
     private var runningHint = RemoteCatchInput.sittingHint
 
     private static let sittingHint = "Press play/pause when you notice you've drifted"
-    private static let overtimeHint = "Time is up. Sit as long as you like"
+    private static let overtimeHint = "Time is up. Breathe naturally, sit as long as you like"
     private static let pausedHint = "Paused. Press play to carry on"
 
     func activate(duration: Double, onPress: @escaping @MainActor @Sendable () -> Void) {

@@ -30,27 +30,36 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     }
 
     /// The settings worth telling sits apart by, as stored on a `Sit`. Nil for modes without any.
-    func timing(box: BoxTiming = BoxTiming()) -> String? {
+    func timing(box: BoxTiming = BoxTiming(), sigh: SighTiming = SighTiming()) -> String? {
         switch self {
-        case .natural, .cyclicSigh: nil
+        case .natural: nil
+        case .cyclicSigh: sigh.rawValue
         case .box: box.rawValue
         }
     }
 
-    /// How a stored timing reads on screen, e.g. "4 · 4 · 4 · 4 s".
+    /// A sit's stored timing, filled in for sits saved before the mode's timing could change:
+    /// every cyclic sigh then was 3 in, 6 out. Nil when the mode has no timing.
+    func storedTiming(_ timing: String) -> String? {
+        if !timing.isEmpty { return timing }
+        return self == .cyclicSigh ? SighTiming().rawValue : nil
+    }
+
+    /// How a stored timing reads on screen, e.g. "4 · 4 · 4 · 4 s" or "3 + 1 in · 6 out s".
     func timingLabel(_ timing: String) -> String? {
         switch self {
-        case .natural, .cyclicSigh: nil
+        case .natural: nil
+        case .cyclicSigh: SighTiming(rawValue: timing).map { "\($0.inhale) + \(SighTiming.topUp) in · \($0.exhale) out s" }
         case .box: BoxTiming(rawValue: timing).map { "\($0.inhale) · \($0.holdIn) · \($0.exhale) · \($0.holdOut) s" }
         }
     }
 
     /// The paced breath, or nil when the meditator breathes however they like.
-    /// `box` is the meditator's own timing for box breathing.
-    func pattern(box: BoxTiming = BoxTiming()) -> BreathPattern? {
+    /// `box` and `sigh` are the meditator's own timings for those modes.
+    func pattern(box: BoxTiming = BoxTiming(), sigh: SighTiming = SighTiming()) -> BreathPattern? {
         switch self {
         case .natural: nil
-        case .cyclicSigh: .cyclicSigh()
+        case .cyclicSigh: .cyclicSigh(sigh)
         case .box: .box(box)
         }
     }
