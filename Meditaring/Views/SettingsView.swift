@@ -15,16 +15,20 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    ForEach(SessionMode.allCases) { mode in
+                    ForEach(practices.ordered) { mode in
                         Toggle(isOn: binding(for: mode)) {
                             Label(mode.title, systemImage: mode.symbol)
                         }
                         .disabled(!practices.canDisable(mode))
                     }
+                    .onMove { practices.move(fromOffsets: $0, toOffset: $1) }
+                    if practices.hasCustomOrder {
+                        Button("Reset order") { withAnimation { practices.resetOrder() } }
+                    }
                 } header: {
                     Text("Practices")
                 } footer: {
-                    Text("A practice that's off has no page to swipe to. Its sits stay in the tree of all practice, and its own tree comes back when you turn it on again. One practice always stays on.")
+                    Text("Touch and hold a practice, then drag it to change the order of the pages. A practice that's off has no page to swipe to. Its sits stay in the tree of all practice, and its own tree comes back when you turn it on again. One practice always stays on.")
                 }
                 Section {
                     ForEach(0..<SitLengths.count, id: \.self) { slot in

@@ -6,8 +6,6 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     case natural
     /// Two inhales and one long exhale, cued by sound and haptics.
     case cyclicSigh
-    /// In, hold, out, hold, each for a count the meditator sets.
-    case box
     /// Attention moves up through the body, from the feet to the crown, at a soft cue.
     case bodyScan
     /// Good wishes offered to a widening circle: yourself, someone you love, someone neutral,
@@ -15,6 +13,8 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     case lovingKindness
     /// No anchor at all: resting in awareness of whatever arises. One bell opens it.
     case openAwareness
+    /// In, hold, out, hold, each for a count the meditator sets.
+    case box
 
     static let `default` = SessionMode.natural
 

@@ -36,4 +36,34 @@ struct PracticeSetTests {
         #expect(TreeScope(storageKey: "natural", practices: practices) == .mode(.natural))
         #expect(TreeScope.pages(for: practices) == [.all] + SessionMode.allCases.filter { $0 != .box }.map(TreeScope.mode))
     }
+
+    @Test func boxBreathingComesLastByDefault() {
+        #expect(PracticeSet().ordered.last == .box)
+    }
+
+    @Test func roundTripsACustomOrder() {
+        var practices = PracticeSet()
+        practices.move(fromOffsets: [5], toOffset: 0)
+        practices.set(.natural, enabled: false)
+        #expect(practices.ordered == [.box, .natural, .cyclicSigh, .bodyScan, .lovingKindness, .openAwareness])
+        #expect(practices.rawValue == "natural;box,natural,cyclicSigh,bodyScan,lovingKindness,openAwareness")
+        #expect(PracticeSet(rawValue: practices.rawValue) == practices)
+        #expect(practices.enabled == [.box, .cyclicSigh, .bodyScan, .lovingKindness, .openAwareness])
+        #expect(TreeScope.pages(for: practices).dropFirst().first == .mode(.box))
+    }
+
+    @Test func movesDownLikeAList() {
+        var practices = PracticeSet()
+        practices.move(fromOffsets: [0], toOffset: 3)
+        #expect(practices.ordered == [.cyclicSigh, .bodyScan, .natural, .lovingKindness, .openAwareness, .box])
+        practices.resetOrder()
+        #expect(!practices.hasCustomOrder)
+        #expect(practices.rawValue == "")
+    }
+
+    @Test func appendsPracticesTheStoredOrderDoesNotKnow() {
+        let practices = PracticeSet(rawValue: "box;openAwareness,retired,natural,openAwareness")!
+        #expect(practices.ordered == [.openAwareness, .natural, .cyclicSigh, .bodyScan, .lovingKindness, .box])
+        #expect(practices.hidden == [.box])
+    }
 }

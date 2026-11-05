@@ -8,6 +8,7 @@ struct StatsView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Sit.startedAt) private var sits: [Sit]
     @AppStorage("statsPeriod") private var period = StatsPeriod.month
+    @AppStorage(PracticeSet.storageKey) private var practiceSet = PracticeSet()
     @State private var mode: SessionMode?
 
     init(mode: SessionMode?) {
@@ -63,7 +64,7 @@ struct StatsView: View {
         Menu {
             Picker("Practice", selection: $mode) {
                 Label("All practice", systemImage: "tree").tag(SessionMode?.none)
-                ForEach(SessionMode.allCases) { mode in
+                ForEach(practiceSet.ordered) { mode in
                     Label(mode.title, systemImage: mode.symbol).tag(SessionMode?.some(mode))
                 }
             }
@@ -116,7 +117,7 @@ struct StatsView: View {
     private func chart(_ stats: SitStats) -> some View {
         section(chartTitle(stats.bucketSize)) {
             Chart(stats.buckets) { bucket in
-                ForEach(SessionMode.allCases) { mode in
+                ForEach(practiceSet.ordered) { mode in
                     if let minutes = bucket.minutes[mode], minutes > 0 {
                         BarMark(x: .value("Date", bucket.start, unit: stats.bucketSize.component),
                                 y: .value("Minutes", unit(stats.bucketSize).scale(minutes)))
@@ -124,8 +125,8 @@ struct StatsView: View {
                     }
                 }
             }
-            .chartForegroundStyleScale(domain: SessionMode.allCases.map(\.title),
-                                       range: SessionMode.allCases.map { Wood.swatch(for: $0) })
+            .chartForegroundStyleScale(domain: practiceSet.ordered.map(\.title),
+                                       range: practiceSet.ordered.map { Wood.swatch(for: $0) })
             .chartLegend(mode == nil && stats.byMode.count > 1 ? .visible : .hidden)
             .chartYAxisLabel(unit(stats.bucketSize).label)
             .chartXAxis { xAxis(stats.bucketSize) }
