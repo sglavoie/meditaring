@@ -4,14 +4,11 @@ import SwiftUI
 /// It's built to be used with eyes closed; sound and haptics carry the breath.
 struct SessionView: View {
     let session: SessionController
-    @AppStorage(SessionView.showHintKey) private var showHint = true
-    /// The text starts brighter so it can be read while settling in, then fades to its resting dimness.
+    @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
+    @AppStorage(SitTextBrightness.dimKey) private var dims = true
+    @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
+    /// The text starts bright so it can be read while settling in, then fades to its resting level.
     @State private var dimmed = false
-
-    /// `@AppStorage` key for showing the "tap anywhere / hold to end" hint during a sit.
-    static let showHintKey = "showSessionHint"
-    /// How long the text stays at full brightness before fading.
-    private static let brightSeconds: Double = 5
 
     var body: some View {
         switch session.stage {
@@ -26,24 +23,16 @@ struct SessionView: View {
     private var running: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            VStack {
-                Spacer()
-                Text(prompt)
-                    .font(.title2.weight(.light))
-                    .foregroundStyle(.white.opacity(dimmed ? 0.22 : 0.6))
-                    .animation(.easeInOut(duration: 0.6), value: session.moment.phase)
-                Spacer()
-                if showHint {
-                    Text("Tap anywhere when you notice you've drifted\nHold to end")
-                        .font(.footnote)
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(.white.opacity(dimmed ? 0.12 : 0.45))
-                        .padding(.bottom, 24)
-                }
-            }
+            SitScreenText(
+                prompt: prompt,
+                showHint: showHint,
+                promptOpacity: promptOpacity,
+                hintOpacity: dimmed && dims ? SitTextBrightness.hint(forPrompt: level) : SitTextBrightness.brightHint
+            )
+            .animation(.easeInOut(duration: 0.6), value: session.moment.phase)
         }
         .task {
-            try? await Task.sleep(for: .seconds(Self.brightSeconds))
+            try? await Task.sleep(for: .seconds(SitTextBrightness.brightSeconds))
             withAnimation(.easeInOut(duration: 2)) { dimmed = true }
         }
         .contentShape(Rectangle())
@@ -55,6 +44,10 @@ struct SessionView: View {
         .accessibilityLabel("Meditation in progress. \(prompt)")
         .accessibilityHint("Double-tap when you notice your mind has wandered.")
         .accessibilityAddTraits(.allowsDirectInteraction)
+    }
+
+    private var promptOpacity: Double {
+        dimmed && dims ? level : SitTextBrightness.brightPrompt
     }
 
     private var prompt: String {

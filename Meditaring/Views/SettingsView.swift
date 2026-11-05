@@ -5,7 +5,9 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
-    @AppStorage(SessionView.showHintKey) private var showHint = true
+    @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
+    @AppStorage(SitTextBrightness.dimKey) private var dims = true
+    @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
 
     var body: some View {
         NavigationStack {
@@ -32,19 +34,47 @@ struct SettingsView: View {
                     Text("Sits are silent: no drone, tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.")
                 }
                 Section {
+                    SitScreenText(
+                        prompt: "in through the nose",
+                        showHint: showHint,
+                        promptOpacity: restingPrompt,
+                        hintOpacity: dims ? SitTextBrightness.hint(forPrompt: level) : SitTextBrightness.brightHint
+                    )
+                    .frame(height: 260)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .listRowInsets(EdgeInsets())
+                    .accessibilityElement()
+                    .accessibilityLabel("Preview of the sit screen")
                     Toggle(isOn: $showHint) {
                         Label("Show tap hint", systemImage: "hand.tap")
+                    }
+                    Toggle(isOn: $dims.animation()) {
+                        Label("Dim text during a sit", systemImage: "moon")
+                    }
+                    if dims {
+                        HStack {
+                            Image(systemName: "sun.min")
+                                .foregroundStyle(.secondary)
+                            Slider(value: $level, in: SitTextBrightness.levelRange)
+                                .accessibilityLabel("Dimmed text brightness")
+                            Image(systemName: "sun.max")
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 } header: {
                     Text("Sit screen")
                 } footer: {
-                    Text("Shows \"Tap anywhere when you notice you've drifted · Hold to end\" at the bottom of the screen during a sit. Turn it off once you know the gestures.")
+                    Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Hold to end\") can go once you know the gestures.")
                 }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
+    }
+
+    private var restingPrompt: Double {
+        dims ? level : SitTextBrightness.brightPrompt
     }
 
     private func binding(for mode: SessionMode) -> Binding<Bool> {
