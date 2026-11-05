@@ -4,6 +4,8 @@ import SwiftUI
 @main
 struct MeditaringApp: App {
     let container: ModelContainer
+    /// The opening ripple plays once per cold start, never when coming back from the background.
+    @State private var showingLaunch = true
 
     init() {
         do {
@@ -18,7 +20,12 @@ struct MeditaringApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            ZStack {
+                HomeView()
+                if showingLaunch {
+                    LaunchRippleOverlay { showingLaunch = false }
+                }
+            }
         }
         .modelContainer(container)
     }

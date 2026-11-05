@@ -87,7 +87,7 @@ sim-dev days="2555": gen
     xcrun simctl install "$udid" {{dev_derived}}/Build/Products/Debug-iphonesimulator/Meditaring.app
     xcrun simctl launch "$udid" {{dev_bundle_id}}
 
-# Render the app icon PNGs from the SVG sources in Design/Logo
+# Render the app icon and launch screen PNGs from the SVG sources in Design/Logo
 icon:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -99,6 +99,10 @@ icon:
     sips -s format jpeg -s formatOptions 100 "$out/AppIcon.png" --out "$out/AppIcon.jpg" >/dev/null
     sips -s format png "$out/AppIcon.jpg" --out "$out/AppIcon.png" >/dev/null
     rm "$out/AppIcon.jpg"
+    # The launch screen's drop, the first frame of the opening ripple.
+    drop=Meditaring/Assets.xcassets/LaunchDrop.imageset
+    resvg -w 336 -h 336 Design/Logo/launch-drop.svg "$drop/LaunchDrop@2x.png"
+    resvg -w 504 -h 504 Design/Logo/launch-drop.svg "$drop/LaunchDrop@3x.png"
 
 # List paired iPhones and available simulators
 devices:

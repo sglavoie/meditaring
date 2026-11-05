@@ -23,7 +23,10 @@ targets:
         MeditaringFastFinishSeconds: $(MEDITARING_FAST_FINISH_SECONDS)
         # The CloudKit container sits sync through; empty keeps them on this phone only.
         MeditaringCloudKitContainer: $(MEDITARING_CLOUDKIT_CONTAINER)
-        UILaunchScreen: {}
+        # The first frame of the opening ripple (LaunchRipple), so the animation picks up without a jump.
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchDrop
         UIBackgroundModes: [audio, remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false

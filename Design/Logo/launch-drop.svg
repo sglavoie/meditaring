@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="168" height="168">
+  <!-- The launch screen: the first frame of LaunchRipple, the drop hanging 14 units below the gap. -->
+  <!-- Shown centred at 168 pt on LaunchBackground (#142029), the same square the animation draws in. -->
+  <circle cx="50" cy="26" r="5.4" fill="#DEBD8F"/>
+</svg>
