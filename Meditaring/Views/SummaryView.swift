@@ -27,7 +27,7 @@ struct SummaryView: View {
     private var details: String {
         var parts = [summary.mode.title, duration]
         if let breaths = summary.breaths {
-            parts.append("\(breaths) \(breaths == 1 ? "breath" : "breaths")")
+            parts.append(Format.count(breaths, "breath"))
         }
         return parts.joined(separator: " · ")
     }
@@ -35,14 +35,14 @@ struct SummaryView: View {
     private var duration: String {
         summary.minutes < 1
             ? "\(Int((summary.minutes * 60).rounded())) sec"
-            : "\(Int(summary.minutes.rounded())) min"
+            : Format.practiceTime(minutes: summary.minutes)
     }
 
     private var returnsLine: String {
         switch summary.returns {
         case 0: "No returns marked. Noticing is the practice, so tap whenever you catch a drift."
         case 1: "You came back once. That moment of noticing is the practice."
-        default: "You came back \(summary.returns) times. Each one is the practice."
+        default: "You came back \(Format.number(summary.returns)) times. Each one is the practice."
         }
     }
 }

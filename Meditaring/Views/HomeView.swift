@@ -220,18 +220,19 @@ private struct TreePage: View {
 
     private var caption: String {
         let total = RingStats.total(of: sources)
-        guard total.rings > 0 else {
+        guard total.sits > 0 else {
             return scope.mode == nil ? "Your first ring will grow here." : "Your first \(scope.title.lowercased()) ring will grow here."
         }
         guard let highlight, let stats = groups.first(where: { $0.group == highlight }) else {
             return Self.describe(total)
         }
-        return "\(label(for: highlight)): \(Self.describe(stats))"
+        return "\(label(for: highlight)) · \(Self.describe(stats))"
     }
 
+    /// Counts on one line, the time they add up to on the next: "1,757 sits · 3,906 returns".
     private static func describe(_ stats: RingStats) -> String {
-        let minutes = max(1, Int(stats.minutes.rounded()))
-        return "\(stats.rings) \(stats.rings == 1 ? "ring" : "rings") · \(minutes) \(minutes == 1 ? "minute" : "minutes") · \(stats.returns) \(stats.returns == 1 ? "return" : "returns")"
+        "\(Format.count(stats.sits, "sit")) · \(Format.count(stats.returns, "return"))\n"
+            + Format.practiceTime(minutes: stats.minutes)
     }
 }
 

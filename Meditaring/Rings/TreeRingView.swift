@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// A cross-section of the meditator's tree: one ring per sit, catches as small dark marks,
-/// and thin dormant lines where days went by. Nothing is ever taken away.
+/// A cross-section of the meditator's tree: pale sapwood with a ring per recent sit and its
+/// returns as small dark marks, around darker heartwood where older months and years merge,
+/// their returns shown as speckles. Thin dormant rings mark the breaks. Nothing is ever taken away.
 struct TreeRingView: View {
     var rings: [TreeRing]
     /// When set, rings of every other group fade back so this group's stand out.
@@ -19,16 +20,25 @@ struct TreeRingView: View {
             let displayed = max(outermost, Self.youngTreeRadius)
             let scale = (min(size.width, size.height) / 2 - bark) / (displayed * (1 + Wobble.maxShape))
 
+            // Outermost first: each ring fills its whole disc and the next ring in covers the middle.
             for ring in rings.reversed() {
-                let outer = Wobble.path(center: center, radius: ring.outer * scale, seed: ring.seed)
-                let muted = ring.kind == .growth && highlight != nil && ring.group != highlight
-                context.fill(outer, with: .color(muted ? Wood.faded : Wood.band(for: ring)))
-                if ring.kind == .growth {
-                    let edge = max(0.4, ring.width * scale * 0.12)
-                    context.stroke(outer, with: .color(Wood.latewood.opacity(muted ? 0.25 : 1)), lineWidth: edge)
-                    if !muted {
-                        drawMarks(of: ring, in: &context, center: center, scale: scale)
+                let disc = Wobble.path(center: center, radius: ring.outer * scale, seed: ring.seed)
+                guard ring.kind == .growth else {
+                    context.fill(disc, with: .color(Wood.dormant))
+                    // However small the tree draws a break, it stays visible.
+                    if ring.width * scale < 1 {
+                        context.stroke(disc, with: .color(Wood.dormant), lineWidth: 1)
                     }
+                    continue
+                }
+                drawWood(of: ring, in: &context, center: center, scale: scale)
+                let quiet = ring.segments.allSatisfy(isMuted)
+                let edge = max(0.4, ring.width * scale * 0.12)
+                context.stroke(disc, with: .color(Wood.latewood.opacity(quiet ? 0.25 : 1)), lineWidth: edge)
+                if ring.span == .sit {
+                    if !quiet { drawMarks(of: ring, in: &context, center: center, scale: scale) }
+                } else {
+                    drawSpeckles(of: ring, in: &context, center: center, scale: scale)
                 }
             }
 
@@ -44,11 +54,36 @@ struct TreeRingView: View {
         .accessibilityLabel(accessibilityText)
     }
 
+    private func isMuted(_ segment: TreeRing.Segment) -> Bool {
+        highlight != nil && segment.group != highlight
+    }
+
+    /// A single practice fills the disc; mixed practice is one wedge per mode, clockwise from
+    /// twelve o'clock, sized by its share of the minutes.
+    private func drawWood(of ring: TreeRing, in context: inout GraphicsContext, center: CGPoint, scale: Double) {
+        func color(_ segment: TreeRing.Segment) -> Color {
+            isMuted(segment) ? Wood.faded : Wood.band(mode: segment.mode, heartwood: ring.isHeartwood, seed: ring.seed)
+        }
+        let radius = ring.outer * scale
+        guard ring.segments.count > 1 else {
+            let only = ring.segments.first ?? TreeRing.Segment(mode: nil, group: nil, fraction: 1)
+            context.fill(Wobble.path(center: center, radius: radius, seed: ring.seed), with: .color(color(only)))
+            return
+        }
+        var start = 0.0
+        for segment in ring.segments {
+            let end = start + segment.fraction
+            context.fill(Wobble.wedge(center: center, radius: radius, from: start, to: end, seed: ring.seed),
+                         with: .color(color(segment)))
+            start = end
+        }
+    }
+
     private func drawMarks(of ring: TreeRing, in context: inout GraphicsContext, center: CGPoint, scale: Double) {
         guard !ring.marks.isEmpty else { return }
         let lineWidth = max(0.6, ring.width * scale * 0.18)
         for fraction in ring.marks {
-            let angle = -Double.pi / 2 + 2 * .pi * fraction
+            let angle = Wobble.angle(fraction)
             let from = Wobble.point(center: center, radius: (ring.inner + ring.width * 0.2) * scale, angle: angle, seed: ring.seed)
             let to = Wobble.point(center: center, radius: (ring.outer - ring.width * 0.2) * scale, angle: angle, seed: ring.seed)
             var tick = Path()
@@ -58,13 +93,48 @@ struct TreeRingView: View {
         }
     }
 
+    /// A merged ring has too many returns to mark one by one, so they show as speckles: one per
+    /// return, up to what the ring's area can hold without turning solid.
+    private func drawSpeckles(of ring: TreeRing, in context: inout GraphicsContext, center: CGPoint, scale: Double) {
+        let inner = ring.inner * scale
+        let outer = ring.outer * scale
+        let area = Double.pi * (outer * outer - inner * inner)
+        let count = min(ring.returns, Int(area / 40), 400)
+        guard count > 0 else { return }
+        let dot = min(1.6, max(0.8, (outer - inner) * 0.3))
+        var rng = SplitMix64(seed: ring.seed)
+        for _ in 0..<count {
+            let fraction = rng.unit()
+            let depth = 0.15 + 0.7 * rng.unit()
+            if let segment = segment(of: ring, at: fraction), isMuted(segment) { continue }
+            let p = Wobble.point(center: center, radius: inner + (outer - inner) * depth,
+                                 angle: Wobble.angle(fraction), seed: ring.seed)
+            context.fill(Path(ellipseIn: CGRect(x: p.x - dot / 2, y: p.y - dot / 2, width: dot, height: dot)),
+                         with: .color(Wood.mark.opacity(0.8)))
+        }
+    }
+
+    private func segment(of ring: TreeRing, at fraction: Double) -> TreeRing.Segment? {
+        var start = 0.0
+        for segment in ring.segments {
+            start += segment.fraction
+            if fraction < start { return segment }
+        }
+        return ring.segments.last
+    }
+
     private var accessibilityText: String {
-        let sits = rings.filter { $0.kind == .growth }
-        let returns = sits.reduce(0) { $0 + $1.marks.count }
-        if sits.isEmpty { return "A seedling. Your first ring will grow here." }
-        let lit = highlight.map { group in sits.filter { $0.group == group }.count }
-        return "Tree with \(sits.count) rings and \(returns) returns marked"
-            + (lit.map { ", \($0) of them highlighted." } ?? ".")
+        let growth = rings.filter { $0.kind == .growth }
+        if growth.isEmpty { return "A seedling. Your first ring will grow here." }
+        let recent = growth.filter { $0.span == .sit }.count
+        let months = growth.filter { $0.span == .month }.count
+        let years = growth.filter { $0.span == .year }.count
+        var parts = [Format.count(recent, "recent sit")]
+        if months > 0 { parts.append(Format.count(months, "older month")) }
+        if years > 0 { parts.append(Format.count(years, "earlier year")) }
+        let lit = highlight.map { group in growth.filter { $0.segments.contains { $0.group == group } }.count }
+        return "A tree of " + parts.joined(separator: ", ")
+            + (lit.map { ". \(Format.count($0, "ring")) highlighted." } ?? ".")
     }
 }
 
@@ -81,6 +151,24 @@ private enum Wobble {
     static func point(center: CGPoint, radius r: Double, angle a: Double, seed: UInt64) -> CGPoint {
         let rr = radius(r, angle: a, seed: seed)
         return CGPoint(x: center.x + rr * cos(a), y: center.y + rr * sin(a))
+    }
+
+    /// Where a fraction of the way round falls, clockwise from twelve o'clock.
+    static func angle(_ fraction: Double) -> Double {
+        -Double.pi / 2 + 2 * .pi * fraction
+    }
+
+    /// A pie slice from the centre, between two fractions of the way round.
+    static func wedge(center: CGPoint, radius r: Double, from start: Double, to end: Double, seed: UInt64) -> Path {
+        var path = Path()
+        path.move(to: center)
+        let steps = max(2, Int(180 * (end - start)))
+        for step in 0...steps {
+            let fraction = start + (end - start) * Double(step) / Double(steps)
+            path.addLine(to: point(center: center, radius: r, angle: angle(fraction), seed: seed))
+        }
+        path.closeSubpath()
+        return path
     }
 
     static func path(center: CGPoint, radius r: Double, seed: UInt64) -> Path {
@@ -112,11 +200,12 @@ enum Wood {
     }
 
     /// Each practice is its own wood, so the global tree shows which mode grew each ring.
-    static func band(for ring: TreeRing) -> Color {
-        guard ring.kind == .growth else { return dormant }
-        let base = earlywood(for: ring.mode)
-        let shade = Double(ring.seed % 97) / 97 * 0.06 - 0.03
-        return Color(red: base.r + shade, green: base.g + shade, blue: base.b + shade)
+    /// Heartwood is the same wood, darker, as in a real trunk.
+    static func band(mode: SessionMode?, heartwood: Bool, seed: UInt64) -> Color {
+        let base = earlywood(for: mode)
+        let shade = Double(seed % 97) / 97 * 0.06 - 0.03
+        let depth = heartwood ? 0.82 : 1
+        return Color(red: base.r * depth + shade, green: base.g * depth + shade, blue: base.b * depth + shade)
     }
 
     private static func earlywood(for mode: SessionMode?) -> (r: Double, g: Double, b: Double) {

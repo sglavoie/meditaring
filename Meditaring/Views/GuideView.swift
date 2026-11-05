@@ -50,7 +50,9 @@ struct GuideView: View {
                     Text("Hold anywhere on the screen to end early.")
                 }
                 Section("Rings") {
-                    Text("Each sit adds a ring. Longer sits make wider rings, and each return leaves a small mark. Each practice is its own wood, so the tree of all practice shows which one grew each ring. Days away leave a thin line there; a practice's own tree skips them, since nobody does every practice every day. A tree never loses anything.")
+                    Text("Each recent sit adds a ring to the pale outer wood. Longer sits make wider rings, and each return leaves a small mark.")
+                    Text("After four weeks, sits settle into the darker heartwood at the centre: a ring for each month of this year and last, and a ring for each year before. Their returns show as speckles. Old practice is gathered up, never lost.")
+                    Text("Each practice is its own wood, so the tree of all practice shows which one grew each ring. A month of mixed practice is split into a slice per practice. Breaks leave a thin dark line there; a practice's own tree skips them, since nobody does every practice every day.")
                     Text("Tap a practice under the tree of all practice, or a timing under a practice's own tree, to bring those rings forward and see their totals. Tap it again to see every ring.")
                 }
             }
