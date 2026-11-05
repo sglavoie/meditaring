@@ -65,24 +65,36 @@ struct PracticeSettingsView: View {
                     Text("Tones")
                 }
                 Section {
-                    HStack {
-                        Image(systemName: "speaker.fill")
-                            .foregroundStyle(.secondary)
-                        Slider(value: $sound.volume, in: 0.05...1)
-                            .accessibilityLabel("Background sound volume")
-                        Image(systemName: "speaker.wave.3.fill")
-                            .foregroundStyle(.secondary)
+                    // On the rows, not the section: a section's `disabled` doesn't reach its rows.
+                    Group {
+                        HStack {
+                            Image(systemName: "speaker.fill")
+                                .foregroundStyle(.secondary)
+                            Slider(value: $sound.volume, in: 0.05...1)
+                                .accessibilityLabel("Background sound volume")
+                            Image(systemName: "speaker.wave.3.fill")
+                                .foregroundStyle(.secondary)
+                        }
+                        Button {
+                            listening.toggle()
+                        } label: {
+                            // A form draws a label button's title in primary and its icon in the
+                            // tint, enabled or not, so dim both by hand while there's nothing to hear.
+                            Label {
+                                Text(listening ? "Stop listening" : "Listen")
+                                    .foregroundStyle(sound.kind == .off ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary))
+                            } icon: {
+                                Image(systemName: listening ? "stop.fill" : "play.fill")
+                                    .foregroundStyle(sound.kind == .off ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.tint))
+                            }
+                        }
                     }
-                    Button(listening ? "Stop listening" : "Listen",
-                           systemImage: listening ? "stop.fill" : "play.fill") {
-                        listening.toggle()
-                    }
+                    .disabled(sound.kind == .off)
                 } header: {
                     Text("Volume")
                 } footer: {
                     Text(soundFooter)
                 }
-                .disabled(sound.kind == .off)
                 Section {
                     Toggle(isOn: $minuteBells) {
                         Label("Bell each minute", systemImage: "bell")
