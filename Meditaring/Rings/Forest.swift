@@ -27,9 +27,9 @@ extension TreeScope {
     func sources(from sits: [Sit]) -> [RingSource] {
         let grown = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
         return switch mode {
-        case nil: grown.map { $0.ringSource(group: $0.mode.rawValue) }
-        case let mode?: grown.filter { $0.mode == mode }
-            .map { $0.ringSource(group: mode.storedTiming($0.timing)) }
+        case nil: Milestones.mark(grown.map { $0.ringSource(group: $0.mode.rawValue) })
+        case let mode?: Milestones.mark(grown.filter { $0.mode == mode }
+            .map { $0.ringSource(group: mode.storedTiming($0.timing)) }, practice: mode.title.lowercased())
         }
     }
 }
@@ -53,6 +53,11 @@ struct SitPrint: Equatable {
 }
 
 extension TreeRing {
+    /// The milestones the ring holds, each on its own line.
+    private var knotLines: String {
+        knots.map { "\n\($0.title)." }.joined()
+    }
+
     /// One line on what the ring holds, for when it's tapped: "Tue 3 Nov, 07:42 · 10 min · 4 returns".
     func describe(calendar: Calendar = .current) -> String {
         guard let start else { return "" }
@@ -66,12 +71,12 @@ extension TreeRing {
         case (.growth, .sit):
             let when = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
             return [when, Format.sitLength(seconds: minutes * 60), Format.count(returns, "return")]
-                .joined(separator: " · ")
+                .joined(separator: " · ") + knotLines
         case (.growth, .month), (.growth, .year):
             let period = span == .month
                 ? start.formatted(.dateTime.month(.wide).year()) : start.formatted(.dateTime.year())
             return "\(period) · \(Format.count(sits, "sit")) · \(Format.count(returns, "return"))\n"
-                + Format.practiceTime(minutes: minutes)
+                + Format.practiceTime(minutes: minutes) + knotLines
         }
     }
 }

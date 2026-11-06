@@ -23,15 +23,66 @@ struct TreeRingView: View, @MainActor Animatable {
     var selected: Int? = nil
     /// The trunk's outline. Each practice grows its own shape, so its tree is recognisable.
     var shape: TrunkShape = .all
+    /// How far the newest ring is drawn wider than it is, 0...1, so a few minutes' ring can be
+    /// seen growing on a tree of years. The rings inside make room for it, and nothing is cut off.
+    var emphasis: Double = 0
+    /// Drawn as a slice of real wood: fine grain, seasoning checks in old heartwood, rough bark
+    /// and a soft shadow beneath. Off for the widget's small picture.
+    var lifelike = false
 
-    var animatableData: AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<Double, Double>> {
-        get { AnimatablePair(AnimatablePair(highlightClock, replayClock), AnimatablePair(growth, newRingGlow)) }
+    var animatableData: AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<AnimatablePair<Double, Double>, Double>> {
+        get { AnimatablePair(AnimatablePair(highlightClock, replayClock), AnimatablePair(AnimatablePair(growth, newRingGlow), emphasis)) }
         set {
             highlightClock = newValue.first.first
             replayClock = newValue.first.second
-            growth = newValue.second.first
-            newRingGlow = newValue.second.second
+            growth = newValue.second.first.first
+            newRingGlow = newValue.second.first.second
+            emphasis = newValue.second.second
         }
+    }
+
+    /// The share of the radius the newest ring takes when fully emphasized, at the least.
+    nonisolated static let emphasizedShare = 0.2
+
+    /// The rings with the newest one widened by `amount` (0...1) to at least `emphasizedShare` of
+    /// the radius, the rings inside squeezed to make room. The outermost edge doesn't move.
+    nonisolated static func emphasize(_ rings: [TreeRing], by amount: Double) -> [TreeRing] {
+        guard amount > 0, rings.count > 1, let last = rings.last, last.kind == .growth else { return rings }
+        let pith = RingLayout.pithRadius
+        let wanted = max(last.width, emphasizedShare * (last.outer - pith))
+        guard wanted > last.width + 1e-9, last.inner > pith else { return rings }
+        let newInner = last.outer - wanted
+        let squeeze = (newInner - pith) / (last.inner - pith)
+        let stretch = wanted / last.width
+        func moved(_ r: Double) -> Double {
+            let target = r <= last.inner ? pith + (r - pith) * squeeze : newInner + (r - last.inner) * stretch
+            return r + (target - r) * min(amount, 1)
+        }
+        return rings.map { ring in
+            var ring = ring
+            ring.inner = moved(ring.inner)
+            ring.outer = moved(ring.outer)
+            return ring
+        }
+    }
+
+    /// The tree's outer edge, bark included, as drawn in `size`: for the light that plays over it.
+    nonisolated static func outline(in size: CGSize, rings: [TreeRing], shape: TrunkShape) -> Path {
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let outermost = rings.last?.outer ?? RingLayout.pithRadius
+        let radius = outermost * scale(size: size, rings: rings, shape: shape) + bark(size)
+        return Wobble(shape: shape).path(center: center, radius: radius, seed: rings.last?.seed ?? 0)
+    }
+
+    /// Where on screen a point of the ring at `index` falls, `fraction` of the way round.
+    nonisolated static func point(onRing index: Int, fraction: Double, in size: CGSize, rings: [TreeRing],
+                                  shape: TrunkShape) -> CGPoint? {
+        guard rings.indices.contains(index) else { return nil }
+        let ring = rings[index]
+        let wobble = Wobble(shape: shape)
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let mid = (ring.inner + ring.outer) / 2 * scale(size: size, rings: rings, shape: shape)
+        return wobble.point(center: center, radius: mid, angle: wobble.angle(fraction), seed: ring.seed)
     }
 
     private var wobble: Wobble { Wobble(shape: shape) }
@@ -44,7 +95,8 @@ struct TreeRingView: View, @MainActor Animatable {
         let outermost = rings.last?.outer ?? RingLayout.pithRadius
         // A young tree is drawn at its true size so it visibly grows; it only fills the frame later.
         let displayed = max(outermost, youngTreeRadius)
-        return (min(size.width, size.height) / 2 - bark(size)) / (displayed * (1 + Wobble(shape: shape).maxShape))
+        // Room for the thickest a lifelike bark gets, so it's never cut off at the frame.
+        return (min(size.width, size.height) / 2 - bark(size) * 2.2) / (displayed * (1 + Wobble(shape: shape).maxShape))
     }
 
     nonisolated private static func bark(_ size: CGSize) -> Double { max(1.5, min(size.width, size.height) * 0.012) }
@@ -72,6 +124,7 @@ struct TreeRingView: View, @MainActor Animatable {
 
     var body: some View {
         Canvas { context, size in
+            let rings = Self.emphasize(self.rings, by: emphasis)
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
             let outermost = rings.last?.outer ?? RingLayout.pithRadius
             let bark = Self.bark(size)
@@ -103,9 +156,22 @@ struct TreeRingView: View, @MainActor Animatable {
                 context.stroke(disc, with: .color(Wood.latewood.opacity(1 - 0.75 * quiet)), lineWidth: edge)
                 guard whole else { continue }
                 if ring.span == .sit {
-                    if quiet < 1 { drawMarks(ring.marks, of: ring, opacity: 1 - quiet, in: &context, center: center, scale: scale) }
+                    let shown = (1 - quiet) * (1 - ring.merging)
+                    if shown > 0 { drawMarks(ring.marks, of: ring, opacity: shown, in: &context, center: center, scale: scale) }
                 } else {
                     drawSpeckles(of: ring, in: &context, center: center, scale: scale)
+                }
+            }
+
+            if lifelike && reveal >= 1 {
+                drawChecks(rings, in: &context, center: center, scale: scale)
+            }
+            // Knots last among the wood, so a ring further out never covers one that spills over.
+            for (index, ring) in rings.enumerated() where ring.kind == .growth && !ring.knots.isEmpty && ring.outer <= revealed {
+                let reached = index == growingIndex ? growth : 1
+                let quiet = ring.segments.map(muted).min() ?? 0
+                for knot in ring.knots where knot.fraction <= reached {
+                    drawKnot(knot, of: ring, opacity: 1 - 0.7 * quiet, in: &context, center: center, scale: scale)
                 }
             }
 
@@ -120,10 +186,11 @@ struct TreeRingView: View, @MainActor Animatable {
 
             let pith = wobble.path(center: center, radius: RingLayout.pithRadius * scale, seed: 0)
             context.fill(pith, with: .color(Wood.pith))
-            drawBark(in: &context, center: center, scale: scale, bark: bark, revealed: revealed, whole: reveal >= 1)
-            drawSelection(in: &context, center: center, scale: scale)
+            drawBark(rings, in: &context, center: center, scale: scale, bark: bark, revealed: revealed, whole: reveal >= 1)
+            drawSelection(rings, in: &context, center: center, scale: scale)
         }
         .aspectRatio(1, contentMode: .fit)
+        .shadow(color: lifelike ? Wood.bark.opacity(0.28) : .clear, radius: 14, x: 0, y: 9)
         .sensoryFeedback(.impact(weight: .light, intensity: 0.55), trigger: marksPassed)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
@@ -136,7 +203,7 @@ struct TreeRingView: View, @MainActor Animatable {
         let radius = ring.outer * scale
         let segment = ring.segments.first ?? TreeRing.Segment(mode: nil, group: nil, fraction: 1)
         context.fill(wobble.wedge(center: center, radius: radius, from: 0, to: growth, seed: ring.seed),
-                     with: .color(Wood.band(mode: segment.mode, heartwood: false, seed: ring.seed)))
+                     with: .color(Wood.band(mode: segment.mode, heartwood: 0, warmth: ring.warmth, seed: ring.seed)))
         context.stroke(wobble.arc(center: center, radius: radius, from: 0, to: growth, seed: ring.seed),
                        with: .color(Wood.latewood), style: StrokeStyle(lineWidth: edge, lineCap: .round))
     }
@@ -165,32 +232,120 @@ struct TreeRingView: View, @MainActor Animatable {
 
     /// At least a few points wide, however thin the ring is on this tree.
     private static func glowWidth(_ ring: TreeRing, scale: Double) -> Double {
-        max(4, ring.width * scale * 0.8)
+        // Never so wide that the wood of a widened ring can't be seen round it.
+        min(11, max(4, ring.width * scale * 0.8))
     }
 
     /// The bark round the outside. While the newest ring grows, it steps out to the new ring
     /// behind the growing front; while replaying, it follows the growth out from the pith.
-    private func drawBark(in context: inout GraphicsContext, center: CGPoint, scale: Double, bark: Double,
+    private func drawBark(_ rings: [TreeRing], in context: inout GraphicsContext, center: CGPoint, scale: Double, bark: Double,
                           revealed: Double, whole: Bool) {
         guard let last = rings.last else { return }
+        let inside: (Double) -> Double
+        let seed: UInt64
         if let growingIndex {
             let previous = growingIndex > 0 ? rings[growingIndex - 1].outer : RingLayout.pithRadius
             let front = growth
-            let rim = wobble.path(center: center, seed: last.seed) { fraction in
+            inside = { fraction in
                 // A short, smooth step at the front rather than a hard notch.
                 let t = min(max((front - fraction) / 0.02, 0), 1)
                 let reached = t * t * (3 - 2 * t)
-                return (previous + (last.outer - previous) * reached) * scale + bark / 2
+                return (previous + (last.outer - previous) * reached) * scale
             }
-            context.stroke(rim, with: .color(Wood.bark), lineWidth: bark)
+            seed = last.seed
+        } else {
+            let edgeRing = whole ? last : rings.last { $0.inner < revealed } ?? last
+            let radius = (whole ? last.outer : revealed) * scale
+            inside = { _ in radius }
+            seed = edgeRing.seed
+        }
+        guard lifelike else {
+            context.stroke(wobble.path(center: center, seed: seed) { inside($0) + bark / 2 }, with: .color(Wood.bark), lineWidth: bark)
             return
         }
-        let edgeRing = whole ? last : rings.last { $0.inner < revealed } ?? last
-        let radius = (whole ? last.outer : revealed) * scale + bark / 2
-        context.stroke(wobble.path(center: center, radius: radius, seed: edgeRing.seed), with: .color(Wood.bark), lineWidth: bark)
+        // Real bark is thicker and never even: furrowed in a long slow rhythm, rough up close.
+        let thick = bark * 1.5
+        var shape = wobble.path(center: center, seed: seed, steps: 360) { fraction in
+            inside(fraction) + thick * (1 + Self.barkFurrow(fraction, seed: seed))
+        }
+        shape.addPath(wobble.path(center: center, seed: seed, steps: 360) { inside($0) - 0.3 })
+        context.fill(shape, with: .color(Wood.bark), style: FillStyle(eoFill: true))
+        // The thin living layer just inside the bark, a shade lighter.
+        context.stroke(wobble.path(center: center, seed: seed, steps: 360) { inside($0) + 0.5 },
+                       with: .color(Wood.cambium), lineWidth: 0.8)
     }
 
-    private func drawSelection(in context: inout GraphicsContext, center: CGPoint, scale: Double) {
+    /// How far the bark stands out of its usual thickness at a point round the trunk, about -0.45...0.45.
+    nonisolated private static func barkFurrow(_ fraction: Double, seed: UInt64) -> Double {
+        let phase = Double(seed % 997) / 997 * 2 * .pi
+        let slow = 0.22 * sin(2 * .pi * 9 * fraction + phase) + 0.12 * sin(2 * .pi * 23 * fraction + 2 * phase)
+        var rng = SplitMix64(seed: UInt64(fraction * 360 + 0.5) &+ seed)
+        return slow + 0.12 * (rng.unit() - 0.5) * 2
+    }
+
+    /// Seasoning checks: a few fine, crooked cracks in the heartwood of an old tree, as a log
+    /// gets when it dries, each starting a little way out from the pith and opening, then closing
+    /// again. Only a tree with half a year of heartwood shows them.
+    private func drawChecks(_ rings: [TreeRing], in context: inout GraphicsContext, center: CGPoint, scale: Double) {
+        let heartwood = rings.filter { $0.isHeartwood && $0.kind == .growth }
+        guard heartwood.count >= 6 || heartwood.contains(where: { $0.span == .year }),
+              let edge = rings.last(where: \.isHeartwood)?.outer, let first = rings.first else { return }
+        let pith = RingLayout.pithRadius
+        let depth = edge - pith
+        guard depth * scale > 24 else { return }
+        var rng = SplitMix64(seed: first.seed ^ 0xC3A5_C85C_97CB_3127)
+        let count = 3 + Int(rng.unit() * 3)
+        for index in 0..<count {
+            // Spread round the trunk, never two close together.
+            let fraction = (Double(index) + 0.2 + 0.6 * rng.unit()) / Double(count)
+            let from = pith + depth * (0.12 + 0.3 * rng.unit())
+            let to = min(edge, from + depth * (0.2 + 0.3 * rng.unit()))
+            let widest = min(1.4, max(0.6, depth * scale * 0.01))
+            let steps = 18
+            var left: [CGPoint] = [], right: [CGPoint] = []
+            var drift = 0.0
+            for step in 0...steps {
+                let t = Double(step) / Double(steps)
+                drift += (rng.unit() - 0.5) * 0.05
+                let radius = (from + (to - from) * t) * scale
+                // Crooked along the grain, a degree or two at a time.
+                let angle = wobble.angle(fraction) + drift * 0.35
+                let half = widest * pow(sin(.pi * t), 0.8) + 0.1
+                let normal = angle + .pi / 2
+                let p = wobble.point(center: center, radius: radius, angle: angle, seed: 0)
+                left.append(CGPoint(x: p.x + half * cos(normal), y: p.y + half * sin(normal)))
+                right.append(CGPoint(x: p.x - half * cos(normal), y: p.y - half * sin(normal)))
+            }
+            var crack = Path()
+            crack.addLines(left + right.reversed())
+            crack.closeSubpath()
+            context.fill(crack, with: .color(Wood.check.opacity(0.6)))
+        }
+    }
+
+    /// A knot: a small dark eye in the wood with the grain bent round it, where a milestone was reached.
+    private func drawKnot(_ knot: TreeRing.Knot, of ring: TreeRing, opacity: Double, in context: inout GraphicsContext,
+                          center: CGPoint, scale: Double) {
+        let angle = wobble.angle(knot.fraction)
+        let mid = (ring.inner + ring.outer) / 2 * scale
+        let p = wobble.point(center: center, radius: mid, angle: angle, seed: ring.seed)
+        let length = min(10, max(4.5, ring.width * scale * 1.1))
+        var knotContext = context
+        knotContext.opacity = opacity
+        knotContext.translateBy(x: p.x, y: p.y)
+        // Long along the ring, as a knot is drawn out along the grain.
+        knotContext.rotate(by: .radians(angle + .pi / 2))
+        func oval(_ w: Double, _ h: Double) -> Path {
+            Path(ellipseIn: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
+        }
+        knotContext.fill(oval(length * 1.9, length * 1.15), with: .color(Wood.latewood.opacity(0.35)))
+        knotContext.stroke(oval(length * 1.45, length * 0.9), with: .color(Wood.latewood.opacity(0.8)), lineWidth: 0.6)
+        knotContext.fill(oval(length, length * 0.62), with: .color(Wood.knot))
+        knotContext.fill(oval(length * 0.4, length * 0.24).offsetBy(dx: -length * 0.12, dy: -length * 0.08),
+                         with: .color(Wood.latewood.opacity(0.7)))
+    }
+
+    private func drawSelection(_ rings: [TreeRing], in context: inout GraphicsContext, center: CGPoint, scale: Double) {
         guard let selected, rings.indices.contains(selected) else { return }
         let ring = rings[selected]
         let line = max(1.5, min(2.5, ring.width * scale * 0.3))
@@ -211,7 +366,8 @@ struct TreeRingView: View, @MainActor Animatable {
     /// twelve o'clock, sized by its share of the minutes.
     private func drawWood(of ring: TreeRing, outer: Double, in context: inout GraphicsContext, center: CGPoint, scale: Double) {
         func color(_ segment: TreeRing.Segment) -> Color {
-            let wood = Wood.band(mode: segment.mode, heartwood: ring.isHeartwood, seed: ring.seed)
+            let wood = Wood.band(mode: segment.mode, heartwood: ring.isHeartwood ? 1 : ring.merging,
+                                 warmth: ring.warmth, seed: ring.seed)
             let amount = muted(segment)
             return amount <= 0 ? wood : wood.mix(with: Wood.faded, by: amount)
         }
@@ -219,6 +375,7 @@ struct TreeRingView: View, @MainActor Animatable {
         guard ring.segments.count > 1 else {
             let only = ring.segments.first ?? TreeRing.Segment(mode: nil, group: nil, fraction: 1)
             context.fill(wobble.path(center: center, radius: radius, seed: ring.seed), with: .color(color(only)))
+            drawGrain(of: ring, outer: outer, quiet: muted(only), in: &context, center: center, scale: scale)
             return
         }
         var start = 0.0
@@ -227,6 +384,20 @@ struct TreeRingView: View, @MainActor Animatable {
             context.fill(wobble.wedge(center: center, radius: radius, from: start, to: end, seed: ring.seed),
                          with: .color(color(segment)))
             start = end
+        }
+    }
+
+    /// Within a wide ring, a hairline or two of finer growth, as real wood has.
+    private func drawGrain(of ring: TreeRing, outer: Double, quiet: Double, in context: inout GraphicsContext,
+                           center: CGPoint, scale: Double) {
+        guard lifelike, quiet < 1, outer >= ring.outer, ring.width * scale >= 3.5 else { return }
+        var rng = SplitMix64(seed: ring.seed ^ 0x5851_F42D_4C95_7F2D)
+        let lines = ring.width * scale >= 9 ? 2 : 1
+        for line in 0..<lines {
+            let depth = (Double(line) + 0.35 + 0.3 * rng.unit()) / Double(lines)
+            let radius = (ring.inner + ring.width * depth) * scale
+            context.stroke(wobble.path(center: center, radius: radius, seed: ring.seed &+ UInt64(line + 1)),
+                           with: .color(Wood.latewood.opacity(0.2 * (1 - quiet))), lineWidth: 0.5)
         }
     }
 
@@ -303,7 +474,7 @@ enum RingClock {
 }
 
 /// The tree's shared, slightly irregular outline, so rings stay roughly concentric like real wood.
-private struct Wobble {
+struct Wobble {
     var shape: TrunkShape
 
     /// The furthest the outline strays from a circle, as a fraction of the radius.
@@ -350,9 +521,8 @@ private struct Wobble {
     }
 
     /// A closed outline whose radius changes on the way round, given in points for each fraction.
-    func path(center: CGPoint, seed: UInt64, radius: (Double) -> Double) -> Path {
+    func path(center: CGPoint, seed: UInt64, steps: Int = 180, radius: (Double) -> Double) -> Path {
         var path = Path()
-        let steps = 180
         for step in 0...steps {
             let fraction = Double(step) / Double(steps)
             let p = point(center: center, radius: radius(fraction), angle: angle(fraction), seed: seed)
@@ -439,6 +609,12 @@ enum Wood {
     static let bark = Color(red: 0.30, green: 0.20, blue: 0.13)
     static let pith = Color(red: 0.55, green: 0.38, blue: 0.24)
     static let mark = Color(red: 0.42, green: 0.26, blue: 0.15)
+    /// The dark eye of a knot.
+    static let knot = Color(red: 0.33, green: 0.20, blue: 0.11)
+    /// A seasoning check, darker than the wood it splits.
+    static let check = Color(red: 0.36, green: 0.23, blue: 0.13)
+    /// The thin living layer under the bark.
+    static let cambium = Color(red: 0.55, green: 0.40, blue: 0.27)
     /// A ring growing, just grown or tapped: a bright amber, since the mark's own gold is the
     /// very colour of pale ash and would vanish on it.
     static let glow = Color(red: 0.96, green: 0.66, blue: 0.20)
@@ -452,12 +628,29 @@ enum Wood {
     }
 
     /// Each practice is its own wood, so the global tree shows which mode grew each ring.
-    /// Heartwood is the same wood, darker, as in a real trunk.
-    static func band(mode: SessionMode?, heartwood: Bool, seed: UInt64) -> Color {
-        let base = earlywood(for: mode)
+    /// Heartwood is the same wood, darker, as in a real trunk (`heartwood` 0...1, partway while a
+    /// ring merges). `warmth` is the season it grew in: summer's wood paler, winter's darker.
+    static func band(mode: SessionMode?, heartwood: Double, warmth: Double = 0, seed: UInt64) -> Color {
+        let c = shade(earlywood(for: mode), heartwood: heartwood, warmth: warmth, seed: seed)
+        return Color(red: c.r, green: c.g, blue: c.b)
+    }
+
+    static func shade(_ base: (r: Double, g: Double, b: Double), heartwood: Double, warmth: Double,
+                      seed: UInt64) -> (r: Double, g: Double, b: Double) {
         let shade = Double(seed % 97) / 97 * 0.06 - 0.03
-        let depth = heartwood ? 0.82 : 1
-        return Color(red: base.r * depth + shade, green: base.g * depth + shade, blue: base.b * depth + shade)
+        let depth = 1 - 0.18 * min(max(heartwood, 0), 1)
+        var c = (r: base.r * depth + shade, g: base.g * depth + shade, b: base.b * depth + shade)
+        let w = min(max(warmth, -1), 1)
+        if w > 0 {
+            // Towards the pale cream of fast spring growth.
+            let k = 0.2 * w
+            c = (c.r + (0.97 - c.r) * k, c.g + (0.91 - c.g) * k, c.b + (0.80 - c.b) * k)
+        } else {
+            // Denser, darker and a little redder, as the year closes.
+            let k = -w
+            c = (c.r * (1 - 0.08 * k), c.g * (1 - 0.11 * k), c.b * (1 - 0.14 * k))
+        }
+        return c
     }
 
     private static func earlywood(for mode: SessionMode?) -> (r: Double, g: Double, b: Double) {

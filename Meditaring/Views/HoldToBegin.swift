@@ -12,6 +12,9 @@ struct HoldToBegin: View {
     @State private var hinting = false
     @State private var began = 0
     @State private var hintTask: Task<Void, Never>?
+    @State private var feedback = HoldFeedback()
+    /// A silent sit's Begin makes no sound either.
+    @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
 
     static let holdSeconds = 0.55
 
@@ -37,6 +40,7 @@ struct HoldToBegin: View {
             .contentShape(Capsule())
             .onLongPressGesture(minimumDuration: Self.holdSeconds, maximumDistance: 40) {
                 began += 1
+                feedback.completed()
                 withAnimation(.easeOut(duration: 0.3)) {
                     filled = false
                     pressing = false
@@ -47,9 +51,21 @@ struct HoldToBegin: View {
                     filled = down
                 }
                 withAnimation(.spring(duration: 0.25)) { pressing = down }
+                if down {
+                    feedback.began(seconds: Self.holdSeconds, withTone: !hapticsOnly)
+                } else {
+                    // A completed hold arrives here too, so wait a moment to tell the two apart:
+                    // lifting early silences the tone, but a sit beginning lets it ring out.
+                    let count = began
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(40))
+                        if began == count { feedback.cancelled() }
+                    }
+                }
                 if !down && !hinting { showHint() }
             }
             .sensoryFeedback(.impact(weight: .medium, intensity: 0.8), trigger: began)
+            .onAppear { feedback.prepare(seconds: Self.holdSeconds) }
             .accessibilityElement()
             .accessibilityLabel(title)
             .accessibilityAddTraits(.isButton)

@@ -9,6 +9,8 @@ struct RingSource: Sendable, Equatable {
     var mode: SessionMode? = nil
     /// What the ring can be highlighted by: its mode on the global tree, its timing on a mode's.
     var group: String? = nil
+    /// A quiet milestone this sit reached, which leaves a knot in the wood for good.
+    var milestone: String? = nil
 }
 
 struct TreeRing: Sendable, Equatable {
@@ -27,6 +29,14 @@ struct TreeRing: Sendable, Equatable {
 
     /// A share of the ring's practice. A sit is one segment; a month of mixed practice is one
     /// arc per mode (or timing), sized by its minutes.
+    /// A milestone grown into the wood: a small dark knot that stays, even once its sit has
+    /// merged into a month or a year.
+    struct Knot: Sendable, Equatable {
+        /// Where round the ring it sits, 0...1 clockwise from twelve o'clock.
+        var fraction: Double
+        var title: String
+    }
+
     struct Segment: Sendable, Equatable {
         var mode: SessionMode?
         var group: String?
@@ -52,6 +62,11 @@ struct TreeRing: Sendable, Equatable {
     var sits: Int = 0
     /// Whole days without a sit, for a break among recent sits.
     var restDays: Int = 0
+    /// The season the wood was laid down in, from -1 (winter, darker) to 1 (summer, paler).
+    var warmth: Double = 0
+    var knots: [Knot] = []
+    /// How far this sit ring has gone into the heartwood, 0...1, while a merge is shown.
+    var merging: Double = 0
 
     var width: Double { outer - inner }
     /// Months and years merged into darker wood at the centre.
@@ -86,7 +101,8 @@ enum RingLayout {
     /// `marksGaps` draws dormant rings for breaks. Only the global tree does: nobody does every
     /// practice every day, so a gap in one mode means nothing.
     static func rings(for sources: [RingSource], marksGaps: Bool = true,
-                      now: Date = .now, calendar: Calendar = .current) -> [TreeRing] {
+                      now: Date = .now, calendar: Calendar = .current,
+                      southern: Bool = Season.isSouthern()) -> [TreeRing] {
         let sorted = sources.sorted { $0.date < $1.date }
         let today = calendar.startOfDay(for: now)
         let sapwoodStart = calendar.date(byAdding: .day, value: -(sapwoodDays - 1), to: today) ?? today
@@ -94,9 +110,9 @@ enum RingLayout {
         let old = Array(sorted[..<split])
 
         var heartwood = heartwoodRings(for: old, before: sapwoodStart, now: now,
-                                       marksGaps: marksGaps, calendar: calendar)
+                                       marksGaps: marksGaps, calendar: calendar, southern: southern)
         let sapwood = sapwoodRings(for: Array(sorted[split...]), after: old.last?.date,
-                                   marksGaps: marksGaps, calendar: calendar)
+                                   marksGaps: marksGaps, calendar: calendar, southern: southern)
 
         let sapwoodWidth = sapwood.reduce(0) { $0 + $1.width }
         let heartwoodWidth = heartwood.reduce(0) { $0 + $1.width }
@@ -123,7 +139,7 @@ enum RingLayout {
 
     /// One ring per sit, with a dormant line before each break of two or more days.
     private static func sapwoodRings(for sources: [RingSource], after previous: Date?,
-                                     marksGaps: Bool, calendar: Calendar) -> [TreeRing] {
+                                     marksGaps: Bool, calendar: Calendar, southern: Bool) -> [TreeRing] {
         var rings: [TreeRing] = []
         var previousDay = previous.map { calendar.startOfDay(for: $0) }
         for source in sources {
@@ -141,7 +157,9 @@ enum RingLayout {
                                   returns: source.catchFractions.count,
                                   segments: [TreeRing.Segment(mode: source.mode, group: source.group, fraction: 1)],
                                   seed: seed(for: source.date),
-                                  start: source.date, minutes: source.minutes, sits: 1))
+                                  start: source.date, minutes: source.minutes, sits: 1,
+                                  warmth: Season.warmth(of: source.date, southern: southern, calendar: calendar),
+                                  knots: knots(of: [source])))
             previousDay = day
         }
         return rings
@@ -150,7 +168,7 @@ enum RingLayout {
     /// Year rings before last year, then month rings, up to the sapwood. Widths are natural
     /// here; `rings(for:)` squeezes them if the heartwood would crowd out the sapwood.
     private static func heartwoodRings(for sources: [RingSource], before sapwoodStart: Date, now: Date,
-                                       marksGaps: Bool, calendar: Calendar) -> [TreeRing] {
+                                       marksGaps: Bool, calendar: Calendar, southern: Bool) -> [TreeRing] {
         guard let first = sources.first,
               let lastYearStart = calendar.date(byAdding: .year, value: -1,
                                                 to: calendar.dateInterval(of: .year, for: now)?.start ?? now),
@@ -183,8 +201,28 @@ enum RingLayout {
                             returns: inPeriod.reduce(0) { $0 + $1.catchFractions.count },
                             segments: segments(of: Array(inPeriod), minutes: minutes),
                             seed: seed(for: period.interval.start),
-                            start: period.interval.start, minutes: minutes, sits: inPeriod.count)
+                            start: period.interval.start, minutes: minutes, sits: inPeriod.count,
+                            // A year holds every season, so only a month keeps one.
+                            warmth: period.span == .month
+                                ? Season.warmth(of: period.interval.start.addingTimeInterval(period.interval.duration / 2),
+                                                southern: southern, calendar: calendar)
+                                : 0,
+                            knots: knots(of: Array(inPeriod)))
         }
+    }
+
+    /// One knot per milestone, each at its own place round the ring, the same wherever its sit
+    /// has merged to.
+    static func knots(of sources: [RingSource]) -> [TreeRing.Knot] {
+        sources.compactMap { source in
+            source.milestone.map { TreeRing.Knot(fraction: knotFraction(seed(for: source.date)), title: $0) }
+        }
+    }
+
+    /// A settled, repeatable place round the ring for a sit's knot.
+    static func knotFraction(_ seed: UInt64) -> Double {
+        var rng = SplitMix64(seed: seed ^ 0x9E37_79B9_7F4A_7C15)
+        return rng.unit()
     }
 
     /// One segment per group, in the order each was first sat, sized by minutes.
@@ -201,7 +239,7 @@ enum RingLayout {
         return segments
     }
 
-    private static func seed(for date: Date) -> UInt64 {
+    static func seed(for date: Date) -> UInt64 {
         UInt64(bitPattern: Int64(date.timeIntervalSince1970 * 1000))
     }
 }

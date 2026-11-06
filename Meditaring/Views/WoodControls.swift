@@ -1,0 +1,120 @@
+import SwiftUI
+
+/// The sit lengths as a row of numbers, the chosen one held in a pill of the practice's wood that
+/// slides from one to the next. The fifth is the practice's own length.
+struct LengthPicker: View {
+    @Binding var slot: Int
+    let lengths: SitLengths
+    let custom: Int
+    @Namespace private var namespace
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(0...SitLengths.count, id: \.self) { option in
+                let selected = option == slot
+                let minutes = option < SitLengths.count ? lengths[option] : SitLengths.clamped(custom)
+                let parts = Self.parts(minutes)
+                Button {
+                    withAnimation(.spring(duration: 0.35, bounce: 0.18)) { slot = option }
+                } label: {
+                    VStack(spacing: 0) {
+                        Text(parts.number)
+                            .font(.title3.weight(selected ? .semibold : .regular))
+                            .fontDesign(.serif)
+                            .monospacedDigit()
+                        Text(option < SitLengths.count ? parts.unit : "own")
+                            .font(.caption2.weight(.medium))
+                            .textCase(.uppercase)
+                            .tracking(0.6)
+                            .opacity(0.75)
+                    }
+                    .foregroundStyle(selected ? Color.white : Color.primary.opacity(0.72))
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background {
+                        if selected {
+                            Capsule()
+                                .fill(Color.accentColor)
+                                .shadow(color: Wood.bark.opacity(0.25), radius: 4, y: 2)
+                                .matchedGeometryEffect(id: "chosen", in: namespace)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(option < SitLengths.count
+                                    ? Self.spoken(minutes) : "Your own length, \(Self.spoken(minutes))")
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(Capsule().fill(Color(.secondarySystemFill)))
+    }
+
+    /// "10" over "min", "2" over "h", "1:30" over "h".
+    nonisolated static func parts(_ minutes: Int) -> (number: String, unit: String) {
+        let (h, m) = minutes.quotientAndRemainder(dividingBy: 60)
+        if h == 0 { return ("\(m)", "min") }
+        return m == 0 ? ("\(h)", "h") : ("\(h):\(String(format: "%02d", m))", "h")
+    }
+
+    private static func spoken(_ minutes: Int) -> String {
+        Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide))
+    }
+}
+
+/// The pages as tiny trunks, each in its practice's own outline: the one on screen in its wood,
+/// the others pale. Tapping one goes to it.
+struct TrunkDots: View {
+    let pages: [TreeScope]
+    @Binding var selection: TreeScope
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ForEach(pages) { page in
+                let selected = page == selection
+                Button {
+                    withAnimation(.easeInOut(duration: 0.35)) { selection = page }
+                } label: {
+                    TrunkGlyph(shape: .of(page.mode), wood: page.mode.map { Wood.swatch(for: $0) } ?? Wood.swatch(for: nil),
+                               selected: selected)
+                        .frame(width: selected ? 15 : 9, height: selected ? 15 : 9)
+                        .frame(width: 18, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(page.title)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 2)
+        .background(Capsule().fill(Color(.secondarySystemFill)))
+        .animation(.spring(duration: 0.3), value: selection)
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+}
+
+/// One trunk's outline, its lobes exaggerated so the shape still shows at the size of a dot.
+private struct TrunkGlyph: View {
+    let shape: TrunkShape
+    let wood: Color
+    let selected: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            let bold = TrunkShape(lobes: shape.lobes.map { .init(count: $0.count, amplitude: $0.amplitude * 3.5, phase: $0.phase) })
+            let wobble = Wobble(shape: bold)
+            let radius = min(size.width, size.height) / 2 / (1 + wobble.maxShape)
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let outline = wobble.path(center: center, radius: radius - 0.6, seed: 0)
+            if selected {
+                context.fill(outline, with: .color(wood))
+                context.stroke(wobble.path(center: center, radius: radius * 0.45, seed: 0),
+                               with: .color(Wood.latewood.opacity(0.8)), lineWidth: 0.7)
+                context.stroke(outline, with: .color(Wood.bark), lineWidth: 1.2)
+            } else {
+                context.fill(outline, with: .color(.secondary.opacity(0.45)))
+            }
+        }
+    }
+}

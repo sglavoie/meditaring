@@ -133,20 +133,55 @@ tapped. The current streak counts until a whole day goes by without a sit, whate
 ## The tree up close
 
 The tree breathes, barely: it swells and settles by less than one percent, about as slowly as a calm
-breath (not with Reduce Motion). Tapping a ring outlines it in amber and says what it holds: a sit's
-date, length and returns; a month's or year's sits, returns and time; or how many days a break
-lasted. Tap it again, or the pith, to let go. Holding the tree replays its growth from the pith out
-to today. Choosing a chip fades the other rings back rather than snapping. As a page is swiped, the
-trunk's outline melts into the next practice's shape.
+breath (not with Reduce Motion). Tapping a ring outlines it in amber and a small label beside the spot
+says what it holds: a sit's date, length and returns; a month's or year's sits, returns and time; or
+how many days a break lasted. Tap it again, or the pith, to let go. Holding the tree replays its growth
+from the pith out to today. Choosing a chip fades the other rings back rather than snapping. As a page
+is swiped, the trunk's outline melts into the next practice's shape. The dots at the foot of the screen
+are tiny trunks in each practice's outline, and tapping one goes to its tree.
+
+It's drawn as a sanded slice of real wood: wide rings show a hairline or two of finer grain, the bark
+is thick and rough, and the slice lies on the page with a soft shadow. A soft light plays across it
+and slides as the phone leans (held still with Reduce Motion). A tree with half a year of heartwood
+shows a few fine seasoning checks, as a drying log does.
+
+**Seasons.** Like a real trunk, each ring records when it grew: wood from late spring and summer is
+paler, wood from towards winter darker and a little redder, so a year of rings shows soft light and
+dark bands. Month rings take their month's season, and year rings, holding all four, take none. South
+of the equator (going by the phone's region) the seasons turn over.
+
+**Into the heartwood.** The sapwood holds the last four weeks, so each day a few rings move into the
+heartwood. On the day's first look at the trees, the page on screen shows them going in, after the
+opening ripple: each one slides and darkens into the month or year ring it joins, as the rest of the
+tree makes room. When a month's last sits go in, the line under the tree says so for a moment
+("September has settled into the heartwood."). Not with Reduce Motion.
+
+**Knots.** A few sits leave a knot in the wood for good: the 10th, 50th, 100th, 250th and 500th, then
+every 500th from the 1,000th, and the first sit on or after each anniversary of the first. On a
+practice's own tree they count that practice's sits. A knot stays at the same place round its ring
+when the sit merges into a month or a year, and tapping the ring names it. There's no badge and
+nothing to lose; they're just there to be found.
+
+**Share this tree** (the share button on the home screen) makes a print of the tree on screen: the
+slice on warm paper, its name, the months it spans and what it holds, as a PNG for Photos, Messages
+or a printer.
 
 ## Opening and closing a sit
 
 **Begin** fills with gold while it's held, and a sit starts once it's full, so a stray brush while
-choosing a length can't start one; a quick tap says to hold. Night falls slowly over the tree, and a
+choosing a length can't start one; a quick tap says to hold. While it's held, a swell grows under the
+thumb and a soft tone rises a fifth with it; lifting early lets both fall away, and a sit beginning
+lets the tone ring out. The tone follows the ringer switch, and a sit with **Haptics only** on makes
+none. The lengths above it are a row of numbers, the chosen one in a pill of wood that slides
+between them; the fifth is the practice's own length. Night falls slowly over the tree, and a
 drop falls into still water as the sit opens. Each return answers where the finger landed with a
 faint gold ripple, for a sit with eyes open. At the end the screen brightens into the summary like
 dawn, and the tree grows its new ring there: clockwise from twelve o'clock in amber, each return
-ticking in and felt as a light tap as the ring reaches it, while "You came back" counts up. **Done**
+ticking in and felt as a light tap as the ring reaches it, while "You came back" counts up. On a
+tree of months or years a few minutes' ring is a hairline, so while it grows it's drawn wide, a fifth
+of the radius, the rings inside making room; once it has closed it settles to its true width among
+the others. A sit that reached a milestone says so under the summary, and its knot appears as the
+ring reaches it. **Done**
 carries the tree back down to its place on the home screen. The opening ripple plays in full on the
 day's first launch; later launches just fade in.
 
@@ -289,6 +324,9 @@ Settings stay as they are. It asks first, and can't be undone.
 - `Model/Reminder.swift` decides when the daily reminder comes and what it says;
   `App/Reminders.swift` schedules it as local notifications.
 - `Model/SitStats.swift` works out the stats screen's numbers from plain `SitRecord`s.
+- `Rings/Season.swift` gives each ring its season; `Model/Milestones.swift` marks the sits that leave
+  a knot; `Rings/HeartwoodMerge.swift` works out how rings move into the heartwood from one day to
+  the next; `Rings/WoodSheen.swift` is the light that follows the phone's lean.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`, animating highlights, replays
   and the newest ring's growth, and finds the ring under a tap. `Rings/Forest.swift` lays every
@@ -351,5 +389,8 @@ gains a property.
   `just device` after these were added has to register the App Group for signing. Meditaring Dev
   signs without entitlements, so its widget shows a seedling rather than the tree.
 - Swiping between trees: the outline melting into the next practice's shape needs a finger.
+- The light on the wood following the phone's lean (the simulator has no motion), and whether the
+  lifelike drawing keeps swipes and replays smooth on an older phone.
+- How the swell and rising tone feel and sound while holding **Begin**.
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.

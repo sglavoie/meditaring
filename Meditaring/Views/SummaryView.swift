@@ -24,6 +24,9 @@ struct SummaryView: View {
     @State private var settled = false
     /// The new ring's gold, fading once it has closed.
     @State private var glow = 1.0
+    /// How much wider than it is the new ring is drawn, so it can be seen growing on a tree of
+    /// years. Once it has closed it settles to its true width among the others.
+    @State private var emphasis = 1.0
 
     /// The returns the new ring holds, where each fell round it.
     private var marks: [Double] { tree?.rings.last?.marks ?? [] }
@@ -34,7 +37,11 @@ struct SummaryView: View {
         VStack(spacing: 20) {
             Spacer(minLength: 12)
             if let tree, !tree.rings.isEmpty {
-                TreeRingView(rings: tree.rings, growth: growth, newRingGlow: glow, shape: shape)
+                TreeRingView(rings: tree.rings, growth: growth, newRingGlow: glow, shape: shape,
+                             emphasis: reduceMotion ? 0 : emphasis, lifelike: true)
+                    // The light comes up once the ring has closed: until then part of the slice is still to grow.
+                    .overlay { WoodSheen(rings: tree.rings, shape: shape).opacity(settled || reduceMotion ? 1 : 0) }
+                    .animation(.easeInOut(duration: 1.2), value: settled)
                     .frame(maxWidth: 220, maxHeight: 220)
                     .frame(minHeight: 96)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
@@ -53,6 +60,17 @@ struct SummaryView: View {
                     .fontDesign(.serif)
                 Text(details)
                     .foregroundStyle(.secondary)
+                if let milestone {
+                    Text(milestone)
+                        .font(.callout)
+                        .italic()
+                        .fontDesign(.serif)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                        .opacity(settled || reduceMotion ? 1 : 0)
+                        .animation(.easeInOut(duration: 1.2), value: settled)
+                }
                 ReturnsLine(returns: summary.returns, marks: marks, growth: growth)
                     .font(.title3)
                     .multilineTextAlignment(.center)
@@ -133,8 +151,17 @@ struct SummaryView: View {
             withAnimation(.easeInOut(duration: growSeconds)) { growth = 1 }
             try? await Task.sleep(for: .seconds(growSeconds))
             settled = true
-            withAnimation(.easeOut(duration: 1.8)) { glow = 0 }
+            // A breath with the ring wide and closed, then it settles in among the others.
+            try? await Task.sleep(for: .seconds(0.7))
+            withAnimation(.easeInOut(duration: 1.8)) { emphasis = 0 }
+            withAnimation(.easeOut(duration: 2.6)) { glow = 0 }
         }
+    }
+
+    /// The milestones this sit reached, each of which left a knot in the wood.
+    private var milestone: String? {
+        guard let knots = tree?.rings.last?.knots, !knots.isEmpty else { return nil }
+        return knots.map(\.title).joined(separator: ". ") + ". A knot has formed in the wood."
     }
 
     /// The tree flies back to its place on the home screen and the summary fades from around it.
@@ -145,7 +172,11 @@ struct SummaryView: View {
             return
         }
         onLeaving()
-        withAnimation(.easeInOut(duration: 0.8)) { leaving = target }
+        withAnimation(.easeInOut(duration: 0.8)) {
+            leaving = target
+            // The home screen's tree draws every ring at its true width.
+            emphasis = 0
+        }
         Task {
             try? await Task.sleep(for: .seconds(0.85))
             onDone()

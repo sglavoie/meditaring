@@ -62,6 +62,10 @@ struct HomeView: View {
     /// Where each page's tree sits on screen, so a sit's summary can carry its tree back to it.
     /// Kept out of observation: it changes with every frame of a swipe.
     @State private var treeFrames = TreeFrames()
+    /// When the trees were last looked at, so a new day can show the rings that went into the heartwood since.
+    @AppStorage("treeSeenAt") private var treeSeenAt = 0.0
+    /// The last look before today's, while the page on screen has yet to show its merge.
+    @State private var mergeSince: Date?
 
     private var scope: Binding<TreeScope> {
         Binding { TreeScope(storageKey: page, practices: practices) } set: { page = $0.storageKey }
@@ -110,6 +114,8 @@ struct HomeView: View {
             TabView(selection: scope) {
                 ForEach(Array(pages.enumerated()), id: \.element) { index, scope in
                     TreePage(scope: scope, data: tree(scope), welcome: welcome, editingTiming: $editingTiming,
+                             mergeSince: scope == self.scope.wrappedValue ? mergeSince : nil,
+                             mergeShown: { mergeSince = nil },
                              neighbours: (index > 0 ? TrunkShape.of(pages[index - 1].mode) : nil,
                                           index + 1 < pages.count ? TrunkShape.of(pages[index + 1].mode) : nil),
                              frames: treeFrames,
@@ -117,11 +123,16 @@ struct HomeView: View {
                     .tag(scope)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            .tabViewStyle(.page(indexDisplayMode: .never))
             .background(Palette.background.ignoresSafeArea())
             // The dots sit down in the home indicator's strip rather than above it.
             .ignoresSafeArea(edges: .bottom)
+            .overlay(alignment: .bottom) {
+                // Down in the home indicator's strip, where the system's dots would be.
+                TrunkDots(pages: pages, selection: scope)
+                    .padding(.bottom, 14)
+                    .ignoresSafeArea(edges: .bottom)
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 let scope = scope.wrappedValue
@@ -137,6 +148,15 @@ struct HomeView: View {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Last sit", systemImage: "clock.arrow.circlepath") { editingSit = lastSit }
                             .accessibilityHint("Corrects the returns of your last sit, or deletes it.")
+                    }
+                }
+                if tree(scope).total.sits > 0 {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        ShareLink(item: TreePosterFile(title: scope.title, data: tree(scope), shape: .of(scope.mode)),
+                                  preview: SharePreview("\(scope.title), as a print", image: Image(systemName: "tree"))) {
+                            Label("Share this tree", systemImage: "square.and.arrow.up")
+                        }
+                        .accessibilityHint("Shares a print of this tree, with its name and what it holds.")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -169,6 +189,7 @@ struct HomeView: View {
                 beginRequestedSit()
                 // The sapwood follows the calendar, so a new day may merge rings into the heartwood.
                 growForest()
+                noteTreesSeen()
             }
             .onChange(of: sits.map(SitPrint.init), initial: true) {
                 // A running sit saves itself every few seconds; its tree grows once, as it ends.
@@ -190,8 +211,9 @@ struct HomeView: View {
                 Text(session.errorMessage ?? "")
             }
         }
-        // Hidden from VoiceOver while a sit covers it.
+        // Hidden from VoiceOver while a sit covers it, and its light stops following the phone.
         .accessibilityHidden(session.isPresented)
+        .environment(\.woodLightFollowsTilt, !session.isPresented)
         // Over the whole screen rather than presented, so the night can fade in over the tree and
         // the summary can hand its tree back to the one beneath it.
         .overlay {
@@ -213,7 +235,24 @@ struct HomeView: View {
             // Only before a first sit: someone who has sat already knows their way.
             if !introSeen && sits.isEmpty { showingIntro = true } else { introSeen = true }
             beginRequestedSit()
+            #if DEBUG
+            // MEDITARING_DEBUG_MERGE_DAYS=3 pretends the trees were last seen that many days ago.
+            if let days = ProcessInfo.processInfo.environment["MEDITARING_DEBUG_MERGE_DAYS"].flatMap(Double.init) {
+                treeSeenAt = Date.now.timeIntervalSince1970 - days * 86_400
+            }
+            #endif
+            noteTreesSeen()
         }
+    }
+
+    /// On the day's first look at the trees, the page on screen shows the rings that went into
+    /// the heartwood since the last look.
+    private func noteTreesSeen() {
+        let now = Date.now
+        defer { treeSeenAt = now.timeIntervalSince1970 }
+        guard treeSeenAt > 0, !session.isPresented, !showingIntro else { return }
+        let seen = Date(timeIntervalSince1970: treeSeenAt)
+        if !Calendar.current.isDate(seen, inSameDayAs: now) { mergeSince = seen }
     }
 
     /// The plan's card, on the tree of all practice while a plan is under way.
@@ -316,6 +355,9 @@ private struct TreePage: View {
     /// The trunk shapes of the pages either side, which this tree's outline melts into as it's swiped.
     let neighbours: (left: TrunkShape?, right: TrunkShape?)
     let frames: TreeFrames
+    /// The last look at the trees before today's, when this page is to show what merged since.
+    let mergeSince: Date?
+    let mergeShown: () -> Void
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
     @AppStorage private var customMinutes: Int
@@ -331,16 +373,27 @@ private struct TreePage: View {
     @State private var replayClock = 0.0
     /// The ring tapped to see what it holds.
     @State private var selectedRing: Int?
+    /// Where on the tree it was tapped, for the label that says what it holds.
+    @State private var selectedPoint = CGPoint.zero
     @State private var treeSize = CGSize.zero
     /// How far the page is swiped off centre, as a fraction of its width: negative to the left.
     @State private var slide = 0.0
+    /// Rings going into the heartwood, and when they began to.
+    @State private var merge: (plan: HeartwoodMerge, start: Date)?
+    /// Names a month that has just settled into the heartwood, for a few seconds.
+    @State private var settledLine: String?
+
+    static let mergeSeconds = 2.6
 
     init(scope: TreeScope, data: TreeData, welcome: String?, editingTiming: Binding<Bool>,
+         mergeSince: Date?, mergeShown: @escaping () -> Void,
          neighbours: (left: TrunkShape?, right: TrunkShape?), frames: TreeFrames, showStats: @escaping () -> Void,
          plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
         self.scope = scope
         self.data = data
         self.plan = plan
+        self.mergeSince = mergeSince
+        self.mergeShown = mergeShown
         self.neighbours = neighbours
         self.frames = frames
         self.showStats = showStats
@@ -423,6 +476,11 @@ private struct TreePage: View {
             return frame.width > 0 ? frame.minX / frame.width : 0
         } action: { slide = reduceMotion ? 0 : min(max($0, -1), 1) }
         .onChange(of: data.rings.count) { selectedRing = nil }
+        .onChange(of: mergeSince, initial: true) { _, since in
+            guard let since else { return }
+            mergeShown()
+            showMerge(since: since)
+        }
         .sensoryFeedback(.selection, trigger: selectedRing)
         .sensoryFeedback(.selection, trigger: lengthSlot)
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.7), trigger: replayClock)
@@ -430,7 +488,10 @@ private struct TreePage: View {
         .onReceive(NotificationCenter.default.publisher(for: DebugTree.step)) { note in
             guard abs(slide) < 0.5, let step = note.object as? DebugTree.Step else { return }
             switch step {
-            case .select(let fromOutside): selectedRing = data.rings.count - 1 - fromOutside
+            case .select(let fromOutside):
+                selectedRing = data.rings.count - 1 - fromOutside
+                selectedPoint = TreeRingView.point(onRing: data.rings.count - 1 - fromOutside, fraction: 0.6, in: treeSize,
+                                                   rings: data.rings, shape: shape) ?? .zero
             case .replay: replay()
             case .highlight(let group): highlight(group)
             case .page: break
@@ -440,8 +501,42 @@ private struct TreePage: View {
     }
 
     private var tree: some View {
-        TreeRingView(rings: data.rings, highlight: highlight, fadingHighlight: fadingGroup,
-                     highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape)
+        TimelineView(.animation(paused: merge == nil)) { timeline in
+            treeRings(merge.map { $0.plan.rings(at: timeline.date.timeIntervalSince($0.start) / Self.mergeSeconds) } ?? data.rings)
+        }
+    }
+
+    /// The rings that went into the heartwood since the last look slide in and darken, once the
+    /// opening has settled; a month whose last sits went in is named for a moment.
+    private func showMerge(since: Date) {
+        guard !reduceMotion, let plan = HeartwoodMerge(sources: data.sources, marksGaps: scope == .all, before: since)
+        else { return }
+        Task {
+            merge = (plan, .distantFuture)
+            // After the opening ripple, and a moment to see the tree as it was.
+            try? await Task.sleep(for: .seconds(3))
+            merge = (plan, .now)
+            withAnimation(.easeInOut(duration: 0.6)) { settledLine = plan.settledLine() }
+            try? await Task.sleep(for: .seconds(Self.mergeSeconds))
+            merge = nil
+            try? await Task.sleep(for: .seconds(4))
+            withAnimation(.easeInOut(duration: 0.6)) { settledLine = nil }
+        }
+    }
+
+    private func treeRings(_ rings: [TreeRing]) -> some View {
+        TreeRingView(rings: rings, highlight: highlight, fadingHighlight: fadingGroup,
+                     highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape,
+                     lifelike: true)
+            .overlay { WoodSheen(rings: data.rings, shape: shape) }
+            .overlay {
+                if let ring, abs(slide) < 0.02 {
+                    RingCallout(text: ring.describe(), point: selectedPoint, area: treeSize)
+                        .id(selectedRing)
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: selectedRing)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 treeSize = frame.size
                 // Only at rest, where a summary would carry its tree back to.
@@ -461,6 +556,7 @@ private struct TreePage: View {
     private func select(at location: CGPoint) {
         let index = TreeRingView.ring(at: location, in: treeSize, rings: data.rings, shape: shape)
         selectedRing = index == selectedRing ? nil : index
+        selectedPoint = location
     }
 
     /// The tree grows again from the pith, ring by ring, out to today.
@@ -514,13 +610,7 @@ private struct TreePage: View {
                 .frame(height: 120)
                 .transition(.opacity)
             }
-            Picker("Length", selection: $lengthSlot.animation()) {
-                ForEach(0..<SitLengths.count, id: \.self) { slot in
-                    Text(SitLengths.label(lengths[slot])).tag(slot)
-                }
-                Text("Custom").tag(SitLengths.count)
-            }
-            .pickerStyle(.segmented)
+            LengthPicker(slot: $lengthSlot.animation(), lengths: lengths, custom: customMinutes)
         }
     }
 
@@ -613,7 +703,7 @@ private struct TreePage: View {
     }
 
     private var caption: String {
-        if let ring { return ring.describe() }
+        if let settledLine { return settledLine }
         let total = data.total
         guard total.sits > 0 else {
             return scope.mode == nil ? "Your first ring will grow here." : "Your first \(scope.title.lowercased()) ring will grow here."
@@ -628,6 +718,61 @@ private struct TreePage: View {
     private static func describe(_ stats: RingStats) -> String {
         "\(Format.count(stats.sits, "sit")) · \(Format.count(stats.returns, "return"))\n"
             + Format.practiceTime(minutes: stats.minutes)
+    }
+}
+
+/// What a tapped ring holds, in a small label beside the spot, above it unless that would run off the top.
+private struct RingCallout: View {
+    let text: String
+    let point: CGPoint
+    let area: CGSize
+
+    var body: some View {
+        CalloutPlacement(point: point) {
+            Text(text)
+                .font(.footnote)
+                .multilineTextAlignment(.center)
+                .fixedSize()
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Palette.surface)
+                        .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
+                }
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Wood.glow.opacity(0.7), lineWidth: 1))
+            Circle()
+                .strokeBorder(Wood.glow, lineWidth: 2)
+                .background(Circle().fill(Wood.glow.opacity(0.25)))
+                .frame(width: 14, height: 14)
+        }
+        .frame(width: area.width, height: area.height)
+        .allowsHitTesting(false)
+        .accessibilityElement()
+        .accessibilityLabel(text)
+    }
+}
+
+/// Puts the label just above the point (below, near the top), kept within the tree's width give
+/// or take a little, and the marker on the point itself.
+private struct CalloutPlacement: Layout {
+    var point: CGPoint
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let label = subviews.first else { return }
+        let size = label.sizeThatFits(.unspecified)
+        let above = point.y - size.height - 22 > -bounds.height * 0.1
+        let x = min(max(point.x, size.width / 2 - 8), bounds.width - size.width / 2 + 8)
+        let y = above ? point.y - 18 - size.height / 2 : point.y + 18 + size.height / 2
+        label.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y), anchor: .center, proposal: ProposedViewSize(size))
+        if subviews.count > 1 {
+            subviews[1].place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y), anchor: .center,
+                              proposal: .unspecified)
+        }
     }
 }
 
