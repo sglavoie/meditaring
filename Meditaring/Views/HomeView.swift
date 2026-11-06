@@ -44,6 +44,8 @@ struct HomeView: View {
     @State private var practiceSettings: SessionMode?
     /// The tree whose stats are open, if any.
     @State private var statsScope: TreeScope?
+    /// The tree being explored up close, if any.
+    @State private var exploreScope: TreeScope?
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
@@ -94,7 +96,7 @@ struct HomeView: View {
     /// Shaking offers to undo or redo only from the trees themselves, with nothing open over them.
     private var canOfferUndo: Bool {
         !session.isPresented && guide == nil && !showingSettings && editingSit == nil && !editingTiming
-            && statsScope == nil && practiceSettings == nil && !showingIntro
+            && statsScope == nil && exploreScope == nil && practiceSettings == nil && !showingIntro
     }
 
     private func tree(_ scope: TreeScope) -> TreeData {
@@ -119,7 +121,8 @@ struct HomeView: View {
                              neighbours: (index > 0 ? TrunkShape.of(pages[index - 1].mode) : nil,
                                           index + 1 < pages.count ? TrunkShape.of(pages[index + 1].mode) : nil),
                              frames: treeFrames,
-                             showStats: { statsScope = scope }, plan: planCard, begin: beginSit)
+                             showStats: { statsScope = scope }, explore: { exploreScope = scope },
+                             plan: planCard, begin: beginSit)
                     .tag(scope)
                 }
             }
@@ -164,6 +167,12 @@ struct HomeView: View {
                         guide = GuideTopic(mode: scope.mode)
                     }
                 }
+                if tree(scope).total.sits > 0 {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Explore this tree", systemImage: "plus.magnifyingglass") { exploreScope = scope }
+                            .accessibilityHint("Opens the tree up close, to zoom in and go through it ring by ring.")
+                    }
+                }
             }
             .sheet(item: $guide) { GuideView(mode: $0.mode) }
             .sheet(isPresented: $showingSettings) {
@@ -176,6 +185,9 @@ struct HomeView: View {
             .sheet(item: $practiceSettings) { PracticeSettingsView(mode: $0) }
             .sheet(item: $editingSit) { LastSitView(sit: $0) }
             .fullScreenCover(item: $statsScope) { StatsView(mode: $0.mode) }
+            .fullScreenCover(item: $exploreScope) { scope in
+                ExploreView(scope: scope, data: tree(scope), sits: sits)
+            }
             .shakeToUndoSit(session: session) { canOfferUndo }
             // The reminder leaves out a day already sat, so it follows the latest sit kept,
             // here or synced from another phone, and tops up its days whenever the app opens.
@@ -283,6 +295,7 @@ struct HomeView: View {
         editingSit = nil
         editingTiming = false
         statsScope = nil
+        exploreScope = nil
         practiceSettings = nil
         if practices.isEnabled(mode) { page = key }
         beginSit(mode: mode, box: boxTiming, sigh: sighTiming, minutes: minutes)
@@ -348,6 +361,7 @@ private struct TreePage: View {
     let data: TreeData
     let begin: (SessionMode, BoxTiming, SighTiming, Int) -> Void
     let showStats: () -> Void
+    let explore: () -> Void
     /// The greeting for someone coming back after a while, if they are.
     let welcome: String?
     /// Today's day of the starting plan, shown on the tree of all practice.
@@ -371,10 +385,10 @@ private struct TreePage: View {
     @State private var fadingGroup: String?
     @State private var highlightClock = 0.0
     @State private var replayClock = 0.0
-    /// The ring tapped to see what it holds.
-    @State private var selectedRing: Int?
-    /// Where on the tree it was tapped, for the label that says what it holds.
-    @State private var selectedPoint = CGPoint.zero
+    /// The ring tapped to see what it holds, or every ring of the day tapped.
+    @State private var selectedRing: ClosedRange<Int>?
+    /// How far round the tree it was tapped, for the label that says what it holds.
+    @State private var selectedFraction = 0.6
     @State private var treeSize = CGSize.zero
     /// How far the page is swiped off centre, as a fraction of its width: negative to the left.
     @State private var slide = 0.0
@@ -388,7 +402,7 @@ private struct TreePage: View {
     init(scope: TreeScope, data: TreeData, welcome: String?, editingTiming: Binding<Bool>,
          mergeSince: Date?, mergeShown: @escaping () -> Void,
          neighbours: (left: TrunkShape?, right: TrunkShape?), frames: TreeFrames, showStats: @escaping () -> Void,
-         plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
+         explore: @escaping () -> Void, plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
         self.scope = scope
         self.data = data
         self.plan = plan
@@ -397,6 +411,7 @@ private struct TreePage: View {
         self.neighbours = neighbours
         self.frames = frames
         self.showStats = showStats
+        self.explore = explore
         self.welcome = welcome
         _showingSettings = editingTiming
         self.begin = begin
@@ -429,8 +444,15 @@ private struct TreePage: View {
         return own
     }
 
-    private var ring: TreeRing? {
-        selectedRing.flatMap { data.rings.indices.contains($0) ? data.rings[$0] : nil }
+    /// What the selection holds, while it's still on the tree.
+    private var selectionText: String? {
+        selectedRing.flatMap { data.rings.indices.contains($0.upperBound) ? RingSelection.describe($0, in: data.rings) : nil }
+    }
+
+    private var selectedPoint: CGPoint {
+        selectedRing.flatMap {
+            TreeRingView.point(onPick: $0, fraction: selectedFraction, in: treeSize, rings: data.rings, shape: shape)
+        } ?? .zero
     }
 
     var body: some View {
@@ -492,12 +514,12 @@ private struct TreePage: View {
             guard abs(slide) < 0.5, let step = note.object as? DebugTree.Step else { return }
             switch step {
             case .select(let fromOutside):
-                selectedRing = data.rings.count - 1 - fromOutside
-                selectedPoint = TreeRingView.point(onRing: data.rings.count - 1 - fromOutside, fraction: 0.6, in: treeSize,
-                                                   rings: data.rings, shape: shape) ?? .zero
+                selectedRing = RingSelection.pick(holding: data.rings.count - 1 - fromOutside, in: data.rings, byDay: true)
+                selectedFraction = 0.6
             case .replay: replay()
             case .highlight(let group): highlight(group)
-            case .page: break
+            case .explore: explore()
+            case .page, .zoom, .loupe: break
             }
         }
         #endif
@@ -533,14 +555,6 @@ private struct TreePage: View {
                      lifelike: true)
             .overlay { WoodSheen(rings: data.rings, shape: shape) }
             .background { LampPool() }
-            .overlay {
-                if let ring, abs(slide) < 0.02 {
-                    RingCallout(text: ring.describe(), point: selectedPoint, area: treeSize)
-                        .id(selectedRing)
-                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                }
-            }
-            .animation(.easeOut(duration: 0.2), value: selectedRing)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 treeSize = frame.size
                 // Only at rest, where a summary would carry its tree back to.
@@ -551,16 +565,50 @@ private struct TreePage: View {
             .onTapGesture { location in select(at: location) }
             .onLongPressGesture(minimumDuration: 0.45) { replay() }
             .accessibilityAddTraits(.isButton)
-            .accessibilityHint("Shows the numbers behind this tree.")
+            .accessibilityValue(selectionText ?? "")
+            .accessibilityHint("Swipe up or down to go through it a day at a time. Double-tap for the numbers behind it.")
             .accessibilityAction { showStats() }
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: step(1)
+                case .decrement: step(-1)
+                @unknown default: break
+                }
+            }
+            .accessibilityAction(named: "Explore this tree") { explore() }
             .accessibilityAction(named: "Replay its growth") { replay() }
+            // Over the tree's gestures, so its arrows take their own taps. VoiceOver reads the same
+            // text as the tree's value and steps by swiping, so it skips the label.
+            .overlay {
+                if let selectionText, abs(slide) < 0.02 {
+                    RingCallout(text: selectionText, point: selectedPoint, area: treeSize,
+                                older: canStep(-1) ? { step(-1) } : nil, newer: canStep(1) ? { step(1) } : nil)
+                        .id(selectedRing)
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                        .accessibilityHidden(true)
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: selectedRing)
     }
 
-    /// Tapping a ring outlines it and says what it holds; tapping it again, or the pith, lets go.
+    /// Tapping a ring outlines its day and says what it holds; tapping that day again, or the pith,
+    /// lets go. A tap that just misses a thin ring takes the nearest one.
     private func select(at location: CGPoint) {
-        let index = TreeRingView.ring(at: location, in: treeSize, rings: data.rings, shape: shape)
-        selectedRing = index == selectedRing ? nil : index
-        selectedPoint = location
+        let pick = TreeRingView.ring(at: location, in: treeSize, rings: data.rings, shape: shape, tolerance: 12)
+            .flatMap { RingSelection.pick(holding: $0, in: data.rings, byDay: true) }
+        selectedRing = pick == selectedRing ? nil : pick
+        selectedFraction = TreeRingView.fraction(at: location, in: treeSize)
+    }
+
+    /// Whether there's a day further in (negative) or further out (positive) to step to.
+    private func canStep(_ steps: Int) -> Bool {
+        guard let selectedRing else { return false }
+        return RingSelection.step(from: selectedRing, by: steps, in: data.rings, byDay: true) != selectedRing
+    }
+
+    /// The day before (negative) or after (positive) the one picked; the newest, with none picked yet.
+    private func step(_ steps: Int) {
+        selectedRing = RingSelection.step(from: selectedRing, by: steps, in: data.rings, byDay: true)
     }
 
     /// The tree grows again from the pith, ring by ring, out to today.
@@ -726,19 +774,26 @@ private struct TreePage: View {
 }
 
 /// What a tapped ring holds, in a small label beside the spot, above it unless that would run off the top.
+/// Arrows either side step to the day before or after.
 private struct RingCallout: View {
     let text: String
     let point: CGPoint
     let area: CGSize
+    let older: (() -> Void)?
+    let newer: (() -> Void)?
 
     var body: some View {
         CalloutPlacement(point: point) {
-            Text(text)
-                .font(.footnote)
-                .multilineTextAlignment(.center)
-                .fixedSize()
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+            HStack(spacing: 2) {
+                arrow("Further in", systemImage: "chevron.left", action: older)
+                Text(text)
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .fixedSize()
+                arrow("Further out", systemImage: "chevron.right", action: newer)
+            }
+                .padding(.horizontal, 2)
+                .padding(.vertical, 4)
                 .background {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(Palette.surface)
@@ -749,11 +804,22 @@ private struct RingCallout: View {
                 .strokeBorder(Wood.glow, lineWidth: 2)
                 .background(Circle().fill(Wood.glow.opacity(0.25)))
                 .frame(width: 14, height: 14)
+                .allowsHitTesting(false)
         }
         .frame(width: area.width, height: area.height)
-        .allowsHitTesting(false)
-        .accessibilityElement()
-        .accessibilityLabel(text)
+    }
+
+    /// An arrow wide enough for a thumb, faded where there's nowhere further to go.
+    private func arrow(_ title: String, systemImage: String, action: (() -> Void)?) -> some View {
+        Button(title, systemImage: systemImage) { action?() }
+            .labelStyle(.iconOnly)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(width: 34, height: 38)
+            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .disabled(action == nil)
+            .opacity(action == nil ? 0.3 : 1)
     }
 }
 
@@ -833,10 +899,12 @@ private struct GroupChip: View {
 #if DEBUG
 /// Drives the trees without a finger on the glass, for checking their animations from a script:
 /// MEDITARING_DEBUG_TREE="2:select=0,4:replay,9:highlight=box,12:page=box" (seconds after launch;
-/// `select` counts rings in from the outside).
+/// `select` counts rings in from the outside; `explore`, then `zoom=6` and `loupe`, look up close).
 enum DebugTree {
     enum Step {
         case select(Int), replay, highlight(String?), page(String)
+        /// Opens the page's tree up close; then zooms in on the ring picked, or shows the magnifier over it.
+        case explore, zoom(Double), loupe
     }
 
     static let step = Notification.Name("debugTreeStep")
@@ -857,6 +925,9 @@ enum DebugTree {
             case "replay": NotificationCenter.default.post(name: step, object: Step.replay)
             case "highlight": NotificationCenter.default.post(name: step, object: Step.highlight(arg))
             case "page": withAnimation { page(arg ?? "all") }
+            case "explore": NotificationCenter.default.post(name: step, object: Step.explore)
+            case "zoom": NotificationCenter.default.post(name: step, object: Step.zoom(Double(arg ?? "4") ?? 4))
+            case "loupe": NotificationCenter.default.post(name: step, object: Step.loupe)
             default: break
             }
         }

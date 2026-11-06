@@ -82,12 +82,17 @@ struct TreeRing: Sendable, Equatable {
 /// Like a real trunk, the tree has pale sapwood around darker heartwood. The sapwood holds the
 /// last four weeks, one ring per sit, so recent practice stays readable. Older sits merge into
 /// heartwood: a ring per month for this year and last, a ring per year before that. A year of
-/// daily practice is then about 30 sit rings and 11 month rings rather than 365 slivers.
+/// daily practice is then about 30 sit rings and 11 month rings rather than 365 slivers. Someone
+/// who sits several times a day keeps fewer days of sapwood, so its rings never crowd into slivers.
 enum RingLayout {
     static let pithRadius = 3.0
     static let dormantWidth = 0.5
-    /// Days of sapwood, counting today.
+    /// Days of sapwood, counting today, when it isn't crowded.
     static let sapwoodDays = 28
+    /// The most sits the sapwood holds before it gives up its oldest days to the heartwood.
+    static let maxSapwoodSits = 42
+    /// The sapwood always keeps at least the last week, however many sits it holds.
+    static let minSapwoodDays = 7
     /// Heartwood may be at most this many times as wide as the sapwood, so recent sits keep at
     /// least 40% of the radius however old the tree gets.
     static let maxHeartwoodRatio = 1.5
@@ -108,12 +113,11 @@ enum RingLayout {
                       now: Date = .now, calendar: Calendar = .current,
                       southern: Bool = Season.isSouthern()) -> [TreeRing] {
         let sorted = sources.sorted { $0.date < $1.date }
-        let today = calendar.startOfDay(for: now)
-        let sapwoodStart = calendar.date(byAdding: .day, value: -(sapwoodDays - 1), to: today) ?? today
-        let split = sorted.firstIndex { $0.date >= sapwoodStart } ?? sorted.count
+        let firstSapwoodDay = sapwoodStart(for: sorted.map(\.date), now: now, calendar: calendar)
+        let split = sorted.firstIndex { $0.date >= firstSapwoodDay } ?? sorted.count
         let old = Array(sorted[..<split])
 
-        var heartwood = heartwoodRings(for: old, before: sapwoodStart, now: now,
+        var heartwood = heartwoodRings(for: old, before: firstSapwoodDay, now: now,
                                        marksGaps: marksGaps, calendar: calendar, southern: southern)
         let sapwood = sapwoodRings(for: Array(sorted[split...]), after: old.last?.date,
                                    marksGaps: marksGaps, calendar: calendar, southern: southern)
@@ -139,6 +143,21 @@ enum RingLayout {
             radius += width
             return ring
         }
+    }
+
+    /// The first day of the sapwood: four weeks back, or fewer whole days when those weeks hold
+    /// more than `maxSapwoodSits` sits, but never less than a week. `dates` are in order.
+    static func sapwoodStart(for dates: [Date], now: Date = .now, calendar: Calendar = .current) -> Date {
+        let today = calendar.startOfDay(for: now)
+        func start(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -(days - 1), to: today) ?? today }
+        var days = sapwoodDays
+        while days > minSapwoodDays {
+            let from = start(days)
+            let held = dates.count - (dates.firstIndex { $0 >= from } ?? dates.count)
+            guard held > maxSapwoodSits else { break }
+            days -= 1
+        }
+        return start(days)
     }
 
     /// One ring per sit, with a dormant line before each break of two or more days.

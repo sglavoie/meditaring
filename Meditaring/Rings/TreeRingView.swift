@@ -19,8 +19,10 @@ struct TreeRingView: View, @MainActor Animatable {
     /// How brightly the newest ring still shows in gold after growing, 0...1. While it grows it's
     /// drawn in gold, so a three-minute ring stands out even on a tree of years; then it settles.
     var newRingGlow: Double = 0
-    /// The ring tapped to see what it holds, outlined in gold.
-    var selected: Int? = nil
+    /// The rings tapped to see what they hold, outlined together in gold: one ring, or a day of sits.
+    var selected: ClosedRange<Int>? = nil
+    /// How far the tree is zoomed in and moved, while it's explored up close.
+    var viewport = TreeViewport()
     /// The trunk's outline. Each practice grows its own shape, so its tree is recognisable.
     var shape: TrunkShape = .all
     /// How far the newest ring is drawn wider than it is, 0...1, so a few minutes' ring can be
@@ -33,14 +35,20 @@ struct TreeRingView: View, @MainActor Animatable {
     /// cast from outside the turn and stay put beneath it.
     var castsShadow = true
 
-    var animatableData: AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<AnimatablePair<Double, Double>, Double>> {
-        get { AnimatablePair(AnimatablePair(highlightClock, replayClock), AnimatablePair(AnimatablePair(growth, newRingGlow), emphasis)) }
+    var animatableData: AnimatablePair<AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<AnimatablePair<Double, Double>, Double>>,
+                                       TreeViewport.AnimatableData> {
+        get {
+            AnimatablePair(AnimatablePair(AnimatablePair(highlightClock, replayClock),
+                                          AnimatablePair(AnimatablePair(growth, newRingGlow), emphasis)),
+                           viewport.animatableData)
+        }
         set {
-            highlightClock = newValue.first.first
-            replayClock = newValue.first.second
-            growth = newValue.second.first.first
-            newRingGlow = newValue.second.first.second
-            emphasis = newValue.second.second
+            highlightClock = newValue.first.first.first
+            replayClock = newValue.first.first.second
+            growth = newValue.first.second.first.first
+            newRingGlow = newValue.first.second.first.second
+            emphasis = newValue.first.second.second
+            viewport.animatableData = newValue.second
         }
     }
 
@@ -79,13 +87,26 @@ struct TreeRingView: View, @MainActor Animatable {
 
     /// Where on screen a point of the ring at `index` falls, `fraction` of the way round.
     nonisolated static func point(onRing index: Int, fraction: Double, in size: CGSize, rings: [TreeRing],
-                                  shape: TrunkShape) -> CGPoint? {
-        guard rings.indices.contains(index) else { return nil }
-        let ring = rings[index]
+                                  shape: TrunkShape, viewport: TreeViewport = TreeViewport()) -> CGPoint? {
+        point(onPick: index...index, fraction: fraction, in: size, rings: rings, shape: shape, viewport: viewport)
+    }
+
+    /// Where on screen the middle of a run of rings falls, `fraction` of the way round.
+    nonisolated static func point(onPick pick: ClosedRange<Int>, fraction: Double, in size: CGSize, rings: [TreeRing],
+                                  shape: TrunkShape, viewport: TreeViewport = TreeViewport()) -> CGPoint? {
+        guard rings.indices.contains(pick.lowerBound), rings.indices.contains(pick.upperBound) else { return nil }
         let wobble = Wobble(shape: shape)
         let center = CGPoint(x: size.width / 2, y: size.height / 2)
-        let mid = (ring.inner + ring.outer) / 2 * scale(size: size, rings: rings, shape: shape)
-        return wobble.point(center: center, radius: mid, angle: wobble.angle(fraction), seed: ring.seed)
+        let mid = (rings[pick.lowerBound].inner + rings[pick.upperBound].outer) / 2 * scale(size: size, rings: rings, shape: shape)
+        let p = wobble.point(center: center, radius: mid, angle: wobble.angle(fraction), seed: rings[pick.upperBound].seed)
+        return viewport.toScreen(p, in: size)
+    }
+
+    /// How far round the tree a point on screen is, 0...1 clockwise from twelve o'clock.
+    nonisolated static func fraction(at point: CGPoint, in size: CGSize, viewport: TreeViewport = TreeViewport()) -> Double {
+        let p = viewport.toTree(point, in: size)
+        let turn = (atan2(p.y - size.height / 2, p.x - size.width / 2) + .pi / 2) / (2 * .pi)
+        return turn - turn.rounded(.down)
     }
 
     private var wobble: Wobble { Wobble(shape: shape) }
@@ -105,12 +126,16 @@ struct TreeRingView: View, @MainActor Animatable {
     nonisolated private static func bark(_ size: CGSize) -> Double { max(1.5, min(size.width, size.height) * 0.012) }
 
     /// The ring under a point of a tree drawn in `size`, if any: nil on the pith or outside the bark.
-    nonisolated static func ring(at point: CGPoint, in size: CGSize, rings: [TreeRing], shape: TrunkShape) -> Int? {
-        let dx = point.x - size.width / 2, dy = point.y - size.height / 2
+    /// A tap that just misses, within `tolerance` points on screen, takes the nearest ring.
+    nonisolated static func ring(at point: CGPoint, in size: CGSize, rings: [TreeRing], shape: TrunkShape,
+                                 viewport: TreeViewport = TreeViewport(), tolerance: Double = 0) -> Int? {
+        let p = viewport.toTree(point, in: size)
+        let dx = p.x - size.width / 2, dy = p.y - size.height / 2
         let wobble = Wobble(shape: shape)
         let outline = wobble.radius(1, angle: atan2(dy, dx), seed: 0)
-        let r = (dx * dx + dy * dy).squareRoot() / scale(size: size, rings: rings, shape: shape) / outline
-        return rings.firstIndex { r >= $0.inner && r < $0.outer }
+        let scale = scale(size: size, rings: rings, shape: shape)
+        let r = (dx * dx + dy * dy).squareRoot() / scale / outline
+        return RingSelection.ring(atRadius: r, in: rings, tolerance: tolerance / (scale * viewport.zoom))
     }
 
     /// The newest ring, while it's still growing round.
@@ -129,6 +154,7 @@ struct TreeRingView: View, @MainActor Animatable {
         Canvas { context, size in
             let rings = Self.emphasize(self.rings, by: emphasis)
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            viewport.apply(to: &context, in: size)
             let outermost = rings.last?.outer ?? RingLayout.pithRadius
             let bark = Self.bark(size)
             let scale = Self.scale(size: size, rings: rings, shape: shape)
@@ -349,11 +375,13 @@ struct TreeRingView: View, @MainActor Animatable {
     }
 
     private func drawSelection(_ rings: [TreeRing], in context: inout GraphicsContext, center: CGPoint, scale: Double) {
-        guard let selected, rings.indices.contains(selected) else { return }
-        let ring = rings[selected]
-        let line = max(1.5, min(2.5, ring.width * scale * 0.3))
-        for radius in [ring.inner, ring.outer] where radius > RingLayout.pithRadius {
-            context.stroke(wobble.path(center: center, radius: radius * scale, seed: ring.seed),
+        guard let selected, rings.indices.contains(selected.lowerBound), rings.indices.contains(selected.upperBound)
+        else { return }
+        let first = rings[selected.lowerBound], last = rings[selected.upperBound]
+        // As fine up close as from afar, so a zoomed-in ring isn't buried under its outline.
+        let line = max(1.5, min(2.5, (last.outer - first.inner) * scale * viewport.zoom * 0.3)) / viewport.zoom
+        for (radius, seed) in [(first.inner, first.seed), (last.outer, last.seed)] where radius > RingLayout.pithRadius {
+            context.stroke(wobble.path(center: center, radius: radius * scale, seed: seed),
                            with: .color(Wood.glow), lineWidth: line)
         }
     }
@@ -462,6 +490,77 @@ struct TreeRingView: View, @MainActor Animatable {
         let lit = highlight.map { group in growth.filter { $0.segments.contains { $0.group == group } }.count }
         return "A tree of " + parts.joined(separator: ", ")
             + (lit.map { ". \(Format.count($0, "ring")) highlighted." } ?? ".")
+    }
+}
+
+/// How a tree is zoomed and moved while it's explored: points of the tree as normally drawn are
+/// scaled by `zoom` about the frame's centre, then moved by `offset`.
+struct TreeViewport: Equatable, Sendable {
+    var zoom = 1.0
+    var offset = CGSize.zero
+
+    static let maxZoom = 12.0
+
+    var isIdentity: Bool { zoom == 1 && offset == .zero }
+
+    typealias AnimatableData = AnimatablePair<Double, AnimatablePair<Double, Double>>
+
+    var animatableData: AnimatableData {
+        get { AnimatablePair(zoom, AnimatablePair(offset.width, offset.height)) }
+        set {
+            zoom = newValue.first
+            offset = CGSize(width: newValue.second.first, height: newValue.second.second)
+        }
+    }
+
+    func toScreen(_ p: CGPoint, in size: CGSize) -> CGPoint {
+        let c = CGPoint(x: size.width / 2, y: size.height / 2)
+        return CGPoint(x: c.x + offset.width + (p.x - c.x) * zoom, y: c.y + offset.height + (p.y - c.y) * zoom)
+    }
+
+    func toTree(_ p: CGPoint, in size: CGSize) -> CGPoint {
+        let c = CGPoint(x: size.width / 2, y: size.height / 2)
+        return CGPoint(x: c.x + (p.x - c.x - offset.width) / zoom, y: c.y + (p.y - c.y - offset.height) / zoom)
+    }
+
+    /// Zoomed to `zoom` (kept within 1...maxZoom) about a point on screen, which stays where it is.
+    func zoomed(to zoom: Double, about anchor: CGPoint, in size: CGSize) -> TreeViewport {
+        let zoom = min(max(zoom, 1), Self.maxZoom)
+        let held = toTree(anchor, in: size)
+        let c = CGPoint(x: size.width / 2, y: size.height / 2)
+        var next = TreeViewport(zoom: zoom, offset: .zero)
+        next.offset = CGSize(width: anchor.x - c.x - (held.x - c.x) * zoom, height: anchor.y - c.y - (held.y - c.y) * zoom)
+        return next.clamped(in: size)
+    }
+
+    /// Moved by a drag, kept so the tree never slides out of its frame.
+    func moved(by translation: CGSize, in size: CGSize) -> TreeViewport {
+        var next = self
+        next.offset = CGSize(width: offset.width + translation.width, height: offset.height + translation.height)
+        return next.clamped(in: size)
+    }
+
+    /// With the point of the tree `p` (as normally drawn) brought to the middle of the frame.
+    func centred(on p: CGPoint, in size: CGSize) -> TreeViewport {
+        let c = CGPoint(x: size.width / 2, y: size.height / 2)
+        var next = self
+        next.offset = CGSize(width: -(p.x - c.x) * zoom, height: -(p.y - c.y) * zoom)
+        return next.clamped(in: size)
+    }
+
+    /// The zoomed tree always covers its frame's middle: it can be moved at most half its growth.
+    func clamped(in size: CGSize) -> TreeViewport {
+        var next = self
+        let limitX = size.width / 2 * (zoom - 1), limitY = size.height / 2 * (zoom - 1)
+        next.offset = CGSize(width: min(max(offset.width, -limitX), limitX), height: min(max(offset.height, -limitY), limitY))
+        return next
+    }
+
+    func apply(to context: inout GraphicsContext, in size: CGSize) {
+        guard !isIdentity else { return }
+        context.translateBy(x: size.width / 2 + offset.width, y: size.height / 2 + offset.height)
+        context.scaleBy(x: zoom, y: zoom)
+        context.translateBy(x: -size.width / 2, y: -size.height / 2)
     }
 }
 

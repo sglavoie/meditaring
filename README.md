@@ -141,9 +141,12 @@ tapped. The current streak counts until a whole day goes by without a sit, whate
 ## The tree up close
 
 The tree breathes, barely: it swells and settles by less than one percent, about as slowly as a calm
-breath (not with Reduce Motion). Tapping a ring outlines it in amber and a small label beside the spot
-says what it holds: a sit's date, length and returns; a month's or year's sits, returns and time; or
-how many days a break lasted. Tap it again, or the pith, to let go. Holding the tree replays its growth
+breath (not with Reduce Motion). Tapping a ring outlines its day in amber and a small label beside the
+spot says what it holds: a sit's date, length and returns, or a whole day's sits added up when there
+were several; a month's or year's sits, returns and time; or how many days a break lasted. A tap that
+just misses a thin ring takes the nearest one, and the arrows either side of the label step to the day
+before or after. Tap it again, or the pith, to let go. With VoiceOver, swiping up or down on the tree
+steps through it a day at a time. Holding the tree replays its growth
 from the pith out to today. Choosing a chip fades the other rings back rather than snapping. As a page
 is swiped, the trunk's outline melts into the next practice's shape. The dots at the foot of the screen
 are tiny trunks in each practice's outline, and tapping one goes to its tree.
@@ -158,12 +161,23 @@ on the page around it. The totals under the tree are set like the label beside a
 serif with old-style figures. A tree with half a year of heartwood
 shows a few fine seasoning checks, as a drying log does.
 
+**Explore this tree** (the magnifying glass at the top right of every tree) opens it up close. Pinch
+or double-tap to zoom in, and drag to move about. Dragging across the whole tree, or holding still a
+moment once zoomed in, brings out a magnifier above the finger that picks out the ring beneath it, with
+a tick for each ring it crosses. Here every ring is its own pick, sit by sit, and **Further in** and
+**Further out** step through them one at a time. Below the tree, the ring picked says more than its
+label at home: when the sit began, its practice and timing, how long it lasted against what was
+planned, time sat after the bell, returns and returns a minute, pauses, how it felt before and after,
+its carved word and its milestones; for a month or a year, the sits, time, returns and average sit,
+and how the time was shared between practices.
+
 **Seasons.** Like a real trunk, each ring records when it grew: wood from late spring and summer is
 paler, wood from towards winter darker and a little redder, so a year of rings shows soft light and
 dark bands. Month rings take their month's season, and year rings, holding all four, take none. South
 of the equator (going by the phone's region) the seasons turn over.
 
-**Into the heartwood.** The sapwood holds the last four weeks, so each day a few rings move into the
+**Into the heartwood.** The sapwood holds the last four weeks (fewer days, down to a week, when they
+hold more than 42 sits, so the rings of someone who sits often never crowd into slivers), so each day a few rings move into the
 heartwood. On the day's first look at the trees, the page on screen shows them going in, after the
 opening ripple: each one slides and darkens into the month or year ring it joins, as the rest of the
 tree makes room. When a month's last sits go in, the line under the tree says so for a moment
@@ -354,6 +368,9 @@ Settings stay as they are. It asks first, and can't be undone.
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`, animating highlights, replays
   and the newest ring's growth, and finds the ring under a tap. `Rings/Forest.swift` lays every
   tree out once per change to the sits, so redrawing every frame stays cheap.
+  `Rings/RingSelection.swift` says which rings a tap picks (a day's sits together at home, each ring
+  alone up close) and how the arrows step; `Rings/RingFacts.swift` gathers a ring's finer details, and
+  `Views/ExploreView.swift` shows them beside the zoomable tree and its magnifier.
 - `Views/SessionView.swift` lays the sit over the home screen (`SessionLayer`) rather than presenting
   it, so it can fade in as night and out as dawn, and the summary can carry its tree home.
 - `Shared/` is compiled into the app and the `MeditaringWidgets` extension: the App Group, the
@@ -383,7 +400,7 @@ summary and sitting on after the bell without waiting. Other lengths play in ful
 Debug builds read a few environment variables, for checking the transitions without touching the
 glass: `MEDITARING_DEBUG_BEGIN=natural:3` asks for a sit at launch, `MEDITARING_DEBUG_DONE_AFTER=6`
 taps Done on the summary that many seconds in, and `MEDITARING_DEBUG_TREE="3:select=0,5:replay,8:highlight=box,10:page=all"`
-drives the trees. `MEDITARING_DEBUG_HOUR=22.5` sets the hour the light on the wood and the
+drives the trees (`explore`, `zoom=6` and `loupe` look at a tree up close). `MEDITARING_DEBUG_HOUR=22.5` sets the hour the light on the wood and the
 lamplit summary go by. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
 
 Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
