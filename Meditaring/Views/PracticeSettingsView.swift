@@ -78,6 +78,15 @@ struct PracticeSettingsView: View {
                             Image(systemName: "speaker.wave.3.fill")
                                 .foregroundStyle(.secondary)
                         }
+                        Picker(selection: $sound.fadeAfter) {
+                            Text("The whole sit").tag(Int?.none)
+                            ForEach(BackgroundSound.fadeChoices, id: \.self) { minutes in
+                                Text("The first \(minutes) min").tag(Int?.some(minutes))
+                            }
+                        } label: {
+                            Label("Plays for", systemImage: "timer")
+                        }
+                        .accessibilityHint("Lets the sound fall silent partway through, so the rest of the sit is quiet.")
                         Button {
                             listening.toggle()
                         } label: {
@@ -151,7 +160,16 @@ struct PracticeSettingsView: View {
     }
 
     private var soundFooter: String {
-        var text = "It starts with the sit, swelling in over a few seconds, and fades away under the closing bell, or plays on if you keep sitting. It fades out and back in around a pause."
+        var text = "It starts with the sit, swelling in over a few seconds"
+        if let minutes = sound.fadeAfter {
+            text += sound.kind.isBowl && sound.kind != .bowlSung
+                ? ". After \(minutes) minutes the bowl isn't struck again and rings out to silence, so you can settle with it and go on in quiet."
+                : ". After \(minutes) minutes it fades slowly away, so you can settle with it and go on in quiet."
+            text += " A shorter sit ends before then, with the sound fading under the closing bell."
+        } else {
+            text += ", and fades away under the closing bell, or plays on if you keep sitting."
+        }
+        text += " It fades out and back in around a pause."
         if hapticsOnly {
             text += " Haptics only is on in Settings, so sits are silent and this sound won't play."
         }

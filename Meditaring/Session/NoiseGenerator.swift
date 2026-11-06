@@ -40,6 +40,15 @@ struct NoiseGenerator {
         highs = .highShelf(frequency: min(10_000, sampleRate * 0.4), gainDB: 6, slope: 0.7, sampleRate: sampleRate)
     }
 
+    /// For struck bowls, how long they take to fall silent once no longer struck; nil for
+    /// sounds that never stop by themselves and must be faded instead.
+    var ringOutSeconds: Double? { struck?.ringOutSeconds }
+
+    /// Struck bowls are struck no more, and ring on until they fade.
+    mutating func fallSilent() {
+        struck?.fallSilent()
+    }
+
     mutating func next() -> Double {
         switch kind {
         case .off:

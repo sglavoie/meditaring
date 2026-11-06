@@ -160,6 +160,11 @@ final class CueVoice: @unchecked Sendable {
     /// and again after each pause, so it never starts abruptly.
     private var noiseLevel = 0.0
     private let noiseStep: Double
+    /// Seconds into the sit when the background sound starts falling silent for good, if it does.
+    private let noiseStops: Double?
+    /// When it's gone: no samples are made after that.
+    private let noiseGone: Double
+    private var noiseFallingSilent = false
     private let clips: FocusClips
     private let voiceLevel: Double
 
@@ -185,6 +190,8 @@ final class CueVoice: @unchecked Sendable {
                                                  firstStrike: Self.noiseFadeSeconds + 0.5) : nil
         noiseAmplitude = background.amplitude
         noiseStep = 1 / (Self.noiseFadeSeconds * clock.sampleRate)
+        noiseStops = background.fadeAfter.map { Double($0) * 60 }
+        noiseGone = (noiseStops ?? .infinity) + (noise?.ringOutSeconds ?? Self.noiseFadeAwaySeconds)
         if startAt > 0 {
             // Joining partway through: fade in rather than start at full level.
             frame = Int(startAt * clock.sampleRate)
@@ -201,6 +208,9 @@ final class CueVoice: @unchecked Sendable {
     static let endingFadeSeconds = 1.5
     /// How long the background sound takes to fade away under the closing bell.
     static let noiseTailSeconds = 6.0
+    /// How long the background sound takes to fade away when set to stop partway through.
+    /// Slow enough that the silence seems to arrive on its own. Struck bowls ring out instead.
+    static let noiseFadeAwaySeconds = 30.0
 
     func render(frameCount: Int, into buffers: UnsafeMutableAudioBufferListPointer) {
         let ending = clock.ending.load(ordering: .relaxed)
@@ -249,13 +259,25 @@ final class CueVoice: @unchecked Sendable {
 
     /// The practice's noise or tone, from the very first moment of the sit. Its swell starts
     /// over after a pause, and past the bell it fades away under the bell, or plays on when the sit does.
+    /// Set to stop partway, it fades away then, or a struck bowl is left to ring out, and stays silent.
     private func background(_ t: Double) -> Double {
         guard noise != nil else { return 0 }
         // Paused, the output is already fading out; let the next resume swell in from silence.
         noiseLevel = gain < 1 && clock.paused.load(ordering: .relaxed) ? 0 : min(1, noiseLevel + noiseStep)
         let afterBell = max(0, t - plan.totalDuration)
         let tail = plan.continuesAfterBell ? 1 : max(0, 1 - afterBell / Self.noiseTailSeconds)
-        let level = Self.ease(noiseLevel) * Self.ease(tail)
+        var level = Self.ease(noiseLevel) * Self.ease(tail)
+        if let stops = noiseStops, t >= stops {
+            guard t < noiseGone else { return 0 }
+            if noise!.ringOutSeconds != nil {
+                if !noiseFallingSilent {
+                    noiseFallingSilent = true
+                    noise!.fallSilent()
+                }
+            } else {
+                level *= Self.ease(max(0, 1 - (t - stops) / Self.noiseFadeAwaySeconds))
+            }
+        }
         guard level > 0 else { return 0 }
         return noiseAmplitude * level * noise!.next()
     }

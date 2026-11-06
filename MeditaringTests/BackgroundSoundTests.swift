@@ -8,6 +8,11 @@ struct BackgroundSoundTests {
         #expect(BackgroundSound(rawValue: sound.rawValue) == sound)
         #expect(BackgroundSound(rawValue: "nonsense") == nil)
         #expect(BackgroundSound(rawValue: "pink@3")?.volume == 1)
+        let fading = BackgroundSound(kind: .bowl, volume: 0.4, fadeAfter: 5)
+        #expect(fading.rawValue == "bowl@0.40@5")
+        #expect(BackgroundSound(rawValue: fading.rawValue) == fading)
+        #expect(BackgroundSound(rawValue: "bowl@0.40")?.fadeAfter == nil, "older settings play the whole sit")
+        #expect(BackgroundSound(rawValue: "bowl@0.40@soon") == nil)
     }
 
     @Test func offIsSilent() {
@@ -101,13 +106,14 @@ struct BackgroundSoundTests {
     }
 
     /// Renders only the background, on a natural sit, and returns the RMS of each second.
-    private func secondByRMS(seconds: Int, minutes: Int = 1, endAt: Int? = nil) -> [Double] {
+    private func secondByRMS(seconds: Int, minutes: Int = 1, endAt: Int? = nil,
+                             sound: BackgroundSound = BackgroundSound(kind: .white, volume: 1)) -> [Double] {
         let rate = 48_000
         let plan = SessionPlan(minutes: minutes, pattern: nil)
         let clock = AudioClock(sampleRate: Double(rate))
         let quietClock = AudioClock(sampleRate: Double(rate))
         let quiet = CueVoice(plan: plan, clock: quietClock)
-        let voice = CueVoice(plan: plan, clock: clock, background: BackgroundSound(kind: .white, volume: 1))
+        let voice = CueVoice(plan: plan, clock: clock, background: sound)
         let format = AVAudioFormat(standardFormatWithSampleRate: Double(rate), channels: 1)!
         let with = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(rate))!
         let without = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(rate))!
@@ -145,6 +151,34 @@ struct BackgroundSoundTests {
         #expect(rms[bell - 1] > 0.15)
         #expect(rms[bell + 2] < rms[bell])
         #expect(rms[bell + 7] < 0.001)
+    }
+
+    @Test func fallsSilentPartwayWhenSetTo() {
+        let rms = secondByRMS(seconds: 160, minutes: 10,
+                              sound: BackgroundSound(kind: .white, volume: 1, fadeAfter: 2))
+        #expect(abs(rms[119] - BackgroundSound.Kind.white.level) < 0.02)
+        #expect(rms[135] < rms[125])
+        #expect(rms[135] > 0, "a slow fade, not a cut")
+        #expect(rms[151..<160].allSatisfy { $0 == 0 }, "and silent from then on")
+    }
+
+    @Test(arguments: [BackgroundSound.Kind.bowl, .bowlSet])
+    func aStruckBowlRingsOutWhenSetToFallSilent(kind: BackgroundSound.Kind) {
+        let ringOut = NoiseGenerator(kind: kind, sampleRate: 48_000).ringOutSeconds!
+        let gone = 60 + Int(ringOut.rounded(.up)) + 1
+        let rms = secondByRMS(seconds: gone + 5, minutes: 10,
+                              sound: BackgroundSound(kind: kind, volume: 1, fadeAfter: 1))
+        #expect(rms[50..<60].contains { $0 > 0 }, "rings before")
+        #expect(rms[gone...].allSatisfy { $0 == 0 }, "\(kind) silent from \(gone) s")
+    }
+
+    @Test func aBowlLeftToFallSilentBeforeItsFirstStrikeIsNeverStruck() {
+        var generator = NoiseGenerator(kind: .bowl, sampleRate: 48_000, seed: 1, firstStrike: 0.5)
+        for _ in 0..<4_800 { _ = generator.next() }
+        generator.fallSilent()
+        var loudest = 0.0
+        for _ in 0..<(48_000 * 60) { loudest = max(loudest, abs(generator.next())) }
+        #expect(loudest == 0)
     }
 
     @Test func fadesOutWhenEndedEarly() {

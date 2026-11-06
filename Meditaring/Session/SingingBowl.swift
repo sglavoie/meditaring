@@ -213,6 +213,8 @@ struct StruckBowls {
     private var framesToStrike: Int
     /// For a bowl alone: when what's left of its ringing fades to silence. Negative while it isn't due.
     private var framesToHush = -1
+    /// False once the bowls have been left to fall silent for good.
+    private var striking = true
     private var lastStruck = 0
     private let sampleRate: Double
     private let gain: Double
@@ -234,6 +236,7 @@ struct StruckBowls {
     init(shapes: [BowlShape], gain: Double, sampleRate: Double, seed: UInt64, firstStrike: Double) {
         self.sampleRate = sampleRate
         self.gain = gain
+        ringOutSeconds = (shapes.map(\.ringOutSeconds).max() ?? 0) + Self.hushSeconds
         random = SplitMix64(seed: seed)
         first = StruckBowl(shape: shapes[0], sampleRate: sampleRate, listener: 0.37)
         second = shapes.count > 1 ? StruckBowl(shape: shapes[1], sampleRate: sampleRate, listener: 1.21) : nil
@@ -251,10 +254,30 @@ struct StruckBowls {
         framesToStrike = max(1, Int(firstStrike * sampleRate))
     }
 
+    /// How long the bowls take to fall silent once they're no longer struck, at most.
+    let ringOutSeconds: Double
+
+    /// Strikes no more: whatever is ringing rings on until it fades, then hushes to silence.
+    mutating func fallSilent() {
+        guard striking else { return }
+        striking = false
+        // A lone bowl that's ringing already has its hush due, and a resting one is silent.
+        // A set's bowls all ring on, so hush them once even the longest has rung out.
+        if second != nil {
+            framesToHush = Int((ringOutSeconds - Self.hushSeconds) * sampleRate)
+        }
+    }
+
     mutating func next() -> Double {
-        if framesToStrike == 0 { strikeNext() }
-        framesToStrike -= 1
-        if framesToHush == 0 { first.hush(seconds: Self.hushSeconds) }
+        if striking {
+            if framesToStrike == 0 { strikeNext() }
+            framesToStrike -= 1
+        }
+        if framesToHush == 0 {
+            first.hush(seconds: Self.hushSeconds)
+            second?.hush(seconds: Self.hushSeconds)
+            third?.hush(seconds: Self.hushSeconds)
+        }
         if framesToHush >= 0 { framesToHush -= 1 }
         var sample = first.next()
         if second != nil { sample += second!.next() }

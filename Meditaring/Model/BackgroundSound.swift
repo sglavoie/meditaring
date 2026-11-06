@@ -1,6 +1,7 @@
 import Foundation
 
-/// A steady sound under the whole sit, chosen per practice. Persisted as "pink@0.50".
+/// A steady sound under the sit, chosen per practice. Persisted as "pink@0.50", or "pink@0.50@5"
+/// when it falls silent after five minutes.
 struct BackgroundSound: Sendable, Equatable, RawRepresentable {
     enum Kind: String, CaseIterable, Identifiable, Sendable {
         case off
@@ -96,22 +97,37 @@ struct BackgroundSound: Sendable, Equatable, RawRepresentable {
     var kind: Kind = .off
     /// 0...1, as set on the slider.
     var volume = defaultVolume
+    /// Minutes into the sit after which the sound fades away for good, leaving the rest in
+    /// silence. Nil plays it for the whole sit.
+    var fadeAfter: Int?
+
+    /// The choices offered for `fadeAfter`.
+    static let fadeChoices = [2, 5, 10, 15, 20]
 
     static func storageKey(_ mode: SessionMode) -> String { "backgroundSound.\(mode.rawValue)" }
 
-    init(kind: Kind = .off, volume: Double = defaultVolume) {
+    init(kind: Kind = .off, volume: Double = defaultVolume, fadeAfter: Int? = nil) {
         self.kind = kind
         self.volume = min(1, max(0, volume))
+        self.fadeAfter = fadeAfter.flatMap { $0 > 0 ? $0 : nil }
     }
 
     init?(rawValue: String) {
         let parts = rawValue.split(separator: "@")
-        guard parts.count == 2, let kind = Kind(rawValue: String(parts[0])),
+        guard parts.count == 2 || parts.count == 3, let kind = Kind(rawValue: String(parts[0])),
               let volume = Double(parts[1]) else { return nil }
-        self.init(kind: kind, volume: volume)
+        var fadeAfter: Int?
+        if parts.count == 3 {
+            guard let minutes = Int(parts[2]) else { return nil }
+            fadeAfter = minutes
+        }
+        self.init(kind: kind, volume: volume, fadeAfter: fadeAfter)
     }
 
-    var rawValue: String { "\(kind.rawValue)@\(String(format: "%.2f", volume))" }
+    var rawValue: String {
+        let base = "\(kind.rawValue)@\(String(format: "%.2f", volume))"
+        return fadeAfter.map { "\(base)@\($0)" } ?? base
+    }
 
     var isOn: Bool { kind != .off && volume > 0 }
 

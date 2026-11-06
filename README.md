@@ -96,8 +96,11 @@ synthesized, not recorded: each mode of the bowl rings as a pair of resonances a
 hertz apart, which gives a real bowl its slow beating. **Listen** plays it
 there, so you can choose by ear. It starts with the sit and swells in over a few seconds, fades
 out and back in around a pause, and fades away under the closing bell, or plays on when the sit
-carries on past it. Ending a sit early fades everything out rather than cutting it off. Sits
-with **Haptics only** on stay silent.
+carries on past it. **Plays for** can instead let it fall silent after the first 2 to 20 minutes,
+so it helps you settle and the rest of the sit is quiet: noise, tones and the sung bowl fade
+slowly away over half a minute, and struck bowls simply aren't struck again and ring out. Ending
+a sit early fades everything out rather than cutting it off. Sits with **Haptics only** on stay
+silent.
 
 ## Stats
 
