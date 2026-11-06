@@ -146,11 +146,16 @@ never scolds: nothing about streaks, missed days or falling behind, and the word
 little from day to day. It stays quiet on a day you've already sat, here or on another iPhone.
 It's off by default, and asking to send notifications happens when it's turned on.
 
+**Days** sets one time for **Every day**, or **Each day its own**: Sunday through Saturday each
+open to a **Remind me** switch and a time, so a day can be left out or come at another hour. The
+days keep what they were given while every day is in use, so switching back finds them as they
+were.
+
 **Linked to** ties the sit to something you already do every day: waking up, your morning
 coffee, lunch, getting home or going to bed. A routine you already have reminds you better than a
 bare alarm, so the note names it ("With your coffee done, a few quiet minutes are here if you'd
-like them."), and choosing one moves the time to when it usually happens, which you can still
-change. **Something else…** takes a routine in your own words, written as it would begin a
+like them."), and choosing one moves the time, every day's, to when it usually happens, which
+you can still change. **Something else…** takes a routine in your own words, written as it would begin a
 sentence ("after I walk the dog", "when the kids are asleep"), and the note opens with it. Reminders are scheduled a day at a time, 60 days ahead, and top up whenever the app opens.
 
 ## Apple Health

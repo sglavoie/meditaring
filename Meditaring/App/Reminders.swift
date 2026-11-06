@@ -66,6 +66,7 @@ enum Reminders {
         DailyReminder(
             minutes: defaults.object(forKey: DailyReminder.minutesKey) as? Int ?? DailyReminder.defaultMinutes,
             anchor: defaults.string(forKey: DailyReminder.anchorKey).flatMap(ReminderAnchor.init(rawValue:)) ?? .none,
-            customRoutine: defaults.string(forKey: DailyReminder.customRoutineKey) ?? "")
+            customRoutine: defaults.string(forKey: DailyReminder.customRoutineKey) ?? "",
+            week: defaults.string(forKey: ReminderWeek.storageKey).flatMap(ReminderWeek.init(rawValue:)) ?? ReminderWeek())
     }
 }

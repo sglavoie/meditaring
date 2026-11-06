@@ -101,4 +101,52 @@ struct ReminderTests {
         let reminder = DailyReminder(minutes: 21 * 60 + 45)
         #expect(DailyReminder.minutes(of: reminder.time(on: date(10, 0), calendar: calendar), calendar: calendar) == 21 * 60 + 45)
     }
+
+    /// 10 March 2026 is a Tuesday, weekday 3.
+    @Test func eachDayCanHaveItsOwnTimeOrBeLeftOut() {
+        var week = ReminderWeek(minutes: 7 * 60)
+        week.perDay = true
+        week[4].isOn = false              // Wednesday left out
+        week[5].minutes = 20 * 60         // Thursday in the evening
+        let reminder = DailyReminder(minutes: 9 * 60, week: week)
+        let upcoming = reminder.upcoming(from: date(10, 6), lastSitAt: nil, calendar: calendar, days: 3)
+        #expect(upcoming == [date(10, 7), date(12, 20), date(13, 7)])
+    }
+
+    @Test func everyDayIgnoresTheDaysSetOneByOne() {
+        var week = ReminderWeek(minutes: 7 * 60)
+        week[4].isOn = false
+        let reminder = DailyReminder(minutes: 9 * 60, week: week)
+        let upcoming = reminder.upcoming(from: date(10, 6), lastSitAt: nil, calendar: calendar, days: 3)
+        #expect(upcoming == [date(10, 9), date(11, 9), date(12, 9)])
+    }
+
+    @Test func noDayChosenMeansNoReminder() {
+        var week = ReminderWeek()
+        week.perDay = true
+        for weekday in 1...7 { week[weekday].isOn = false }
+        #expect(!week.anyDayOn)
+        #expect(DailyReminder(week: week).upcoming(from: date(10, 6), lastSitAt: nil, calendar: calendar).isEmpty)
+    }
+
+    @Test func aSkippedDayIsStillFollowedByTheNextOnesWording() {
+        var week = ReminderWeek()
+        week.perDay = true
+        week[3].isOn = false
+        week[4].isOn = false
+        let reminder = DailyReminder(week: week)
+        #expect(reminder.nextBody(from: date(10, 6), lastSitAt: nil) == reminder.body(on: date(12, 8)))
+    }
+
+    @Test func theWeekRoundTripsAndRejectsNonsense() {
+        var week = ReminderWeek(minutes: 6 * 60 + 15)
+        week.perDay = true
+        week[1].isOn = false
+        week[7].minutes = 22 * 60
+        #expect(ReminderWeek(rawValue: week.rawValue) == week)
+        #expect(ReminderWeek(rawValue: "") == nil)
+        #expect(ReminderWeek(rawValue: "1|1:480,1:480") == nil)
+        #expect(ReminderWeek(rawValue: "1|" + Array(repeating: "1:1440", count: 7).joined(separator: ",")) == nil)
+        #expect(ReminderWeek(rawValue: "2|" + Array(repeating: "1:480", count: 7).joined(separator: ",")) == nil)
+    }
 }

@@ -53,6 +53,69 @@ enum ReminderAnchor: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// Which days the reminder comes on and when: the same time every day, or each day of the week
+/// on or off with a time of its own. The per-day choices are kept while every day is in use, so
+/// switching back finds them as they were left.
+/// Persisted as "1|1:480,0:480,…" — whether each day has its own, then Sunday through Saturday.
+struct ReminderWeek: Sendable, Equatable, RawRepresentable {
+    static let storageKey = "reminder.week"
+
+    struct Day: Sendable, Equatable {
+        var isOn = true
+        /// Minutes after midnight.
+        var minutes: Int
+    }
+
+    /// Off: every day comes at `DailyReminder.minutes`. On: each day follows `days`.
+    var perDay = false
+    /// Sunday through Saturday, the order of `Calendar`'s weekdays 1...7.
+    private(set) var days: [Day]
+
+    init(minutes: Int = DailyReminder.defaultMinutes) {
+        days = Array(repeating: Day(minutes: minutes), count: 7)
+    }
+
+    /// Anything that isn't a flag and seven days in range falls back to every day.
+    init?(rawValue: String) {
+        let parts = rawValue.split(separator: "|", omittingEmptySubsequences: false)
+        guard parts.count == 2, let flag = Int(parts[0]), flag == 0 || flag == 1 else { return nil }
+        let days = parts[1].split(separator: ",").compactMap { entry -> Day? in
+            let fields = entry.split(separator: ":")
+            guard fields.count == 2, let on = Int(fields[0]), on == 0 || on == 1,
+                  let minutes = Int(fields[1]), (0..<24 * 60).contains(minutes) else { return nil }
+            return Day(isOn: on == 1, minutes: minutes)
+        }
+        guard days.count == 7 else { return nil }
+        perDay = flag == 1
+        self.days = days
+    }
+
+    var rawValue: String {
+        "\(perDay ? 1 : 0)|" + days.map { "\($0.isOn ? 1 : 0):\($0.minutes)" }.joined(separator: ",")
+    }
+
+    /// A day by `Calendar` weekday, 1 for Sunday through 7 for Saturday.
+    subscript(weekday: Int) -> Day {
+        get { days[(weekday - 1) % 7] }
+        set { days[(weekday - 1) % 7] = Day(isOn: newValue.isOn, minutes: min(max(newValue.minutes, 0), 24 * 60 - 1)) }
+    }
+
+    /// When the reminder comes on `weekday`, or nil on a day left out.
+    func minutes(onWeekday weekday: Int, everyDay: Int) -> Int? {
+        guard perDay else { return everyDay }
+        let day = self[weekday]
+        return day.isOn ? day.minutes : nil
+    }
+
+    /// Whether any day still has a reminder.
+    var anyDayOn: Bool { !perDay || days.contains(where: \.isOn) }
+
+    /// Every day set to the same time, as when a routine is linked.
+    mutating func setAll(minutes: Int) {
+        for weekday in 1...7 { self[weekday].minutes = minutes }
+    }
+}
+
 /// The optional daily reminder: when it comes, what it says, and which days it comes on.
 ///
 /// It is worded to invite, never to scold: nothing about streaks, missed days or falling behind.
@@ -77,6 +140,8 @@ struct DailyReminder: Equatable, Sendable {
     /// The meditator's own routine, as it would open a sentence ("after I walk the dog"). Used
     /// only when `anchor` is `.custom`; left empty, the reminder reads as if linked to nothing.
     var customRoutine: String = ""
+    /// Which days it comes on. Every day at `minutes` unless set day by day.
+    var week = ReminderWeek()
 
     /// How the reminder opens, ready to go before a comma, or nil when it names no routine.
     var cue: String? {
@@ -124,20 +189,20 @@ struct DailyReminder: Equatable, Sendable {
 
     /// What the next reminder will say, to show beside its settings.
     func nextBody(from now: Date = .now, lastSitAt: Date?) -> String {
-        body(on: upcoming(from: now, lastSitAt: lastSitAt, days: 2).first ?? now)
+        body(on: upcoming(from: now, lastSitAt: lastSitAt, days: 8).first ?? now)
     }
 
-    /// The moments the next reminders fall on, from `now`: one a day at `minutes`, leaving out
-    /// any already past and today's when a sit was kept today.
+    /// The moments the next reminders fall on, from `now`: at most one a day, at that day's time,
+    /// leaving out days not chosen, any already past, and today's when a sit was kept today.
     func upcoming(from now: Date, lastSitAt: Date?, calendar: Calendar = .current,
                   days: Int = DailyReminder.daysAhead) -> [Date] {
         let today = calendar.startOfDay(for: now)
         let satToday = lastSitAt.map { calendar.isDate($0, inSameDayAs: now) } ?? false
-        let hour = minutes / 60, minute = minutes % 60
         return (0...days).compactMap { offset -> Date? in
             if offset == 0, satToday { return nil }
             guard let day = calendar.date(byAdding: .day, value: offset, to: today),
-                  let at = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day),
+                  let minutes = week.minutes(onWeekday: calendar.component(.weekday, from: day), everyDay: minutes),
+                  let at = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day),
                   at > now
             else { return nil }
             return at
@@ -148,6 +213,11 @@ struct DailyReminder: Equatable, Sendable {
 
     /// The time as a date today, for a time picker.
     func time(on day: Date = .now, calendar: Calendar = .current) -> Date {
+        Self.time(minutes, on: day, calendar: calendar)
+    }
+
+    /// `minutes` after midnight as a date on `day`, for a time picker.
+    static func time(_ minutes: Int, on day: Date = .now, calendar: Calendar = .current) -> Date {
         calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day) ?? day
     }
 
