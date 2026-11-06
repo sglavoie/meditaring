@@ -6,6 +6,7 @@ struct PracticeSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage private var sound: BackgroundSound
     @AppStorage private var minuteBells: Bool
+    @AppStorage private var minuteBell: MinuteBell
     @AppStorage private var speaksFocuses: Bool
     @AppStorage private var voiceVolume: Double
     @State private var sampleVoice = FocusSpeech()
@@ -17,6 +18,7 @@ struct PracticeSettingsView: View {
         self.mode = mode
         _sound = AppStorage(wrappedValue: BackgroundSound(), BackgroundSound.storageKey(mode))
         _minuteBells = AppStorage(wrappedValue: false, SessionController.minuteBellKey(mode))
+        _minuteBell = AppStorage(wrappedValue: MinuteBell.standard, MinuteBell.storageKey(mode))
         _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
         _voiceVolume = AppStorage(wrappedValue: CueVoice.defaultVoiceVolume, SessionController.voiceVolumeKey(mode))
     }
@@ -24,6 +26,9 @@ struct PracticeSettingsView: View {
     var body: some View {
         NavigationStack {
             PaletteForm {
+                if hapticsOnly {
+                    Section { silentSitsNotice }
+                }
                 if !mode.focuses.isEmpty {
                     Section {
                         Toggle(isOn: $speaksFocuses) {
@@ -108,14 +113,17 @@ struct PracticeSettingsView: View {
                     Text(soundFooter)
                 }
                 Section {
-                    Toggle(isOn: $minuteBells) {
+                    Toggle(isOn: $minuteBells.animation()) {
                         Label("Bell each minute", systemImage: "bell")
                     }
-                    .accessibilityHint("Rings a soft bell at every minute of the sit, or taps gently when sits are silent.")
+                    .accessibilityHint("Rings a bell at every minute of the sit, or taps gently when sits are silent.")
+                    if minuteBells {
+                        ForEach(MinuteBell.allCases) { bellChoice($0) }
+                    }
                 } header: {
                     Text("Bells")
                 } footer: {
-                    Text("A soft, low bell marks every whole minute from the first breath. A silent sit feels one soft tap instead.")
+                    Text(bellFooter)
                 }
             }
             .navigationTitle("\(mode.title) settings")
@@ -127,7 +135,7 @@ struct PracticeSettingsView: View {
             if sound.kind == .off { listening = false } else { preview.update(sound) }
         }
         .onDisappear {
-            preview.stop()
+            preview.stopAll()
             sampleVoice.stop()
         }
     }
@@ -153,9 +161,6 @@ struct PracticeSettingsView: View {
         if VoiceSets().lines.count > 1 {
             text += " Each sit uses a different recording than the last."
         }
-        if hapticsOnly {
-            text += " Haptics only is on in Settings, so sits are silent and nothing is spoken."
-        }
         return text
     }
 
@@ -170,10 +175,64 @@ struct PracticeSettingsView: View {
             text += ", and fades away under the closing bell, or plays on if you keep sitting."
         }
         text += " It fades out and back in around a pause."
-        if hapticsOnly {
-            text += " Haptics only is on in Settings, so sits are silent and this sound won't play."
-        }
         return text
+    }
+
+    private var bellFooter: String {
+        guard minuteBells else {
+            return "A bell can mark every whole minute from the first breath. A silent sit feels one soft tap instead."
+        }
+        return "The bell marks every whole minute from the first breath, softer than the closing bell. Tap one to hear it."
+
+    }
+
+    /// Haptics only silences every sit, while the previews here still play. Said first, not in a
+    /// footer, with the way out right beside it.
+    private var silentSitsNotice: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label {
+                Text("Haptics only is on in Settings, so sits are silent: no voice, background sound or bells. You can still listen to them here. Taps stand in for the bells.")
+                    .font(.subheadline)
+            } icon: {
+                Image(systemName: "speaker.slash.fill")
+                    .foregroundStyle(.orange)
+            }
+            Button("Play sounds during sits") {
+                withAnimation { hapticsOnly = false }
+            }
+            .fontWeight(.semibold)
+            // Only the button turns it off, not a tap anywhere on the notice.
+            .buttonStyle(.borderless)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityAction(named: "Play sounds during sits") { hapticsOnly = false }
+    }
+
+    private func bellChoice(_ bell: MinuteBell) -> some View {
+        Button {
+            minuteBell = bell
+            preview.ring(bell)
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(bell.title)
+                        .foregroundStyle(.primary)
+                    Text(bell.detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if minuteBell == bell {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                        .fontWeight(.semibold)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(minuteBell == bell ? .isSelected : [])
+        .accessibilityHint("Chooses this bell and plays it.")
     }
 
     private func choice(_ kind: BackgroundSound.Kind) -> some View {

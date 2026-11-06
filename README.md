@@ -80,8 +80,12 @@ A sit carries on for up to an hour past the bell, then ends on its own and is ke
 ## A bell each minute
 
 Each practice's settings (the gear on its page) have a **Bell each minute** switch, remembered per practice. With it on, a
-soft, low bell marks every whole minute from the first breath, to keep the rhythm or as a gentle
-reminder to carry on. A silent sit feels one soft tap instead. A minute bell within 10 s of the
+bell marks every whole minute from the first breath, to keep the rhythm or as a gentle
+reminder to carry on. Below the switch, each practice chooses its own bell: a soft bell (the
+default), a chime, a tingsha, a temple bell, a gong or a struck singing bowl. Tapping one chooses
+it and plays it, over the background sound if that's being listened to. Like the background
+sounds, every bell is synthesized: each is rendered once when the sit begins, at most 10 s long,
+and peaks well under the closing bell. A silent sit feels one soft tap instead. A minute bell within 10 s of the
 closing bell is left out, and minute bells carry on after the bell when the sit does.
 
 ## Background sound
@@ -168,7 +172,9 @@ sync is on. Settings themselves stay on each phone.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
 - `Session/NoiseGenerator.swift` synthesizes the background noises and tones, and
   `Session/SingingBowl.swift` the bowls; `Session/SoundPreview.swift` plays one alone while it's
-  being chosen.
+  being chosen, and rings a minute bell to try it.
+- `Model/MinuteBell.swift` lists the minute bells, and `Session/BellSynth.swift` renders each one
+  from its modes with Accelerate (the singing bowl reuses `StruckBowl`).
 - `Session/SessionAudio.swift` synthesizes the cues, chime and bells in an
   `AVAudioSourceNode`. Only `Atomic`s cross between threads: frames rendered and chime requests.
 - `Session/RemoteCatchInput.swift` handles headset and Lock Screen catches, and resumes a paused sit.

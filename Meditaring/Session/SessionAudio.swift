@@ -42,7 +42,8 @@ final class SessionAudio {
 
     /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
     /// `voice` holds the recorded name of each focus (nil where there's none) and how loud to play them.
-    func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(), audible: Bool = true,
+    func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
+               minuteBell: MinuteBell = .standard, audible: Bool = true,
                voice: (urls: [URL?], level: Double)? = nil, startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
         self.onDisruption = onDisruption
         let session = AVAudioSession.sharedInstance()
@@ -57,6 +58,7 @@ final class SessionAudio {
         let clock = AudioClock(sampleRate: sampleRate)
         let clips = audible ? voice.map { FocusClips(urls: $0.urls, sampleRate: sampleRate) } ?? .none : .none
         let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, background: background,
+                                                                              minuteBell: minuteBell,
                                                                               clips: clips, voiceLevel: voice?.level ?? 0,
                                                                               audible: audible,
                                                                               startAt: startAt))
@@ -167,6 +169,8 @@ final class CueVoice: @unchecked Sendable {
     private var noiseFallingSilent = false
     private let clips: FocusClips
     private let voiceLevel: Double
+    /// The minute bell, rendered once: empty when minute bells are off or the sit is silent.
+    private let minuteBellSamples: [Float]
 
     private var frame = 0
     private var breathPhase = 0.0
@@ -177,7 +181,7 @@ final class CueVoice: @unchecked Sendable {
     private let gainStep: Double
 
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
-         clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
+         minuteBell: MinuteBell = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
          audible: Bool = true, startAt: Double = 0) {
         self.plan = plan
         self.clips = clips
@@ -185,6 +189,7 @@ final class CueVoice: @unchecked Sendable {
         self.clock = clock
         self.audible = audible
         sampleRate = clock.sampleRate
+        minuteBellSamples = plan.minuteBells && audible ? minuteBell.samples(sampleRate: clock.sampleRate) : []
         gainStep = 1 / (Self.fadeSeconds * clock.sampleRate)
         noise = background.isOn ? NoiseGenerator(kind: background.kind, sampleRate: clock.sampleRate,
                                                  firstStrike: Self.noiseFadeSeconds + 0.5) : nil
@@ -333,18 +338,15 @@ final class CueVoice: @unchecked Sendable {
         return 0.08 * envelope * (sin(2 * .pi * 880 * dt) + 0.5 * sin(2 * .pi * 1320 * dt))
     }
 
-    /// A soft, low bell that swells in gently and fades, quieter than the closing bell,
-    /// so it marks the minute without pulling attention away from the breath.
+    /// The chosen minute bell, quieter than the closing bell, so it marks the minute without
+    /// pulling attention away from the breath.
     private func minuteBell(_ t: Double) -> Double {
-        guard let bell = plan.minuteBell(at: t) else { return 0 }
-        let dt = t - bell.time
-        guard dt < Self.minuteBellSeconds else { return 0 }
-        let envelope = exp(-dt * 1.4) * min(1, dt / 0.04)
-        let partials = sin(2 * .pi * 392 * dt) + 0.3 * sin(2 * .pi * 784 * dt) + 0.1 * sin(2 * .pi * 1176 * dt)
-        return 0.045 * envelope * partials
+        guard !minuteBellSamples.isEmpty, let bell = plan.minuteBell(at: t) else { return 0 }
+        // Counted in whole frames, so every sample of the bell plays exactly once, in order.
+        let index = frame - Int((bell.time * sampleRate).rounded())
+        guard index >= 0, index < minuteBellSamples.count else { return 0 }
+        return Double(minuteBellSamples[index])
     }
-
-    static let minuteBellSeconds = 4.0
 
     /// A soft, rounded tone at the start of each focus, swelling in rather than struck, so it
     /// invites attention to move without startling it. It climbs an octave across the sequence,

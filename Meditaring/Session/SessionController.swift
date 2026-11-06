@@ -128,7 +128,8 @@ final class SessionController {
     }
 
     func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int, hapticsOnly: Bool = false,
-               keepSitting: Bool = false, minuteBells: Bool = false, speaksFocuses: Bool = true,
+               keepSitting: Bool = false, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
+               speaksFocuses: Bool = true,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                background: BackgroundSound = BackgroundSound(), moodBefore: Mood? = nil, context: ModelContext) {
         guard stage == .idle else { return }
@@ -137,7 +138,7 @@ final class SessionController {
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
-            try audio.start(plan: plan, background: background, audible: !hapticsOnly,
+            try audio.start(plan: plan, background: background, minuteBell: minuteBell, audible: !hapticsOnly,
                             voice: speaksFocuses && !hapticsOnly ? voiceClips(for: mode, volume: voiceVolume) : nil,
                             startAt: startAt) { [weak self] cause in
                 self?.pause(cause: cause)

@@ -78,6 +78,7 @@ struct HomeView: View {
                             session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
                                           keepSitting: keepSitting,
                                           minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
+                                          minuteBell: MinuteBell.saved(mode, defaults: defaults),
                                           speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
                                           voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
                                           background: background, moodBefore: mood, context: context)
