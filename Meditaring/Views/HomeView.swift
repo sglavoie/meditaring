@@ -33,6 +33,7 @@ struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Sit.startedAt) private var sits: [Sit]
+    @Query(sort: \WhyEntry.writtenAt) private var whys: [WhyEntry]
     @State private var session = SessionController()
     @State private var guide: GuideTopic?
     @State private var showingSettings = false
@@ -82,14 +83,17 @@ struct HomeView: View {
                         let defaults = UserDefaults.standard
                         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
                             .flatMap(BackgroundSound.init(rawValue:)) ?? BackgroundSound()
-                        let begin = { [session, context, hapticsOnly, keepSitting, faceDownSilences] (mood: Mood?) in
+                        let begin = { [session, context, hapticsOnly, keepSitting, faceDownSilences, whys] (mood: Mood?) in
+                            // Their own reason to sit comes back now and then, as the sit settles in.
+                            let why = Why.forSit(entries: whys)
                             session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
                                           keepSitting: keepSitting, faceDownSilences: faceDownSilences,
                                           minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
                                           minuteBell: MinuteBell.saved(mode, defaults: defaults),
                                           speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
                                           voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
-                                          background: background, moodBefore: mood, context: context)
+                                          background: background, moodBefore: mood, why: why, context: context)
+                            if why != nil, session.stage == .running { Why.shown() }
                         }
                         if ratesMood { session.checkIn(then: begin) } else { begin(nil) }
                     }
@@ -445,5 +449,5 @@ private struct GroupChip: View {
 }
 
 #Preview {
-    HomeView().modelContainer(for: Sit.self, inMemory: true)
+    HomeView().modelContainer(for: [Sit.self, WhyEntry.self], inMemory: true)
 }

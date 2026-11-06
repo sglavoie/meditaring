@@ -69,6 +69,8 @@ final class SessionController {
     private(set) var pauseElapsed: Double = 0
     /// Whether the phone lies face down, so the sit carries on in silence and taps on the glass don't count.
     private(set) var isFaceDown = false
+    /// The meditator's own reason to sit, when this sit offers it back as it settles in.
+    private(set) var why: String?
     var errorMessage: String?
 
     var catchCount: Int { catches.offsets.count }
@@ -138,7 +140,8 @@ final class SessionController {
                keepSitting: Bool = false, faceDownSilences: Bool = true, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
                speaksFocuses: Bool = true,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
-               background: BackgroundSound = BackgroundSound(), moodBefore: Mood? = nil, context: ModelContext) {
+               background: BackgroundSound = BackgroundSound(), moodBefore: Mood? = nil, why: String? = nil,
+               context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
                                focuses: mode.focuses.count, continuesAfterBell: keepSitting, minuteBells: minuteBells)
@@ -166,6 +169,7 @@ final class SessionController {
         ratesMood = false
         self.plan = plan
         self.mode = mode
+        self.why = why
         self.audio = audio
         self.sit = sit
         self.context = context

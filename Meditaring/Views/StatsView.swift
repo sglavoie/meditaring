@@ -315,5 +315,5 @@ private struct ShareRow: View {
 }
 
 #Preview {
-    StatsView(mode: nil).modelContainer(for: Sit.self, inMemory: true)
+    StatsView(mode: nil).modelContainer(for: [Sit.self, WhyEntry.self], inMemory: true)
 }

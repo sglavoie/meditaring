@@ -1,8 +1,10 @@
+import SwiftData
 import SwiftUI
 
 /// App-wide settings, opened from the tree of all practice.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \WhyEntry.writtenAt) private var whys: [WhyEntry]
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
@@ -32,6 +34,20 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             PaletteForm {
+                Section {
+                    NavigationLink {
+                        WhyView()
+                    } label: {
+                        LabeledContent {
+                            Text(Why.current(whys)?.text ?? "Not written")
+                                .lineLimit(1)
+                        } label: {
+                            Label("Why you sit", systemImage: "quote.opening")
+                        }
+                    }
+                } footer: {
+                    Text("One line on why you meditate, in your own words, shown now and then as a sit begins. Each one you write is kept, and can be exported.")
+                }
                 Section {
                     ForEach(practices.ordered) { mode in
                         Toggle(isOn: binding(for: mode)) {
@@ -354,5 +370,5 @@ struct SettingsView: View {
 }
 
 #Preview {
-    SettingsView()
+    SettingsView().modelContainer(for: [Sit.self, WhyEntry.self], inMemory: true)
 }

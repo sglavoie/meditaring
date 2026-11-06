@@ -18,7 +18,7 @@ enum SitStore {
     private static let log = Logger(subsystem: "com.sglavoie.meditaring", category: "store")
 
     static func open() throws -> ModelContainer {
-        let schema = Schema([Sit.self])
+        let schema = Schema([Sit.self, WhyEntry.self])
         if let id = cloudKitContainer {
             do {
                 let container = try ModelContainer(

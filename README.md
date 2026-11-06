@@ -139,6 +139,21 @@ stats then show **How you felt**: the average change from before to after, in st
 sits rated both times, and in **All practice** the same for each practice. It's off by default,
 and **Last sit** shows both ratings.
 
+## Why you sit
+
+**Settings → Why you sit** takes one line, in your own words, on why you meditate. The app never
+writes one for you: your own reason carries more weight than anything it could say. Now and then
+it comes back on the sit screen as the sit settles in, in quotes above the breath prompt, and
+fades after the first 10 seconds: on the first sit after you write it, then every 3 to 6 days,
+never twice in a day, so it arrives unannounced rather than turning into wallpaper. **Show it
+before a sit** turns that off.
+
+It's written once and kept. **Write it anew** adds a new line and keeps the old one under
+**Earlier**, so the lines build up over time like a journal, even several in one day. Within 10
+minutes of writing a line, rewriting it corrects that line instead, as for a typo. Swipe an earlier line to delete it. The lines sync through
+iCloud with the sits. **Export your words** shares them all as a plain text file, *Why I
+meditate.txt*: a title, then each line under its date, oldest first, ready for Files, Notes or Mail.
+
 ## A daily reminder
 
 **Settings → Reminder** can send one gentle note a day, at a time you choose. It invites and
@@ -207,6 +222,8 @@ sync is on. Settings themselves stay on each phone.
   ticks the session and saves the `Sit` every 10 s, so a killed app still keeps its ring.
 - `App/HealthSync.swift` writes Mindful Minutes and State of Mind samples, and removes a sit's
   samples when it's undone or deleted. `Model/Mood.swift` is the seven-step rating.
+- `Model/Why.swift` holds the meditator's reasons (`WhyEntry`, synced like `Sit`), decides when
+  one comes back before a sit, and writes the plain text export.
 - `Model/Reminder.swift` decides when the daily reminder comes and what it says;
   `App/Reminders.swift` schedules it as local notifications.
 - `Model/SitStats.swift` works out the stats screen's numbers from plain `SitRecord`s.
@@ -239,7 +256,8 @@ Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iP
 iCloud sync needs a paid Apple Developer team: the first `just device` registers the
 `iCloud.com.sglavoie.meditaring` container. Debug builds use CloudKit's development
 environment. Before a TestFlight or App Store build, deploy the schema to production in the
-CloudKit Console, and again whenever `Sit` gains a property.
+CloudKit Console, and again whenever a model is added (as `WhyEntry` was) or `Sit` or `WhyEntry`
+gains a property.
 
 ## Not yet verified (needs a real device)
 
@@ -252,5 +270,7 @@ CloudKit Console, and again whenever `Sit` gains a property.
 - The daily reminder: the permission prompt, the notes arriving, and today's going quiet after a sit.
 - Battery use over a 15-minute sit with the screen on.
 - Two-finger taps on glass, and pausing for a real call or for AirPods taken out.
+- Why you sit: the line syncing to a second iPhone, and the export landing in Files, Notes and Mail
+  from the share sheet.
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.

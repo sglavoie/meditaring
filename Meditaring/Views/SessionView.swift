@@ -37,9 +37,14 @@ struct SessionView: View {
             )
             .animation(.easeInOut(duration: 0.6), value: session.moment.phase)
             .animation(.easeInOut(duration: 0.6), value: session.moment.focus)
+            if let why = shownWhy {
+                WhyOnSitScreen(text: why)
+                    .transition(.opacity)
+            }
             SitTouchSurface(onTap: session.screenTapped, onTwoFingerTap: session.screenPaused)
                 .ignoresSafeArea()
         }
+        .animation(.easeInOut(duration: 2), value: shownWhy == nil)
         .task {
             try? await Task.sleep(for: .seconds(SitTextBrightness.brightSeconds))
             withAnimation(.easeInOut(duration: 2)) { dimmed = true }
@@ -47,7 +52,7 @@ struct SessionView: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .accessibilityElement()
-        .accessibilityLabel("Meditation in progress. \(prompt)")
+        .accessibilityLabel("Meditation in progress. \(shownWhy.map { "You wrote: \($0). " } ?? "")\(prompt)")
         .accessibilityHint("Tap when you notice your mind has wandered. Tap with two fingers to pause.")
         .accessibilityAddTraits(.allowsDirectInteraction)
         .accessibilityAction(.magicTap) { session.pause() }
@@ -64,6 +69,11 @@ struct SessionView: View {
         case .lovingKindness: "wish \(focus) well"
         default: "rest with \(focus)"
         }
+    }
+
+    /// The meditator's own words, through the first seconds of the sit, if this sit offers them.
+    private var shownWhy: String? {
+        session.elapsed < Why.showsForSeconds ? session.why : nil
     }
 
     private var promptOpacity: Double {
@@ -83,5 +93,29 @@ struct SessionView: View {
         case .overtime: session.mode.isBreathPractice ? "time is up, breathe naturally" : "time is up, rest as you are"
         case .finished: ""
         }
+    }
+}
+
+/// The meditator's own reason to sit, in their words, above the breath prompt while the sit settles in.
+private struct WhyOnSitScreen: View {
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("\u{201C}\(text)\u{201D}")
+                .font(.title3.weight(.light))
+                .italic()
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.white.opacity(SitTextBrightness.brightPrompt))
+            Text("your words")
+                .font(.footnote)
+                .foregroundStyle(.white.opacity(SitTextBrightness.brightHint))
+        }
+        .padding(.horizontal, 36)
+        .frame(maxHeight: .infinity, alignment: .top)
+        // A third of the way down, clear of the breath prompt at the centre.
+        .padding(.top, 140)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
