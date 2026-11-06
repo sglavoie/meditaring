@@ -79,7 +79,7 @@ A sit carries on for up to an hour past the bell, then ends on its own and is ke
 
 ## A bell each minute
 
-Each practice's settings (the gear on its page) have a **Bell each minute** switch, remembered per practice. With it on, a
+Each practice's settings (the wrench on its page) have a **Bell each minute** switch, remembered per practice. With it on, a
 bell marks every whole minute from the first breath, to keep the rhythm or as a gentle
 reminder to carry on. Below the switch, each practice chooses its own bell: a soft bell (the
 default), a chime, a tingsha, a temple bell, a gong or a struck singing bowl. Tapping one chooses

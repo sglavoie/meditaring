@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One practice's own settings, opened from the gear on its page. Each practice keeps its own.
+/// One practice's own settings, opened from the wrench on its page. Each practice keeps its own.
 struct PracticeSettingsView: View {
     let mode: SessionMode
     @Environment(\.dismiss) private var dismiss

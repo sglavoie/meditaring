@@ -98,7 +98,7 @@ struct HomeView: View {
                 let scope = scope.wrappedValue
                 ToolbarItem(placement: .topBarLeading) {
                     if let mode = scope.mode {
-                        Button("\(mode.title) settings", systemImage: "gearshape") { practiceSettings = mode }
+                        Button("\(mode.title) settings", systemImage: "wrench.adjustable") { practiceSettings = mode }
                             .accessibilityHint("Background sound and bells for this practice.")
                     } else {
                         Button("Settings", systemImage: "gearshape") { showingSettings = true }
