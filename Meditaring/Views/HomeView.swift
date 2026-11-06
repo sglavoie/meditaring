@@ -500,6 +500,14 @@ private struct TreePage: View {
         .padding(.top, 12)
         // Room for the page dots, which sit at the very bottom of the screen, with air between them and Begin.
         .padding(.bottom, 54)
+        // Behind everything, so it only catches taps that land on bare page: off the tree, a tap
+        // lets go of the day picked on it. Buttons, chips and the tree itself keep their own taps.
+        .background {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { selectedRing = nil }
+                .accessibilityHidden(true)
+        }
         .onGeometryChange(for: Double.self) { proxy in
             let frame = proxy.frame(in: .global)
             return frame.width > 0 ? frame.minX / frame.width : 0

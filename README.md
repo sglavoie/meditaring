@@ -145,8 +145,8 @@ breath (not with Reduce Motion). Tapping a ring outlines its day in amber and a 
 spot says what it holds: a sit's date, length and returns, or a whole day's sits added up when there
 were several; a month's or year's sits, returns and time; or how many days a break lasted. A tap that
 just misses a thin ring takes the nearest one, and the arrows either side of the label step to the day
-before or after. Tap it again, or the pith, to let go. With VoiceOver, swiping up or down on the tree
-steps through it a day at a time. Holding the tree replays its growth
+before or after. Tap it again, the pith, or anywhere off the tree to let go. With VoiceOver, swiping
+up or down on the tree steps through it a day at a time. Holding the tree replays its growth
 from the pith out to today. Choosing a chip fades the other rings back rather than snapping. As a page
 is swiped, the trunk's outline melts into the next practice's shape. The dots at the foot of the screen
 are tiny trunks in each practice's outline, and tapping one goes to its tree.
