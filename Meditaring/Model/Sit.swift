@@ -32,6 +32,9 @@ final class Sit {
     /// Nil when not rated: ratings are optional, and older sits have none.
     var moodBefore: Int?
     var moodAfter: Int?
+    /// A word or a line carved into the ring after the sit, in the meditator's own words. Empty
+    /// for most sits: it's offered, never asked for.
+    var note: String = ""
 
     var mode: SessionMode {
         SessionMode(rawValue: modeRawValue) ?? .default
@@ -72,7 +75,8 @@ final class Sit {
     var snapshot: SitSnapshot {
         SitSnapshot(startedAt: startedAt, plannedSeconds: plannedSeconds, sitSeconds: sitSeconds,
                     catchOffsets: catchOffsets, completed: completed, mode: mode, timing: timing,
-                    pauses: pauses, extraSeconds: extraSeconds, moodBefore: moodBefore, moodAfter: moodAfter)
+                    pauses: pauses, extraSeconds: extraSeconds, moodBefore: moodBefore, moodAfter: moodAfter,
+                    note: note)
     }
 
     /// `group` is what the ring can be highlighted by on the tree it's drawn in.
@@ -81,7 +85,8 @@ final class Sit {
                    minutes: sitSeconds / 60,
                    catchFractions: sitSeconds > 0 ? catchOffsets.map { $0 / sitSeconds } : [],
                    mode: mode,
-                   group: group)
+                   group: group,
+                   note: note)
     }
 }
 
@@ -98,6 +103,7 @@ struct SitSnapshot: Equatable {
     var extraSeconds: Double = 0
     var moodBefore: Int?
     var moodAfter: Int?
+    var note: String = ""
 
     /// A new sit with these values, ready to insert.
     func makeSit() -> Sit {
@@ -109,6 +115,7 @@ struct SitSnapshot: Equatable {
         sit.extraSeconds = extraSeconds
         sit.moodBefore = moodBefore
         sit.moodAfter = moodAfter
+        sit.note = note
         return sit
     }
 }

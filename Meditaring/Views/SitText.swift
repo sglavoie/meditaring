@@ -49,3 +49,44 @@ struct SitScreenText: View {
         }
     }
 }
+
+/// A warm glow that swells with each inhale and ebbs with each exhale. In a dim room it can be
+/// seen through closed eyelids, so the breath can be followed without a sound or a look. Off unless
+/// turned on, held still between breaths, and gone when the breath is unpaced.
+enum BreathLight {
+    /// `@AppStorage` key for the glow. Off by default.
+    static let key = "breathLight"
+    /// How bright the glow gets at the top of a breath.
+    static let peak = 0.5
+    static let color = Color(red: 1, green: 0.68, blue: 0.36)
+
+    /// How full the light is, 0...1, at a moment of the breath. A cyclic sigh's first inhale
+    /// fills most of it and the top-up the rest.
+    static func level(_ moment: BreathMoment, topsUp: Bool) -> Double {
+        let p = moment.progress * moment.progress * (3 - 2 * moment.progress)
+        switch moment.phase {
+        case .inhale: return (topsUp ? 0.8 : 1) * p
+        case .topUp: return 0.8 + 0.2 * p
+        case .holdIn: return 1
+        case .exhale: return 1 - p
+        case .holdOut, .settling, .open, .focus, .overtime, .finished: return 0
+        }
+    }
+}
+
+/// The breath light itself: a wide soft disc of warm light rising from the middle of the screen.
+struct BreathGlow: View {
+    let level: Double
+
+    var body: some View {
+        GeometryReader { proxy in
+            let side = max(proxy.size.width, proxy.size.height)
+            RadialGradient(colors: [BreathLight.color, BreathLight.color.opacity(0.35), .clear],
+                           center: .center, startRadius: 0, endRadius: side * (0.32 + 0.18 * level))
+                .opacity(BreathLight.peak * level)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}

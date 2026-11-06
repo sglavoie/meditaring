@@ -29,6 +29,9 @@ struct TreeRingView: View, @MainActor Animatable {
     /// Drawn as a slice of real wood: fine grain, seasoning checks in old heartwood, rough bark
     /// and a soft shadow beneath. Off for the widget's small picture.
     var lifelike = false
+    /// Whether a lifelike slice casts its own shadow. Off where the slice turns, so the shadow can be
+    /// cast from outside the turn and stay put beneath it.
+    var castsShadow = true
 
     var animatableData: AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<AnimatablePair<Double, Double>, Double>> {
         get { AnimatablePair(AnimatablePair(highlightClock, replayClock), AnimatablePair(AnimatablePair(growth, newRingGlow), emphasis)) }
@@ -190,7 +193,7 @@ struct TreeRingView: View, @MainActor Animatable {
             drawSelection(rings, in: &context, center: center, scale: scale)
         }
         .aspectRatio(1, contentMode: .fit)
-        .shadow(color: lifelike ? Wood.bark.opacity(0.28) : .clear, radius: 14, x: 0, y: 9)
+        .shadow(color: lifelike && castsShadow ? Wood.bark.opacity(0.28) : .clear, radius: 14, x: 0, y: 9)
         .sensoryFeedback(.impact(weight: .light, intensity: 0.55), trigger: marksPassed)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)

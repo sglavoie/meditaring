@@ -72,6 +72,14 @@ screen for face down. The phone counts as face down within about 30° of flat, a
 past about 50°, so one resting a little crooked on a cushion doesn't flicker between the two.
 **Face down for silence** in Settings turns it off.
 
+## Breath light
+
+**Settings → Breath light** fills the sit screen with a soft warm glow on each inhale and lets it
+ebb on each exhale, for the cyclic sigh and box breathing: the first inhale of a sigh fills most of
+it and the top-up the rest, and a box hold keeps it still. In a dim room it shows through closed
+eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.
+Off by default.
+
 ## Pausing and ending early
 
 A two-finger tap anywhere pauses the sit (VoiceOver's Magic Tap does too). One finger marks a
@@ -142,7 +150,12 @@ are tiny trunks in each practice's outline, and tapping one goes to its tree.
 
 It's drawn as a sanded slice of real wood: wide rings show a hairline or two of finer grain, the bark
 is thick and rough, and the slice lies on the page with a soft shadow. A soft light plays across it
-and slides as the phone leans (held still with Reduce Motion). A tree with half a year of heartwood
+and slides as the phone leans (held still with Reduce Motion). By day the light comes from where the
+sun is: low and warm from the left in the morning, high and white at noon, low and amber from the right
+towards evening, worked out from the time and the season (no location is asked for). In Dark Mode
+the slice sits under a lamp instead: the wood a little dimmer and warmer, and a soft pool of light
+on the page around it. The totals under the tree are set like the label beside a specimen, in the
+serif with old-style figures. A tree with half a year of heartwood
 shows a few fine seasoning checks, as a drying log does.
 
 **Seasons.** Like a real trunk, each ring records when it grew: wood from late spring and summer is
@@ -176,14 +189,22 @@ none. The lengths above it are a row of numbers, the chosen one in a pill of woo
 between them; the fifth is the practice's own length. Night falls slowly over the tree, and a
 drop falls into still water as the sit opens. Each return answers where the finger landed with a
 faint gold ripple, for a sit with eyes open. At the end the screen brightens into the summary like
-dawn, and the tree grows its new ring there: clockwise from twelve o'clock in amber, each return
-ticking in and felt as a light tap as the ring reaches it, while "You came back" counts up. On a
-tree of months or years a few minutes' ring is a hairline, so while it grows it's drawn wide, a fifth
-of the radius, the rings inside making room; once it has closed it settles to its true width among
-the others. A sit that reached a milestone says so under the summary, and its knot appears as the
-ring reaches it. **Done**
-carries the tree back down to its place on the home screen. The opening ripple plays in full on the
-day's first launch; later launches just fade in.
+dawn, or, after dark, into lamplight: warm, dim paper with light text, so an evening sit doesn't end
+in glare. The ring is named for when it grew ("A November evening ring"). The tree grows its new ring
+close up: seen through a round lens at the bark, the slice turns beneath a gold ring being laid down,
+so its growing tip stays at twelve o'clock, and one full turn brings it back as it was. Each return
+ticks in as the ring reaches it, felt as a light tap and heard as a soft bell note a step higher than
+the last on a pentatonic scale, so a sit's returns play back as a short tune of its own, while "You
+came back" counts up. A silent sit makes no sound. Once the ring has closed, the view pulls back to
+the whole slice. A tree's very first ring grows from a drop instead: it falls where the pith will be,
+a gold ripple spreads, and the wood appears ("Your first ring"). A sit that reached a milestone says
+so under the summary, and its knot appears as the ring reaches it. **Done** carries the tree back
+down to its place on the home screen. The opening ripple plays in full on the day's first launch;
+later launches just fade in.
+
+**Carve a word** on the summary keeps a word or a line with the ring ("restless", "rain on the
+window"). It's offered, never asked for. Tapping the ring on the tree shows it in quotes, for as long
+as the sit stays in the sapwood, and **Last sit** can change it.
 
 ## Widgets, Siri and Control Center
 
@@ -275,7 +296,7 @@ A sit ended before 20 s is not kept. A sit under a minute shows **Undo sit** on 
 for one started by mistake. Shaking the phone, as in Notes, offers to undo the last sit kept
 since the app opened, whatever its length, and shaking again right after offers to redo it; it does nothing during a sit, and follows the Shake to
 Undo setting in Accessibility. **Last sit** on the home screen opens the latest sit, where you can
-correct how many times you came back or delete it. Returns you add go in the middle of the
+correct how many times you came back, change the word carved in its ring, or delete it. Returns you add go in the middle of the
 widest gaps, so the marks stay spread around the ring.
 
 ## Kept in iCloud
@@ -324,6 +345,8 @@ Settings stay as they are. It asks first, and can't be undone.
 - `Model/Reminder.swift` decides when the daily reminder comes and what it says;
   `App/Reminders.swift` schedules it as local notifications.
 - `Model/SitStats.swift` works out the stats screen's numbers from plain `SitRecord`s.
+- `Model/DayLight.swift` says when it's dark out, where the sun's light falls from and what a ring is
+  named; `Session/ReturnChime.swift` renders the summary's bell notes.
 - `Rings/Season.swift` gives each ring its season; `Model/Milestones.swift` marks the sits that leave
   a knot; `Rings/HeartwoodMerge.swift` works out how rings move into the heartwood from one day to
   the next; `Rings/WoodSheen.swift` is the light that follows the phone's lean.
@@ -360,7 +383,8 @@ summary and sitting on after the bell without waiting. Other lengths play in ful
 Debug builds read a few environment variables, for checking the transitions without touching the
 glass: `MEDITARING_DEBUG_BEGIN=natural:3` asks for a sit at launch, `MEDITARING_DEBUG_DONE_AFTER=6`
 taps Done on the summary that many seconds in, and `MEDITARING_DEBUG_TREE="3:select=0,5:replay,8:highlight=box,10:page=all"`
-drives the trees. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
+drives the trees. `MEDITARING_DEBUG_HOUR=22.5` sets the hour the light on the wood and the
+lamplit summary go by. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
 
 Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
 `MEDITARING_SIMULATOR` (simulator name).
@@ -369,7 +393,7 @@ iCloud sync needs a paid Apple Developer team: the first `just device` registers
 `iCloud.com.sglavoie.meditaring` container. Debug builds use CloudKit's development
 environment. Before a TestFlight or App Store build, deploy the schema to production in the
 CloudKit Console, and again whenever a model is added (as `WhyEntry` was) or `Sit` or `WhyEntry`
-gains a property.
+gains a property (as `Sit.note` did, for carved words).
 
 ## Not yet verified (needs a real device)
 
@@ -392,5 +416,9 @@ gains a property.
 - The light on the wood following the phone's lean (the simulator has no motion), and whether the
   lifelike drawing keeps swipes and replays smooth on an older phone.
 - How the swell and rising tone feel and sound while holding **Begin**.
+- The returns played back as notes on the summary (the simulator can't tap during a sit), and
+  whether they sit well over the closing bell as it rings out.
+- How bright the breath light is through closed eyelids, and the first ring's drop (the dev variant
+  always has a sample history).
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.

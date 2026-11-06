@@ -20,6 +20,7 @@ struct SettingsView: View {
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
+    @AppStorage(BreathLight.key) private var breathLight = false
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage(Mood.ratingsKey) private var ratesMood = false
     @AppStorage(HealthSync.mindfulKey) private var savesMindful = false
@@ -127,6 +128,9 @@ struct SettingsView: View {
                     Toggle(isOn: $showHint) {
                         Label("Show tap hint", systemImage: "hand.tap")
                     }
+                    Toggle(isOn: $breathLight) {
+                        Label("Breath light", systemImage: "sun.haze")
+                    }
                     Toggle(isOn: $dims.animation()) {
                         Label("Dim text during a sit", systemImage: "moon")
                     }
@@ -143,7 +147,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Sit screen")
                 } footer: {
-                    Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") can go once you know the gestures.")
+                    Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") can go once you know the gestures.\n\nBreath light fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.")
                 }
                 Section {
                     Toggle(isOn: $ratesMood) {

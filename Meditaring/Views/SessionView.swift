@@ -33,6 +33,7 @@ struct SessionView: View {
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
+    @AppStorage(BreathLight.key) private var breathLight = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The text starts bright so it can be read while settling in, then fades to its resting level.
     @State private var dimmed = false
@@ -80,14 +81,15 @@ struct SessionView: View {
         ZStack {
             // An opaque sky behind every stage, night turning to paper at the end, so the home
             // screen never shows through while one stage crossfades into the next.
-            (step == .finished ? Palette.background : Palette.night)
+            sky
                 .ignoresSafeArea()
                 .opacity(goingHome ? 0 : 1)
                 .animation(.easeInOut(duration: 0.45).delay(0.4), value: goingHome)
             switch session.stage {
             case .finished(let summary):
                 SummaryView(summary: summary, tree: summary.saved ? tree : nil, shape: shape, homeFrame: homeFrame,
-                            onRate: session.rateMood, onUndo: session.undo, onDone: session.dismissSummary,
+                            onRate: session.rateMood, onCarve: session.carve, onUndo: session.undo,
+                            onDone: session.dismissSummary,
                             onLeaving: { goingHome = true })
                     .shakeToUndoSit(session: session) { true }
                     .transition(.opacity)
@@ -108,6 +110,12 @@ struct SessionView: View {
         .accessibilityAddTraits(.isModal)
     }
 
+    /// Night during the sit; at the end, paper, or paper under a lamp when the sit ended after dark.
+    private var sky: Color {
+        guard case .finished(let summary) = session.stage else { return Palette.night }
+        return summary.night ? Palette.lamplight : Palette.background
+    }
+
     private var running: some View {
         ZStack {
             Palette.night.ignoresSafeArea()
@@ -119,6 +127,13 @@ struct SessionView: View {
             )
             .animation(.easeInOut(duration: 0.6), value: session.moment.phase)
             .animation(.easeInOut(duration: 0.6), value: session.moment.focus)
+            // Over the text's own night, which is opaque; the glow is soft enough to read through.
+            if breathLight && session.mode.pattern() != nil {
+                BreathGlow(level: session.isFaceDown ? 0 : BreathLight.level(session.moment, topsUp: session.mode == .cyclicSigh))
+                    // The breath moves on ten times a second; this smooths the steps between.
+                    .animation(.linear(duration: 0.12), value: session.moment.progress)
+                    .animation(.easeInOut(duration: 0.6), value: session.isFaceDown)
+            }
             if let why = shownWhy {
                 WhyOnSitScreen(text: why)
                     .transition(.opacity)

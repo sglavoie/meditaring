@@ -8,11 +8,17 @@ struct LastSitView: View {
     @Environment(\.modelContext) private var context
     let sit: Sit
     @State private var returns: Int
+    @State private var note: String
     @State private var confirmingDelete = false
 
     init(sit: Sit) {
         self.sit = sit
         _returns = State(initialValue: sit.catchOffsets.count)
+        _note = State(initialValue: sit.note)
+    }
+
+    private var changed: Bool {
+        returns != sit.catchOffsets.count || SessionController.carvable(note) != sit.note
     }
 
     /// Returns can't come closer together than a catch allows.
@@ -70,6 +76,17 @@ struct LastSitView: View {
                     Text("Fix the count if a tap was missed or landed by accident. Returns you add are spread through the sit.")
                 }
                 Section {
+                    TextField("A word or a line", text: $note)
+                        .fontDesign(.serif)
+                        .onChange(of: note) { _, text in
+                            if text.count > SessionController.carvedLimit { note = String(text.prefix(SessionController.carvedLimit)) }
+                        }
+                } header: {
+                    Text("Carved in the ring")
+                } footer: {
+                    Text("Shown when you tap this sit's ring on the tree, for as long as it stays in the sapwood.")
+                }
+                Section {
                     Button("Delete sit", role: .destructive) { confirmingDelete = true }
                 } footer: {
                     Text("For a sit started by mistake. It and its ring are removed, and so is anything it saved to Apple Health.")
@@ -83,7 +100,7 @@ struct LastSitView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(returns == sit.catchOffsets.count)
+                        .disabled(!changed)
                 }
             }
             .confirmationDialog("Delete this sit?", isPresented: $confirmingDelete, titleVisibility: .visible) {
@@ -95,7 +112,10 @@ struct LastSitView: View {
     }
 
     private func save() {
-        sit.catchOffsets = CatchLog.adjusted(sit.catchOffsets, to: returns, duration: sit.sitSeconds)
+        if returns != sit.catchOffsets.count {
+            sit.catchOffsets = CatchLog.adjusted(sit.catchOffsets, to: returns, duration: sit.sitSeconds)
+        }
+        sit.note = SessionController.carvable(note)
         try? context.save()
         dismiss()
     }

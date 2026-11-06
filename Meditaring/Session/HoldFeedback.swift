@@ -95,7 +95,7 @@ final class HoldFeedback {
         return wav(samples, sampleRate: Int(sampleRate))
     }
 
-    nonisolated private static func wav(_ samples: [Int16], sampleRate: Int) -> Data {
+    nonisolated static func wav(_ samples: [Int16], sampleRate: Int) -> Data {
         var data = Data()
         func append<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
         let bytes = samples.count * 2

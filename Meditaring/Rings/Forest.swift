@@ -42,6 +42,7 @@ struct SitPrint: Equatable {
     var returns: Int
     var mode: SessionMode
     var timing: String
+    var note: String
 
     init(_ sit: Sit) {
         startedAt = sit.startedAt
@@ -49,10 +50,16 @@ struct SitPrint: Equatable {
         returns = sit.catchOffsets.count
         mode = sit.mode
         timing = sit.timing
+        note = sit.note
     }
 }
 
 extension TreeRing {
+    /// The word carved into a sit's ring, in quotes on a line of its own.
+    private var noteLine: String {
+        note.isEmpty ? "" : "\n\u{201C}\(note)\u{201D}"
+    }
+
     /// The milestones the ring holds, each on its own line.
     private var knotLines: String {
         knots.map { "\n\($0.title)." }.joined()
@@ -71,7 +78,7 @@ extension TreeRing {
         case (.growth, .sit):
             let when = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
             return [when, Format.sitLength(seconds: minutes * 60), Format.count(returns, "return")]
-                .joined(separator: " · ") + knotLines
+                .joined(separator: " · ") + knotLines + noteLine
         case (.growth, .month), (.growth, .year):
             let period = span == .month
                 ? start.formatted(.dateTime.month(.wide).year()) : start.formatted(.dateTime.year())

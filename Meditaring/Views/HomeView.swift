@@ -455,8 +455,11 @@ private struct TreePage: View {
                 groupChips
             }
             Button(action: showStats) {
+                // Set like the label beside a specimen: serif, old-style figures, a little open.
                 Text(caption)
-                    .font(.callout)
+                    .font(.oldStyle(.callout))
+                    .tracking(0.3)
+                    .lineSpacing(2)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .contentTransition(.opacity)
@@ -469,8 +472,8 @@ private struct TreePage: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
-        // Room for the page dots, which sit at the very bottom of the screen.
-        .padding(.bottom, 36)
+        // Room for the page dots, which sit at the very bottom of the screen, with air between them and Begin.
+        .padding(.bottom, 54)
         .onGeometryChange(for: Double.self) { proxy in
             let frame = proxy.frame(in: .global)
             return frame.width > 0 ? frame.minX / frame.width : 0
@@ -529,6 +532,7 @@ private struct TreePage: View {
                      highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape,
                      lifelike: true)
             .overlay { WoodSheen(rings: data.rings, shape: shape) }
+            .background { LampPool() }
             .overlay {
                 if let ring, abs(slide) < 0.02 {
                     RingCallout(text: ring.describe(), point: selectedPoint, area: treeSize)

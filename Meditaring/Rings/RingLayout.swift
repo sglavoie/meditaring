@@ -11,6 +11,8 @@ struct RingSource: Sendable, Equatable {
     var group: String? = nil
     /// A quiet milestone this sit reached, which leaves a knot in the wood for good.
     var milestone: String? = nil
+    /// The word carved into the sit's ring, if any.
+    var note: String = ""
 }
 
 struct TreeRing: Sendable, Equatable {
@@ -67,6 +69,8 @@ struct TreeRing: Sendable, Equatable {
     var knots: [Knot] = []
     /// How far this sit ring has gone into the heartwood, 0...1, while a merge is shown.
     var merging: Double = 0
+    /// The word carved into a sit ring, if any. Merged rings keep none: the words stay with their sits.
+    var note: String = ""
 
     var width: Double { outer - inner }
     /// Months and years merged into darker wood at the centre.
@@ -159,7 +163,7 @@ enum RingLayout {
                                   seed: seed(for: source.date),
                                   start: source.date, minutes: source.minutes, sits: 1,
                                   warmth: Season.warmth(of: source.date, southern: southern, calendar: calendar),
-                                  knots: knots(of: [source])))
+                                  knots: knots(of: [source]), note: source.note))
             previousDay = day
         }
         return rings

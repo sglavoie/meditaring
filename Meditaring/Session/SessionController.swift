@@ -22,6 +22,12 @@ struct SitSummary: Equatable {
     var asksMood = false
     var moodBefore: Mood?
     var moodAfter: Mood?
+    /// Whether the sit was silent, so its summary makes no sound either.
+    var silent = false
+    /// The word carved into the new ring, if any.
+    var note = ""
+    /// Whether the sit ended after dark, so its summary comes up in lamplight rather than daylight.
+    var night = false
 
     /// A short sit that was kept can be undone, in case it began by mistake.
     var canUndo: Bool { saved && minutes * 60 < Sit.undoSeconds }
@@ -303,6 +309,26 @@ final class SessionController {
         stage = .finished(summary)
     }
 
+    /// Carves a word or a line into the new ring, from its summary; an empty one takes it out.
+    func carve(_ note: String) {
+        guard case .finished(var summary) = stage, summary.saved, let sit = undoableSit else { return }
+        let note = Self.carvable(note)
+        summary.note = note
+        sit.note = note
+        try? context?.save()
+        stage = .finished(summary)
+    }
+
+    /// A carved word as it's kept: on one line, trimmed, and short enough to sit beside a ring.
+    nonisolated static func carvable(_ text: String) -> String {
+        let line = text.split(whereSeparator: \.isNewline).joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+        return String(line.prefix(carvedLimit))
+    }
+
+    /// The most characters a carved word can hold.
+    nonisolated static let carvedLimit = 60
+
     /// Removes the sit the summary is showing, as if it never began.
     func undo() {
         guard case .finished(let summary) = stage, summary.canUndo else { return }
@@ -456,7 +482,9 @@ final class SessionController {
                                      endedWhilePaused: endedWhilePaused,
                                      endedAtOvertimeLimit: endedAtOvertimeLimit,
                                      asksMood: ratesMood && saved,
-                                     moodBefore: moodBefore))
+                                     moodBefore: moodBefore,
+                                     silent: hapticsOnly,
+                                     night: DayLight.isNight()))
     }
 
     /// The recordings this sit's voice reads from: one set for the whole sit, another than last time.
