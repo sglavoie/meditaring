@@ -383,6 +383,10 @@ private struct TreePage: View {
     @State private var selectedGroup: String?
     /// The group that stood out before, while the change fades through.
     @State private var fadingGroup: String?
+    /// How wide the row of group chips is, so they can sit centred while they fit.
+    @State private var chipRowWidth = 0.0
+    /// How far above and below the chips their row still catches a sideways swipe.
+    private static let chipCatch = 10.0
     @State private var highlightClock = 0.0
     @State private var replayClock = 0.0
     /// The ring tapped to see what it holds, or every ring of the day tapped.
@@ -731,14 +735,23 @@ private struct TreePage: View {
                 }
             }
         }
-        return ViewThatFits(in: .horizontal) {
+        // A sideways drag that starts on the row, in the gaps between its chips, or just above or
+        // below them stays on the row instead of turning the page to the next practice. It's
+        // always a scroll view that gives a little, even when the chips fit, so the drag still
+        // answers with a bounce rather than nothing.
+        return ScrollView(.horizontal) {
             chips
-            // Scrolls edge to edge rather than being cut off at the page margin.
-            ScrollView(.horizontal) { chips }
-                .scrollIndicators(.hidden)
-                .contentMargins(.horizontal, 20, for: .scrollContent)
-                .padding(.horizontal, -20)
+                .padding(.vertical, Self.chipCatch)
+                // Centred while they fit; they scroll edge to edge once they don't.
+                .frame(minWidth: max(chipRowWidth - 40, 0))
         }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.always, axes: .horizontal)
+        .contentMargins(.horizontal, 20, for: .scrollContent)
+        .onGeometryChange(for: Double.self) { $0.size.width } action: { chipRowWidth = $0 }
+        .holdsPages()
+        .padding(.horizontal, -20)
+        .padding(.vertical, -Self.chipCatch)
         .sensoryFeedback(.selection, trigger: selectedGroup)
     }
 
