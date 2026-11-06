@@ -52,8 +52,8 @@ targets:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
         # Shares the tree with the widgets. Spelled out: automatic signing registers the group from
-        # this literal value and leaves a build setting in it unexpanded. The dev variant signs with
-        # Config/Dev.entitlements, which names its own group.
+        # this literal value and leaves a build setting in it unexpanded. The dev variant signs
+        # without entitlements, so it has no group and its widget shows a seedling.
         com.apple.security.application-groups: [group.com.sglavoie.meditaring]
     settings:
       base:

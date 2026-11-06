@@ -9,13 +9,18 @@ struct IntroView: View {
     /// Called with true when the meditator chose to start the plan.
     let onFinish: (_ startsPlan: Bool) -> Void
     @State private var page = 0
+    /// Started once with the introduction rather than when the practice page appears, since
+    /// bringing up the haptic engine blocks for a moment and would stall the swipe onto that page.
+    @State private var haptics = SessionHaptics()
     private static let pages = 4
 
     var body: some View {
         NavigationStack {
-            TabView(selection: $page.animation()) {
+            // A plain binding: the paging view animates a swipe itself, and an animated binding
+            // makes it run a second animation on top of the first, so the page jumps.
+            TabView(selection: $page) {
                 welcome.tag(0)
-                TryAReturn().tag(1)
+                TryAReturn(haptics: haptics).tag(1)
                 rings.tag(2)
                 start.tag(3)
             }
@@ -23,11 +28,16 @@ struct IntroView: View {
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             .background(Palette.background.ignoresSafeArea())
             .toolbar {
-                if page < Self.pages - 1 {
-                    Button("Skip") { onFinish(false) }
-                }
+                // Kept in place on the last page, only faded out, so the bar doesn't change
+                // its layout under the swipe.
+                Button("Skip") { onFinish(false) }
+                    .opacity(page < Self.pages - 1 ? 1 : 0)
+                    .disabled(page >= Self.pages - 1)
+                    .animation(.easeInOut(duration: 0.2), value: page)
             }
         }
+        .onAppear { haptics.start() }
+        .onDisappear { haptics.stop() }
     }
 
     private var welcome: some View {
@@ -119,8 +129,12 @@ private struct IntroPage<Content: View, Footer: View>: View {
 private struct TryAReturn: View {
     @State private var returns = 0
     @State private var paused = false
-    @State private var haptics = SessionHaptics()
+    private let haptics: SessionHaptics
     @State private var ripples: [TapRipple] = []
+
+    init(haptics: SessionHaptics) {
+        self.haptics = haptics
+    }
 
     var body: some View {
         IntroPage(symbol: "hand.tap", title: "Your mind will wander") {
@@ -129,8 +143,6 @@ private struct TryAReturn: View {
         } footer: {
             surface
         }
-        .onAppear { haptics.start() }
-        .onDisappear { haptics.stop() }
     }
 
     private var surface: some View {

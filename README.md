@@ -348,7 +348,8 @@ gains a property.
   from the share sheet.
 - The widgets, the Begin a Sit control and the Siri phrases on a phone; and the Live Activity's
   Lock Screen and Dynamic Island views, which the simulator's screenshots don't show. The first
-  `just device` after these were added has to register the App Group for signing.
+  `just device` after these were added has to register the App Group for signing. Meditaring Dev
+  signs without entitlements, so its widget shows a seedling rather than the tree.
 - Swiping between trees: the outline melting into the next practice's shape needs a finger.
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.
