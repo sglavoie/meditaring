@@ -86,8 +86,14 @@ closing bell is left out, and minute bells carry on after the bell when the sit 
 
 ## Background sound
 
-Each practice's settings can add a steady sound under the whole sit: white, pink, brown or grey
-noise, or a pure tone from 60 Hz to 8 kHz, at a volume of your choosing. **Listen** plays it
+Each practice's settings can add a sound under the whole sit: white, pink, brown or grey
+noise, a singing bowl, or a pure tone from 60 Hz to 8 kHz, at a volume of your choosing. The
+bowls are a medium, a large and a small bowl, each struck softly and left to ring until it has
+faded to silence, so it can be followed all the way out, before it's struck again; a set of
+three struck in turn every few seconds, ringing over each other; and a bowl sung by circling its
+rim. The strikes and the hand's drift are random and different in every sit. Like everything else, they're
+synthesized, not recorded: each mode of the bowl rings as a pair of resonances a fraction of a
+hertz apart, which gives a real bowl its slow beating. **Listen** plays it
 there, so you can choose by ear. It starts with the sit and swells in over a few seconds, fades
 out and back in around a pause, and fades away under the closing bell, or plays on when the sit
 carries on past it. Ending a sit early fades everything out rather than cutting it off. Sits
@@ -157,8 +163,9 @@ sync is on. Settings themselves stay on each phone.
   without sync, so no sit is lost.
 - `Session/SessionPlan.swift` describes the whole session as a pure function of elapsed time.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
-- `Session/NoiseGenerator.swift` synthesizes the background noises and tones; `Session/SoundPreview.swift`
-  plays one alone while it's being chosen.
+- `Session/NoiseGenerator.swift` synthesizes the background noises and tones, and
+  `Session/SingingBowl.swift` the bowls; `Session/SoundPreview.swift` plays one alone while it's
+  being chosen.
 - `Session/SessionAudio.swift` synthesizes the cues, chime and bells in an
   `AVAudioSourceNode`. Only `Atomic`s cross between threads: frames rendered and chime requests.
 - `Session/RemoteCatchInput.swift` handles headset and Lock Screen catches, and resumes a paused sit.

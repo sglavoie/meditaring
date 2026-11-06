@@ -59,6 +59,9 @@ struct PracticeSettingsView: View {
                 Section("Noise") {
                     ForEach(BackgroundSound.Kind.noises) { choice($0) }
                 }
+                Section("Singing bowls") {
+                    ForEach(BackgroundSound.Kind.bowls) { choice($0) }
+                }
                 Section {
                     ForEach(BackgroundSound.Kind.tones) { choice($0) }
                 } header: {

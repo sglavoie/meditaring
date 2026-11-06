@@ -14,10 +14,27 @@ struct NoiseGenerator {
     private var lows: Biquad
     private var presence: Biquad
     private var highs: Biquad
+    private var struck: StruckBowls?
+    private var sung: SungBowl?
 
-    init(kind: BackgroundSound.Kind, sampleRate: Double) {
+    /// `seed` picks the bowls' strikes and the sung bowl's drift: random by default, so no two sits
+    /// play the same pattern. `firstStrike` is how many seconds in a struck bowl is first struck;
+    /// a sit waits for its sound to finish swelling in, so the strike lands at full strength.
+    init(kind: BackgroundSound.Kind, sampleRate: Double, seed: UInt64 = .random(in: .min ... .max),
+         firstStrike: Double = 0.5) {
         self.kind = kind
         self.sampleRate = sampleRate
+        func bowls(_ shapes: [BowlShape], _ gain: Double) -> StruckBowls {
+            StruckBowls(shapes: shapes, gain: gain, sampleRate: sampleRate, seed: seed, firstStrike: firstStrike)
+        }
+        switch kind {
+        case .bowl: struck = bowls([.medium], Self.bowlGain)
+        case .bowlLarge: struck = bowls([.large], Self.largeBowlGain)
+        case .bowlSmall: struck = bowls([.small], Self.smallBowlGain)
+        case .bowlSet: struck = bowls(BowlShape.set, Self.bowlSetGain)
+        case .bowlSung: sung = SungBowl(sampleRate: sampleRate, seed: seed)
+        default: break
+        }
         lows = .lowShelf(frequency: 250, gainDB: 18, slope: 0.5, sampleRate: sampleRate)
         presence = .peaking(frequency: 3_500, gainDB: -8, q: 0.9, sampleRate: sampleRate)
         highs = .highShelf(frequency: min(10_000, sampleRate * 0.4), gainDB: 6, slope: 0.7, sampleRate: sampleRate)
@@ -46,6 +63,10 @@ struct NoiseGenerator {
             return brownLevel * Self.brownGain
         case .grey:
             return highs.process(presence.process(lows.process(white()))) * Self.greyGain
+        case .bowl, .bowlLarge, .bowlSmall, .bowlSet:
+            return struck!.next()
+        case .bowlSung:
+            return sung!.next()
         case .tone60, .tone125, .tone250, .tone500, .tone1k, .tone2k, .tone4k, .tone8k:
             phase = (phase + (kind.frequency ?? 0) / sampleRate).truncatingRemainder(dividingBy: 1)
             return sin(2 * .pi * phase) * 1.414
@@ -61,6 +82,11 @@ struct NoiseGenerator {
     static let pinkGain = 0.570
     static let brownGain = 17.48
     static let greyGain = 1.095
+    // Measured over ten minutes and five seeds, as strikes come and go.
+    static let bowlGain = 8.067
+    static let largeBowlGain = 7.668
+    static let smallBowlGain = 9.331
+    static let bowlSetGain = 3.704
 }
 
 /// One second-order filter section, from Robert Bristow-Johnson's Audio EQ Cookbook.

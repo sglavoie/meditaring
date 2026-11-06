@@ -181,7 +181,8 @@ final class CueVoice: @unchecked Sendable {
         self.audible = audible
         sampleRate = clock.sampleRate
         gainStep = 1 / (Self.fadeSeconds * clock.sampleRate)
-        noise = background.isOn ? NoiseGenerator(kind: background.kind, sampleRate: clock.sampleRate) : nil
+        noise = background.isOn ? NoiseGenerator(kind: background.kind, sampleRate: clock.sampleRate,
+                                                 firstStrike: Self.noiseFadeSeconds + 0.5) : nil
         noiseAmplitude = background.amplitude
         noiseStep = 1 / (Self.noiseFadeSeconds * clock.sampleRate)
         if startAt > 0 {

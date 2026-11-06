@@ -17,12 +17,87 @@ struct BackgroundSoundTests {
 
     @Test(arguments: BackgroundSound.Kind.allCases.filter { $0 != .off })
     func everySoundIsNormalized(kind: BackgroundSound.Kind) {
-        var generator = NoiseGenerator(kind: kind, sampleRate: 48_000)
-        let n = 48_000 * 20
+        var generator = NoiseGenerator(kind: kind, sampleRate: 48_000, seed: 1)
+        // Struck bowls come and go, so they're only steady over a few minutes, and even then
+        // within about a sixth either way.
+        let n = 48_000 * (kind.isBowl ? 240 : 20)
         var sum = 0.0
         for _ in 0..<n { let s = generator.next(); sum += s * s }
         let rms = (sum / Double(n)).squareRoot()
-        #expect(abs(rms - 1) < 0.15, "\(kind) RMS \(rms)")
+        #expect(abs(rms - 1) < (kind.isBowl ? 0.2 : 0.15), "\(kind) RMS \(rms)")
+    }
+
+    static let struckBowls: [BackgroundSound.Kind] = [.bowl, .bowlLarge, .bowlSmall, .bowlSet]
+    static let loneBowls: [BackgroundSound.Kind] = [.bowl, .bowlLarge, .bowlSmall]
+
+    /// Each half second's peak, at full volume, over the first `seconds`.
+    private func peaks(_ kind: BackgroundSound.Kind, seconds: Int, seed: UInt64 = 1,
+                       firstStrike: Double = 4.5) -> [Double] {
+        var generator = NoiseGenerator(kind: kind, sampleRate: 48_000, seed: seed, firstStrike: firstStrike)
+        let amplitude = BackgroundSound(kind: kind, volume: 1).amplitude
+        return (0..<(seconds * 2)).map { _ in
+            (0..<24_000).reduce(0) { peak, _ in max(peak, abs(generator.next() * amplitude)) }
+        }
+    }
+
+    @Test(arguments: [BackgroundSound.Kind.bowlSet, .bowlSung])
+    func aSetOrASungBowlRingsFromTheStart(kind: BackgroundSound.Kind) {
+        let peaks = peaks(kind, seconds: 4)
+        #expect(peaks.allSatisfy { $0 > 0.01 }, "\(kind) is already ringing, not silent until its first strike")
+    }
+
+    @Test(arguments: loneBowls)
+    func aLoneBowlIsSilentUntilItsFirstStrike(kind: BackgroundSound.Kind) {
+        let peaks = peaks(kind, seconds: 6)
+        #expect(peaks[..<9].allSatisfy { $0 == 0 })
+        #expect(peaks[9] > 0.1)
+    }
+
+    @Test(arguments: struckBowls)
+    func aStruckBowlIsFirstStruckWhenAsked(kind: BackgroundSound.Kind) {
+        let peaks = peaks(kind, seconds: 6)
+        #expect(peaks[9] > 2 * peaks[8], "\(kind) is struck between 4.5 and 5 s")
+        let soon = self.peaks(kind, seconds: 1, firstStrike: 0.5)
+        #expect(soon[1] > 2 * soon[0], "\(kind) is struck at 0.5 s, for the preview")
+    }
+
+    @Test(arguments: loneBowls)
+    func aLoneBowlRingsOutToSilenceBeforeItsStruckAgain(kind: BackgroundSound.Kind) {
+        let rate = 48_000
+        var generator = NoiseGenerator(kind: kind, sampleRate: Double(rate), seed: 1, firstStrike: 1)
+        var strikes: [Int] = []
+        var silentSince = 0
+        var silences: [Int] = []
+        var previous = 0.0
+        for i in 0..<(rate * 180) {
+            let s = generator.next()
+            if s == 0 && previous != 0 { silentSince = i }
+            if s != 0 && previous == 0 {
+                strikes.append(i)
+                silences.append(i - silentSince)
+            }
+            previous = s
+        }
+        #expect(strikes.count >= 3, "\(kind) struck \(strikes.count) times")
+        let ringOut = Int(kind.bowlShape!.ringOutSeconds * Double(rate))
+        for (gap, silence) in zip(zip(strikes, strikes.dropFirst()).map { $1 - $0 }, silences.dropFirst()) {
+            #expect(gap > ringOut, "\(kind) rings for its whole fade before the next strike")
+            // Fully silent, not just faint, for at least the shortest rest.
+            #expect(Double(silence) >= StruckBowls.rest.lowerBound * Double(rate) - 1)
+        }
+    }
+
+    @Test(arguments: struckBowls + [.bowlSung])
+    func eachSitPlaysItsOwnPattern(kind: BackgroundSound.Kind) {
+        #expect(peaks(kind, seconds: 90, seed: 1) != peaks(kind, seconds: 90, seed: 2))
+    }
+
+    @Test(arguments: BackgroundSound.Kind.bowls)
+    func aBowlNeverRingsFarOverTheClosingBell(kind: BackgroundSound.Kind) {
+        for seed in UInt64(1)...3 {
+            let loudest = peaks(kind, seconds: 120, seed: seed).max() ?? 0
+            #expect(loudest < 0.4, "\(kind) peaks at \(loudest)")
+        }
     }
 
     /// Renders only the background, on a natural sit, and returns the RMS of each second.
