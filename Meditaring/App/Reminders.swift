@@ -48,7 +48,7 @@ enum Reminders {
             for date in reminder.upcoming(from: now, lastSitAt: lastSitAt, calendar: calendar) {
                 let content = UNMutableNotificationContent()
                 content.title = DailyReminder.title
-                content.body = reminder.body(on: date)
+                content.body = reminder.body(on: date, lastSitAt: lastSitAt, calendar: calendar)
                 content.sound = .default
                 let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
                 let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)

@@ -60,6 +60,13 @@ struct HomeView: View {
         sits.last { $0.sitSeconds >= Sit.minimumSeconds }
     }
 
+    /// A fresh-start greeting after several days without a sit, on every page until the next one.
+    /// Worked out again whenever the app comes to the front, so it follows the calendar.
+    private var welcome: String? {
+        _ = scenePhase
+        return Welcome.line(lastSitAt: lastSit?.startedAt)
+    }
+
     /// Shaking offers to undo or redo only from the trees themselves, with nothing open over them.
     private var canOfferUndo: Bool {
         !session.isPresented && guide == nil && !showingSettings && editingSit == nil && !editingTiming
@@ -70,7 +77,7 @@ struct HomeView: View {
         NavigationStack {
             TabView(selection: scope) {
                 ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
-                    TreePage(scope: scope, sits: sits, editingTiming: $editingTiming,
+                    TreePage(scope: scope, sits: sits, welcome: welcome, editingTiming: $editingTiming,
                              showStats: { statsScope = scope }) { mode, box, sigh, minutes in
                         let defaults = UserDefaults.standard
                         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
@@ -164,6 +171,8 @@ private struct TreePage: View {
     let scope: TreeScope
     let begin: (SessionMode, BoxTiming, SighTiming, Int) -> Void
     let showStats: () -> Void
+    /// The greeting for someone coming back after a while, if they are.
+    let welcome: String?
     private let sources: [RingSource]
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
@@ -174,10 +183,11 @@ private struct TreePage: View {
     /// The group whose rings stand out; the others fade back.
     @State private var selectedGroup: String?
 
-    init(scope: TreeScope, sits: [Sit], editingTiming: Binding<Bool>, showStats: @escaping () -> Void,
+    init(scope: TreeScope, sits: [Sit], welcome: String?, editingTiming: Binding<Bool>, showStats: @escaping () -> Void,
          begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
         self.scope = scope
         self.showStats = showStats
+        self.welcome = welcome
         _showingSettings = editingTiming
         self.begin = begin
         let grown = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
@@ -219,6 +229,12 @@ private struct TreePage: View {
                 // Some symbols, like the wind's curl, rise above the label's frame, and the
                 // paged view clips at its top edge.
                 .padding(.top, 4)
+            if let welcome {
+                Text(welcome)
+                    .font(.body.weight(.medium))
+                    .multilineTextAlignment(.center)
+                    .transition(.opacity)
+            }
             Spacer(minLength: 0)
             TreeRingView(rings: rings, highlight: highlight, shape: .of(scope.mode))
                 .contentShape(Circle())

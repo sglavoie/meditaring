@@ -183,13 +183,33 @@ struct DailyReminder: Equatable, Sendable {
     }
 
     /// The wording for the reminder at `date`. Each date keeps its line however often it's rescheduled.
-    func body(on date: Date) -> String {
-        body(day: Int((date.timeIntervalSince1970 / 86_400).rounded(.down)))
+    /// One that comes several days after the last sit greets the return as a fresh start instead.
+    func body(on date: Date, lastSitAt: Date? = nil, calendar: Calendar = .current) -> String {
+        if Welcome.isReturn(lastSitAt: lastSitAt, now: date, calendar: calendar) {
+            return Welcome.pick(returnLines, on: date)
+        }
+        return body(day: Int((date.timeIntervalSince1970 / 86_400).rounded(.down)))
+    }
+
+    /// The lines for a reminder after several days away: a fresh start, with no count of the days.
+    var returnLines: [String] {
+        if let cue {
+            [
+                "\(cue), a new ring starts today.",
+                "\(cue), today is a fresh start. Your tree is here.",
+            ]
+        } else {
+            [
+                "A new ring starts today, whenever you're ready.",
+                "Today is a fresh start. Your tree is here.",
+            ]
+        }
     }
 
     /// What the next reminder will say, to show beside its settings.
-    func nextBody(from now: Date = .now, lastSitAt: Date?) -> String {
-        body(on: upcoming(from: now, lastSitAt: lastSitAt, days: 8).first ?? now)
+    func nextBody(from now: Date = .now, lastSitAt: Date?, calendar: Calendar = .current) -> String {
+        let next = upcoming(from: now, lastSitAt: lastSitAt, calendar: calendar, days: 8).first ?? now
+        return body(on: next, lastSitAt: lastSitAt, calendar: calendar)
     }
 
     /// The moments the next reminders fall on, from `now`: at most one a day, at that day's time,
