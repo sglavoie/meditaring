@@ -37,7 +37,7 @@ struct SessionView: View {
             )
             .animation(.easeInOut(duration: 0.6), value: session.moment.phase)
             .animation(.easeInOut(duration: 0.6), value: session.moment.focus)
-            SitTouchSurface(onTap: session.markCatch, onTwoFingerTap: { session.pause() })
+            SitTouchSurface(onTap: session.screenTapped, onTwoFingerTap: session.screenPaused)
                 .ignoresSafeArea()
         }
         .task {

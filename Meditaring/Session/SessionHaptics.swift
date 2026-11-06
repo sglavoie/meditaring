@@ -56,6 +56,16 @@ final class SessionHaptics {
         play([(0, 0.3, 0.5), (0.18, 0.6, 0.5), (0.36, 0.9, 0.5)])
     }
 
+    /// Two soft taps falling away: laid face down, the sit carries on in silence.
+    func silenced() {
+        play([(0, 0.6, 0.3), (0.2, 0.35, 0.3)])
+    }
+
+    /// Two soft taps rising: turned back up, the sound returns.
+    func unsilenced() {
+        play([(0, 0.35, 0.3), (0.2, 0.6, 0.3)])
+    }
+
     /// Stands in for a minute bell: one soft, rounded tap.
     func minute() {
         play([(0, 0.45, 0.1)])

@@ -56,6 +56,22 @@ you feel lightheaded, and that difficult feelings after a sit are worth talking 
 
 Presses less than 0.8 s apart count once.
 
+## Face down for silence
+
+Laying the phone face down during a sit lets it carry on in silence: tones, voice, background
+sound and bells fade out over a second, two soft falling taps say so, and haptics carry the breath,
+the returns, the minute bells and the closing bell, as with **Haptics only**. Screen taps don't
+count while it's face down, since the glass is resting on something; a headset or Lock Screen press
+still marks a return. Turn it back up and two rising taps bring the sound back, mid-breath: the
+sound keeps playing underneath, unheard, and the sit's clock never stops. It has to lie face down
+for a second, and be turned up for a moment, so a fumble never flips it.
+
+It goes by the accelerometer (which way gravity pulls), not by light or the proximity sensor, so
+it works the same in a dark room, needs no permission, and doesn't mistake a hand over the
+screen for face down. The phone counts as face down within about 30° of flat, and as turned up
+past about 50°, so one resting a little crooked on a cushion doesn't flicker between the two.
+**Face down for silence** in Settings turns it off.
+
 ## Pausing and ending early
 
 A two-finger tap anywhere pauses the sit (VoiceOver's Magic Tap does too). One finger marks a
@@ -178,6 +194,8 @@ sync is on. Settings themselves stay on each phone.
 - `Session/SessionAudio.swift` synthesizes the cues, chime and bells in an
   `AVAudioSourceNode`. Only `Atomic`s cross between threads: frames rendered and chime requests.
 - `Session/RemoteCatchInput.swift` handles headset and Lock Screen catches, and resumes a paused sit.
+- `Session/FaceDown.swift` tells from the accelerometer when the phone lies face down; the sit's
+  audio then mutes without stopping its clock.
 - `Session/PauseLog.swift` holds a sit's pauses. Sit time comes from the audio clock, which stands
   still while paused; pause lengths come from a wall clock.
 - `Session/SessionController.swift` is the main-actor state machine. It keeps the screen awake,
@@ -229,3 +247,5 @@ CloudKit Console, and again whenever `Sit` gains a property.
 - The daily reminder: the permission prompt, the notes arriving, and today's going quiet after a sit.
 - Battery use over a 15-minute sit with the screen on.
 - Two-finger taps on glass, and pausing for a real call or for AirPods taken out.
+- Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
+  the taps feel through a cushion.

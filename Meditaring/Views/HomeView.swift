@@ -46,6 +46,7 @@ struct HomeView: View {
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
+    @AppStorage(SessionController.faceDownSilencesKey) private var faceDownSilences = true
     @AppStorage(Mood.ratingsKey) private var ratesMood = false
     /// The app opens on the page last used, the default mode the first time.
     @AppStorage("homePage") private var page = SessionMode.default.rawValue
@@ -74,9 +75,9 @@ struct HomeView: View {
                         let defaults = UserDefaults.standard
                         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
                             .flatMap(BackgroundSound.init(rawValue:)) ?? BackgroundSound()
-                        let begin = { [session, context, hapticsOnly, keepSitting] (mood: Mood?) in
+                        let begin = { [session, context, hapticsOnly, keepSitting, faceDownSilences] (mood: Mood?) in
                             session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
-                                          keepSitting: keepSitting,
+                                          keepSitting: keepSitting, faceDownSilences: faceDownSilences,
                                           minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
                                           minuteBell: MinuteBell.saved(mode, defaults: defaults),
                                           speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),

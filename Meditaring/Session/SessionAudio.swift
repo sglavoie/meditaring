@@ -10,6 +10,9 @@ final class AudioClock: Sendable {
     let paused = Atomic<Bool>(false)
     /// Set once the sit has ended early: everything fades out gently before the engine stops.
     let ending = Atomic<Bool>(false)
+    /// While set, the sit carries on in silence: everything fades out but keeps playing underneath,
+    /// and the clock keeps counting, so the sound comes back mid-breath. For a phone laid face down.
+    let muted = Atomic<Bool>(false)
 
     init(sampleRate: Double) {
         self.sampleRate = sampleRate
@@ -73,6 +76,11 @@ final class SessionAudio {
 
     func chime() {
         clock?.chimeRequests.add(1, ordering: .relaxed)
+    }
+
+    /// Fades the sit to silence, or back, without touching its clock.
+    func setMuted(_ muted: Bool) {
+        clock?.muted.store(muted, ordering: .relaxed)
     }
 
     /// Freezes or restarts the session clock. Resuming also restarts an engine the system stopped.
@@ -179,6 +187,9 @@ final class CueVoice: @unchecked Sendable {
     /// Output level, ramped so pausing and resuming fade rather than click.
     private var gain = 1.0
     private let gainStep: Double
+    /// Output level for muting, apart from `gain`: muted time is still sit time.
+    private var muteGain = 1.0
+    private let muteStep: Double
 
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
          minuteBell: MinuteBell = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
@@ -191,6 +202,7 @@ final class CueVoice: @unchecked Sendable {
         sampleRate = clock.sampleRate
         minuteBellSamples = plan.minuteBells && audible ? minuteBell.samples(sampleRate: clock.sampleRate) : []
         gainStep = 1 / (Self.fadeSeconds * clock.sampleRate)
+        muteStep = 1 / (Self.muteFadeSeconds * clock.sampleRate)
         noise = background.isOn ? NoiseGenerator(kind: background.kind, sampleRate: clock.sampleRate,
                                                  firstStrike: Self.noiseFadeSeconds + 0.5) : nil
         noiseAmplitude = background.amplitude
@@ -209,6 +221,8 @@ final class CueVoice: @unchecked Sendable {
     static let fadeSeconds = 0.25
     /// How long the background sound takes to swell in, at the start and after a pause.
     static let noiseFadeSeconds = 4.0
+    /// How long the sound takes to fade away when the phone is laid face down, and to come back.
+    static let muteFadeSeconds = 1.0
     /// How long a sit ended early takes to fall silent.
     static let endingFadeSeconds = 1.5
     /// How long the background sound takes to fade away under the closing bell.
@@ -242,12 +256,14 @@ final class CueVoice: @unchecked Sendable {
             lastChimeRequest = requests
             chimeStartFrame = frame
         }
+        let muted = clock.muted.load(ordering: .relaxed)
         for i in 0..<frameCount {
+            muteGain = muted ? max(0, muteGain - muteStep) : min(1, muteGain + muteStep)
             gain = paused ? max(0, gain - (ending ? gainStep * Self.fadeSeconds / Self.endingFadeSeconds : gainStep))
                 : min(1, gain + gainStep)
             var sample: Float = 0
             if gain > 0 {
-                sample = Float(max(-1, min(1, nextSample() * gain)))
+                sample = Float(max(-1, min(1, nextSample() * gain * Self.ease(muteGain))))
                 frame += 1
             }
             for buffer in buffers {

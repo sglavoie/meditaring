@@ -6,6 +6,7 @@ struct SettingsView: View {
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
+    @AppStorage(SessionController.faceDownSilencesKey) private var faceDownSilences = true
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
@@ -65,10 +66,14 @@ struct SettingsView: View {
                     Toggle(isOn: $hapticsOnly) {
                         Label("Haptics only", systemImage: "iphone.radiowaves.left.and.right")
                     }
+                    Toggle(isOn: $faceDownSilences) {
+                        Label("Face down for silence", systemImage: "iphone.slash")
+                    }
+                    .disabled(hapticsOnly)
                 } header: {
                     Text("Cues")
                 } footer: {
-                    Text("Sits are silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.")
+                    Text("Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.\n\nFace down for silence lets a sit go silent the same way while the phone lies face down, with two soft taps to say so. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room.")
                 }
                 Section {
                     Toggle(isOn: $keepSitting) {

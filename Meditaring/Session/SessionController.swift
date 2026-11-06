@@ -40,6 +40,8 @@ final class SessionController {
     static let hapticsOnlyKey = "hapticsOnly"
     /// `@AppStorage` key for carrying on past the bell until the meditator ends the sit.
     static let keepSittingKey = "keepSittingAfterBell"
+    /// `@AppStorage` key for letting a sit fall silent while the phone lies face down. On unless turned off.
+    static let faceDownSilencesKey = "faceDownSilences"
     /// `@AppStorage` key for a practice's bell each minute, kept per practice.
     static func minuteBellKey(_ mode: SessionMode) -> String { "minuteBell.\(mode.rawValue)" }
     /// `@AppStorage` key for speaking each focus as it begins, kept per practice. On unless turned off.
@@ -65,6 +67,8 @@ final class SessionController {
     private(set) var pauses = PauseLog()
     /// How long the open pause has lasted, by the wall clock.
     private(set) var pauseElapsed: Double = 0
+    /// Whether the phone lies face down, so the sit carries on in silence and taps on the glass don't count.
+    private(set) var isFaceDown = false
     var errorMessage: String?
 
     var catchCount: Int { catches.offsets.count }
@@ -95,6 +99,9 @@ final class SessionController {
     /// Whether the running sit is silent, so a return is felt as a tap instead of heard as a chime.
     @ObservationIgnored private var hapticsOnly = false
     @ObservationIgnored private let haptics = SessionHaptics()
+    @ObservationIgnored private let faceDown = FaceDownWatcher()
+    /// Whether nothing is heard right now: a silent sit, or a phone lying face down.
+    private var silenced: Bool { hapticsOnly || isFaceDown }
     /// Names each focus aloud as it begins; nil when the practice has none, speech is off, or the sit is silent.
     @ObservationIgnored private var speech: FocusSpeech?
     /// Starts the sit once the meditator has said how they feel, or skipped it.
@@ -128,7 +135,7 @@ final class SessionController {
     }
 
     func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int, hapticsOnly: Bool = false,
-               keepSitting: Bool = false, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
+               keepSitting: Bool = false, faceDownSilences: Bool = true, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
                speaksFocuses: Bool = true,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                background: BackgroundSound = BackgroundSound(), moodBefore: Mood? = nil, context: ModelContext) {
@@ -174,6 +181,11 @@ final class SessionController {
         lastSaved = .now
         moment = plan.moment(at: startAt)
         haptics.start()
+        isFaceDown = false
+        // A silent sit has nothing to silence.
+        if faceDownSilences && !hapticsOnly {
+            faceDown.start { [weak self] down in self?.faceDownChanged(down) }
+        }
 
         // Keep the screen from auto-locking so a tap anywhere always lands.
         UIApplication.shared.isIdleTimerDisabled = true
@@ -194,7 +206,30 @@ final class SessionController {
         elapsed = clock.elapsed
         guard catches.record(at: elapsed) else { return }
         // A return is heard as a chime, or felt instead when the sit is silent.
-        if hapticsOnly { haptics.returned() } else { audio?.chime() }
+        if silenced { haptics.returned() } else { audio?.chime() }
+    }
+
+    /// A tap on the screen. Face down, the glass rests on the floor or a cushion, so it's ignored;
+    /// a headset or Lock Screen press still counts.
+    func screenTapped() {
+        guard !isFaceDown else { return }
+        markCatch()
+    }
+
+    /// A two-finger tap on the screen, ignored face down for the same reason.
+    func screenPaused() {
+        guard !isFaceDown else { return }
+        pause()
+    }
+
+    /// Laid face down, the sit carries on in silence and haptics carry it; turned up, the sound returns.
+    private func faceDownChanged(_ down: Bool) {
+        guard isSitting, down != isFaceDown else { return }
+        isFaceDown = down
+        audio?.setMuted(down)
+        if down { speech?.stop() }
+        // Felt either way, so the change is clear with eyes closed. Paused, the sit stays still.
+        if stage == .running { if down { haptics.silenced() } else { haptics.unsilenced() } }
     }
 
     /// Stops the sit's clock, for an interruption. The breath picks up where it left off on resuming.
@@ -313,7 +348,7 @@ final class SessionController {
                 if moment.phase == .focus { speakFocus() }
             }
             // The minute bell rings from the audio; a silent sit feels it instead.
-            if hapticsOnly, let bell = plan.minuteBell(at: elapsed)?.minute, bell != previousBell {
+            if silenced, let bell = plan.minuteBell(at: elapsed)?.minute, bell != previousBell {
                 haptics.minute()
             }
             if moment.phase == .finished {
@@ -323,7 +358,7 @@ final class SessionController {
             if moment.phase == .overtime {
                 if previous != .overtime {
                     // The bell rings from the audio; a silent sit feels it instead. Then it carries on.
-                    if hapticsOnly { haptics.closing() }
+                    if silenced { haptics.closing() }
                     remote.enterOvertime(elapsed: elapsed)
                     save()
                 }
@@ -350,6 +385,7 @@ final class SessionController {
         ticker?.cancel()
         ticker = nil
         remote.deactivate()
+        faceDown.stop()
         UIApplication.shared.isIdleTimerDisabled = false
         // Ending at the bell lets it ring out while the background sound fades under it.
         // Any other end fades everything out gently; a silent sit stops at once.
@@ -362,8 +398,9 @@ final class SessionController {
         audio = nil
         speech?.stop()
         speech = nil
-        if atBell && hapticsOnly { haptics.closing() }
+        if atBell && silenced { haptics.closing() }
         haptics.stop()
+        isFaceDown = false
 
         // A sit ended any time after the bell, from the paused screen too, was sat in full.
         let completed = completed || elapsed >= plan.totalDuration
@@ -417,7 +454,7 @@ final class SessionController {
 
     private func speakFocus() {
         let words = mode.spokenFocuses
-        guard let speech, words.indices.contains(moment.focus), audio?.clips.clip(for: moment.focus) == nil
+        guard let speech, !isFaceDown, words.indices.contains(moment.focus), audio?.clips.clip(for: moment.focus) == nil
         else { return }
         speech.speak(words[moment.focus])
     }
