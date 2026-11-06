@@ -12,7 +12,8 @@ dev_derived := "build-dev"
 # A 3-minute sit in the dev variant starts this many seconds before its end, to test the finish quickly.
 # Its sits stay on the device: sample history reseeded on every install must never reach iCloud.
 # So it also signs without the iCloud entitlements, which its provisioning profile doesn't carry.
-dev_settings := "PRODUCT_BUNDLE_IDENTIFIER=" + dev_bundle_id + " MEDITARING_DISPLAY_NAME='Meditaring Dev' MEDITARING_FAST_FINISH_SECONDS=5 MEDITARING_CLOUDKIT_CONTAINER='' CODE_SIGN_ENTITLEMENTS=''"
+# Its widgets share their own App Group, so it signs with Config/Dev.entitlements, which holds only that.
+dev_settings := "MEDITARING_BUNDLE_ID=" + dev_bundle_id + " MEDITARING_DISPLAY_NAME='Meditaring Dev' MEDITARING_FAST_FINISH_SECONDS=5 MEDITARING_CLOUDKIT_CONTAINER='' CODE_SIGN_ENTITLEMENTS=Config/Dev.entitlements"
 # Signing team for device builds. Override with MEDITARING_TEAM.
 team := env("MEDITARING_TEAM", "MH33GYKDAW")
 # Simulator used by `build`, `test` and `sim`. Override with MEDITARING_SIMULATOR.

@@ -58,6 +58,7 @@ struct CheckInView: View {
             Spacer()
             Text("How do you feel right now?")
                 .font(.title2.weight(.light))
+                .fontDesign(.serif)
                 .multilineTextAlignment(.center)
             MoodScale(selection: nil) { session.checkedIn($0) }
             Text("Tapping one begins the sit. You'll be asked again after it.")

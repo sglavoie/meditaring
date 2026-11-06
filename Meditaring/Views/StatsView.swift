@@ -82,6 +82,8 @@ struct StatsView: View {
         VStack(spacing: 6) {
             Text(Format.practiceTime(minutes: stats.minutes))
                 .font(.title.weight(.light))
+                .fontDesign(.serif)
+                .contentTransition(.numericText())
                 .multilineTextAlignment(.center)
             Text("Sat on \(Format.number(stats.daysSat)) of \(Format.count(stats.daysInPeriod, "day"))")
                 .font(.title3)

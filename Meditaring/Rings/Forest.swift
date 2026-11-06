@@ -1,0 +1,77 @@
+import Foundation
+
+/// Everything one tree draws and counts, worked out once per change to the sits rather than on
+/// every redraw: swiping between trees, a highlight fading or a ring being replayed redraws the
+/// tree every frame, and laying out years of sits each time would make that stutter.
+struct TreeData: Equatable {
+    var sources: [RingSource]
+    var rings: [TreeRing]
+    var groups: [RingStats]
+    var total: RingStats
+
+    init(sources: [RingSource], marksGaps: Bool, now: Date = .now) {
+        self.sources = sources
+        rings = RingLayout.rings(for: sources, marksGaps: marksGaps, now: now)
+        groups = RingStats.byGroup(sources)
+        total = RingStats.total(of: sources)
+    }
+
+    init(scope: TreeScope, sits: [Sit], now: Date = .now) {
+        self.init(sources: scope.sources(from: sits), marksGaps: scope == .all, now: now)
+    }
+}
+
+extension TreeScope {
+    /// The rings this tree grows from: sits long enough to keep, grouped by mode on the tree of
+    /// all practice and by timing on a mode's own.
+    func sources(from sits: [Sit]) -> [RingSource] {
+        let grown = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
+        return switch mode {
+        case nil: grown.map { $0.ringSource(group: $0.mode.rawValue) }
+        case let mode?: grown.filter { $0.mode == mode }
+            .map { $0.ringSource(group: mode.storedTiming($0.timing)) }
+        }
+    }
+}
+
+/// What the trees depend on in a sit, so they're laid out again only when one of these changes,
+/// including a correction to a sit's returns made after it was saved.
+struct SitPrint: Equatable {
+    var startedAt: Date
+    var sitSeconds: Double
+    var returns: Int
+    var mode: SessionMode
+    var timing: String
+
+    init(_ sit: Sit) {
+        startedAt = sit.startedAt
+        sitSeconds = sit.sitSeconds
+        returns = sit.catchOffsets.count
+        mode = sit.mode
+        timing = sit.timing
+    }
+}
+
+extension TreeRing {
+    /// One line on what the ring holds, for when it's tapped: "Tue 3 Nov, 07:42 · 10 min · 4 returns".
+    func describe(calendar: Calendar = .current) -> String {
+        guard let start else { return "" }
+        switch (kind, span) {
+        case (.dormant, .sit):
+            return "\(Format.count(restDays, "day")) of rest. Nothing is taken away."
+        case (.dormant, .month):
+            return "\(start.formatted(.dateTime.month(.wide).year())): a quiet month."
+        case (.dormant, .year):
+            return "\(start.formatted(.dateTime.year())): a quiet year."
+        case (.growth, .sit):
+            let when = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+            return [when, Format.sitLength(seconds: minutes * 60), Format.count(returns, "return")]
+                .joined(separator: " · ")
+        case (.growth, .month), (.growth, .year):
+            let period = span == .month
+                ? start.formatted(.dateTime.month(.wide).year()) : start.formatted(.dateTime.year())
+            return "\(period) · \(Format.count(sits, "sit")) · \(Format.count(returns, "return"))\n"
+                + Format.practiceTime(minutes: minutes)
+        }
+    }
+}

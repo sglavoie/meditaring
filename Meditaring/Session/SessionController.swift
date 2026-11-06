@@ -111,6 +111,7 @@ final class SessionController {
     /// Whether this sit asks how the meditator feels, before and after.
     @ObservationIgnored private var ratesMood = false
     @ObservationIgnored private let health = HealthSync.shared
+    @ObservationIgnored private let live = SitLiveActivity()
 
     /// Asks how the meditator feels, then calls `begin` with the answer (nil when skipped).
     func checkIn(then begin: @escaping (Mood?) -> Void) {
@@ -195,6 +196,7 @@ final class SessionController {
         UIApplication.shared.isIdleTimerDisabled = true
         remote.activate(duration: plan.totalDuration) { [weak self] in self?.remotePress() }
         if startAt > 0 { remote.setPaused(false, elapsed: startAt) }
+        live.start(practice: mode.title, symbol: mode.symbol, elapsed: startAt, total: plan.totalDuration)
         stage = .running
 
         ticker = Task { [weak self] in
@@ -246,6 +248,7 @@ final class SessionController {
         speech?.setPaused(true)
         remote.setPaused(true, elapsed: elapsed)
         haptics.paused()
+        live.paused(elapsed: elapsed, total: plan.totalDuration)
         stage = .paused(cause)
         save()
     }
@@ -258,6 +261,11 @@ final class SessionController {
         speech?.setPaused(false)
         remote.setPaused(false, elapsed: elapsed)
         haptics.resumed()
+        if elapsed >= plan.totalDuration {
+            live.overtime(elapsed: elapsed, total: plan.totalDuration)
+        } else {
+            live.sitting(elapsed: elapsed, total: plan.totalDuration)
+        }
         stage = .running
         save()
     }
@@ -370,6 +378,7 @@ final class SessionController {
                     // The bell rings from the audio; a silent sit feels it instead. Then it carries on.
                     if silenced { haptics.closing() }
                     remote.enterOvertime(elapsed: elapsed)
+                    live.overtime(elapsed: elapsed, total: plan.totalDuration)
                     save()
                 }
                 if elapsed >= plan.totalDuration + SessionPlan.overtimeLimit {
@@ -395,6 +404,7 @@ final class SessionController {
         ticker?.cancel()
         ticker = nil
         remote.deactivate()
+        live.end()
         faceDown.stop()
         UIApplication.shared.isIdleTimerDisabled = false
         // Ending at the bell lets it ring out while the background sound fades under it.

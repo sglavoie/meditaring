@@ -57,6 +57,11 @@ struct HomeView: View {
     @State private var showingIntro = false
     /// The app opens on the page last used, the default mode the first time.
     @AppStorage("homePage") private var page = SessionMode.default.rawValue
+    /// Every tree, laid out once per change to the sits rather than on every redraw.
+    @State private var forest: [TreeScope: TreeData] = [:]
+    /// Where each page's tree sits on screen, so a sit's summary can carry its tree back to it.
+    /// Kept out of observation: it changes with every frame of a swipe.
+    @State private var treeFrames = TreeFrames()
 
     private var scope: Binding<TreeScope> {
         Binding { TreeScope(storageKey: page, practices: practices) } set: { page = $0.storageKey }
@@ -88,11 +93,26 @@ struct HomeView: View {
             && statsScope == nil && practiceSettings == nil && !showingIntro
     }
 
+    private func tree(_ scope: TreeScope) -> TreeData {
+        forest[scope] ?? TreeData(scope: scope, sits: sits)
+    }
+
+    /// Lays every tree out again, practices that are off included, so turning one on is instant.
+    private func growForest() {
+        let scopes = [TreeScope.all] + SessionMode.allCases.map(TreeScope.mode)
+        forest = Dictionary(uniqueKeysWithValues: scopes.map { ($0, TreeData(scope: $0, sits: sits)) })
+        TreeSnapshot.save(tree: forest[.all], lastSitAt: lastSit?.startedAt)
+    }
+
     var body: some View {
+        let pages = TreeScope.pages(for: practices)
         NavigationStack {
             TabView(selection: scope) {
-                ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
-                    TreePage(scope: scope, sits: sits, welcome: welcome, editingTiming: $editingTiming,
+                ForEach(Array(pages.enumerated()), id: \.element) { index, scope in
+                    TreePage(scope: scope, data: tree(scope), welcome: welcome, editingTiming: $editingTiming,
+                             neighbours: (index > 0 ? TrunkShape.of(pages[index - 1].mode) : nil,
+                                          index + 1 < pages.count ? TrunkShape.of(pages[index + 1].mode) : nil),
+                             frames: treeFrames,
                              showStats: { statsScope = scope }, plan: planCard, begin: beginSit)
                     .tag(scope)
                 }
@@ -136,9 +156,6 @@ struct HomeView: View {
             .sheet(item: $practiceSettings) { PracticeSettingsView(mode: $0) }
             .sheet(item: $editingSit) { LastSitView(sit: $0) }
             .fullScreenCover(item: $statsScope) { StatsView(mode: $0.mode) }
-            .fullScreenCover(isPresented: .constant(session.isPresented)) {
-                SessionView(session: session)
-            }
             .shakeToUndoSit(session: session) { canOfferUndo }
             // The reminder leaves out a day already sat, so it follows the latest sit kept,
             // here or synced from another phone, and tops up its days whenever the app opens.
@@ -147,13 +164,39 @@ struct HomeView: View {
                 Reminders.reschedule()
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Reminders.reschedule() }
+                guard phase == .active else { return }
+                Reminders.reschedule()
+                beginRequestedSit()
+                // The sapwood follows the calendar, so a new day may merge rings into the heartwood.
+                growForest()
             }
+            .onChange(of: sits.map(SitPrint.init), initial: true) {
+                // A running sit saves itself every few seconds; its tree grows once, as it ends.
+                if !session.isSitting { growForest() }
+            }
+            .onChange(of: session.isSitting) { _, sitting in
+                if !sitting { growForest() }
+            }
+            // On the main queue whatever thread asked: an intent may run anywhere.
+            .onReceive(NotificationCenter.default.publisher(for: PendingSit.requested).receive(on: DispatchQueue.main)) { _ in
+                beginRequestedSit()
+            }
+            #if DEBUG
+            .task { await DebugTree.run { page = $0 } }
+            #endif
             .alert("Something went wrong", isPresented: .constant(session.errorMessage != nil)) {
                 Button("OK") { session.errorMessage = nil }
             } message: {
                 Text(session.errorMessage ?? "")
             }
+        }
+        // Hidden from VoiceOver while a sit covers it.
+        .accessibilityHidden(session.isPresented)
+        // Over the whole screen rather than presented, so the night can fade in over the tree and
+        // the summary can hand its tree back to the one beneath it.
+        .overlay {
+            let scope = scope.wrappedValue
+            SessionLayer(session: session, tree: tree(scope), shape: .of(scope.mode)) { treeFrames[scope] }
         }
         // Over the whole screen rather than presented, so it opens beneath the launch ripple.
         .overlay {
@@ -169,6 +212,7 @@ struct HomeView: View {
         .onAppear {
             // Only before a first sit: someone who has sat already knows their way.
             if !introSeen && sits.isEmpty { showingIntro = true } else { introSeen = true }
+            beginRequestedSit()
         }
     }
 
@@ -179,6 +223,30 @@ struct HomeView: View {
                      begin: { beginSit(mode: $0, box: boxTiming, sigh: sighTiming, minutes: $1) },
                      close: { withAnimation { planStarted = 0 } })
         }
+    }
+
+    /// Begins a sit asked for from Siri, Shortcuts, the Action button or Control Center: the
+    /// practice it named, else the one on screen, else the one sat last, at that practice's length.
+    private func beginRequestedSit() {
+        guard !session.isPresented, !showingIntro, let request = PendingSit.take() else { return }
+        let mode = request.practice.flatMap(SessionMode.init(rawValue:)) ?? scope.wrappedValue.mode
+            ?? lastSit?.mode ?? .default
+        let key = TreeScope.mode(mode).storageKey
+        let defaults = UserDefaults.standard
+        let start = LengthChoice.migrating(minutes: defaults.object(forKey: "sessionMinutes.\(key)") as? Int)
+        let choice = LengthChoice(slot: defaults.object(forKey: LengthChoice.storageKey(key)) as? Int ?? start.slot)
+        let lengths = defaults.string(forKey: SitLengths.storageKey).flatMap(SitLengths.init(rawValue:)) ?? SitLengths()
+        let custom = defaults.object(forKey: LengthChoice.customKey(key)) as? Int ?? start.custom
+        let minutes = request.minutes.map(SitLengths.clamped) ?? choice.minutes(lengths: lengths, custom: custom)
+        // Nothing stays open over the sit, and its summary returns to that practice's tree.
+        guide = nil
+        showingSettings = false
+        editingSit = nil
+        editingTiming = false
+        statsScope = nil
+        practiceSettings = nil
+        if practices.isEnabled(mode) { page = key }
+        beginSit(mode: mode, box: boxTiming, sigh: sighTiming, minutes: minutes)
     }
 
     private func startPlan() {
@@ -222,40 +290,63 @@ private struct GuideTopic: Identifiable {
     var id: String { mode?.rawValue ?? "all" }
 }
 
+/// Where each page's tree is on screen. A plain reference, so writing to it never redraws the home screen.
+final class TreeFrames {
+    private var frames: [TreeScope: CGRect] = [:]
+
+    subscript(scope: TreeScope) -> CGRect? {
+        get { frames[scope] }
+        set { frames[scope] = newValue }
+    }
+}
+
 /// One tree and its stats. A mode's page can also start a sit in that mode.
+///
+/// The tree breathes, barely; a tap on a ring says what it holds; holding the tree replays its
+/// growth from the pith; and as the page is swiped its outline melts into the next practice's.
 private struct TreePage: View {
     let scope: TreeScope
+    let data: TreeData
     let begin: (SessionMode, BoxTiming, SighTiming, Int) -> Void
     let showStats: () -> Void
     /// The greeting for someone coming back after a while, if they are.
     let welcome: String?
     /// Today's day of the starting plan, shown on the tree of all practice.
     let plan: PlanCard?
-    private let sources: [RingSource]
+    /// The trunk shapes of the pages either side, which this tree's outline melts into as it's swiped.
+    let neighbours: (left: TrunkShape?, right: TrunkShape?)
+    let frames: TreeFrames
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
     @AppStorage private var customMinutes: Int
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
     @Binding private var showingSettings: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The group whose rings stand out; the others fade back.
     @State private var selectedGroup: String?
+    /// The group that stood out before, while the change fades through.
+    @State private var fadingGroup: String?
+    @State private var highlightClock = 0.0
+    @State private var replayClock = 0.0
+    /// The ring tapped to see what it holds.
+    @State private var selectedRing: Int?
+    @State private var treeSize = CGSize.zero
+    /// How far the page is swiped off centre, as a fraction of its width: negative to the left.
+    @State private var slide = 0.0
 
-    init(scope: TreeScope, sits: [Sit], welcome: String?, editingTiming: Binding<Bool>, showStats: @escaping () -> Void,
+    init(scope: TreeScope, data: TreeData, welcome: String?, editingTiming: Binding<Bool>,
+         neighbours: (left: TrunkShape?, right: TrunkShape?), frames: TreeFrames, showStats: @escaping () -> Void,
          plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
         self.scope = scope
+        self.data = data
         self.plan = plan
+        self.neighbours = neighbours
+        self.frames = frames
         self.showStats = showStats
         self.welcome = welcome
         _showingSettings = editingTiming
         self.begin = begin
-        let grown = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
-        // The global tree groups rings by mode; a mode's tree groups them by timing.
-        sources = switch scope.mode {
-        case nil: grown.map { $0.ringSource(group: $0.mode.rawValue) }
-        case let mode?: grown.filter { $0.mode == mode }
-            .map { $0.ringSource(group: mode.storedTiming($0.timing)) }
-        }
         // Each mode remembers which length it picked, and its own custom length.
         // The first time, it starts from the length it kept before lengths could be set.
         let start = LengthChoice.migrating(
@@ -264,11 +355,7 @@ private struct TreePage: View {
         _customMinutes = AppStorage(wrappedValue: start.custom, LengthChoice.customKey(scope.storageKey))
     }
 
-    private var rings: [TreeRing] {
-        RingLayout.rings(for: sources, marksGaps: scope == .all)
-    }
-
-    private var groups: [RingStats] { RingStats.byGroup(sources) }
+    private var groups: [RingStats] { data.groups }
 
     /// Highlighting needs two groups to compare. A mode's timings show even alone,
     /// so you can see which timing the sits used.
@@ -281,33 +368,49 @@ private struct TreePage: View {
         selectedGroup.flatMap { group in groups.contains { $0.group == group } ? group : nil }
     }
 
+    /// This practice's outline, partway into a neighbour's while the page is swiped.
+    private var shape: TrunkShape {
+        let own = TrunkShape.of(scope.mode)
+        if slide > 0, let left = neighbours.left { return .blend(own, left, by: slide) }
+        if slide < 0, let right = neighbours.right { return .blend(own, right, by: -slide) }
+        return own
+    }
+
+    private var ring: TreeRing? {
+        selectedRing.flatMap { data.rings.indices.contains($0) ? data.rings[$0] : nil }
+    }
+
     var body: some View {
         VStack(spacing: 24) {
             Label(scope.title, systemImage: scope.mode?.symbol ?? "tree")
                 .font(.title3.weight(.medium))
+                .fontDesign(.serif)
                 // Some symbols, like the wind's curl, rise above the label's frame, and the
                 // paged view clips at its top edge.
                 .padding(.top, 4)
             if let welcome {
                 Text(welcome)
                     .font(.body.weight(.medium))
+                    .fontDesign(.serif)
                     .multilineTextAlignment(.center)
                     .transition(.opacity)
             }
             Spacer(minLength: 0)
-            TreeRingView(rings: rings, highlight: highlight, shape: .of(scope.mode))
-                .contentShape(Circle())
-                .onTapGesture(perform: showStats)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Shows the numbers behind this tree.")
+            tree
                 .padding(.horizontal, 24)
             if showsGroups {
                 groupChips
             }
-            Text(caption)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            Button(action: showStats) {
+                Text(caption)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .contentTransition(.opacity)
+                    .animation(.easeInOut(duration: 0.25), value: caption)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows the numbers behind this tree.")
             Spacer(minLength: 0)
             controls
         }
@@ -315,6 +418,64 @@ private struct TreePage: View {
         .padding(.top, 12)
         // Room for the page dots, which sit at the very bottom of the screen.
         .padding(.bottom, 36)
+        .onGeometryChange(for: Double.self) { proxy in
+            let frame = proxy.frame(in: .global)
+            return frame.width > 0 ? frame.minX / frame.width : 0
+        } action: { slide = reduceMotion ? 0 : min(max($0, -1), 1) }
+        .onChange(of: data.rings.count) { selectedRing = nil }
+        .sensoryFeedback(.selection, trigger: selectedRing)
+        .sensoryFeedback(.selection, trigger: lengthSlot)
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.7), trigger: replayClock)
+        #if DEBUG
+        .onReceive(NotificationCenter.default.publisher(for: DebugTree.step)) { note in
+            guard abs(slide) < 0.5, let step = note.object as? DebugTree.Step else { return }
+            switch step {
+            case .select(let fromOutside): selectedRing = data.rings.count - 1 - fromOutside
+            case .replay: replay()
+            case .highlight(let group): highlight(group)
+            case .page: break
+            }
+        }
+        #endif
+    }
+
+    private var tree: some View {
+        TreeRingView(rings: data.rings, highlight: highlight, fadingHighlight: fadingGroup,
+                     highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                treeSize = frame.size
+                // Only at rest, where a summary would carry its tree back to.
+                if abs(slide) < 0.001 { frames[scope] = frame }
+            }
+            .modifier(Breathing(active: !reduceMotion))
+            .contentShape(Circle())
+            .onTapGesture { location in select(at: location) }
+            .onLongPressGesture(minimumDuration: 0.45) { replay() }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Shows the numbers behind this tree.")
+            .accessibilityAction { showStats() }
+            .accessibilityAction(named: "Replay its growth") { replay() }
+    }
+
+    /// Tapping a ring outlines it and says what it holds; tapping it again, or the pith, lets go.
+    private func select(at location: CGPoint) {
+        let index = TreeRingView.ring(at: location, in: treeSize, rings: data.rings, shape: shape)
+        selectedRing = index == selectedRing ? nil : index
+    }
+
+    /// The tree grows again from the pith, ring by ring, out to today.
+    private func replay() {
+        guard !reduceMotion, !data.rings.isEmpty else { return }
+        selectedRing = nil
+        let seconds = min(4, 1.6 + Double(data.rings.count) * 0.03)
+        withAnimation(.easeInOut(duration: seconds)) { replayClock = replayClock.rounded(.down) + 1 }
+    }
+
+    private func highlight(_ group: String?) {
+        fadingGroup = highlight
+        selectedGroup = group
+        selectedRing = nil
+        withAnimation(.easeInOut(duration: 0.45)) { highlightClock = highlightClock.rounded(.down) + 1 }
     }
 
     @ViewBuilder
@@ -323,15 +484,9 @@ private struct TreePage: View {
             VStack(spacing: 20) {
                 settings(for: mode)
                 lengthPicker
-                Button {
+                HoldToBegin(title: "Begin") {
                     begin(mode, boxTiming, sighTiming, choice.minutes(lengths: lengths, custom: customMinutes))
-                } label: {
-                    Text("Begin")
-                        .font(.title3.weight(.medium))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
                 // Extra room so a thumb picking a length doesn't land on Begin.
                 .padding(.top, 20)
             }
@@ -429,7 +584,7 @@ private struct TreePage: View {
                 if let group = stats.group {
                     GroupChip(label: label(for: group), swatch: swatch(for: group),
                               isSelected: highlight == group) {
-                        selectedGroup = highlight == group ? nil : group
+                        highlight(highlight == group ? nil : group)
                     }
                 }
             }
@@ -442,6 +597,7 @@ private struct TreePage: View {
                 .contentMargins(.horizontal, 20, for: .scrollContent)
                 .padding(.horizontal, -20)
         }
+        .sensoryFeedback(.selection, trigger: selectedGroup)
     }
 
     private func label(for group: String) -> String {
@@ -457,7 +613,8 @@ private struct TreePage: View {
     }
 
     private var caption: String {
-        let total = RingStats.total(of: sources)
+        if let ring { return ring.describe() }
+        let total = data.total
         guard total.sits > 0 else {
             return scope.mode == nil ? "Your first ring will grow here." : "Your first \(scope.title.lowercased()) ring will grow here."
         }
@@ -471,6 +628,21 @@ private struct TreePage: View {
     private static func describe(_ stats: RingStats) -> String {
         "\(Format.count(stats.sits, "sit")) · \(Format.count(stats.returns, "return"))\n"
             + Format.practiceTime(minutes: stats.minutes)
+    }
+}
+
+/// A living thing moves: the tree swells and settles, barely, about as slowly as a calm breath.
+private struct Breathing: ViewModifier {
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        if active {
+            content.phaseAnimator([1.0, 1.008]) { view, scale in
+                view.scaleEffect(scale)
+            } animation: { _ in .easeInOut(duration: 3.5) }
+        } else {
+            content
+        }
     }
 }
 
@@ -508,3 +680,37 @@ private struct GroupChip: View {
 #Preview {
     HomeView().modelContainer(for: [Sit.self, WhyEntry.self], inMemory: true)
 }
+
+#if DEBUG
+/// Drives the trees without a finger on the glass, for checking their animations from a script:
+/// MEDITARING_DEBUG_TREE="2:select=0,4:replay,9:highlight=box,12:page=box" (seconds after launch;
+/// `select` counts rings in from the outside).
+enum DebugTree {
+    enum Step {
+        case select(Int), replay, highlight(String?), page(String)
+    }
+
+    static let step = Notification.Name("debugTreeStep")
+
+    @MainActor
+    static func run(page: (String) -> Void) async {
+        guard let script = ProcessInfo.processInfo.environment["MEDITARING_DEBUG_TREE"] else { return }
+        var clock = 0.0
+        for item in script.split(separator: ",") {
+            let parts = item.split(separator: ":", maxSplits: 1).map(String.init)
+            guard parts.count == 2, let at = Double(parts[0]) else { continue }
+            try? await Task.sleep(for: .seconds(max(0, at - clock)))
+            clock = at
+            let action = parts[1].split(separator: "=", maxSplits: 1).map(String.init)
+            let arg = action.count > 1 ? action[1] : nil
+            switch action[0] {
+            case "select": NotificationCenter.default.post(name: step, object: Step.select(Int(arg ?? "0") ?? 0))
+            case "replay": NotificationCenter.default.post(name: step, object: Step.replay)
+            case "highlight": NotificationCenter.default.post(name: step, object: Step.highlight(arg))
+            case "page": withAnimation { page(arg ?? "all") }
+            default: break
+            }
+        }
+    }
+}
+#endif

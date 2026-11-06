@@ -3,30 +3,88 @@ import SwiftUI
 /// A cross-section of the meditator's tree: pale sapwood with a ring per recent sit and its
 /// returns as small dark marks, around darker heartwood where older months and years merge,
 /// their returns shown as speckles. Thin dormant rings mark the breaks. Nothing is ever taken away.
-struct TreeRingView: View {
+struct TreeRingView: View, @MainActor Animatable {
     var rings: [TreeRing]
     /// When set, rings of every other group fade back so this group's stand out.
     var highlight: String? = nil
+    /// The highlight fading out while `highlight` fades in.
+    var fadingHighlight: String? = nil
+    /// Counts up by one for each change of highlight; the fraction past the last whole number is
+    /// how far the fade has gone. See `RingClock`.
+    var highlightClock: Double = 0
+    /// Counts up by one for each replay of the tree's growth, as `highlightClock` does for fades.
+    var replayClock: Double = 0
+    /// How far round the newest ring has grown, 0...1, as it's drawn after a sit.
+    var growth: Double = 1
+    /// How brightly the newest ring still shows in gold after growing, 0...1. While it grows it's
+    /// drawn in gold, so a three-minute ring stands out even on a tree of years; then it settles.
+    var newRingGlow: Double = 0
+    /// The ring tapped to see what it holds, outlined in gold.
+    var selected: Int? = nil
     /// The trunk's outline. Each practice grows its own shape, so its tree is recognisable.
     var shape: TrunkShape = .all
+
+    var animatableData: AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<Double, Double>> {
+        get { AnimatablePair(AnimatablePair(highlightClock, replayClock), AnimatablePair(growth, newRingGlow)) }
+        set {
+            highlightClock = newValue.first.first
+            replayClock = newValue.first.second
+            growth = newValue.second.first
+            newRingGlow = newValue.second.second
+        }
+    }
 
     private var wobble: Wobble { Wobble(shape: shape) }
 
     /// Roughly five daily five-minute sits.
-    private static let youngTreeRadius = 30.0
+    nonisolated private static let youngTreeRadius = 30.0
+
+    /// Points per unit of ring width, so the tree fits its frame with its bark.
+    nonisolated static func scale(size: CGSize, rings: [TreeRing], shape: TrunkShape) -> Double {
+        let outermost = rings.last?.outer ?? RingLayout.pithRadius
+        // A young tree is drawn at its true size so it visibly grows; it only fills the frame later.
+        let displayed = max(outermost, youngTreeRadius)
+        return (min(size.width, size.height) / 2 - bark(size)) / (displayed * (1 + Wobble(shape: shape).maxShape))
+    }
+
+    nonisolated private static func bark(_ size: CGSize) -> Double { max(1.5, min(size.width, size.height) * 0.012) }
+
+    /// The ring under a point of a tree drawn in `size`, if any: nil on the pith or outside the bark.
+    nonisolated static func ring(at point: CGPoint, in size: CGSize, rings: [TreeRing], shape: TrunkShape) -> Int? {
+        let dx = point.x - size.width / 2, dy = point.y - size.height / 2
+        let wobble = Wobble(shape: shape)
+        let outline = wobble.radius(1, angle: atan2(dy, dx), seed: 0)
+        let r = (dx * dx + dy * dy).squareRoot() / scale(size: size, rings: rings, shape: shape) / outline
+        return rings.firstIndex { r >= $0.inner && r < $0.outer }
+    }
+
+    /// The newest ring, while it's still growing round.
+    private var growingIndex: Int? {
+        guard growth < 1, let last = rings.indices.last, rings[last].kind == .growth else { return nil }
+        return last
+    }
+
+    /// The marks the growing ring has passed, so each can be felt as the ring reaches it.
+    private var marksPassed: Int {
+        guard let growingIndex else { return 0 }
+        return rings[growingIndex].marks.filter { $0 <= growth }.count
+    }
 
     var body: some View {
         Canvas { context, size in
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
             let outermost = rings.last?.outer ?? RingLayout.pithRadius
-            let bark = max(1.5, min(size.width, size.height) * 0.012)
-            // A young tree is drawn at its true size so it visibly grows; it only fills the frame later.
-            let displayed = max(outermost, Self.youngTreeRadius)
-            let scale = (min(size.width, size.height) / 2 - bark) / (displayed * (1 + wobble.maxShape))
+            let bark = Self.bark(size)
+            let scale = Self.scale(size: size, rings: rings, shape: shape)
+            // Replaying, the tree grows out from the pith; otherwise all of it shows.
+            let reveal = RingClock.progress(replayClock)
+            let revealed = RingLayout.pithRadius + (outermost - RingLayout.pithRadius) * reveal
 
             // Outermost first: each ring fills its whole disc and the next ring in covers the middle.
-            for ring in rings.reversed() {
-                let disc = wobble.path(center: center, radius: ring.outer * scale, seed: ring.seed)
+            for (index, ring) in rings.enumerated().reversed() where ring.inner < revealed {
+                let outer = min(ring.outer, revealed)
+                let whole = ring.outer <= revealed
+                let disc = wobble.path(center: center, radius: outer * scale, seed: ring.seed)
                 guard ring.kind == .growth else {
                     context.fill(disc, with: .color(Wood.dormant))
                     // However small the tree draws a break, it stays visible.
@@ -35,40 +93,129 @@ struct TreeRingView: View {
                     }
                     continue
                 }
-                drawWood(of: ring, in: &context, center: center, scale: scale)
-                let quiet = ring.segments.allSatisfy(isMuted)
                 let edge = max(0.4, ring.width * scale * 0.12)
-                context.stroke(disc, with: .color(Wood.latewood.opacity(quiet ? 0.25 : 1)), lineWidth: edge)
+                if index == growingIndex {
+                    drawGrowing(ring, in: &context, center: center, scale: scale, edge: edge)
+                    continue
+                }
+                drawWood(of: ring, outer: outer, in: &context, center: center, scale: scale)
+                let quiet = ring.segments.map(muted).min() ?? 0
+                context.stroke(disc, with: .color(Wood.latewood.opacity(1 - 0.75 * quiet)), lineWidth: edge)
+                guard whole else { continue }
                 if ring.span == .sit {
-                    if !quiet { drawMarks(of: ring, in: &context, center: center, scale: scale) }
+                    if quiet < 1 { drawMarks(ring.marks, of: ring, opacity: 1 - quiet, in: &context, center: center, scale: scale) }
                 } else {
                     drawSpeckles(of: ring, in: &context, center: center, scale: scale)
                 }
             }
 
+            if let growingIndex {
+                drawGrowingGold(rings[growingIndex], in: &context, center: center, scale: scale)
+            } else if newRingGlow > 0, let last = rings.last, last.kind == .growth {
+                let mid = (last.inner + last.outer) / 2 * scale
+                context.stroke(wobble.path(center: center, radius: mid, seed: last.seed),
+                               with: .color(Wood.glow.opacity(0.9 * newRingGlow)),
+                               lineWidth: Self.glowWidth(last, scale: scale))
+            }
+
             let pith = wobble.path(center: center, radius: RingLayout.pithRadius * scale, seed: 0)
             context.fill(pith, with: .color(Wood.pith))
-            if let last = rings.last {
-                let rim = wobble.path(center: center, radius: last.outer * scale + bark / 2, seed: last.seed)
-                context.stroke(rim, with: .color(Wood.bark), lineWidth: bark)
-            }
+            drawBark(in: &context, center: center, scale: scale, bark: bark, revealed: revealed, whole: reveal >= 1)
+            drawSelection(in: &context, center: center, scale: scale)
         }
         .aspectRatio(1, contentMode: .fit)
+        .sensoryFeedback(.impact(weight: .light, intensity: 0.55), trigger: marksPassed)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
     }
 
-    private func isMuted(_ segment: TreeRing.Segment) -> Bool {
-        highlight != nil && segment.group != highlight
+    /// The newest ring, drawn clockwise from twelve o'clock as far as it has grown, its returns
+    /// appearing as the ring reaches them.
+    private func drawGrowing(_ ring: TreeRing, in context: inout GraphicsContext, center: CGPoint, scale: Double, edge: Double) {
+        guard growth > 0 else { return }
+        let radius = ring.outer * scale
+        let segment = ring.segments.first ?? TreeRing.Segment(mode: nil, group: nil, fraction: 1)
+        context.fill(wobble.wedge(center: center, radius: radius, from: 0, to: growth, seed: ring.seed),
+                     with: .color(Wood.band(mode: segment.mode, heartwood: false, seed: ring.seed)))
+        context.stroke(wobble.arc(center: center, radius: radius, from: 0, to: growth, seed: ring.seed),
+                       with: .color(Wood.latewood), style: StrokeStyle(lineWidth: edge, lineCap: .round))
+    }
+
+    /// The growing ring drawn over in gold, with a bright front, so it reads at any size of tree.
+    /// Drawn after every ring, since the rings inside it would cover a line this wide.
+    private func drawGrowingGold(_ ring: TreeRing, in context: inout GraphicsContext, center: CGPoint, scale: Double) {
+        guard growth > 0 else { return }
+        let mid = (ring.inner + ring.outer) / 2 * scale
+        let width = Self.glowWidth(ring, scale: scale)
+        context.stroke(wobble.arc(center: center, radius: mid, from: 0, to: growth, seed: ring.seed),
+                       with: .color(Wood.glow.opacity(0.9)), style: StrokeStyle(lineWidth: width, lineCap: .round))
+        // Each return reached so far, as a dark tick across the gold.
+        for fraction in ring.marks where fraction <= growth {
+            let angle = wobble.angle(fraction)
+            var tick = Path()
+            tick.move(to: wobble.point(center: center, radius: mid - width * 0.6, angle: angle, seed: ring.seed))
+            tick.addLine(to: wobble.point(center: center, radius: mid + width * 0.6, angle: angle, seed: ring.seed))
+            context.stroke(tick, with: .color(Wood.mark), style: StrokeStyle(lineWidth: max(1.2, width * 0.3), lineCap: .round))
+        }
+        let front = wobble.point(center: center, radius: mid, angle: wobble.angle(growth), seed: ring.seed)
+        let dot = width * 0.9 + 1.5
+        context.fill(Path(ellipseIn: CGRect(x: front.x - dot, y: front.y - dot, width: 2 * dot, height: 2 * dot)),
+                     with: .color(Wood.glow))
+    }
+
+    /// At least a few points wide, however thin the ring is on this tree.
+    private static func glowWidth(_ ring: TreeRing, scale: Double) -> Double {
+        max(4, ring.width * scale * 0.8)
+    }
+
+    /// The bark round the outside. While the newest ring grows, it steps out to the new ring
+    /// behind the growing front; while replaying, it follows the growth out from the pith.
+    private func drawBark(in context: inout GraphicsContext, center: CGPoint, scale: Double, bark: Double,
+                          revealed: Double, whole: Bool) {
+        guard let last = rings.last else { return }
+        if let growingIndex {
+            let previous = growingIndex > 0 ? rings[growingIndex - 1].outer : RingLayout.pithRadius
+            let front = growth
+            let rim = wobble.path(center: center, seed: last.seed) { fraction in
+                // A short, smooth step at the front rather than a hard notch.
+                let t = min(max((front - fraction) / 0.02, 0), 1)
+                let reached = t * t * (3 - 2 * t)
+                return (previous + (last.outer - previous) * reached) * scale + bark / 2
+            }
+            context.stroke(rim, with: .color(Wood.bark), lineWidth: bark)
+            return
+        }
+        let edgeRing = whole ? last : rings.last { $0.inner < revealed } ?? last
+        let radius = (whole ? last.outer : revealed) * scale + bark / 2
+        context.stroke(wobble.path(center: center, radius: radius, seed: edgeRing.seed), with: .color(Wood.bark), lineWidth: bark)
+    }
+
+    private func drawSelection(in context: inout GraphicsContext, center: CGPoint, scale: Double) {
+        guard let selected, rings.indices.contains(selected) else { return }
+        let ring = rings[selected]
+        let line = max(1.5, min(2.5, ring.width * scale * 0.3))
+        for radius in [ring.inner, ring.outer] where radius > RingLayout.pithRadius {
+            context.stroke(wobble.path(center: center, radius: radius * scale, seed: ring.seed),
+                           with: .color(Wood.glow), lineWidth: line)
+        }
+    }
+
+    /// How far a segment has faded back, 0...1, partway through a change of highlight.
+    private func muted(_ segment: TreeRing.Segment) -> Double {
+        func amount(_ highlight: String?) -> Double { highlight != nil && segment.group != highlight ? 1 : 0 }
+        let p = RingClock.progress(highlightClock)
+        return amount(fadingHighlight) * (1 - p) + amount(highlight) * p
     }
 
     /// A single practice fills the disc; mixed practice is one wedge per mode, clockwise from
     /// twelve o'clock, sized by its share of the minutes.
-    private func drawWood(of ring: TreeRing, in context: inout GraphicsContext, center: CGPoint, scale: Double) {
+    private func drawWood(of ring: TreeRing, outer: Double, in context: inout GraphicsContext, center: CGPoint, scale: Double) {
         func color(_ segment: TreeRing.Segment) -> Color {
-            isMuted(segment) ? Wood.faded : Wood.band(mode: segment.mode, heartwood: ring.isHeartwood, seed: ring.seed)
+            let wood = Wood.band(mode: segment.mode, heartwood: ring.isHeartwood, seed: ring.seed)
+            let amount = muted(segment)
+            return amount <= 0 ? wood : wood.mix(with: Wood.faded, by: amount)
         }
-        let radius = ring.outer * scale
+        let radius = outer * scale
         guard ring.segments.count > 1 else {
             let only = ring.segments.first ?? TreeRing.Segment(mode: nil, group: nil, fraction: 1)
             context.fill(wobble.path(center: center, radius: radius, seed: ring.seed), with: .color(color(only)))
@@ -83,17 +230,18 @@ struct TreeRingView: View {
         }
     }
 
-    private func drawMarks(of ring: TreeRing, in context: inout GraphicsContext, center: CGPoint, scale: Double) {
-        guard !ring.marks.isEmpty else { return }
+    private func drawMarks(_ marks: [Double], of ring: TreeRing, opacity: Double, in context: inout GraphicsContext,
+                           center: CGPoint, scale: Double) {
+        guard !marks.isEmpty else { return }
         let lineWidth = max(0.6, ring.width * scale * 0.18)
-        for fraction in ring.marks {
+        for fraction in marks {
             let angle = wobble.angle(fraction)
             let from = wobble.point(center: center, radius: (ring.inner + ring.width * 0.2) * scale, angle: angle, seed: ring.seed)
             let to = wobble.point(center: center, radius: (ring.outer - ring.width * 0.2) * scale, angle: angle, seed: ring.seed)
             var tick = Path()
             tick.move(to: from)
             tick.addLine(to: to)
-            context.stroke(tick, with: .color(Wood.mark), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            context.stroke(tick, with: .color(Wood.mark.opacity(opacity)), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
         }
     }
 
@@ -110,11 +258,12 @@ struct TreeRingView: View {
         for _ in 0..<count {
             let fraction = rng.unit()
             let depth = 0.15 + 0.7 * rng.unit()
-            if let segment = segment(of: ring, at: fraction), isMuted(segment) { continue }
+            let shown = segment(of: ring, at: fraction).map { 1 - muted($0) } ?? 1
+            guard shown > 0 else { continue }
             let p = wobble.point(center: center, radius: inner + (outer - inner) * depth,
                                  angle: wobble.angle(fraction), seed: ring.seed)
             context.fill(Path(ellipseIn: CGRect(x: p.x - dot / 2, y: p.y - dot / 2, width: dot, height: dot)),
-                         with: .color(Wood.mark.opacity(0.8)))
+                         with: .color(Wood.mark.opacity(0.8 * shown)))
         }
     }
 
@@ -139,6 +288,17 @@ struct TreeRingView: View {
         let lit = highlight.map { group in growth.filter { $0.segments.contains { $0.group == group } }.count }
         return "A tree of " + parts.joined(separator: ", ")
             + (lit.map { ". \(Format.count($0, "ring")) highlighted." } ?? ".")
+    }
+}
+
+/// A count that a tree's fades and replays animate along: each change adds one, and the fraction
+/// past the last whole number is how far that change has gone. Animating from one whole number
+/// to the next always runs the change from its start, however it's interrupted.
+enum RingClock {
+    /// 0...1 through the change under way; 1 when none is.
+    static func progress(_ clock: Double) -> Double {
+        let fraction = clock - clock.rounded(.down)
+        return fraction < 1e-6 ? 1 : fraction
     }
 }
 
@@ -178,6 +338,30 @@ private struct Wobble {
         return path
     }
 
+    /// Part of the outline, between two fractions of the way round.
+    func arc(center: CGPoint, radius r: Double, from start: Double, to end: Double, seed: UInt64) -> Path {
+        var path = Path()
+        let steps = max(2, Int(180 * (end - start)))
+        for step in 0...steps {
+            let p = point(center: center, radius: r, angle: angle(start + (end - start) * Double(step) / Double(steps)), seed: seed)
+            step == 0 ? path.move(to: p) : path.addLine(to: p)
+        }
+        return path
+    }
+
+    /// A closed outline whose radius changes on the way round, given in points for each fraction.
+    func path(center: CGPoint, seed: UInt64, radius: (Double) -> Double) -> Path {
+        var path = Path()
+        let steps = 180
+        for step in 0...steps {
+            let fraction = Double(step) / Double(steps)
+            let p = point(center: center, radius: radius(fraction), angle: angle(fraction), seed: seed)
+            step == 0 ? path.move(to: p) : path.addLine(to: p)
+        }
+        path.closeSubpath()
+        return path
+    }
+
     func path(center: CGPoint, radius r: Double, seed: UInt64) -> Path {
         var path = Path()
         let steps = 180
@@ -208,6 +392,18 @@ struct TrunkShape: Equatable {
     static let all = TrunkShape(lobes: [.init(count: 2, amplitude: 0.025, phase: 1.3),
                                         .init(count: 3, amplitude: 0.015, phase: 0.4),
                                         .init(count: 5, amplitude: 0.008, phase: 2.1)])
+
+    /// Partway from one outline to another. The outline is a sum of lobes, so fading one set out
+    /// while the other fades in passes smoothly through the shapes between.
+    static func blend(_ from: TrunkShape, _ to: TrunkShape, by t: Double) -> TrunkShape {
+        let t = min(max(t, 0), 1)
+        if t == 0 { return from }
+        if t == 1 { return to }
+        func scaled(_ lobes: [Lobe], _ k: Double) -> [Lobe] {
+            lobes.map { Lobe(count: $0.count, amplitude: $0.amplitude * k, phase: $0.phase) }
+        }
+        return TrunkShape(lobes: scaled(from.lobes, 1 - t) + scaled(to.lobes, t))
+    }
 
     static func of(_ mode: SessionMode?) -> TrunkShape {
         switch mode {
@@ -243,6 +439,9 @@ enum Wood {
     static let bark = Color(red: 0.30, green: 0.20, blue: 0.13)
     static let pith = Color(red: 0.55, green: 0.38, blue: 0.24)
     static let mark = Color(red: 0.42, green: 0.26, blue: 0.15)
+    /// A ring growing, just grown or tapped: a bright amber, since the mark's own gold is the
+    /// very colour of pale ash and would vanish on it.
+    static let glow = Color(red: 0.96, green: 0.66, blue: 0.20)
     /// A ring outside the highlighted group: still there, just quiet.
     static let faded = Color(red: 0.93, green: 0.90, blue: 0.86)
 

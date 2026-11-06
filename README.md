@@ -124,11 +124,43 @@ silent.
 
 ## Stats
 
-Tapping a tree opens its numbers full screen: practice time, days sat, sits and returns first,
+Tapping the line of totals under a tree opens its numbers full screen: practice time, days sat, sits and returns first,
 then the average and longest sit, returns per 10 minutes (with a reminder that returns aren't a
 score), how often a sit reached the bell, the streaks, a chart of time sat, the split by practice and the time of day you sit. Filter by period
 (7 days, 30 days, a year or all time) and by practice. It opens on the practice of the tree you
 tapped. The current streak counts until a whole day goes by without a sit, whatever the period.
+
+## The tree up close
+
+The tree breathes, barely: it swells and settles by less than one percent, about as slowly as a calm
+breath (not with Reduce Motion). Tapping a ring outlines it in amber and says what it holds: a sit's
+date, length and returns; a month's or year's sits, returns and time; or how many days a break
+lasted. Tap it again, or the pith, to let go. Holding the tree replays its growth from the pith out
+to today. Choosing a chip fades the other rings back rather than snapping. As a page is swiped, the
+trunk's outline melts into the next practice's shape.
+
+## Opening and closing a sit
+
+**Begin** fills with gold while it's held, and a sit starts once it's full, so a stray brush while
+choosing a length can't start one; a quick tap says to hold. Night falls slowly over the tree, and a
+drop falls into still water as the sit opens. Each return answers where the finger landed with a
+faint gold ripple, for a sit with eyes open. At the end the screen brightens into the summary like
+dawn, and the tree grows its new ring there: clockwise from twelve o'clock in amber, each return
+ticking in and felt as a light tap as the ring reaches it, while "You came back" counts up. **Done**
+carries the tree back down to its place on the home screen. The opening ripple plays in full on the
+day's first launch; later launches just fade in.
+
+## Widgets, Siri and Control Center
+
+- **Your tree** widget, on the Home Screen, in StandBy and on the Lock Screen: the tree of all
+  practice as the app last drew it, and "Sat today" or when you last sat, never the days missed.
+- **Begin a Sit**, as a Control Center or Lock Screen control, on the Action button, in Shortcuts or
+  with Siri ("Begin a sit in Meditaring", "Start box breathing in Meditaring"). It opens the app
+  straight into a sit: the practice named, or the one on screen, or the one sat last, at that
+  practice's length.
+- A **Live Activity** shows the sit on the Lock Screen and in the Dynamic Island: the practice, a thin
+  gold line filling towards the bell, and the time left. It holds still while paused and counts up
+  past the bell.
 
 ## How you feel
 
@@ -258,7 +290,14 @@ Settings stay as they are. It asks first, and can't be undone.
   `App/Reminders.swift` schedules it as local notifications.
 - `Model/SitStats.swift` works out the stats screen's numbers from plain `SitRecord`s.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
-  or more days). `Rings/TreeRingView.swift` draws it with `Canvas`.
+  or more days). `Rings/TreeRingView.swift` draws it with `Canvas`, animating highlights, replays
+  and the newest ring's growth, and finds the ring under a tap. `Rings/Forest.swift` lays every
+  tree out once per change to the sits, so redrawing every frame stays cheap.
+- `Views/SessionView.swift` lays the sit over the home screen (`SessionLayer`) rather than presenting
+  it, so it can fade in as night and out as dawn, and the summary can carry its tree home.
+- `Shared/` is compiled into the app and the `MeditaringWidgets` extension: the App Group, the
+  `StartSitIntent` and the Live Activity's attributes. `App/TreeSnapshot.swift` draws the tree for
+  the widget; `Session/SitLiveActivity.swift` keeps the Live Activity in step with the sit.
 
 ## Build
 
@@ -279,6 +318,11 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 `just device-dev` and `just sim-dev` install **Meditaring Dev** beside the real app, with its own
 sample history that never syncs to iCloud. In it, a 3-minute sit starts 5 seconds before its end, to test the bell, the
 summary and sitting on after the bell without waiting. Other lengths play in full.
+
+Debug builds read a few environment variables, for checking the transitions without touching the
+glass: `MEDITARING_DEBUG_BEGIN=natural:3` asks for a sit at launch, `MEDITARING_DEBUG_DONE_AFTER=6`
+taps Done on the summary that many seconds in, and `MEDITARING_DEBUG_TREE="3:select=0,5:replay,8:highlight=box,10:page=all"`
+drives the trees. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
 
 Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
 `MEDITARING_SIMULATOR` (simulator name).
@@ -302,5 +346,9 @@ gains a property.
 - Two-finger taps on glass, and pausing for a real call or for AirPods taken out.
 - Why you sit: the line syncing to a second iPhone, and the export landing in Files, Notes and Mail
   from the share sheet.
+- The widgets, the Begin a Sit control and the Siri phrases on a phone; and the Live Activity's
+  Lock Screen and Dynamic Island views, which the simulator's screenshots don't show. The first
+  `just device` after these were added has to register the App Group for signing.
+- Swiping between trees: the outline melting into the next practice's shape needs a finger.
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.

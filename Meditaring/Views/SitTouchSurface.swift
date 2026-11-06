@@ -6,7 +6,8 @@ import UIKit
 /// The two taps are told apart by how many fingers touch, not by timing, so a return lands
 /// the moment the finger lifts and a pause can't be half-triggered the way a long press can.
 struct SitTouchSurface: UIViewRepresentable {
-    let onTap: () -> Void
+    /// Gets where the finger landed, so the screen can answer there.
+    let onTap: (CGPoint) -> Void
     let onTwoFingerTap: () -> Void
 
     func makeUIView(context: Context) -> UIView {
@@ -41,7 +42,11 @@ struct SitTouchSurface: UIViewRepresentable {
 
         @objc func tapped(_ recognizer: UITapGestureRecognizer) {
             guard recognizer.state == .ended else { return }
-            if recognizer.numberOfTouchesRequired == 2 { surface.onTwoFingerTap() } else { surface.onTap() }
+            if recognizer.numberOfTouchesRequired == 2 {
+                surface.onTwoFingerTap()
+            } else {
+                surface.onTap(recognizer.location(in: recognizer.view))
+            }
         }
     }
 }

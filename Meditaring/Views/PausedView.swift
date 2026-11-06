@@ -11,6 +11,7 @@ struct PausedView: View {
             Spacer()
             Text("Paused")
                 .font(.largeTitle.weight(.light))
+                .fontDesign(.serif)
             Text(Duration.seconds(session.pauseElapsed).formatted(.time(pattern: .minuteSecond)))
                 .font(.title2.weight(.light))
                 .monospacedDigit()

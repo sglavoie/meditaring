@@ -1,29 +1,111 @@
 import SwiftUI
 
+/// The sit, laid over the home screen rather than presented, so it can open and close as light
+/// does: night falls slowly over the tree as a sit begins, and at the bell it brightens into the
+/// summary like dawn. The summary then carries its tree back to the one waiting beneath.
+struct SessionLayer: View {
+    let session: SessionController
+    /// The tree of the page the sit began from, which the summary grows its new ring on.
+    let tree: TreeData
+    let shape: TrunkShape
+    /// Where that tree is on the home screen.
+    let homeFrame: () -> CGRect?
+
+    var body: some View {
+        ZStack {
+            if session.isPresented {
+                SessionView(session: session, tree: tree, shape: shape, homeFrame: homeFrame)
+                    .transition(.opacity)
+            }
+        }
+        .animation(session.isPresented ? SessionView.nightfall : .easeOut(duration: 0.4), value: session.isPresented)
+    }
+}
+
 /// Deliberately almost nothing: a black screen (OLED pixels off) that's one big catch button.
 /// It's built to be used with eyes closed; sound and haptics carry the breath. A two-finger tap
 /// pauses, and ending a sit early is done from the paused screen.
 struct SessionView: View {
     let session: SessionController
+    let tree: TreeData
+    let shape: TrunkShape
+    let homeFrame: () -> CGRect?
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The text starts bright so it can be read while settling in, then fades to its resting level.
     @State private var dimmed = false
+    /// The stage shown before the latest change, so each change can take its own time.
+    @State private var shownStep = Step.idle
+    @State private var ripples: [TapRipple] = []
+    /// Whether the summary is handing its tree back to the home screen, so the paper behind it clears.
+    @State private var goingHome = false
+    /// Whether the opening ripple has played, once a sit.
+    @State private var opened = false
+
+    /// How slowly the night falls as a sit begins.
+    static let nightfall = Animation.easeInOut(duration: 1.2)
+    /// How slowly the screen brightens into the summary at the end.
+    static let dawn = Animation.easeInOut(duration: 2.4)
+
+    enum Step: Equatable {
+        case idle, checkingIn, running, paused, finished
+
+        init(_ stage: SessionController.Stage) {
+            self = switch stage {
+            case .idle: .idle
+            case .checkingIn: .checkingIn
+            case .running: .running
+            case .paused: .paused
+            case .finished: .finished
+            }
+        }
+    }
+
+    private var step: Step { Step(session.stage) }
+
+    /// Into the sit, slowly; between the sit and its pause, briskly, since the eyes are open
+    /// anyway; and out of it into the summary, slowest of all.
+    private var change: Animation {
+        switch (shownStep, step) {
+        case (_, .finished): Self.dawn
+        case (.running, .paused), (.paused, .running): .easeInOut(duration: 0.4)
+        case (_, .running): Self.nightfall
+        default: .easeInOut(duration: 0.5)
+        }
+    }
 
     var body: some View {
-        switch session.stage {
-        case .finished(let summary):
-            SummaryView(summary: summary, onRate: session.rateMood, onUndo: session.undo,
-                        onDone: session.dismissSummary)
-                .shakeToUndoSit(session: session) { true }
-        case .checkingIn:
-            CheckInView(session: session)
-        case .paused(let cause):
-            PausedView(session: session, cause: cause)
-        case .idle, .running:
-            running
+        ZStack {
+            // An opaque sky behind every stage, night turning to paper at the end, so the home
+            // screen never shows through while one stage crossfades into the next.
+            (step == .finished ? Palette.background : Palette.night)
+                .ignoresSafeArea()
+                .opacity(goingHome ? 0 : 1)
+                .animation(.easeInOut(duration: 0.45).delay(0.4), value: goingHome)
+            switch session.stage {
+            case .finished(let summary):
+                SummaryView(summary: summary, tree: summary.saved ? tree : nil, shape: shape, homeFrame: homeFrame,
+                            onRate: session.rateMood, onUndo: session.undo, onDone: session.dismissSummary,
+                            onLeaving: { goingHome = true })
+                    .shakeToUndoSit(session: session) { true }
+                    .transition(.opacity)
+            case .checkingIn:
+                CheckInView(session: session)
+                    .transition(.opacity)
+            case .paused(let cause):
+                PausedView(session: session, cause: cause)
+                    .transition(.opacity)
+            case .idle, .running:
+                running
+                    .transition(.opacity)
+            }
         }
+        .animation(reduceMotion ? .easeInOut(duration: 0.3) : change, value: step)
+        .onChange(of: step) { shownStep = step }
+        .onAppear { shownStep = step }
+        .accessibilityAddTraits(.isModal)
     }
 
     private var running: some View {
@@ -41,7 +123,12 @@ struct SessionView: View {
                 WhyOnSitScreen(text: why)
                     .transition(.opacity)
             }
-            SitTouchSurface(onTap: session.screenTapped, onTwoFingerTap: session.screenPaused)
+            // A drop into still water as the sit opens; a resumed sit carries on without one.
+            if !opened && !reduceMotion {
+                OpeningRipple { opened = true }
+            }
+            TapRipplesView(ripples: $ripples)
+            SitTouchSurface(onTap: tapped, onTwoFingerTap: session.screenPaused)
                 .ignoresSafeArea()
         }
         .animation(.easeInOut(duration: 2), value: shownWhy == nil)
@@ -57,6 +144,14 @@ struct SessionView: View {
         .accessibilityAddTraits(.allowsDirectInteraction)
         .accessibilityAction(.magicTap) { session.pause() }
         .accessibilityAction(.escape) { session.pause() }
+    }
+
+    /// A return answers where the finger landed with a faint gold ripple, for a sit with eyes
+    /// open. A tap that didn't count, face down or too soon after the last, leaves none.
+    private func tapped(at point: CGPoint) {
+        let before = session.catchCount
+        session.screenTapped()
+        if session.catchCount > before { ripples.append(TapRipple(point: point)) }
     }
 
     /// Names where attention rests now, in the practice's own words.
@@ -105,6 +200,7 @@ private struct WhyOnSitScreen: View {
             Text("\u{201C}\(text)\u{201D}")
                 .font(.title3.weight(.light))
                 .italic()
+                .fontDesign(.serif)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(SitTextBrightness.brightPrompt))
             Text("your words")

@@ -6,6 +6,8 @@ struct MeditaringApp: App {
     let container: ModelContainer
     /// The opening ripple plays once per cold start, never when coming back from the background.
     @State private var showingLaunch = true
+    /// In full on the day's first cold start; a quick fade after that.
+    @State private var fullLaunch = LaunchPolicy.thisLaunch()
 
     init() {
         do {
@@ -15,6 +17,12 @@ struct MeditaringApp: App {
         }
         #if DEBUG
         SampleSits.seedIfConfigured(container)
+        // For checking the sit's transitions without a finger on the glass:
+        // MEDITARING_DEBUG_BEGIN=natural:3 asks for a sit as Siri would.
+        if let begin = ProcessInfo.processInfo.environment["MEDITARING_DEBUG_BEGIN"] {
+            let parts = begin.split(separator: ":").map(String.init)
+            PendingSit.request(practice: parts.first, minutes: parts.count > 1 ? Int(parts[1]) : nil)
+        }
         #endif
     }
 
@@ -23,7 +31,7 @@ struct MeditaringApp: App {
             ZStack {
                 HomeView()
                 if showingLaunch {
-                    LaunchRippleOverlay { showingLaunch = false }
+                    LaunchRippleOverlay(full: fullLaunch) { showingLaunch = false }
                 }
             }
         }

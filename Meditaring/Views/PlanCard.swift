@@ -67,16 +67,8 @@ struct PlanCard: View {
             .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
-        Button {
-            begin(mode, step.minutes)
-        } label: {
-            Text("Begin day \(step.number)")
-                .font(.title3.weight(.medium))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-        }
-        .buttonStyle(.borderedProminent)
-        .padding(.top, 6)
+        HoldToBegin(title: "Begin day \(step.number)") { begin(mode, step.minutes) }
+            .padding(.top, 6)
     }
 
     @ViewBuilder

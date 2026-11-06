@@ -22,6 +22,8 @@
 	<string>1</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>MeditaringAppGroup</key>
+	<string>group.$(MEDITARING_BUNDLE_ID)</string>
 	<key>MeditaringCloudKitContainer</key>
 	<string>$(MEDITARING_CLOUDKIT_CONTAINER)</string>
 	<key>MeditaringFastFinishSeconds</key>
@@ -30,6 +32,8 @@
 	<string>$(MEDITARING_SAMPLE_DAYS)</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Meditaring saves each sit as Mindful Minutes and, if you rate how you feel, each rating as a State of Mind, when you turn these on in Settings.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

@@ -23,6 +23,7 @@ struct WhyView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("\u{201C}\(current.text)\u{201D}")
                             .font(.title3.weight(.light))
+                            .fontDesign(.serif)
                             .italic()
                         Text("Written \(current.writtenAt.formatted(date: .long, time: .omitted))")
                             .font(.footnote)

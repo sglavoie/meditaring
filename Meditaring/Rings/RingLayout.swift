@@ -43,6 +43,15 @@ struct TreeRing: Sendable, Equatable {
     var returns: Int = 0
     var segments: [Segment] = []
     var seed: UInt64
+    /// When the ring's time began: the sit's start, or the first day of its month or year. For a
+    /// break among recent sits, the first day without a sit.
+    var start: Date? = nil
+    /// Minutes of practice the ring holds.
+    var minutes: Double = 0
+    /// Sits the ring holds: one for a sit ring, none for a break.
+    var sits: Int = 0
+    /// Whole days without a sit, for a break among recent sits.
+    var restDays: Int = 0
 
     var width: Double { outer - inner }
     /// Months and years merged into darker wood at the centre.
@@ -122,14 +131,17 @@ enum RingLayout {
             if marksGaps, let previousDay,
                let gap = calendar.dateComponents([.day], from: previousDay, to: day).day, gap >= 2 {
                 rings.append(TreeRing(kind: .dormant, span: .sit, inner: 0, outer: dormantWidth,
-                                      seed: seed(for: day)))
+                                      seed: seed(for: day),
+                                      start: calendar.date(byAdding: .day, value: 1, to: previousDay),
+                                      restDays: gap - 1))
             }
             rings.append(TreeRing(kind: .growth, span: .sit,
                                   inner: 0, outer: growthWidth(minutes: source.minutes),
                                   marks: source.catchFractions.map { min(max($0, 0), 1) },
                                   returns: source.catchFractions.count,
                                   segments: [TreeRing.Segment(mode: source.mode, group: source.group, fraction: 1)],
-                                  seed: seed(for: source.date)))
+                                  seed: seed(for: source.date),
+                                  start: source.date, minutes: source.minutes, sits: 1))
             previousDay = day
         }
         return rings
@@ -162,7 +174,7 @@ enum RingLayout {
             guard !inPeriod.isEmpty else {
                 return marksGaps
                     ? TreeRing(kind: .dormant, span: period.span, inner: 0, outer: dormantWidth,
-                               seed: seed(for: period.interval.start))
+                               seed: seed(for: period.interval.start), start: period.interval.start)
                     : nil
             }
             let minutes = inPeriod.reduce(0) { $0 + $1.minutes }
@@ -170,7 +182,8 @@ enum RingLayout {
                             inner: 0, outer: mergedWidth(minutes: minutes),
                             returns: inPeriod.reduce(0) { $0 + $1.catchFractions.count },
                             segments: segments(of: Array(inPeriod), minutes: minutes),
-                            seed: seed(for: period.interval.start))
+                            seed: seed(for: period.interval.start),
+                            start: period.interval.start, minutes: minutes, sits: inPeriod.count)
         }
     }
 

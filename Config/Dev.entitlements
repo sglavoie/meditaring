@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The dev variant (`just device-dev`, `just sim-dev`) keeps its sits off iCloud, but shares its tree with its own widgets. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.$(MEDITARING_BUNDLE_ID)</string>
+	</array>
+</dict>
+</plist>

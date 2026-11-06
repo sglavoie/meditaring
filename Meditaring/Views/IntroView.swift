@@ -99,6 +99,7 @@ private struct IntroPage<Content: View, Footer: View>: View {
                 .accessibilityHidden(true)
             Text(title)
                 .font(.title.weight(.light))
+                .fontDesign(.serif)
                 .multilineTextAlignment(.center)
             VStack(spacing: 14) { content }
                 .font(.body)
@@ -119,6 +120,7 @@ private struct TryAReturn: View {
     @State private var returns = 0
     @State private var paused = false
     @State private var haptics = SessionHaptics()
+    @State private var ripples: [TapRipple] = []
 
     var body: some View {
         IntroPage(symbol: "hand.tap", title: "Your mind will wander") {
@@ -142,9 +144,14 @@ private struct TryAReturn: View {
                 .padding(20)
                 .contentTransition(.opacity)
                 .animation(.easeInOut(duration: 0.3), value: message)
-            SitTouchSurface(onTap: tapped, onTwoFingerTap: twoFingerTapped)
+            TapRipplesView(ripples: $ripples)
+            SitTouchSurface(onTap: { point in
+                tapped()
+                ripples.append(TapRipple(point: point))
+            }, onTwoFingerTap: twoFingerTapped)
         }
         .frame(height: 150)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
         .accessibilityElement()
         .accessibilityLabel("Practice area. \(message)")
         .accessibilityAddTraits(.allowsDirectInteraction)

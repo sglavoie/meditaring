@@ -1,12 +1,5 @@
 import SwiftUI
 
-/// The mark's colours, shared by the launch screen and the app icon (Design/Logo).
-enum MarkColor {
-    static let night = Color(red: 0x14 / 255, green: 0x20 / 255, blue: 0x29 / 255)
-    static let mist = Color(red: 0xCF / 255, green: 0xE0 / 255, blue: 0xE6 / 255)
-    static let gold = Color(red: 0xDE / 255, green: 0xBD / 255, blue: 0x8F / 255)
-}
-
 /// The opening animation: a drop falls into still water, the gold ring ripples out, and the
 /// outer ripple carries the thought out to rest in the gap, leaving the mark.
 ///
@@ -149,10 +142,29 @@ struct LaunchRippleMark: View {
     }
 }
 
+/// The ripple plays in full on the first cold start of a day. Later the same day it would only
+/// stand between the meditator and a sit, so the launch screen's drop just fades.
+enum LaunchPolicy {
+    static let lastFullKey = "launchRipple.lastFull"
+
+    static func playsInFull(lastFull: Date?, now: Date = .now, calendar: Calendar = .current) -> Bool {
+        lastFull.map { !calendar.isDate($0, inSameDayAs: now) } ?? true
+    }
+
+    /// Whether this launch plays the ripple, noting it when it does.
+    @MainActor static func thisLaunch(defaults: UserDefaults = .standard) -> Bool {
+        let lastFull = defaults.object(forKey: lastFullKey) as? Date
+        guard playsInFull(lastFull: lastFull) else { return false }
+        defaults.set(Date.now, forKey: lastFullKey)
+        return true
+    }
+}
+
 /// Covers the app on a cold start, plays the ripple, then fades away to the home screen and
 /// calls `onFinish` to be removed. A tap skips ahead to the fade; with Reduce Motion on, the
-/// mark simply shows and fades.
+/// mark simply shows and fades. When `full` is off, the drop of the launch screen fades at once.
 struct LaunchRippleOverlay: View {
+    var full = true
     var onFinish: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// When the ripple started: set as the overlay first appears, the same moment its timer starts.
@@ -168,8 +180,9 @@ struct LaunchRippleOverlay: View {
     private static let hold = 0.35
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { timeline in
-            let t = reduceMotion ? LaunchRipple.duration : start.map { timeline.date.timeIntervalSince($0) - Self.lead } ?? 0
+        TimelineView(.animation(paused: reduceMotion || !full)) { timeline in
+            let t = !full ? 0 : reduceMotion ? LaunchRipple.duration
+                : start.map { timeline.date.timeIntervalSince($0) - Self.lead } ?? 0
             LaunchRippleMark(frame: t >= LaunchRipple.duration ? LaunchRipple.rest : LaunchRipple.frame(at: t))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -184,7 +197,7 @@ struct LaunchRippleOverlay: View {
         .accessibilityHidden(true)
         .task {
             start = .now
-            let wait = reduceMotion ? 0.4 : Self.lead + LaunchRipple.duration + Self.hold
+            let wait = !full ? 0.05 : reduceMotion ? 0.4 : Self.lead + LaunchRipple.duration + Self.hold
             try? await Task.sleep(for: .seconds(wait))
             fadeOut()
         }
