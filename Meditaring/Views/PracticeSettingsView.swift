@@ -10,6 +10,12 @@ struct PracticeSettingsView: View {
     @AppStorage private var speaksFocuses: Bool
     @AppStorage private var voiceVolume: Double
     @State private var sampleVoice = FocusSpeech()
+    @AppStorage private var breathSound: BreathSound
+    @AppStorage private var breathVolume: Double
+    @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
+    @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
+    /// Which set the next "hear it" plays, so tapping again hears another.
+    @State private var sampleBreathSet = 0
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @State private var preview = SoundPreview()
     @State private var listening = false
@@ -21,6 +27,8 @@ struct PracticeSettingsView: View {
         _minuteBell = AppStorage(wrappedValue: MinuteBell.standard, MinuteBell.storageKey(mode))
         _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
         _voiceVolume = AppStorage(wrappedValue: CueVoice.defaultVoiceVolume, SessionController.voiceVolumeKey(mode))
+        _breathSound = AppStorage(wrappedValue: .tones, BreathSound.storageKey(mode))
+        _breathVolume = AppStorage(wrappedValue: BreathSound.defaultVolume, BreathSound.volumeKey(mode))
     }
 
     var body: some View {
@@ -54,6 +62,28 @@ struct PracticeSettingsView: View {
                         Text("Voice")
                     } footer: {
                         Text(voiceFooter)
+                    }
+                }
+                // Only for a paced breath, and only once the app has recordings to breathe with.
+                if pattern != nil, BreathSets.bundled.isAvailable {
+                    Section {
+                        ForEach(BreathSound.allCases) { breathChoice($0) }
+                        if breathSound == .human {
+                            HStack {
+                                Image(systemName: "speaker.fill")
+                                    .foregroundStyle(.secondary)
+                                Slider(value: $breathVolume, in: 0.1...1) { editing in
+                                    if !editing { playBreath() }
+                                }
+                                .accessibilityLabel("Breathing volume")
+                                Image(systemName: "speaker.wave.3.fill")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    } header: {
+                        Text("Breath cue")
+                    } footer: {
+                        Text(breathFooter)
                     }
                 }
                 Section {
@@ -138,6 +168,60 @@ struct PracticeSettingsView: View {
             preview.stopAll()
             sampleVoice.stop()
         }
+    }
+
+    /// The practice's paced breath with the meditator's own counts; nil when it has none.
+    private var pattern: BreathPattern? { mode.pattern(box: boxTiming, sigh: sighTiming) }
+
+    /// One breath as the sit plays it, from the next set in turn.
+    private func playBreath() {
+        guard let pattern else { return }
+        let sets = BreathSets.bundled
+        let usable = sets.usable
+        let set = breathSound == .human && !usable.isEmpty ? usable[sampleBreathSet % usable.count] : nil
+        if set != nil { sampleBreathSet += 1 }
+        let level = BreathSound.level(volume: breathVolume)
+        preview.playOnce { rate in
+            let recordings = set.map { sets.urls(set: $0).mapValues { $0.compactMap { FocusClips.decode($0, sampleRate: rate) } } }
+            return CueVoice.oneBreath(pattern: pattern, breath: recordings, level: level, sampleRate: rate)
+        }
+    }
+
+    private var breathFooter: String {
+        guard breathSound == .human else {
+            return "Tap one to hear a breath with your counts."
+        }
+        var text = "Each take is stretched or shortened to your counts. Holds are quiet, as a held breath is. Tap Human breath to hear one."
+        if BreathSets.bundled.usable.count > 1 {
+            text += " Each sit breathes with a different recording than the last."
+        }
+        return text
+    }
+
+    private func breathChoice(_ sound: BreathSound) -> some View {
+        Button {
+            breathSound = sound
+            playBreath()
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(sound.title)
+                        .foregroundStyle(.primary)
+                    Text(sound.detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if breathSound == sound {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                        .fontWeight(.semibold)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(breathSound == sound ? .isSelected : [])
+        .accessibilityHint("Chooses this breath cue and plays one breath.")
     }
 
     private func playSample() {

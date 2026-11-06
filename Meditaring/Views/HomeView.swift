@@ -320,6 +320,8 @@ struct HomeView: View {
                           minuteBell: MinuteBell.saved(mode, defaults: defaults),
                           speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
                           voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
+                          breathSound: BreathSound.saved(mode, defaults: defaults),
+                          breathVolume: BreathSound.volume(mode, defaults: defaults),
                           background: background, moodBefore: mood, why: why, context: context)
             if why != nil, session.stage == .running { Why.shown() }
         }

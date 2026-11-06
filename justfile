@@ -126,23 +126,7 @@ voice:
             [[ -z "$name" ]] && continue
             src=$(find "$dir" -maxdepth 1 -name "$name.*" | head -n 1)
             if [[ -z "$src" ]]; then missing+=("$name ($words)"); continue; fi
-            # Silence is whatever stays near this recording's own noise floor, measured on its last
-            # 0.3 s: a fixed threshold would cut a soft final consonant (the t of "feet", a short burst
-            # after a silent gap) in one room and keep hiss in another. Trimming looks at peaks, not
-            # averages, so a burst that brief still counts as sound.
-            floor=$(ffmpeg -hide_banner -nostats -sseof -0.3 -i "$src" -af "highpass=f=80,astats=metadata=0:measure_perchannel=none:measure_overall=Peak_level" -f null - 2>&1 | sed -n 's/.*Peak level dB: *//p' | tail -n 1)
-            threshold=$(awk -v f="$floor" 'BEGIN { t = f + 8; if (t < -65) t = -65; if (t > -35) t = -35; printf "%.1f", t }')
-            noise=$(awk -v f="$floor" 'BEGIN { n = f - 6; if (n < -80) n = -80; if (n > -20) n = -20; printf "%.0f", n }')
-            trim="start_periods=1:start_threshold=${threshold}dB:detection=peak:window=0.005"
-            # Rumble out, a light, even noise reduction (strong settings make a voice watery), silence
-            # trimmed at both ends with a little room kept, then a short fade so no clip clicks.
-            shape="highpass=f=80,afftdn=nr=8:nf=$noise,silenceremove=$trim:start_silence=0.05,areverse,silenceremove=$trim:start_silence=0.15,areverse,afade=t=in:d=0.015,areverse,afade=t=in:d=0.08,areverse"
-            # Two-pass loudness levelling to a quiet, even level, so every line and every set match
-            # without boosting a recording's hiss more than needed.
-            target="I=-26:TP=-9:LRA=11"
-            stats=$(ffmpeg -hide_banner -nostats -i "$src" -af "$shape,loudnorm=$target:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
-            level="loudnorm=$target:linear=true:measured_I=$(jq -r .input_i <<<"$stats"):measured_TP=$(jq -r .input_tp <<<"$stats"):measured_LRA=$(jq -r .input_lra <<<"$stats"):measured_thresh=$(jq -r .input_thresh <<<"$stats"):offset=$(jq -r .target_offset <<<"$stats")"
-            ffmpeg -hide_banner -loglevel error -y -i "$src" -af "$shape,$level" -ac 1 -ar 48000 -c:a aac -b:a 96k "$out/$set--$name.m4a"
+            {{just_executable()}} _shape "$src" "$out/$set--$name.m4a" 8 8 -26
             made=$((made + 1))
         done < Design/Voice/lines.txt
         echo "✓ set $set: $made lines"
@@ -151,6 +135,64 @@ voice:
             printf '    %s\n' "${missing[@]}"
         fi
     done
+
+# Trim, level and bundle the breathing sounds: one folder per set in Design/Breath/raw, takes named inhale, top-up, exhale (-2, -3…)
+breath:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    raw=Design/Breath/raw
+    out=Meditaring/Breath
+    mkdir -p "$out"
+    # Start clean, so a set or take removed from raw/ doesn't linger in the app.
+    find "$out" -name '*.m4a' -delete
+    shopt -s nullglob
+    sets=("$raw"/*/)
+    (( ${#sets[@]} )) || { echo "No sets in $raw. Put each set's breaths in its own folder, e.g. $raw/1/inhale.wav." >&2; exit 1; }
+    for dir in "${sets[@]}"; do
+        set=$(basename "$dir")
+        [[ "$set" == *--* ]] && { echo "Set names can't contain '--': $set" >&2; exit 1; }
+        declare -A count=([inhale]=0 [top-up]=0 [exhale]=0)
+        for src in "$dir"*; do
+            name=$(basename "${src%.*}")
+            if [[ ! "$name" =~ ^(inhale|top-up|exhale)(-[0-9]+)?$ ]]; then
+                echo "  skipped $(basename "$src"): name it inhale, top-up or exhale, with -2, -3… for more takes" >&2
+                continue
+            fi
+            # A breath is soft and noise-like, so it is trimmed closer to the room's floor than a voice
+            # and barely denoised: strong noise reduction would take the breath away with the hiss.
+            {{just_executable()}} _shape "$src" "$out/breath-$set--$name.m4a" 4 3 -28
+            count[${BASH_REMATCH[1]}]=$(( ${count[${BASH_REMATCH[1]}]} + 1 ))
+        done
+        echo "✓ set $set: ${count[inhale]} inhale, ${count[top-up]} top-up, ${count[exhale]} exhale"
+        (( ${count[inhale]} && ${count[exhale]} )) || echo "  needs at least one inhale and one exhale to be used"
+        (( ${count[top-up]} )) || echo "  no top-up: a cyclic sigh shortens an inhale for its second sip"
+        unset count
+    done
+
+# Trims `src`, levels it to `loudness` LUFS and writes it to `dst` as AAC. `margin` dB above the
+# room's floor counts as sound; `nr` is how much noise reduction, in dB.
+[private]
+_shape src dst margin nr loudness:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    src="{{src}}"
+    # Silence is whatever stays near this recording's own noise floor, measured on its last
+    # 0.3 s: a fixed threshold would cut a soft final consonant (the t of "feet", a short burst
+    # after a silent gap) in one room and keep hiss in another. Trimming looks at peaks, not
+    # averages, so a burst that brief still counts as sound.
+    floor=$(ffmpeg -hide_banner -nostats -sseof -0.3 -i "$src" -af "highpass=f=80,astats=metadata=0:measure_perchannel=none:measure_overall=Peak_level" -f null - 2>&1 | sed -n 's/.*Peak level dB: *//p' | tail -n 1)
+    threshold=$(awk -v f="$floor" -v m="{{margin}}" 'BEGIN { t = f + m; if (t < -65) t = -65; if (t > -35) t = -35; printf "%.1f", t }')
+    noise=$(awk -v f="$floor" 'BEGIN { n = f - 6; if (n < -80) n = -80; if (n > -20) n = -20; printf "%.0f", n }')
+    trim="start_periods=1:start_threshold=${threshold}dB:detection=peak:window=0.005"
+    # Rumble out, a light, even noise reduction (strong settings make a voice watery), silence
+    # trimmed at both ends with a little room kept, then a short fade so no clip clicks.
+    shape="highpass=f=80,afftdn=nr={{nr}}:nf=$noise,silenceremove=$trim:start_silence=0.05,areverse,silenceremove=$trim:start_silence=0.15,areverse,afade=t=in:d=0.015,areverse,afade=t=in:d=0.08,areverse"
+    # Two-pass loudness levelling to a quiet, even level, so every clip and every set match
+    # without boosting a recording's hiss more than needed.
+    target="I={{loudness}}:TP=-9:LRA=11"
+    stats=$(ffmpeg -hide_banner -nostats -i "$src" -af "$shape,loudnorm=$target:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
+    level="loudnorm=$target:linear=true:measured_I=$(jq -r .input_i <<<"$stats"):measured_TP=$(jq -r .input_tp <<<"$stats"):measured_LRA=$(jq -r .input_lra <<<"$stats"):measured_thresh=$(jq -r .input_thresh <<<"$stats"):offset=$(jq -r .target_offset <<<"$stats")"
+    ffmpeg -hide_banner -loglevel error -y -i "$src" -af "$shape,$level" -ac 1 -ar 48000 -c:a aac -b:a 96k "{{dst}}"
 
 # List paired iPhones and available simulators
 devices:

@@ -39,6 +39,18 @@ final class SoundPreview {
         if !isPlaying { release() }
     }
 
+    /// Plays a short sound once, made at the engine's rate, in the bell's place.
+    func playOnce(_ make: (Double) -> [Float]) {
+        guard let rate = start() else { return }
+        let samples = make(rate)
+        state.bell.withLock { slot in
+            slot.samples = samples
+            slot.fresh = true
+        }
+        bellEnds = .now + .seconds(Double(samples.count) / rate)
+        if !isPlaying { release() }
+    }
+
     /// Starts the engine if needed, returning its sample rate, or nil if it can't play.
     private func start() -> Double? {
         stopTask?.cancel()

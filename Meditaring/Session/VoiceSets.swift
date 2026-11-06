@@ -26,8 +26,9 @@ struct VoiceSets: Sendable, Equatable {
         self.lines = lines
     }
 
+    /// Nil for a breath recording (`BreathSets`), which shares the bundle and the naming.
     static func parse(_ name: String) -> (set: String, line: String)? {
-        guard let range = name.range(of: separator) else { return nil }
+        guard !name.hasPrefix(BreathSets.prefix), let range = name.range(of: separator) else { return nil }
         let set = String(name[..<range.lowerBound]), line = String(name[range.upperBound...])
         return set.isEmpty || line.isEmpty ? nil : (set, line)
     }

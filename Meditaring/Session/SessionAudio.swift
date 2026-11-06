@@ -25,7 +25,7 @@ final class AudioClock: Sendable {
     }
 }
 
-/// Plays the session: the breath cues (paced modes only), a chime per catch, the bells,
+/// Plays the session: the breath cues (paced modes only), as tones or a recorded breath, a chime per catch, the bells,
 /// and the practice's background sound, if it has one. Between cues it's silent.
 /// When `audible` is false it plays silence instead, so haptics alone carry the cues while the
 /// engine still keeps the session clock and the app alive with the phone locked.
@@ -45,9 +45,11 @@ final class SessionAudio {
 
     /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
     /// `voice` holds the recorded name of each focus (nil where there's none) and how loud to play them.
+    /// `breath` holds one set's breathing recordings, by kind, to breathe with instead of the tones.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
                minuteBell: MinuteBell = .standard, audible: Bool = true,
-               voice: (urls: [URL?], level: Double)? = nil, startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
+               voice: (urls: [URL?], level: Double)? = nil,
+               breath: (urls: [BreathSets.Kind: [URL]], level: Double)? = nil, startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
         self.onDisruption = onDisruption
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default)
@@ -60,9 +62,15 @@ final class SessionAudio {
         }
         let clock = AudioClock(sampleRate: sampleRate)
         let clips = audible ? voice.map { FocusClips(urls: $0.urls, sampleRate: sampleRate) } ?? .none : .none
+        let breathClips = audible ? breath.map { breath in
+            BreathClips(plan: plan,
+                        recordings: breath.urls.mapValues { $0.compactMap { FocusClips.decode($0, sampleRate: sampleRate) } },
+                        sampleRate: sampleRate, level: breath.level)
+        } ?? .none : .none
         let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, background: background,
                                                                               minuteBell: minuteBell,
                                                                               clips: clips, voiceLevel: voice?.level ?? 0,
+                                                                              breathClips: breathClips,
                                                                               audible: audible,
                                                                               startAt: startAt))
         engine.attach(node)
@@ -177,6 +185,8 @@ final class CueVoice: @unchecked Sendable {
     private var noiseFallingSilent = false
     private let clips: FocusClips
     private let voiceLevel: Double
+    /// A person breathing in place of the tones, when the practice chose it and has recordings.
+    private let breathClips: BreathClips
     /// The minute bell, rendered once: empty when minute bells are off or the sit is silent.
     private let minuteBellSamples: [Float]
 
@@ -193,9 +203,10 @@ final class CueVoice: @unchecked Sendable {
 
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
          minuteBell: MinuteBell = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
-         audible: Bool = true, startAt: Double = 0) {
+         breathClips: BreathClips = .none, audible: Bool = true, startAt: Double = 0) {
         self.plan = plan
         self.clips = clips
+        self.breathClips = breathClips
         self.voiceLevel = voiceLevel
         self.clock = clock
         self.audible = audible
@@ -310,8 +321,10 @@ final class CueVoice: @unchecked Sendable {
 
     /// Rising for the inhale, a brief higher swell for the top-up, a long fall for the exhale.
     /// A hold keeps a soft steady tone where the breath left off: high when full, low when empty.
+    /// A recorded breath plays instead when there is one, and its holds are quiet.
     private func breath(_ t: Double) -> Double {
         let moment = plan.moment(at: t)
+        if breathClips.isOn { return breathClips.sample(moment) }
         let p = moment.progress
         let frequency: Double
         let amplitude: Double
@@ -398,6 +411,22 @@ final class CueVoice: @unchecked Sendable {
     static func focusCueFrequency(index: Int, of count: Int) -> Double {
         guard count > 1 else { return 196 * pow(2, 0.5) }
         return 196 * pow(2, Double(index) / Double(count - 1))
+    }
+
+    /// One breath of `pattern` as the sit plays it, for hearing the cue before choosing it.
+    static func oneBreath(pattern: BreathPattern, breath: [BreathSets.Kind: [[Float]]]?, level: Double,
+                          sampleRate: Double) -> [Float] {
+        let plan = SessionPlan(minutes: 0, pattern: pattern, leadIn: 0)
+        let clips = breath.map { BreathClips(plan: plan, recordings: $0, sampleRate: sampleRate, level: level) } ?? .none
+        let voice = CueVoice(plan: plan, clock: AudioClock(sampleRate: sampleRate),
+                             background: BackgroundSound(kind: .off), breathClips: clips)
+        let frames = Int(pattern.cycle * sampleRate)
+        guard frames > 0, let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames))
+        else { return [] }
+        buffer.frameLength = AVAudioFrameCount(frames)
+        voice.render(frameCount: frames, into: UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList))
+        return Array(UnsafeBufferPointer(start: buffer.floatChannelData![0], count: frames))
     }
 
     private func bell(_ t: Double) -> Double {

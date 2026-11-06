@@ -147,6 +147,7 @@ final class SessionController {
                keepSitting: Bool = false, faceDownSilences: Bool = true, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
                speaksFocuses: Bool = true,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
+               breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
                background: BackgroundSound = BackgroundSound(), moodBefore: Mood? = nil, why: String? = nil,
                context: ModelContext) {
         guard stage == .idle else { return }
@@ -157,6 +158,8 @@ final class SessionController {
         do {
             try audio.start(plan: plan, background: background, minuteBell: minuteBell, audible: !hapticsOnly,
                             voice: speaksFocuses && !hapticsOnly ? voiceClips(for: mode, volume: voiceVolume) : nil,
+                            breath: breathSound == .human && !hapticsOnly && plan.pattern != nil
+                                ? breathRecordings(for: mode, plan: plan, volume: breathVolume) : nil,
                             startAt: startAt) { [weak self] cause in
                 self?.pause(cause: cause)
             }
@@ -498,6 +501,20 @@ final class SessionController {
         if let set = choice.set { defaults.set(set, forKey: VoiceSets.lastSetKey(mode)) }
         let urls = zip(choice.sources, needed).map { set, line in set.flatMap { VoiceSets.url(set: $0, line: line) } }
         return (urls, CueVoice.voiceLevel(volume: volume))
+    }
+
+    /// The set this sit breathes with: one for the whole sit, another than last time. Nil when the
+    /// app has none, and the tones play as usual.
+    private func breathRecordings(for mode: SessionMode, plan: SessionPlan,
+                                  volume: Double) -> (urls: [BreathSets.Kind: [URL]], level: Double)? {
+        let defaults = UserDefaults.standard
+        var random = SystemRandomNumberGenerator()
+        let sets = BreathSets.bundled
+        let needsTopUp = plan.pattern?.steps.contains { $0.phase == .topUp } ?? false
+        guard let set = sets.choose(needsTopUp: needsTopUp, avoiding: defaults.string(forKey: BreathSets.lastSetKey(mode)),
+                                    using: &random) else { return nil }
+        defaults.set(set, forKey: BreathSets.lastSetKey(mode))
+        return (sets.urls(set: set), BreathSound.level(volume: volume))
     }
 
     private func speakFocus() {
