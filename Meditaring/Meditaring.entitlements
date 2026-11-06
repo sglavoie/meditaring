@@ -18,7 +18,7 @@
 	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.$(MEDITARING_BUNDLE_ID)</string>
+		<string>group.com.sglavoie.meditaring</string>
 	</array>
 </dict>
 </plist>

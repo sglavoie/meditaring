@@ -51,8 +51,10 @@ targets:
         # Saves sits as Mindful Minutes and ratings as State of Mind, when turned on in Settings.
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
-        # Shares the tree with the widgets.
-        com.apple.security.application-groups: [group.$(MEDITARING_BUNDLE_ID)]
+        # Shares the tree with the widgets. Spelled out: automatic signing registers the group from
+        # this literal value and leaves a build setting in it unexpanded. The dev variant signs with
+        # Config/Dev.entitlements, which names its own group.
+        com.apple.security.application-groups: [group.com.sglavoie.meditaring]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(MEDITARING_BUNDLE_ID)
@@ -77,7 +79,7 @@ targets:
     entitlements:
       path: Widgets/Widgets.entitlements
       properties:
-        com.apple.security.application-groups: [group.$(MEDITARING_BUNDLE_ID)]
+        com.apple.security.application-groups: [group.com.sglavoie.meditaring]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(MEDITARING_BUNDLE_ID).widgets

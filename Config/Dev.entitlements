@@ -5,7 +5,7 @@
 	<!-- The dev variant (`just device-dev`, `just sim-dev`) keeps its sits off iCloud, but shares its tree with its own widgets. -->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.$(MEDITARING_BUNDLE_ID)</string>
+		<string>group.com.sglavoie.meditaring.dev</string>
 	</array>
 </dict>
 </plist>
