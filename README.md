@@ -139,6 +139,26 @@ stats then show **How you felt**: the average change from before to after, in st
 sits rated both times, and in **All practice** the same for each practice. It's off by default,
 and **Last sit** shows both ratings.
 
+## A gentle start
+
+Before a first sit, a short introduction opens on its own: how a sit is carried by sound and taps,
+then a small sit screen where a return (one finger) and a pause (two fingers) can be tried, with
+the same haptics a sit makes, then the tree, then the offer of a **starting plan**. **Skip** leaves
+it at any point, and **How it works** on the tree of all practice shows it again. Someone who has
+already sat never sees it on its own.
+
+The plan is four weeks of short daily sits. The first week is five minutes a day, each day with a
+practice to try and one line to bring to it: natural breath twice, the cyclic sigh, a body scan,
+natural breath with eyes closed throughout, loving-kindness, then the practice that suited best.
+Box breathing waits, since its holds are more to take on at first. Then each week runs a little
+longer, with any practice: 7, then 10, then 12 minutes. Today's day sits on the tree of all practice
+in place of "Swipe to a practice", and **Begin day N** starts it at its practice and length.
+
+It moves on by days sat, never by the calendar: any sit that grows a ring counts for its day,
+whatever its practice or length, more sits in a day count once, and a day off simply waits. A
+practice that's turned off leaves that day's choice open. Once a day is sat, the card says what the
+next one holds. **Settings → Starting plan** starts it later, shows where it stands, or leaves it.
+
 ## Why you sit
 
 **Settings → Why you sit** takes one line, in your own words, on why you meditate. The app never
@@ -224,6 +244,8 @@ sync is on. Settings themselves stay on each phone.
   samples when it's undone or deleted. `Model/Mood.swift` is the seven-step rating.
 - `Model/Why.swift` holds the meditator's reasons (`WhyEntry`, synced like `Sit`), decides when
   one comes back before a sit, and writes the plain text export.
+- `Model/StartingPlan.swift` lays out the starting plan and works out today's day from the days sat;
+  `Views/IntroView.swift` is the introduction and `Views/PlanCard.swift` the day on the home screen.
 - `Model/Reminder.swift` decides when the daily reminder comes and what it says;
   `App/Reminders.swift` schedules it as local notifications.
 - `Model/SitStats.swift` works out the stats screen's numbers from plain `SitRecord`s.

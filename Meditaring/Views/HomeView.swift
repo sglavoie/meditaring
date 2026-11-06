@@ -49,6 +49,12 @@ struct HomeView: View {
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
     @AppStorage(SessionController.faceDownSilencesKey) private var faceDownSilences = true
     @AppStorage(Mood.ratingsKey) private var ratesMood = false
+    @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
+    @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
+    @AppStorage(StartingPlan.startedKey) private var planStarted = 0.0
+    @AppStorage(StartingPlan.introSeenKey) private var introSeen = false
+    /// The introduction, which opens on its own before a first sit.
+    @State private var showingIntro = false
     /// The app opens on the page last used, the default mode the first time.
     @AppStorage("homePage") private var page = SessionMode.default.rawValue
 
@@ -68,10 +74,18 @@ struct HomeView: View {
         return Welcome.line(lastSitAt: lastSit?.startedAt)
     }
 
+    /// Today's day of the starting plan, if one is under way. Follows the calendar like `welcome`.
+    private var planToday: StartingPlan.Today? {
+        _ = scenePhase
+        guard let start = StartingPlan.startDate(planStarted) else { return nil }
+        let dates = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }.map(\.startedAt)
+        return StartingPlan.today(sitDates: dates, startedAt: start)
+    }
+
     /// Shaking offers to undo or redo only from the trees themselves, with nothing open over them.
     private var canOfferUndo: Bool {
         !session.isPresented && guide == nil && !showingSettings && editingSit == nil && !editingTiming
-            && statsScope == nil && practiceSettings == nil
+            && statsScope == nil && practiceSettings == nil && !showingIntro
     }
 
     var body: some View {
@@ -79,24 +93,7 @@ struct HomeView: View {
             TabView(selection: scope) {
                 ForEach(TreeScope.pages(for: practices), id: \.self) { scope in
                     TreePage(scope: scope, sits: sits, welcome: welcome, editingTiming: $editingTiming,
-                             showStats: { statsScope = scope }) { mode, box, sigh, minutes in
-                        let defaults = UserDefaults.standard
-                        let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
-                            .flatMap(BackgroundSound.init(rawValue:)) ?? BackgroundSound()
-                        let begin = { [session, context, hapticsOnly, keepSitting, faceDownSilences, whys] (mood: Mood?) in
-                            // Their own reason to sit comes back now and then, as the sit settles in.
-                            let why = Why.forSit(entries: whys)
-                            session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
-                                          keepSitting: keepSitting, faceDownSilences: faceDownSilences,
-                                          minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
-                                          minuteBell: MinuteBell.saved(mode, defaults: defaults),
-                                          speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
-                                          voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
-                                          background: background, moodBefore: mood, why: why, context: context)
-                            if why != nil, session.stage == .running { Why.shown() }
-                        }
-                        if ratesMood { session.checkIn(then: begin) } else { begin(nil) }
-                    }
+                             showStats: { statsScope = scope }, plan: planCard, begin: beginSit)
                     .tag(scope)
                 }
             }
@@ -152,6 +149,55 @@ struct HomeView: View {
                 Text(session.errorMessage ?? "")
             }
         }
+        // Over the whole screen rather than presented, so it opens beneath the launch ripple.
+        .overlay {
+            if showingIntro {
+                IntroView(planUnderWay: false) { startsPlan in
+                    if startsPlan { startPlan() }
+                    introSeen = true
+                    withAnimation { showingIntro = false }
+                }
+                .transition(.opacity)
+            }
+        }
+        .onAppear {
+            // Only before a first sit: someone who has sat already knows their way.
+            if !introSeen && sits.isEmpty { showingIntro = true } else { introSeen = true }
+        }
+    }
+
+    /// The plan's card, on the tree of all practice while a plan is under way.
+    private var planCard: PlanCard? {
+        planToday.map { today in
+            PlanCard(today: today, practices: practices, lastMode: lastSit?.mode,
+                     begin: { beginSit(mode: $0, box: boxTiming, sigh: sighTiming, minutes: $1) },
+                     close: { withAnimation { planStarted = 0 } })
+        }
+    }
+
+    private func startPlan() {
+        planStarted = Date.now.timeIntervalSince1970
+        // The plan's card lives on the tree of all practice.
+        page = TreeScope.all.storageKey
+    }
+
+    private func beginSit(mode: SessionMode, box: BoxTiming, sigh: SighTiming, minutes: Int) {
+        let defaults = UserDefaults.standard
+        let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
+            .flatMap(BackgroundSound.init(rawValue:)) ?? BackgroundSound()
+        let begin = { [session, context, hapticsOnly, keepSitting, faceDownSilences, whys] (mood: Mood?) in
+            // Their own reason to sit comes back now and then, as the sit settles in.
+            let why = Why.forSit(entries: whys)
+            session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
+                          keepSitting: keepSitting, faceDownSilences: faceDownSilences,
+                          minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
+                          minuteBell: MinuteBell.saved(mode, defaults: defaults),
+                          speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
+                          voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
+                          background: background, moodBefore: mood, why: why, context: context)
+            if why != nil, session.stage == .running { Why.shown() }
+        }
+        if ratesMood { session.checkIn(then: begin) } else { begin(nil) }
     }
 }
 
@@ -177,6 +223,8 @@ private struct TreePage: View {
     let showStats: () -> Void
     /// The greeting for someone coming back after a while, if they are.
     let welcome: String?
+    /// Today's day of the starting plan, shown on the tree of all practice.
+    let plan: PlanCard?
     private let sources: [RingSource]
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
@@ -188,8 +236,9 @@ private struct TreePage: View {
     @State private var selectedGroup: String?
 
     init(scope: TreeScope, sits: [Sit], welcome: String?, editingTiming: Binding<Bool>, showStats: @escaping () -> Void,
-         begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
+         plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
         self.scope = scope
+        self.plan = plan
         self.showStats = showStats
         self.welcome = welcome
         _showingSettings = editingTiming
@@ -280,6 +329,8 @@ private struct TreePage: View {
                 // Extra room so a thumb picking a length doesn't land on Begin.
                 .padding(.top, 20)
             }
+        } else if let plan {
+            plan
         } else {
             Text("Swipe to a practice to begin a sit.")
                 .font(.footnote)

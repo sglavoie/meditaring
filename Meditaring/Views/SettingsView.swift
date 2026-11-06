@@ -5,6 +5,9 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \WhyEntry.writtenAt) private var whys: [WhyEntry]
+    @Query(sort: \Sit.startedAt) private var sits: [Sit]
+    @AppStorage(StartingPlan.startedKey) private var planStarted = 0.0
+    @AppStorage("homePage") private var homePage = SessionMode.default.rawValue
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
@@ -48,6 +51,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("One line on why you meditate, in your own words, shown now and then as a sit begins. Each one you write is kept, and can be exported.")
                 }
+                planSection
                 Section {
                     ForEach(practices.ordered) { mode in
                         Toggle(isOn: binding(for: mode)) {
@@ -164,6 +168,39 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
+        }
+    }
+
+    private var planSection: some View {
+        Section {
+            if let start = StartingPlan.startDate(planStarted) {
+                LabeledContent {
+                    Text(planStatus(since: start))
+                } label: {
+                    Label("Starting plan", systemImage: "leaf")
+                }
+                Button("Leave the plan") { withAnimation { planStarted = 0 } }
+            } else {
+                Button {
+                    withAnimation { planStarted = Date.now.timeIntervalSince1970 }
+                    // Its card is on the tree of all practice, so that's where the app opens next.
+                    homePage = TreeScope.all.storageKey
+                } label: {
+                    Label("Start the starting plan", systemImage: "leaf")
+                }
+            }
+        } header: {
+            Text("Starting plan")
+        } footer: {
+            Text("Five minutes a day for the first week, with a different practice to try each day. Then a little longer each week: \(StartingPlan.weekMinutes.dropFirst().map(String.init).joined(separator: ", then ")) minutes, with any practice. It moves on with the days you sit, not the calendar, so a day off simply waits. Today's sit is on the tree of all practice, ready to begin.")
+        }
+    }
+
+    private func planStatus(since start: Date) -> String {
+        let dates = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }.map(\.startedAt)
+        switch StartingPlan.today(sitDates: dates, startedAt: start) {
+        case .complete: return "Complete"
+        case .step(let step, _): return step.week == 1 ? "First week, day \(step.dayOfWeek)" : "Week \(step.week), day \(step.dayOfWeek)"
         }
     }
 

@@ -7,6 +7,9 @@ struct GuideView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
+    @AppStorage(StartingPlan.startedKey) private var planStarted = 0.0
+    @AppStorage("homePage") private var homePage = SessionMode.default.rawValue
+    @State private var showingIntro = false
 
     /// Where a return goes back to, which depends on what the practice rests on.
     private var returnTo: String {
@@ -84,6 +87,11 @@ struct GuideView: View {
                     Section("Your trees") {
                         Text("Every practice grows its own tree, and every sit also grows this one, which holds them all. Swipe to see each practice and begin a sit from it.")
                     }
+                    Section {
+                        Button("Show the introduction", systemImage: "hand.wave") { showingIntro = true }
+                    } footer: {
+                        Text("A short walk through a sit, where you can try a return, and the starting plan: five minutes a day for the first week, then a little longer each week.")
+                    }
                 }
                 Section("The practice") {
                     Text("Your mind will wander. That's expected. When you notice, tap anywhere on the screen and return \(returnTo). You'll hear a soft chime, or feel a tap if the sit is silent.")
@@ -114,6 +122,16 @@ struct GuideView: View {
                     Text("After four weeks, sits settle into the darker heartwood at the centre: a ring for each month of this year and last, and a ring for each year before. Their returns show as speckles. Old practice is gathered up, never lost.")
                     Text("Each practice is its own wood, so the tree of all practice shows which one grew each ring. A month of mixed practice is split into a slice per practice. Breaks leave a thin dark line there; a practice's own tree skips them, since nobody does every practice every day.")
                     Text("Tap a practice under the tree of all practice, or a timing under a practice's own tree, to bring those rings forward and see their totals. Tap it again to see every ring.")
+                }
+            }
+            .fullScreenCover(isPresented: $showingIntro) {
+                IntroView(planUnderWay: planStarted > 0) { startsPlan in
+                    if startsPlan {
+                        planStarted = Date.now.timeIntervalSince1970
+                        homePage = TreeScope.all.storageKey
+                    }
+                    showingIntro = false
+                    if startsPlan { dismiss() }
                 }
             }
             .navigationTitle(mode?.title ?? "How it works")
