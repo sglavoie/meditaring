@@ -4,6 +4,11 @@ import SwiftUI
 /// App-wide settings, opened from the tree of all practice.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    /// Called once everything has been erased, after Settings closes.
+    var startedOver: () -> Void = {}
+    @State private var confirmingStartOver = false
+    @State private var startOverFailed = false
     @Query(sort: \WhyEntry.writtenAt) private var whys: [WhyEntry]
     @Query(sort: \Sit.startedAt) private var sits: [Sit]
     @AppStorage(StartingPlan.startedKey) private var planStarted = 0.0
@@ -164,11 +169,57 @@ struct SettingsView: View {
                 } footer: {
                     Text(iCloudFooter)
                 }
+                startOverSection
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
         }
+    }
+
+    private var startOverSection: some View {
+        Section {
+            Button("Erase all sits\u{2026}", role: .destructive) { confirmingStartOver = true }
+                .disabled(sits.isEmpty && whys.isEmpty && planStarted == 0)
+                .confirmationDialog("Erase all sits?", isPresented: $confirmingStartOver, titleVisibility: .visible) {
+                    Button("Erase sits", role: .destructive) { startOver(reasons: false) }
+                    if !whys.isEmpty {
+                        Button("Erase sits and why you sit", role: .destructive) { startOver(reasons: true) }
+                    }
+                } message: {
+                    Text(startOverMessage)
+                }
+                .alert("Couldn't erase your sits", isPresented: $startOverFailed) {
+                    Button("OK") {}
+                } message: {
+                    Text("Nothing was erased. Try again in a moment.")
+                }
+        } header: {
+            Text("Start over")
+        } footer: {
+            Text("Erases every sit and its ring, its stats and the starting plan, to begin again from nothing. Settings stay as they are.")
+        }
+    }
+
+    private var startOverMessage: String {
+        let count = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }.count
+        let rings = count == 1 ? "1 ring" : "\(count) rings"
+        let iCloud = SitStore.syncing && SitStore.hasAccount ? " on every iPhone signed in to your iCloud" : ""
+        return "Every tree loses its \(rings)\(iCloud), and anything saved to Apple Health goes too. Your settings stay. This can't be undone."
+    }
+
+    private func startOver(reasons: Bool) {
+        do {
+            try StartOver.erase(reasons: reasons, context: context)
+        } catch {
+            context.rollback()
+            startOverFailed = true
+            return
+        }
+        HealthSync.shared.removeAll()
+        planStarted = 0
+        dismiss()
+        startedOver()
     }
 
     private var planSection: some View {

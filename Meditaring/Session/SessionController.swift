@@ -327,6 +327,12 @@ final class SessionController {
         stage = .idle
     }
 
+    /// Forgets the sits a shake could undo or redo, after starting over, so none comes back.
+    func forgetLastSit() {
+        finishedSit = nil
+        undoneSit = nil
+    }
+
     /// Puts back the sit just undone, ring and all.
     func redoLastSit() {
         guard !isSitting, let undoneSit, let context else { return }

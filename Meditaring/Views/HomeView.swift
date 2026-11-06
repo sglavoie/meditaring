@@ -126,7 +126,13 @@ struct HomeView: View {
                 }
             }
             .sheet(item: $guide) { GuideView(mode: $0.mode) }
-            .sheet(isPresented: $showingSettings) { SettingsView() }
+            .sheet(isPresented: $showingSettings) {
+                SettingsView {
+                    session.forgetLastSit()
+                    // A clean slate opens the way a first launch does.
+                    showingIntro = true
+                }
+            }
             .sheet(item: $practiceSettings) { PracticeSettingsView(mode: $0) }
             .sheet(item: $editingSit) { LastSitView(sit: $0) }
             .fullScreenCover(item: $statsScope) { StatsView(mode: $0.mode) }

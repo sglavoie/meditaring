@@ -219,6 +219,14 @@ Sits saved before sync existed upload on the first launch with it. Without an iC
 they're kept on the phone and upload once you sign in. **Settings → Your sits** shows whether
 sync is on. Settings themselves stay on each phone.
 
+## Starting over
+
+Since the sits live in iCloud, deleting the app doesn't clear them. **Settings → Start over →
+Erase all sits** does: every sit and its ring go, on every iPhone signed in to the same account,
+along with anything the app saved to Apple Health, the starting plan, and the introduction, which
+opens again. Your lines on why you sit stay unless you choose **Erase sits and why you sit**.
+Settings stay as they are. It asks first, and can't be undone.
+
 ## Architecture
 
 - `App/SitStore.swift` opens the SwiftData store with CloudKit mirroring to

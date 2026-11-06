@@ -79,6 +79,19 @@ final class HealthSync: Sendable {
         }
     }
 
+    /// Takes out every sample this app ever saved, for starting over. Other apps' are left alone.
+    func removeAll() {
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(from: .default()),
+            HKQuery.predicateForObjects(withMetadataKey: Self.sitKey),
+        ])
+        for type in [Self.mindfulType, Self.stateOfMindType] where store.authorizationStatus(for: type) != .notDetermined {
+            store.deleteObjects(of: type, predicate: predicate) { _, _, error in
+                if let error { Self.log.error("Couldn't remove sits from Health: \(error)") }
+            }
+        }
+    }
+
     private func stateOfMind(_ mood: Mood, at date: Date, sitStart: Date, defaults: UserDefaults) -> [HKSample] {
         guard defaults.bool(forKey: Self.stateOfMindKey), isAllowed(Self.stateOfMindType) else { return [] }
         return [HKStateOfMind(date: date, kind: .momentaryEmotion, valence: mood.valence, labels: [],
