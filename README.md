@@ -409,6 +409,8 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just open` | Open the generated project in Xcode |
 | `just devices` | List paired iPhones and simulators |
 | `just voice` | Clean, trim, level and bundle each set of spoken focus names in `Design/Voice/raw` |
+| `just website` | Serve the website (`website/`, meditaring.sglavoie.com) locally |
+| `just website-deploy` | Check and publish the website; a push to `main` that changes it does this too |
 | `just clean` | Remove build output and the generated project |
 
 `just device-dev` and `just sim-dev` install **Meditaring Dev** beside the real app, with its own
@@ -429,6 +431,9 @@ iCloud sync needs a paid Apple Developer team: the first `just device` registers
 environment. Before a TestFlight or App Store build, deploy the schema to production in the
 CloudKit Console, and again whenever a model is added (as `WhyEntry` was) or `Sit` or `WhyEntry`
 gains a property (as `Sit.note` did, for carved words).
+
+The App Store checklist, with the privacy policy and support URLs, is in
+[docs/app-store-submission.md](docs/app-store-submission.md).
 
 ## Not yet verified (needs a real device)
 
