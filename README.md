@@ -254,6 +254,17 @@ bell rings out sits inside it, with no B or F to rub against it.
 window"). It's offered, never asked for. Tapping the ring on the tree shows it in quotes, for as long
 as the sit stays in the sapwood, and **Last sit** can change it.
 
+## A year of rings
+
+On the first look at the trees after each anniversary of the first sit, the year is told, once: the
+tree of all practice as it stood that day grows again from the pith, a note climbing with each season
+it grows through, then home to C as the light rises over it. Its title ("One year of rings", "March
+2025 to March 2026") and a few lines come in one by one: sits and days, time sat, returns, the
+practice given most time and the part of the day most sits began in, and the longest sit. **Keep a
+print** shares the tree as a print, and **Carry on** goes home. After dark it comes up under the
+lamp. A year noticed more than 30 days late is let go rather than told, and years missed altogether
+don't pile up: only the latest is told.
+
 ## Widgets, Siri and Control Center
 
 - **Your tree** widget, on the Home Screen, in StandBy and on the Lock Screen: the tree of all
@@ -400,7 +411,8 @@ Settings stay as they are. It asks first, and can't be undone.
   the next; `Rings/WoodSheen.swift` is the light that follows the phone's lean.
 - `Rings/WoodSheen.swift` also sets the sun over the slice as a sit begins (`Sunset`, driven by
   the `woodSunset` environment value from `HomeView`) and raises it on the summary.
-- `Model/TreeHint.swift` decides which hint the trees tell, and when.
+- `Model/TreeHint.swift` decides which hint the trees tell, and when; `Model/YearOfRings.swift`
+  decides when a year is told and what it held, and `Views/YearRingView.swift` tells it.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`, animating highlights, replays
   and the newest ring's growth, and finds the ring under a tap. `Rings/Forest.swift` lays every
@@ -438,7 +450,8 @@ Debug builds read a few environment variables, for checking the transitions with
 glass: `MEDITARING_DEBUG_BEGIN=natural:3` asks for a sit at launch, `MEDITARING_DEBUG_DONE_AFTER=6`
 taps Done on the summary that many seconds in, and `MEDITARING_DEBUG_TREE="3:select=0,5:replay,8:highlight=box,10:page=all"`
 drives the trees (`explore`, `zoom=6` and `loupe` look at a tree up close). `MEDITARING_DEBUG_HOUR=22.5` sets the hour the light on the wood and the
-lamplit summary go by. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
+lamplit summary go by. `MEDITARING_DEBUG_YEAR=1` tells that year of rings at launch, whatever the
+calendar says. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
 
 Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
 `MEDITARING_SIMULATOR` (simulator name).
@@ -478,5 +491,6 @@ gains a property (as `Sit.note` did, for carved words).
   nightfall delayed by 0.55 s reads as a sunset rather than a lag, and whether the dusk is too dark.
 - The grain under Begin: whether nine ticks feel like wood or like a ratchet, and how strong they are.
 - Hear its returns in Explore, and the low C under the closing bell and under a first ring's drop.
+- A year of rings with real history (the dev variant's sample sits work with `MEDITARING_DEBUG_YEAR`).
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.

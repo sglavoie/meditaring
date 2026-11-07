@@ -108,4 +108,46 @@ struct MomentsTests {
         #expect(TreeHint.decode("tapRing,nonsense") == [.tapRing])
     }
 
+    // MARK: A year of rings
+
+    @Test func aYearIsDueOnceItsAnniversaryHasCome() {
+        let first = date(2025, 3, 14, hour: 18)
+        #expect(YearOfRings.due(firstSit: nil, celebrated: 0, now: date(2026, 3, 20), calendar: calendar) == nil)
+        #expect(YearOfRings.due(firstSit: first, celebrated: 0, now: date(2026, 3, 13), calendar: calendar) == nil)
+        #expect(YearOfRings.due(firstSit: first, celebrated: 0, now: date(2026, 3, 14, hour: 0), calendar: calendar) == 1)
+        #expect(YearOfRings.due(firstSit: first, celebrated: 1, now: date(2026, 3, 20), calendar: calendar) == nil)
+    }
+
+    @Test func aYearNoticedTooLateIsLetGo() {
+        let first = date(2025, 3, 14)
+        #expect(YearOfRings.due(firstSit: first, celebrated: 0, now: date(2026, 4, 12), calendar: calendar) == 1)
+        #expect(YearOfRings.due(firstSit: first, celebrated: 0, now: date(2026, 4, 14), calendar: calendar) == nil)
+        // Years gone by unseen don't pile up: only the latest is told.
+        #expect(YearOfRings.due(firstSit: first, celebrated: 0, now: date(2028, 3, 20), calendar: calendar) == 3)
+    }
+
+    @Test func aYearSaysWhatItHeld() throws {
+        let records = [
+            record(date(2025, 3, 14, hour: 7), minutes: 10, returns: 3, mode: .cyclicSigh),
+            record(date(2025, 3, 14, hour: 19), minutes: 5, returns: 1, mode: .natural),
+            record(date(2025, 8, 2, hour: 8), minutes: 25, returns: 6, mode: .cyclicSigh),
+            record(date(2026, 3, 13, hour: 9), minutes: 12, returns: 0, mode: .bodyScan),
+            // Into the second year: not counted in the first.
+            record(date(2026, 3, 14, hour: 9), minutes: 40, returns: 9, mode: .natural),
+        ]
+        let year = try #require(YearOfRings(number: 1, records: records, calendar: calendar))
+        #expect(year.sits == 4 && year.days == 3 && year.returns == 10)
+        #expect(year.minutes == 52 && year.longestMinutes == 25)
+        #expect(year.favourite == .cyclicSigh)
+        #expect(year.partOfDay == "morning")
+        #expect(year.title == "One year of rings")
+        #expect(year.lines.first == "4 sits on 3 days")
+        #expect(year.lines.contains("You came back 10 times"))
+
+        let second = try #require(YearOfRings(number: 2, records: records, calendar: calendar))
+        #expect(second.sits == 1 && second.title == "Two years of rings")
+        #expect(second.favourite == nil)
+        #expect(YearOfRings(number: 3, records: records, calendar: calendar) == nil)
+    }
+
 }

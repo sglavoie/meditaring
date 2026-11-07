@@ -77,6 +77,10 @@ struct HomeView: View {
     /// The gestures of the trees already told of, or found, and when one was last told.
     @AppStorage(TreeHint.seenKey) private var hintsSeen = ""
     @AppStorage(TreeHint.shownAtKey) private var hintShownAt = 0.0
+    /// The last year of sitting told as it came round.
+    @AppStorage(YearOfRings.celebratedKey) private var yearsCelebrated = 0
+    /// A year being told, with its tree as it stood on the anniversary.
+    @State private var yearShown: YearShown?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var scope: Binding<TreeScope> {
@@ -106,7 +110,7 @@ struct HomeView: View {
     /// Shaking offers to undo or redo only from the trees themselves, with nothing open over them.
     private var canOfferUndo: Bool {
         !session.isPresented && guide == nil && !showingSettings && editingSit == nil && !editingTiming
-            && statsScope == nil && exploreScope == nil && practiceSettings == nil && !showingIntro
+            && statsScope == nil && exploreScope == nil && practiceSettings == nil && !showingIntro && yearShown == nil
     }
 
     /// What the trees can do that nothing on screen says, told once each as the sits build up,
@@ -227,6 +231,9 @@ struct HomeView: View {
             }
             .sheet(item: $practiceSettings) { PracticeSettingsView(mode: $0) }
             .sheet(item: $editingSit) { LastSitView(sit: $0) }
+            .fullScreenCover(item: $yearShown) { shown in
+                YearRingView(year: shown.year, tree: shown.tree) { yearShown = nil }
+            }
             .fullScreenCover(item: $statsScope) { StatsView(mode: $0.mode) }
             .fullScreenCover(item: $exploreScope) { scope in
                 ExploreView(scope: scope, data: tree(scope), sits: sits)
@@ -242,6 +249,7 @@ struct HomeView: View {
                 guard phase == .active else { return }
                 Reminders.reschedule()
                 beginRequestedSit()
+                offerYear()
                 // The sapwood follows the calendar, so a new day may merge rings into the heartwood.
                 growForest()
                 noteTreesSeen()
@@ -318,6 +326,29 @@ struct HomeView: View {
             }
             #endif
             noteTreesSeen()
+            offerYear()
+        }
+    }
+
+    /// On the first look after an anniversary of the first sit, that year is told: once, and
+    /// only within a month of it, with nothing else open and no sit under way.
+    private func offerYear() {
+        guard yearShown == nil else { return }
+        let kept = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }
+        let records = kept.map(\.record)
+        var number = YearOfRings.due(firstSit: records.first?.date, celebrated: yearsCelebrated)
+        #if DEBUG
+        // MEDITARING_DEBUG_YEAR=1 tells that year at launch, whatever the calendar says.
+        if let forced = ProcessInfo.processInfo.environment["MEDITARING_DEBUG_YEAR"].flatMap(Int.init) { number = forced }
+        #endif
+        guard let number, let year = YearOfRings(number: number, records: records) else { return }
+        let tree = TreeData(scope: .all, sits: kept.filter { $0.startedAt < year.end }, now: year.end)
+        Task {
+            // After the opening ripple, onto a quiet home screen.
+            try? await Task.sleep(for: .seconds(1.8))
+            guard canOfferUndo, !session.isPresented, yearShown == nil else { return }
+            yearsCelebrated = max(yearsCelebrated, number)
+            yearShown = YearShown(year: year, tree: tree)
         }
     }
 
@@ -414,6 +445,13 @@ private struct HoursMinutes {
     init(_ total: Int) { (hours, minutes) = total.quotientAndRemainder(dividingBy: 60) }
 
     var total: Int { hours * 60 + minutes }
+}
+
+/// A year of sitting to tell, with the tree as it stood when the year came round.
+private struct YearShown: Identifiable {
+    let year: YearOfRings
+    let tree: TreeData
+    var id: Int { year.number }
 }
 
 /// A sit held back while the phone is on silent: `start(true)` begins it with haptics only.
