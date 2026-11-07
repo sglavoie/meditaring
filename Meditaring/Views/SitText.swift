@@ -90,3 +90,29 @@ struct BreathGlow: View {
         .accessibilityHidden(true)
     }
 }
+
+/// The breath light as Settings previews it: a slow, even breath in and out on a loop, so the
+/// glow can be seen before a sit. Held part full when motion is reduced.
+struct BreathGlowPreview: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Seconds for each of the breath in and the breath out.
+    private static let half = 4.0
+
+    var body: some View {
+        if reduceMotion {
+            BreathGlow(level: 0.7)
+        } else {
+            TimelineView(.animation) { context in
+                BreathGlow(level: Self.level(at: context.date))
+            }
+        }
+    }
+
+    private static func level(at date: Date) -> Double {
+        let t = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: half * 2)
+        let moment = t < half
+            ? BreathMoment(phase: .inhale, cycleIndex: 0, progress: t / half)
+            : BreathMoment(phase: .exhale, cycleIndex: 0, progress: (t - half) / half)
+        return BreathLight.level(moment, topsUp: false)
+    }
+}
