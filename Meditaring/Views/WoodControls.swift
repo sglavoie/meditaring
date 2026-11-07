@@ -28,12 +28,12 @@ struct LengthPicker: View {
                             .tracking(0.6)
                             .opacity(0.75)
                     }
-                    .foregroundStyle(selected ? Color.white : Color.primary.opacity(0.72))
+                    .foregroundStyle(selected ? Palette.onAccent : Color.primary.opacity(0.72))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background {
                         if selected {
                             Capsule()
-                                .fill(Color.accentColor)
+                                .fill(Palette.accent)
                                 .shadow(color: Wood.bark.opacity(0.25), radius: 4, y: 2)
                                 .matchedGeometryEffect(id: "chosen", in: namespace)
                         }

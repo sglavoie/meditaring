@@ -35,6 +35,8 @@ struct MeditaringApp: App {
                     LaunchRippleOverlay(full: fullLaunch) { showingLaunch = false }
                 }
             }
+            // The moss, set as the tint so system controls, links and symbols take it too.
+            .tint(Palette.accent)
         }
         .modelContainer(container)
     }

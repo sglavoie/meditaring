@@ -93,7 +93,7 @@ icon:
     #!/usr/bin/env bash
     set -euo pipefail
     out=Meditaring/Assets.xcassets/AppIcon.appiconset
-    resvg -w 1024 -h 1024 --background "#142029" Design/Logo/app-icon.svg "$out/AppIcon.png"
+    resvg -w 1024 -h 1024 --background "#161B15" Design/Logo/app-icon.svg "$out/AppIcon.png"
     resvg -w 1024 -h 1024 Design/Logo/app-icon-dark.svg "$out/AppIcon-Dark.png"
     resvg -w 1024 -h 1024 Design/Logo/app-icon-tinted.svg "$out/AppIcon-Tinted.png"
     # The light icon must have no alpha channel, or App Store validation rejects it.

@@ -14,7 +14,7 @@ struct MoodScale: View {
                 ForEach(Mood.allCases) { mood in
                     Button { onSelect(mood) } label: {
                         Circle()
-                            .fill(selection == mood ? Color.accentColor : Color.primary.opacity(0.08))
+                            .fill(selection == mood ? Palette.accent : Color.primary.opacity(0.08))
                             .overlay(Circle().strokeBorder(Color.primary.opacity(selection == mood ? 0 : 0.35),
                                                            lineWidth: 1))
                             // Larger toward each end, so the middle reads as neutral.

@@ -305,7 +305,7 @@ private struct ShareRow: View {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color(.secondarySystemFill))
-                    Capsule().fill(swatch ?? .accentColor)
+                    Capsule().fill(swatch ?? Palette.accent)
                         .frame(width: max(0, proxy.size.width * fraction))
                 }
             }

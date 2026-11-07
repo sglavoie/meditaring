@@ -1,15 +1,27 @@
 import CoreText
 import SwiftUI
 
-/// The app's own surfaces, softer than the system's pure white and black.
-/// Light is a warm paper drawn from the faded wood; dark is the mark's night, the launch screen's colour.
+/// The app's own colours, Moss & Linen: what a tree grows among rather than the night sky.
+/// Light is undyed linen; dark is the forest floor, the launch screen's colour. Moss is the accent
+/// (`AccentColor`), with clay and honey for warmth.
 enum Palette {
     /// Behind every screen.
     static let background = Color("AppBackground")
     /// Cards and form rows, one step off the background.
     static let surface = Color("AppSurface")
-    /// The sit screen stays dark whatever the system appearance, on the same night as the launch screen.
-    static let night = MarkColor.night
+    /// The sit screen stays dark whatever the system appearance: a step below the forest floor,
+    /// near black, with only the moss's warmth left in it.
+    static let night = Color(red: 0x10 / 255, green: 0x14 / 255, blue: 0x0F / 255)
+    /// Moss: deep by day, young after dark. Read straight from the asset, since `Color.accentColor`
+    /// came out as the system blue despite `NSAccentColorName`.
+    static let accent = Color("AccentColor")
+    /// Text and symbols on the accent: white on the deep moss by day, peat on the young moss after dark.
+    static let onAccent = Color("OnAccent")
+    /// The slide to begin's knob: honey on the deep moss by day; after dark the track is pale, so
+    /// it turns a deep burnt honey to stand out from it.
+    static let slideKnob = Color("SlideKnob")
+    /// The chevron on the knob.
+    static let slideKnobInk = Color("SlideKnobInk")
     /// Behind a summary after dark: paper under a lamp, so the end of an evening sit doesn't
     /// come up in daylight glare.
     static let lamplight = Color(red: 0.15, green: 0.12, blue: 0.095)

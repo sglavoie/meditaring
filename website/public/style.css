@@ -26,22 +26,22 @@
     font-display: swap;
 }
 
-/* The app's own colours: warm paper by day, the mark's night after dark, gold for a return
-   (Meditaring/Assets.xcassets, Shared/MarkColor.swift). */
+/* The app's own colours, Moss & Linen: undyed linen by day, the forest floor after dark, moss for
+   the accent and gold for a return (Meditaring/Assets.xcassets, Shared/MarkColor.swift). */
 :root {
     color-scheme: light dark;
-    --paper: #f5f1ea;
-    --raised: #fcfaf6;
-    --ink: #2a2520;
-    --muted: #6a6158;
-    --line: #e2dacd;
-    --accent: #8a5a24;
-    --accent-ink: #fffaf2;
-    --link: #7a4d1c;
+    --paper: #f3eee3;
+    --raised: #fbf8f0;
+    --ink: #2a2b22;
+    --muted: #66665a;
+    --line: #e3dccc;
+    --accent: #4f6e3e;
+    --accent-ink: #ffffff;
+    --link: #3e5a30;
     --gold: #debd8f;
-    --breath: #cfe0e6;
-    --night: #142029;
-    --night-raised: #1d2c37;
+    --breath: #d5e2c6;
+    --night: #161b15;
+    --night-raised: #20271e;
     --display: "Newsreader", ui-serif, "New York", Georgia, serif;
     --text: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
     --measure: 66ch;
@@ -49,14 +49,14 @@
 }
 @media (prefers-color-scheme: dark) {
     :root {
-        --paper: #142029;
-        --raised: #1d2c37;
-        --ink: #ece6dc;
-        --muted: #a9b2b6;
-        --line: #2b3b47;
-        --accent: #debd8f;
-        --accent-ink: #142029;
-        --link: #e8cba2;
+        --paper: #161b15;
+        --raised: #20271e;
+        --ink: #ece7da;
+        --muted: #a9a898;
+        --line: #2f382c;
+        --accent: #a3c08a;
+        --accent-ink: #16200f;
+        --link: #c3dab0;
     }
 }
 
@@ -118,8 +118,8 @@ p { margin: 0 0 1em; }
 .sit {
     position: relative; isolation: isolate; overflow: hidden; margin: 0 auto;
     width: min(100%, 320px); aspect-ratio: 9 / 16.5; border-radius: 44px;
-    background: var(--night); color: #f3efe8;
-    box-shadow: 0 0 0 10px #0b1217, 0 0 0 11px #2b3b47, 0 40px 80px -30px rgb(20 32 41 / 0.75);
+    background: #10140f; color: #f3efe8;
+    box-shadow: 0 0 0 10px #0b0e0a, 0 0 0 11px #2f382c, 0 40px 80px -30px rgb(16 20 15 / 0.75);
     display: grid; grid-template-rows: 1fr auto auto; justify-items: center;
     padding: 28px 22px 26px; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation;
     font-family: var(--text);

@@ -1053,8 +1053,8 @@ private struct GroupChip: View {
             .font(.footnote.weight(.medium))
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .background(Capsule().fill(isSelected ? Color.accentColor.opacity(0.18) : Color(.secondarySystemFill)))
-            .overlay(Capsule().strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 1.5))
+            .background(Capsule().fill(isSelected ? Palette.accent.opacity(0.18) : Color(.secondarySystemFill)))
+            .overlay(Capsule().strokeBorder(isSelected ? Palette.accent : .clear, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
