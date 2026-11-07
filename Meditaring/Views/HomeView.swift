@@ -72,6 +72,9 @@ struct HomeView: View {
     @State private var checkingSilentSwitch = false
     /// A sit waiting to begin while the phone is on silent, until haptics only is taken or refused.
     @State private var silentSwitchOffer: SilentSwitchOffer?
+    /// How far the light on the trees has gone down: it sets as a sit begins, before the night closes in.
+    @State private var sunset = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var scope: Binding<TreeScope> {
         Binding { TreeScope(storageKey: page, practices: practices) } set: { page = $0.storageKey }
@@ -238,6 +241,19 @@ struct HomeView: View {
         // Hidden from VoiceOver while a sit covers it, and its light stops following the phone.
         .accessibilityHidden(session.isPresented)
         .environment(\.woodLightFollowsTilt, !session.isPresented)
+        .environment(\.woodSunset, sunset)
+        // The sun sets over the slice as a sit begins, and the night closes in after it. Once the
+        // summary covers the trees, the light is back where the day has it, for the tree to come home to.
+        .onChange(of: session.isPresented) { _, presented in
+            if presented && !reduceMotion {
+                withAnimation(SessionView.sunset) { sunset = 1 }
+            } else {
+                sunset = 0
+            }
+        }
+        .onChange(of: session.isFinished) { _, finished in
+            if finished { sunset = 0 }
+        }
         // Over the whole screen rather than presented, so the night can fade in over the tree and
         // the summary can hand its tree back to the one beneath it.
         .overlay {
@@ -411,6 +427,7 @@ private struct TreePage: View {
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
     @Binding private var showingSettings: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.woodSunset) private var sunset
     /// The group whose rings stand out; the others fade back.
     @State private var selectedGroup: String?
     /// The group that stood out before, while the change fades through.
@@ -597,8 +614,8 @@ private struct TreePage: View {
         TreeRingView(rings: rings, highlight: highlight, fadingHighlight: fadingGroup,
                      highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape,
                      lifelike: true)
-            .overlay { WoodSheen(rings: data.rings, shape: shape) }
-            .background { LampPool() }
+            .overlay { WoodSheen(rings: data.rings, shape: shape, sunset: sunset) }
+            .background { LampPool().opacity(1 - sunset) }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 treeSize = frame.size
                 // Only at rest, where a summary would carry its tree back to.

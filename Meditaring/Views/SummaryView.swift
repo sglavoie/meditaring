@@ -82,8 +82,15 @@ struct SummaryView: View {
             if let tree, !tree.rings.isEmpty {
                 TreeRingView(rings: tree.rings, growth: growth, newRingGlow: glow, shape: shape,
                              lifelike: true, castsShadow: false)
-                    // The light comes up once the ring has closed: until then part of the slice is still to grow.
-                    .overlay { WoodSheen(rings: tree.rings, shape: shape).opacity(settled || reduceMotion ? 1 : 0) }
+                    // The light comes up once the ring has closed, rising over the slice from the near
+                    // rim as the sun does, or the lamp turned up after dark: until then part of the
+                    // slice is still to grow. The rise takes its time; the light is there at once.
+                    .overlay {
+                        WoodSheen(rings: tree.rings, shape: shape, sunset: settled || reduceMotion ? 0 : 1, rising: true)
+                            .animation(.easeInOut(duration: 2.2), value: settled)
+                            .opacity(settled || reduceMotion ? 1 : 0)
+                            .animation(.easeOut(duration: 0.6), value: settled)
+                    }
                     .animation(.easeInOut(duration: 1.2), value: settled)
                     // The slice turns beneath the growing ring, so its tip stays at twelve o'clock
                     // under the close-up; one full turn brings it back as it was.

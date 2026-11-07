@@ -218,8 +218,10 @@ or a printer.
 so a stray brush while choosing a length can't start one. Letting go short of the end slides the
 knob home, and a tap nudges it to show the way. It makes no sound, only a soft tap under the thumb
 as the sit begins; VoiceOver begins at once, as any button. The lengths above it are a row of numbers, the chosen one in a pill of wood that slides
-between them; the fifth is the practice's own length. Night falls slowly over the tree, and a
-drop falls into still water as the sit opens. Each return answers where the finger landed with a
+between them; the fifth is the practice's own length. First the sun sets over the tree: the light on the wood slides
+low towards the far rim, turns amber and goes out, and the slice dims to dusk (after dark, the lamp
+is turned down); then night closes in over it, and a drop falls into still water as the sit opens.
+With Reduce Motion the night simply falls. Each return answers where the finger landed with a
 faint gold ripple, for a sit with eyes open. At the end the screen brightens into the summary like
 dawn, or, after dark, into lamplight: warm, dim paper with light text, so an evening sit doesn't end
 in glare. The ring is named for when it grew ("A November evening ring"). The tree grows its new ring
@@ -227,8 +229,8 @@ close up: seen through a round lens at the bark, the slice turns beneath a gold 
 so its growing tip stays at twelve o'clock, and one full turn brings it back as it was. Each return
 ticks in as the ring reaches it, felt as a light tap and heard as a soft bell note a step higher than
 the last on a pentatonic scale, so a sit's returns play back as a short tune of its own, while "You
-came back" counts up. A silent sit makes no sound. Once the ring has closed, the view pulls back to
-the whole slice. A tree's very first ring grows from a drop instead: it falls where the pith will be,
+came back" counts up. A silent sit makes no sound. Once the ring has closed, the light rises over the slice from the near rim
+as a sun coming up (or the lamp turned up after dark), and the view pulls back to the whole slice. A tree's very first ring grows from a drop instead: it falls where the pith will be,
 a gold ripple spreads, and the wood appears ("Your first ring"). A sit that reached a milestone says
 so under the summary, and its knot appears as the ring reaches it. **Done** carries the tree back
 down to its place on the home screen. The opening ripple plays in full on the day's first launch;
@@ -382,6 +384,8 @@ Settings stay as they are. It asks first, and can't be undone.
 - `Rings/Season.swift` gives each ring its season; `Model/Milestones.swift` marks the sits that leave
   a knot; `Rings/HeartwoodMerge.swift` works out how rings move into the heartwood from one day to
   the next; `Rings/WoodSheen.swift` is the light that follows the phone's lean.
+- `Rings/WoodSheen.swift` also sets the sun over the slice as a sit begins (`Sunset`, driven by
+  the `woodSunset` environment value from `HomeView`) and raises it on the summary.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`, animating highlights, replays
   and the newest ring's growth, and finds the ring under a tap. `Rings/Forest.swift` lays every
@@ -455,5 +459,7 @@ gains a property (as `Sit.note` did, for carved words).
   whether they sit well over the closing bell as it rings out.
 - How bright the breath light is through closed eyelids, and the first ring's drop (the dev variant
   always has a sample history).
+- The sunset as a sit begins and the sunrise on the summary: whether 1.5 s of sunset before a
+  nightfall delayed by 0.55 s reads as a sunset rather than a lag, and whether the dusk is too dark.
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.

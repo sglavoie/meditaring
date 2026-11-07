@@ -36,13 +36,44 @@ final class TiltLight {
 extension EnvironmentValues {
     /// Whether a tree's light may follow the phone's lean: off while a sit covers the home screen.
     @Entry var woodLightFollowsTilt = true
+    /// How far the light on the wood has gone down, 0 as it is to 1 gone: as a sit begins the sun
+    /// sets over the slice, or after dark the lamp is turned down, before the night closes in.
+    @Entry var woodSunset = 0.0
+}
+
+/// Where the light sits as it goes down: from where it is now, sliding low and to the far side
+/// (west, by day), turning amber, and dimming to nothing as it reaches the rim.
+enum Sunset {
+    /// `rising` puts the low light at the near side (east) instead, for a sun coming up.
+    static func source(from sun: (x: Double, y: Double, warmth: Double), by amount: Double, rising: Bool = false)
+        -> (x: Double, y: Double, warmth: Double, strength: Double) {
+        let t = min(max(amount, 0), 1)
+        // Eased so it leaves slowly, then sinks.
+        let sink = t * t
+        let x = sun.x + ((rising ? 0.08 : 0.92) - sun.x) * sink
+        let y = sun.y + (1.08 - sun.y) * sink
+        let warmth = sun.warmth + (1 - sun.warmth) * min(1, t * 1.8)
+        return (x, y, warmth, 1 - sink)
+    }
+
+    /// The dusk on the wood as the light goes, darkest when it's gone: multiplied, so the grain stays.
+    static func dusk(_ amount: Double) -> Double { 0.42 * min(max(amount, 0), 1) }
 }
 
 /// Light on a cut and sanded slice: a soft highlight that slides across the wood as the phone
 /// leans, and the rim falling a little into shade, so the slice reads as an object, not a drawing.
-struct WoodSheen: View {
+struct WoodSheen: View, @MainActor Animatable {
     let rings: [TreeRing]
     let shape: TrunkShape
+    /// How far the light has gone down, 0 to 1. Animatable, so a sunset glides.
+    var sunset = 0.0
+    /// Whether the light is coming up rather than going down, so it rises from the east.
+    var rising = false
+
+    var animatableData: Double {
+        get { sunset }
+        set { sunset = newValue }
+    }
     @Environment(\.woodLightFollowsTilt) private var follows
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -56,7 +87,7 @@ struct WoodSheen: View {
         let lean = following ? TiltLight.shared.lean : .zero
         let dark = colorScheme == .dark
         // By day the light comes from where the sun is; in the dark, from a lamp above and to the left.
-        let sun = dark ? (x: 0.34, y: 0.28, warmth: 0.55) : DayLight.source()
+        let sun = Sunset.source(from: dark ? (x: 0.34, y: 0.28, warmth: 0.55) : DayLight.source(), by: sunset, rising: rising)
         let tint = Color(red: 1, green: 1 - 0.12 * sun.warmth, blue: 1 - 0.3 * sun.warmth)
         // Blended onto the wood beneath, so the light brightens the wood rather than painting over it.
         ZStack {
@@ -75,8 +106,8 @@ struct WoodSheen: View {
                 let light = CGPoint(x: bounds.minX + bounds.width * (sun.x - 0.3 * lean.x),
                                     y: bounds.minY + bounds.height * (sun.y - 0.3 * lean.y))
                 context.fill(Path(bounds.insetBy(dx: -20, dy: -20)),
-                             with: .radialGradient(Gradient(stops: [.init(color: tint.opacity(dark ? 0.85 : 0.7), location: 0),
-                                                                    .init(color: tint.opacity(0.25), location: 0.45),
+                             with: .radialGradient(Gradient(stops: [.init(color: tint.opacity((dark ? 0.85 : 0.7) * sun.strength), location: 0),
+                                                                    .init(color: tint.opacity(0.25 * sun.strength), location: 0.45),
                                                                     .init(color: .clear, location: 1)]),
                                                    center: light, startRadius: 0,
                                                    endRadius: bounds.width * (dark ? 0.55 : 0.7)))
@@ -91,6 +122,15 @@ struct WoodSheen: View {
                                                    center: center, startRadius: 0, endRadius: bounds.width / 2))
             }
             .blendMode(.multiply)
+            if sunset > 0 {
+                // Dusk: the wood dims and warms as the light leaves it.
+                Canvas { context, size in
+                    guard let bounds = clip(&context, size) else { return }
+                    context.fill(Path(bounds.insetBy(dx: -20, dy: -20)),
+                                 with: .color(Color(red: 0.32, green: 0.16, blue: 0.10).opacity(Sunset.dusk(sunset))))
+                }
+                .blendMode(.multiply)
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

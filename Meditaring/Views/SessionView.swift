@@ -10,6 +10,7 @@ struct SessionLayer: View {
     let shape: TrunkShape
     /// Where that tree is on the home screen.
     let homeFrame: () -> CGRect?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -18,7 +19,7 @@ struct SessionLayer: View {
                     .transition(.opacity)
             }
         }
-        .animation(session.isPresented ? SessionView.nightfall : .easeOut(duration: 0.4), value: session.isPresented)
+        .animation(session.isPresented ? (reduceMotion ? SessionView.nightfall : SessionView.nightfallAfterSunset) : .easeOut(duration: 0.4), value: session.isPresented)
     }
 }
 
@@ -47,6 +48,10 @@ struct SessionView: View {
 
     /// How slowly the night falls as a sit begins.
     static let nightfall = Animation.easeInOut(duration: 1.2)
+    /// How the light goes down over the tree as a sit begins: the sun setting over the slice.
+    static let sunset = Animation.easeInOut(duration: 1.5)
+    /// The night closes in once the sun is low, so the setting can be seen before the dark.
+    static let nightfallAfterSunset = nightfall.delay(0.55)
     /// How slowly the screen brightens into the summary at the end.
     static let dawn = Animation.easeInOut(duration: 2.4)
 

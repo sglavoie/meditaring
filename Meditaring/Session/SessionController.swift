@@ -92,6 +92,11 @@ final class SessionController {
     var extraSeconds: Double { plan.extraSeconds(sitSeconds: plan.sitSeconds(elapsed: elapsed)) }
     var isPresented: Bool { stage != .idle }
 
+    /// Whether the summary is up, the sit over.
+    var isFinished: Bool {
+        if case .finished = stage { true } else { false }
+    }
+
     /// Whether a sit is under way, running or paused.
     var isSitting: Bool {
         switch stage {
