@@ -68,6 +68,10 @@ struct HomeView: View {
     @AppStorage("treeSeenAt") private var treeSeenAt = 0.0
     /// The last look before today's, while the page on screen has yet to show its merge.
     @State private var mergeSince: Date?
+    /// Set while the ring/silent switch is being checked, just before a sit begins.
+    @State private var checkingSilentSwitch = false
+    /// A sit waiting to begin while the phone is on silent, until haptics only is taken or refused.
+    @State private var silentSwitchOffer: SilentSwitchOffer?
 
     private var scope: Binding<TreeScope> {
         Binding { TreeScope(storageKey: page, practices: practices) } set: { page = $0.storageKey }
@@ -217,6 +221,14 @@ struct HomeView: View {
             #if DEBUG
             .task { await DebugTree.run { page = $0 } }
             #endif
+            .alert("Your iPhone is on silent", isPresented: Binding { silentSwitchOffer != nil } set: {
+                if !$0 { silentSwitchOffer = nil }
+            }, presenting: silentSwitchOffer) { offer in
+                Button("Haptics Only") { offer.start(true) }
+                Button("Play Sound") { offer.start(false) }
+            } message: { _ in
+                Text("Sit with haptics only? The phone taps the breath, each return, and the end of the sit; keep it unlocked. Or play the sound as usual: it plays even on silent.")
+            }
             .alert("Something went wrong", isPresented: .constant(session.errorMessage != nil)) {
                 Button("OK") { session.errorMessage = nil }
             } message: {
@@ -308,25 +320,36 @@ struct HomeView: View {
     }
 
     private func beginSit(mode: SessionMode, box: BoxTiming, sigh: SighTiming, minutes: Int) {
+        guard !session.isPresented, !checkingSilentSwitch else { return }
         let defaults = UserDefaults.standard
         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
             .flatMap(BackgroundSound.init(rawValue:)) ?? BackgroundSound()
-        let begin = { [session, context, hapticsOnly, keepSitting, faceDownSilences, whys] (mood: Mood?) in
-            // Their own reason to sit comes back now and then, as the sit settles in.
-            let why = Why.forSit(entries: whys)
-            session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
-                          keepSitting: keepSitting, faceDownSilences: faceDownSilences,
-                          minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
-                          minuteBell: MinuteBell.saved(mode, defaults: defaults),
-                          speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
-                          voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
-                          breathSound: BreathSound.saved(mode, defaults: defaults),
-                          breathVolume: BreathSound.volume(mode, defaults: defaults),
-                          breathTones: BreathTones.saved(defaults: defaults),
-                          background: background, moodBefore: mood, why: why, context: context)
-            if why != nil, session.stage == .running { Why.shown() }
+        let start = { [session, context, keepSitting, faceDownSilences, whys, ratesMood] (hapticsOnly: Bool) in
+            let begin = { (mood: Mood?) in
+                // Their own reason to sit comes back now and then, as the sit settles in.
+                let why = Why.forSit(entries: whys)
+                session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
+                              keepSitting: keepSitting, faceDownSilences: faceDownSilences,
+                              minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
+                              minuteBell: MinuteBell.saved(mode, defaults: defaults),
+                              speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
+                              voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
+                              breathSound: BreathSound.saved(mode, defaults: defaults),
+                              breathVolume: BreathSound.volume(mode, defaults: defaults),
+                              breathTones: BreathTones.saved(defaults: defaults),
+                              background: background, moodBefore: mood, why: why, context: context)
+                if why != nil, session.stage == .running { Why.shown() }
+            }
+            if ratesMood { session.checkIn(then: begin) } else { begin(nil) }
         }
-        if ratesMood { session.checkIn(then: begin) } else { begin(nil) }
+        // On silent, the sit would still play aloud: it offers to keep to haptics this once.
+        guard !hapticsOnly else { return start(true) }
+        checkingSilentSwitch = true
+        Task {
+            let silent = await SilentSwitch.isOn()
+            checkingSilentSwitch = false
+            if silent { silentSwitchOffer = SilentSwitchOffer(start: start) } else { start(false) }
+        }
     }
 }
 
@@ -338,6 +361,11 @@ private struct HoursMinutes {
     init(_ total: Int) { (hours, minutes) = total.quotientAndRemainder(dividingBy: 60) }
 
     var total: Int { hours * 60 + minutes }
+}
+
+/// A sit held back while the phone is on silent: `start(true)` begins it with haptics only.
+private struct SilentSwitchOffer {
+    let start: (Bool) -> Void
 }
 
 private struct GuideTopic: Identifiable {

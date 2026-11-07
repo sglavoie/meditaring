@@ -56,6 +56,15 @@ you feel lightheaded, and that difficult feelings after a sit are worth talking 
 
 Presses less than 0.8 s apart count once.
 
+## On silent
+
+A sit plays through the ring/silent switch, so when the phone is on silent and its own speaker
+would play the sit, sliding to begin first asks whether to sit with haptics only. **Haptics Only**
+keeps that one sit silent, as the setting would; **Play Sound** begins it as usual, the switch
+left as it is. With headphones or a speaker connected, or **Haptics only** already on, nothing is
+asked. iOS has no API for the switch, so the app plays a short, silent system sound: system sounds
+obey the switch, and a silenced one finishes at once.
+
 ## Face down for silence
 
 Laying the phone face down during a sit lets it carry on in silence: tones, voice, background
