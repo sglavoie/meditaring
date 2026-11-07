@@ -63,4 +63,15 @@ struct MomentsTests {
         #expect(ReturnChime.tuneSeconds(returns: 100) == 4.5)
     }
 
+    // MARK: Grain under the slide
+
+    @Test func theGrainIsCrossedLineByLine() {
+        #expect(SlideToBegin.grainLine(progress: 0) == 0)
+        #expect(SlideToBegin.grainLine(progress: 0.099) == 0)
+        #expect(SlideToBegin.grainLine(progress: 0.1) == 1)
+        #expect(SlideToBegin.grainLine(progress: 1) == SlideToBegin.grainLines)
+        #expect(SlideToBegin.grainLine(progress: 3) == SlideToBegin.grainLines)
+        #expect(SlideToBegin.grainLine(progress: -1) == 0)
+    }
+
 }

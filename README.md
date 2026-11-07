@@ -218,8 +218,9 @@ or a printer.
 
 **Slide to begin**: a sit starts once the knob reaches the far end, gold filling the wood behind it,
 so a stray brush while choosing a length can't start one. Letting go short of the end slides the
-knob home, and a tap nudges it to show the way. It makes no sound, only a soft tap under the thumb
-as the sit begins; VoiceOver begins at once, as any button. The lengths above it are a row of numbers, the chosen one in a pill of wood that slides
+knob home, and a tap nudges it to show the way. It makes no sound, but the thumb feels the wood: the gold uncovers
+nine faint lines of grain, and crossing each one is a light tick that firms up towards the end
+(sliding back is quiet), then a soft tap as the sit begins; VoiceOver begins at once, as any button. The lengths above it are a row of numbers, the chosen one in a pill of wood that slides
 between them; the fifth is the practice's own length. First the sun sets over the tree: the light on the wood slides
 low towards the far rim, turns amber and goes out, and the slice dims to dusk (after dark, the lamp
 is turned down); then night closes in over it, and a drop falls into still water as the sit opens.
@@ -468,6 +469,7 @@ gains a property (as `Sit.note` did, for carved words).
   always has a sample history).
 - The sunset as a sit begins and the sunrise on the summary: whether 1.5 s of sunset before a
   nightfall delayed by 0.55 s reads as a sunset rather than a lag, and whether the dusk is too dark.
+- The grain under Begin: whether nine ticks feel like wood or like a ratchet, and how strong they are.
 - Hear its returns in Explore, and the low C under the closing bell and under a first ring's drop.
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.
