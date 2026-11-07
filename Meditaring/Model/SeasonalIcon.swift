@@ -39,6 +39,8 @@ enum SeasonalIcon {
         guard app.supportsAlternateIcons, app.applicationState == .active else { return }
         let wanted = iconName(following: following)
         guard app.alternateIconName != wanted else { return }
-        app.setAlternateIconName(wanted) { _ in }
+        // Sendable, so it isn't bound to the main actor: UIKit may call it off the main thread,
+        // and a main-actor closure there traps.
+        app.setAlternateIconName(wanted) { @Sendable _ in }
     }
 }

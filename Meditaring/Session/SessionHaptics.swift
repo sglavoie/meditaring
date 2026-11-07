@@ -23,8 +23,10 @@ final class SessionHaptics {
     }
 
     func stop() {
-        // Let any pattern still playing (the closing taps) finish first.
-        engine?.notifyWhenPlayersFinished { _ in .stopEngine }
+        // Let any pattern still playing (the closing taps) finish first. Sendable, so it isn't
+        // bound to the main actor: Core Haptics calls it on its own queue, and a main-actor
+        // closure there traps.
+        engine?.notifyWhenPlayersFinished { @Sendable _ in .stopEngine }
         engine = nil
     }
 

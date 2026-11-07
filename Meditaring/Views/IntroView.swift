@@ -27,14 +27,16 @@ struct IntroView: View {
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             .background(Palette.background.ignoresSafeArea())
-            .toolbar {
-                // Removed outright on the last page rather than faded: the bar draws its glass
-                // capsule behind an item even when the item itself is invisible.
-                if page < Self.pages - 1 {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Skip") { onFinish(false) }
-                    }
-                }
+            // Laid over the pages rather than put in the toolbar: adding or removing a toolbar
+            // item re-lays out the bar under the swipe and snaps the pager onto the last page,
+            // while hiding it there leaves the bar's empty glass capsule behind. An overlay can
+            // simply fade, without touching the pager's layout.
+            .overlay(alignment: .topTrailing) {
+                skip
+                    .opacity(page < Self.pages - 1 ? 1 : 0)
+                    .disabled(page >= Self.pages - 1)
+                    .animation(.easeInOut(duration: 0.2), value: page)
+                    .padding(.trailing, 16)
             }
         }
         .onAppear { haptics.start() }
@@ -76,6 +78,17 @@ struct IntroView: View {
                     Button("I'll find my own way") { onFinish(false) }
                 }
             }
+            // A little more room above the page dots than a lone Next button needs.
+            .padding(.bottom, 16)
+        }
+    }
+
+    @ViewBuilder private var skip: some View {
+        let button = Button("Skip") { onFinish(false) }
+        if #available(iOS 26, *) {
+            button.buttonStyle(.glass)
+        } else {
+            button.buttonStyle(.bordered)
         }
     }
 
