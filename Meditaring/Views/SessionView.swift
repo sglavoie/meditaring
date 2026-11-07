@@ -34,7 +34,7 @@ struct SessionView: View {
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
-    @AppStorage(BreathLight.key) private var breathLight = false
+    @AppStorage(BreathLight.key) private var breathLight = BreathLight.defaultOn
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The text starts bright so it can be read while settling in, then fades to its resting level.
     @State private var dimmed = false

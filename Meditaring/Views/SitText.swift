@@ -51,11 +51,13 @@ struct SitScreenText: View {
 }
 
 /// A warm glow that swells with each inhale and ebbs with each exhale. In a dim room it can be
-/// seen through closed eyelids, so the breath can be followed without a sound or a look. Off unless
-/// turned on, held still between breaths, and gone when the breath is unpaced.
+/// seen through closed eyelids, so the breath can be followed without a sound or a look. On unless
+/// turned off, held still between breaths, and gone when the breath is unpaced.
 enum BreathLight {
-    /// `@AppStorage` key for the glow. Off by default.
+    /// `@AppStorage` key for the glow.
     static let key = "breathLight"
+    /// On from the start: the one light a sit shows, and the first thing an open eye sees of the breath.
+    static let defaultOn = true
     /// How bright the glow gets at the top of a breath.
     static let peak = 0.5
     static let color = Color(red: 1, green: 0.68, blue: 0.36)

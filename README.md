@@ -97,7 +97,7 @@ past about 50°, so one resting a little crooked on a cushion doesn't flicker be
 ebb on each exhale, for the cyclic sigh and box breathing: the first inhale of a sigh fills most of
 it and the top-up the rest, and a box hold keeps it still. In a dim room it shows through closed
 eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.
-Off by default.
+On by default: it's the one light a sit shows, and the first thing an open eye sees of the breath.
 
 ## Pausing and ending early
 

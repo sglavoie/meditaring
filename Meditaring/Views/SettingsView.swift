@@ -20,7 +20,7 @@ struct SettingsView: View {
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
-    @AppStorage(BreathLight.key) private var breathLight = false
+    @AppStorage(BreathLight.key) private var breathLight = BreathLight.defaultOn
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage(Mood.ratingsKey) private var ratesMood = false
     @AppStorage(HealthSync.mindfulKey) private var savesMindful = false
