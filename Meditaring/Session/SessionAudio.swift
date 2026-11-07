@@ -46,8 +46,9 @@ final class SessionAudio {
     /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
     /// `voice` holds the recorded name of each focus (nil where there's none) and how loud to play them.
     /// `breath` holds one set's breathing recordings, by kind, to breathe with instead of the tones.
+    /// `tones` holds the pitches the tones glide between.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
-               minuteBell: MinuteBell = .standard, audible: Bool = true,
+               minuteBell: MinuteBell = .standard, tones: BreathTones = BreathTones(), audible: Bool = true,
                voice: (urls: [URL?], level: Double)? = nil,
                breath: (urls: [BreathSets.Kind: [URL]], level: Double)? = nil, startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
         self.onDisruption = onDisruption
@@ -71,6 +72,7 @@ final class SessionAudio {
                                                                               minuteBell: minuteBell,
                                                                               clips: clips, voiceLevel: voice?.level ?? 0,
                                                                               breathClips: breathClips,
+                                                                              tones: tones,
                                                                               audible: audible,
                                                                               startAt: startAt))
         engine.attach(node)
@@ -187,6 +189,8 @@ final class CueVoice: @unchecked Sendable {
     private let voiceLevel: Double
     /// A person breathing in place of the tones, when the practice chose it and has recordings.
     private let breathClips: BreathClips
+    /// The pitches the breath tones glide between.
+    private let tones: BreathTones
     /// The minute bell, rendered once: empty when minute bells are off or the sit is silent.
     private let minuteBellSamples: [Float]
 
@@ -203,8 +207,9 @@ final class CueVoice: @unchecked Sendable {
 
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
          minuteBell: MinuteBell = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
-         breathClips: BreathClips = .none, audible: Bool = true, startAt: Double = 0) {
+         breathClips: BreathClips = .none, tones: BreathTones = BreathTones(), audible: Bool = true, startAt: Double = 0) {
         self.plan = plan
+        self.tones = tones
         self.clips = clips
         self.breathClips = breathClips
         self.voiceLevel = voiceLevel
@@ -319,33 +324,22 @@ final class CueVoice: @unchecked Sendable {
         x * x * (3 - 2 * x)
     }
 
-    /// Rising for the inhale, a brief higher swell for the top-up, a long fall for the exhale.
-    /// A hold keeps a soft steady tone where the breath left off: high when full, low when empty.
-    /// A recorded breath plays instead when there is one, and its holds are quiet.
+    /// Rising for the inhale, a brief higher swell for the top-up, a long fall for the exhale,
+    /// between the pitches set in `tones`. A hold keeps a soft steady tone where the breath left off:
+    /// high when full, low when empty. A recorded breath plays instead when there is one, and its holds are quiet.
     private func breath(_ t: Double) -> Double {
         let moment = plan.moment(at: t)
         if breathClips.isOn { return breathClips.sample(moment) }
         let p = moment.progress
-        let frequency: Double
+        guard let frequency = tones.frequency(moment.phase, progress: p) else { return 0 }
         let amplitude: Double
         switch moment.phase {
-        case .inhale:
-            frequency = 196 + 98 * p
-            amplitude = 0.09 * sin(.pi * p)
-        case .topUp:
-            frequency = 330
-            amplitude = 0.07 * sin(.pi * p)
-        case .holdIn:
-            frequency = 294
-            amplitude = 0.03 * hold(p)
-        case .exhale:
-            frequency = 294 - 147 * p
-            amplitude = 0.08 * min(1, p * 10) * (1 - p)
-        case .holdOut:
-            frequency = 147
-            amplitude = 0.04 * hold(p)
-        case .settling, .open, .focus, .overtime, .finished:
-            return 0
+        case .inhale: amplitude = 0.09 * sin(.pi * p)
+        case .topUp: amplitude = 0.07 * sin(.pi * p)
+        case .holdIn: amplitude = 0.03 * hold(p)
+        case .exhale: amplitude = 0.08 * min(1, p * 10) * (1 - p)
+        case .holdOut: amplitude = 0.04 * hold(p)
+        case .settling, .open, .focus, .overtime, .finished: return 0
         }
         breathPhase = (breathPhase + frequency / sampleRate).truncatingRemainder(dividingBy: 1)
         return amplitude * sin(2 * .pi * breathPhase)
@@ -415,11 +409,11 @@ final class CueVoice: @unchecked Sendable {
 
     /// One breath of `pattern` as the sit plays it, for hearing the cue before choosing it.
     static func oneBreath(pattern: BreathPattern, breath: [BreathSets.Kind: [BreathTake]]?, level: Double,
-                          sampleRate: Double) -> [Float] {
+                          tones: BreathTones = BreathTones(), sampleRate: Double) -> [Float] {
         let plan = SessionPlan(minutes: 0, pattern: pattern, leadIn: 0)
         let clips = breath.map { BreathClips(plan: plan, recordings: $0, sampleRate: sampleRate, level: level) } ?? .none
         let voice = CueVoice(plan: plan, clock: AudioClock(sampleRate: sampleRate),
-                             background: BackgroundSound(kind: .off), breathClips: clips)
+                             background: BackgroundSound(kind: .off), breathClips: clips, tones: tones)
         let frames = Int(pattern.cycle * sampleRate)
         guard frames > 0, let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1),
               let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames))

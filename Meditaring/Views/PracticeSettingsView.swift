@@ -14,6 +14,7 @@ struct PracticeSettingsView: View {
     @AppStorage private var breathVolume: Double
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
+    @AppStorage(BreathTones.storageKey) private var breathTones = BreathTones()
     /// Which set the next "hear it" plays, so tapping again hears another.
     @State private var sampleBreathSet = 0
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
@@ -181,15 +182,17 @@ struct PracticeSettingsView: View {
         let set = breathSound == .human && !usable.isEmpty ? usable[sampleBreathSet % usable.count] : nil
         if set != nil { sampleBreathSet += 1 }
         let level = BreathSound.level(volume: breathVolume)
+        let tones = breathTones
         preview.playOnce { rate in
             let recordings = set.map { BreathTake.load(sets.urls(set: $0), sampleRate: rate) }
-            return CueVoice.oneBreath(pattern: pattern, breath: recordings, level: level, sampleRate: rate)
+            return CueVoice.oneBreath(pattern: pattern, breath: recordings, level: level, tones: tones,
+                                      sampleRate: rate)
         }
     }
 
     private var breathFooter: String {
         guard breathSound == .human else {
-            return "Tap one to hear a breath with your counts."
+            return "Tap one to hear a breath with your counts. The tones' pitches are set for both paced practices in Settings, on the tree of all practice."
         }
         var text = "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one."
         if BreathSets.bundled.usable.count > 1 {

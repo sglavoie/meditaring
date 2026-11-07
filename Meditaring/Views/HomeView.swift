@@ -322,6 +322,7 @@ struct HomeView: View {
                           voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
                           breathSound: BreathSound.saved(mode, defaults: defaults),
                           breathVolume: BreathSound.volume(mode, defaults: defaults),
+                          breathTones: BreathTones.saved(defaults: defaults),
                           background: background, moodBefore: mood, why: why, context: context)
             if why != nil, session.stage == .running { Why.shown() }
         }

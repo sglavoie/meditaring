@@ -148,6 +148,7 @@ final class SessionController {
                speaksFocuses: Bool = true,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
+               breathTones: BreathTones = BreathTones(),
                background: BackgroundSound = BackgroundSound(), moodBefore: Mood? = nil, why: String? = nil,
                context: ModelContext) {
         guard stage == .idle else { return }
@@ -156,7 +157,8 @@ final class SessionController {
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
-            try audio.start(plan: plan, background: background, minuteBell: minuteBell, audible: !hapticsOnly,
+            try audio.start(plan: plan, background: background, minuteBell: minuteBell, tones: breathTones,
+                            audible: !hapticsOnly,
                             voice: speaksFocuses && !hapticsOnly ? voiceClips(for: mode, volume: voiceVolume) : nil,
                             breath: breathSound == .human && !hapticsOnly && plan.pattern != nil
                                 ? breathRecordings(for: mode, plan: plan, volume: breathVolume) : nil,

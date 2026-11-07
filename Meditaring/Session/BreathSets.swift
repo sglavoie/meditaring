@@ -39,8 +39,11 @@ struct BreathSets: Sendable, Equatable {
     static let bundled = BreathSets()
 
     static func parse(_ name: String) -> (set: String, kind: Kind, take: String)? {
-        guard name.hasPrefix(prefix), let range = name.range(of: VoiceSets.separator) else { return nil }
-        let set = String(name[name.index(name.startIndex, offsetBy: prefix.count)..<range.lowerBound])
+        // Looked for past the prefix, whose own dash could otherwise start the separator.
+        guard name.hasPrefix(prefix) else { return nil }
+        let afterPrefix = name.index(name.startIndex, offsetBy: prefix.count)
+        guard let range = name.range(of: VoiceSets.separator, range: afterPrefix..<name.endIndex) else { return nil }
+        let set = String(name[afterPrefix..<range.lowerBound])
         let take = String(name[range.upperBound...])
         guard !set.isEmpty, let kind = kind(of: take) else { return nil }
         return (set, kind, take)
