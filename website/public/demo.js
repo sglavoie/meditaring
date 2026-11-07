@@ -397,5 +397,48 @@ function tree() {
     describe();
 }
 
+/* ---------- The six small trees ---------- */
+
+// One small slice per practice, each grown from its own seed: a sketch of the tree it keeps, not
+// real sits. Colours come from the stylesheet, so they follow the page's appearance.
+function minis() {
+    const svg = "http://www.w3.org/2000/svg";
+    for (const figure of document.querySelectorAll("svg.mini")) {
+        const name = figure.dataset.tree;
+        const random = seeded([...name].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261));
+        const phase = random() * 6.28, lean = 0.6 + random() * 0.8;
+        const shape = (a) => 1 + lean * (0.022 * Math.sin(3 * a + phase) + 0.014 * Math.sin(5 * a + 2 * phase) + 0.007 * Math.sin(9 * a));
+        const outline = (radius, rough = 0) => {
+            let d = "";
+            for (let i = 0; i <= 96; i++) {
+                const a = (i / 96) * 2 * Math.PI;
+                const r = radius * shape(a) * (1 + rough * (Math.sin(23 * a + phase) + 0.6 * Math.sin(41 * a)));
+                d += `${i ? "L" : "M"}${(50 + r * Math.cos(a)).toFixed(2)} ${(50 + r * Math.sin(a)).toFixed(2)}`;
+            }
+            return `${d}Z`;
+        };
+        const add = (cls, d) => {
+            const el = document.createElementNS(svg, "path");
+            el.setAttribute("class", cls);
+            el.setAttribute("d", d);
+            figure.append(el);
+        };
+        const count = 8 + Math.floor(random() * 7);
+        const widths = Array.from({ length: count }, () => 0.35 + random() ** 1.6 * 1.4);
+        const total = widths.reduce((a, b) => a + b, 0);
+        add("bark", outline(44, 0.008));
+        add("cambium", outline(41.2));
+        // Outermost first, so each smaller ring is laid on top of the one around it.
+        let r = 40;
+        for (let i = count - 1; i >= 0; i--) {
+            add(i < count * 0.45 ? "heart" : "sap", outline(r));
+            add("late", outline(r));
+            r -= (widths[i] / total) * 38;
+        }
+        add("pith", outline(2));
+    }
+}
+
 sit();
 tree();
+minis();

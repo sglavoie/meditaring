@@ -19,8 +19,8 @@
     <meta property="og:image" content="https://meditaring.sglavoie.com/icon.png" />
     <meta property="og:image:alt" content="The Meditaring app icon: an open pale ring around a gold ring, with a gold drop in the gap" />
     <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3eee3" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161b15" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#10140f" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10140f" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="/style.css" />
     <script src="/demo.js" defer></script>
   </head>
-  <body>
+  <body class="home">
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap">
@@ -41,10 +41,10 @@
     </header>
 
     <main id="main">
-      <section class="hero">
+      <section class="hero arc-below">
         <div class="wrap">
-          <div>
-            <h1>Notice. Come back. <em>Grow a ring.</em></h1>
+          <div class="hero-text">
+            <h1><span>Notice.</span> <span>Come back.</span> <span>Grow a ring.</span></h1>
             <p class="lede">
               Meditaring carries each sit with sound and gentle taps, so your
               eyes can stay closed. When you notice your mind has wandered,
@@ -57,7 +57,7 @@
               <p class="status">Free, for iPhone with iOS 18 or later.</p>
             </div>
           </div>
-          <div>
+          <div class="hero-sit">
             <!-- demo.js paces this as a cyclic sigh, and a click or Return marks a return. -->
             <div class="sit" id="demo-sit" tabindex="0" role="button" aria-label="A sample sit. Press to mark a return." aria-describedby="demo-sit-meta">
               <div class="glow" aria-hidden="true"></div>
@@ -74,7 +74,7 @@
             <p class="tries">
               Try it: tap the screen, or
               <button type="button" data-sit="return">mark a return</button>
-              and <button type="button" data-sit="pause">pause</button>. In the
+              <span class="nowrap">and <button type="button" data-sit="pause">pause</button>.</span> In the
               app, sound and taps carry the breath and the screen stays dark.
             </p>
           </div>
@@ -82,15 +82,15 @@
       </section>
 
       <section class="section" aria-labelledby="eyes-free">
-        <div class="wrap split">
-          <div>
+        <div class="wrap">
+          <div class="intro">
             <h2 id="eyes-free">Made to be sat with, not looked at.</h2>
             <p>
               The screen goes dark and becomes one big button. Everything else
               arrives by ear and by touch.
             </p>
           </div>
-          <ul class="features">
+          <ul class="features columns">
             <li>
               <h3>The breath, by sound and taps</h3>
               <p>
@@ -137,20 +137,22 @@
       </section>
 
       <section class="section" aria-labelledby="practices">
-        <div class="wrap split">
-          <div>
+        <div class="wrap">
+          <div class="intro">
             <h2 id="practices">Six practices, six trees.</h2>
             <p>
               Each practice has its own page, its own settings and its own
               tree. A seventh tree holds all of them.
             </p>
           </div>
-          <ul class="features practices">
+          <ul class="practices">
             <li class="breath-led">
+              <svg class="mini" viewBox="0 0 100 100" data-tree="natural" aria-hidden="true"></svg>
               <h3>Natural breath</h3>
               <p>No pacing. Rest attention on the breath as it is.</p>
             </li>
             <li class="breath-led">
+              <svg class="mini" viewBox="0 0 100 100" data-tree="sigh" aria-hidden="true"></svg>
               <h3>Cyclic sigh</h3>
               <p>
                 A nasal inhale, a short top-up, then a long exhale through the
@@ -158,10 +160,12 @@
               </p>
             </li>
             <li class="breath-led">
+              <svg class="mini" viewBox="0 0 100 100" data-tree="box" aria-hidden="true"></svg>
               <h3>Box breathing</h3>
               <p>In, hold, out, hold, at four counts of your choosing.</p>
             </li>
             <li>
+              <svg class="mini" viewBox="0 0 100 100" data-tree="scan" aria-hidden="true"></svg>
               <h3>Body scan</h3>
               <p>
                 Attention moves up through ten parts of the body, each named by
@@ -169,6 +173,7 @@
               </p>
             </li>
             <li>
+              <svg class="mini" viewBox="0 0 100 100" data-tree="kindness" aria-hidden="true"></svg>
               <h3>Loving-kindness</h3>
               <p>
                 Good wishes to yourself, someone you love, someone you barely
@@ -176,14 +181,16 @@
               </p>
             </li>
             <li>
+              <svg class="mini" viewBox="0 0 100 100" data-tree="open" aria-hidden="true"></svg>
               <h3>Open awareness</h3>
               <p>No anchor. One soft tone opens the sit, and the bell closes it.</p>
             </li>
           </ul>
+          <p class="practices-key">The breath is the anchor.</p>
         </div>
       </section>
 
-      <section class="section" aria-labelledby="rings">
+      <section class="section grain" aria-labelledby="rings">
         <div class="wrap split">
           <div>
             <h2 id="rings">Every sit grows a ring.</h2>
@@ -219,15 +226,15 @@
       </section>
 
       <section class="section" aria-labelledby="gentle">
-        <div class="wrap split">
-          <div>
+        <div class="wrap">
+          <div class="intro">
             <h2 id="gentle">Gentle by design.</h2>
             <p>
               A return is a success, never a mistake. Meditaring keeps no score
               and never scolds.
             </p>
           </div>
-          <ul class="features">
+          <ul class="features columns">
             <li>
               <h3>A starting plan</h3>
               <p>
@@ -270,11 +277,11 @@
       </section>
 
       <section class="section" aria-labelledby="around">
-        <div class="wrap split">
-          <div>
+        <div class="wrap">
+          <div class="intro">
             <h2 id="around">Around your iPhone.</h2>
           </div>
-          <ul class="features">
+          <ul class="features columns">
             <li>
               <h3>Widgets and a Live Activity</h3>
               <p>
@@ -308,12 +315,10 @@
         </div>
       </section>
 
-      <section class="section" aria-labelledby="private">
-        <div class="wrap split">
-          <div>
+      <div class="section notes">
+        <div class="wrap">
+          <section class="note" aria-labelledby="private">
             <h2 id="private">Your practice is yours.</h2>
-          </div>
-          <div class="prose">
             <p>
               Meditaring has no account, no analytics, no ads and no purchases.
               Your sits are stored on your iPhone and in your own private
@@ -323,16 +328,9 @@
               The <a href="/privacy/">privacy policy</a> says exactly what the
               app keeps and where.
             </p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="care">
-        <div class="wrap split">
-          <div>
+          </section>
+          <section class="note" aria-labelledby="care">
             <h2 id="care">Take care.</h2>
-          </div>
-          <div class="prose">
             <p>
               Meditaring is a companion for meditation, not a medical device or
               a treatment, and it makes no medical claims.
@@ -345,16 +343,9 @@
                 or a health professional.
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="made">
-        <div class="wrap split">
-          <div>
+          </section>
+          <section class="note" aria-labelledby="made">
             <h2 id="made">How it was made.</h2>
-          </div>
-          <div class="prose">
             <p>
               Most of Meditaring was written by AI: its code, its tests, and the
               text and design of this website were generated by Claude,
@@ -368,14 +359,17 @@
               on your iPhone, and its spoken words are recordings, with Apple's
               on-device voice for any not yet recorded.
             </p>
-          </div>
+          </section>
         </div>
-      </section>
+      </div>
 
-      <section class="section" aria-labelledby="get">
-        <div class="wrap split">
-          <div>
+      <section class="closing arc-above" aria-labelledby="get">
+        <div class="wrap">
+          <div class="intro">
             <h2 id="get">Get Meditaring.</h2>
+            <span class="badge">
+              <span>Coming soon<small>to the App Store</small></span>
+            </span>
           </div>
           <dl class="facts">
             <dt>Price</dt>
