@@ -74,4 +74,38 @@ struct MomentsTests {
         #expect(SlideToBegin.grainLine(progress: -1) == 0)
     }
 
+    // MARK: Hints
+
+    @Test func hintsComeAsTheSitsEarnThem() {
+        let now = date(2026, 11, 7)
+        #expect(TreeHint.next(sitsKept: 1, seen: [], lastShown: nil, now: now, calendar: calendar) == nil)
+        #expect(TreeHint.next(sitsKept: 2, seen: [], lastShown: nil, now: now, calendar: calendar) == .tapRing)
+        #expect(TreeHint.next(sitsKept: 5, seen: [.tapRing], lastShown: nil, now: now, calendar: calendar) == .replay)
+        #expect(TreeHint.next(sitsKept: 4, seen: [.tapRing], lastShown: nil, now: now, calendar: calendar) == nil)
+        #expect(TreeHint.next(sitsKept: 50, seen: [.tapRing, .replay], lastShown: nil, now: now, calendar: calendar) == .explore)
+        #expect(TreeHint.next(sitsKept: 50, seen: Set(TreeHint.allCases), lastShown: nil, now: now, calendar: calendar) == nil)
+    }
+
+    @Test func aGestureFoundSkipsItsHint() {
+        let now = date(2026, 11, 7)
+        #expect(TreeHint.next(sitsKept: 50, seen: [.replay], lastShown: nil, now: now, calendar: calendar) == .tapRing)
+        #expect(TreeHint.next(sitsKept: 50, seen: [.tapRing], lastShown: nil, now: now, calendar: calendar) == .replay)
+    }
+
+    @Test func noMoreThanOneHintADay() {
+        let now = date(2026, 11, 7, hour: 20)
+        #expect(TreeHint.next(sitsKept: 50, seen: [.tapRing], lastShown: date(2026, 11, 7, hour: 8),
+                              now: now, calendar: calendar) == nil)
+        #expect(TreeHint.next(sitsKept: 50, seen: [.tapRing], lastShown: date(2026, 11, 6, hour: 20),
+                              now: now, calendar: calendar) == .replay)
+    }
+
+    @Test func hintsAreKeptAsAShortList() {
+        let raw = TreeHint.encode([.explore, .tapRing])
+        #expect(raw == "tapRing,explore")
+        #expect(TreeHint.decode(raw) == [.tapRing, .explore])
+        #expect(TreeHint.decode("") == [])
+        #expect(TreeHint.decode("tapRing,nonsense") == [.tapRing])
+    }
+
 }

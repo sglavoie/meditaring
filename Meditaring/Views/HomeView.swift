@@ -74,6 +74,9 @@ struct HomeView: View {
     @State private var silentSwitchOffer: SilentSwitchOffer?
     /// How far the light on the trees has gone down: it sets as a sit begins, before the night closes in.
     @State private var sunset = 0.0
+    /// The gestures of the trees already told of, or found, and when one was last told.
+    @AppStorage(TreeHint.seenKey) private var hintsSeen = ""
+    @AppStorage(TreeHint.shownAtKey) private var hintShownAt = 0.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var scope: Binding<TreeScope> {
@@ -106,6 +109,43 @@ struct HomeView: View {
             && statsScope == nil && exploreScope == nil && practiceSettings == nil && !showingIntro
     }
 
+    /// What the trees can do that nothing on screen says, told once each as the sits build up,
+    /// and only with nothing open over the trees.
+    private var hint: TreeHint? {
+        _ = scenePhase
+        guard canOfferUndo else { return nil }
+        // A replay is a motion, so with Reduce Motion there's none to tell of.
+        let seen = TreeHint.decode(hintsSeen).union(reduceMotion ? [.replay] : [])
+        return TreeHint.next(sitsKept: sits.count(where: { $0.sitSeconds >= Sit.minimumSeconds }),
+                             seen: seen,
+                             lastShown: hintShownAt > 0 ? Date(timeIntervalSince1970: hintShownAt) : nil)
+    }
+
+    /// A hint told, or its gesture found, so it's never told again.
+    private func hintDone(_ hint: TreeHint, told: Bool) {
+        var seen = TreeHint.decode(hintsSeen)
+        guard told || !seen.contains(hint) else { return }
+        seen.insert(hint)
+        hintsSeen = TreeHint.encode(seen)
+        if told { hintShownAt = Date.now.timeIntervalSince1970 }
+    }
+
+    /// One page of trees, the hint and the merge only on the page on screen.
+    private func treePage(_ scope: TreeScope, at index: Int, of pages: [TreeScope]) -> TreePage {
+        let onScreen = scope == self.scope.wrappedValue
+        let neighbours = (left: index > 0 ? TrunkShape.of(pages[index - 1].mode) : nil,
+                          right: index + 1 < pages.count ? TrunkShape.of(pages[index + 1].mode) : nil)
+        return TreePage(scope: scope, data: tree(scope), welcome: welcome, editingTiming: $editingTiming,
+                        mergeSince: onScreen ? mergeSince : nil,
+                        mergeShown: { mergeSince = nil },
+                        hint: onScreen ? hint : nil,
+                        hintDone: { hintDone($0, told: $1) },
+                        neighbours: neighbours,
+                        frames: treeFrames,
+                        showStats: { statsScope = scope }, explore: { exploreScope = scope },
+                        plan: planCard, begin: beginSit)
+    }
+
     private func tree(_ scope: TreeScope) -> TreeData {
         forest[scope] ?? TreeData(scope: scope, sits: sits)
     }
@@ -122,14 +162,7 @@ struct HomeView: View {
         NavigationStack {
             TabView(selection: scope) {
                 ForEach(Array(pages.enumerated()), id: \.element) { index, scope in
-                    TreePage(scope: scope, data: tree(scope), welcome: welcome, editingTiming: $editingTiming,
-                             mergeSince: scope == self.scope.wrappedValue ? mergeSince : nil,
-                             mergeShown: { mergeSince = nil },
-                             neighbours: (index > 0 ? TrunkShape.of(pages[index - 1].mode) : nil,
-                                          index + 1 < pages.count ? TrunkShape.of(pages[index + 1].mode) : nil),
-                             frames: treeFrames,
-                             showStats: { statsScope = scope }, explore: { exploreScope = scope },
-                             plan: planCard, begin: beginSit)
+                    treePage(scope, at: index, of: pages)
                     .tag(scope)
                 }
             }
@@ -176,8 +209,11 @@ struct HomeView: View {
                 }
                 if tree(scope).total.sits > 0 {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Explore this tree", systemImage: "plus.magnifyingglass") { exploreScope = scope }
-                            .accessibilityHint("Opens the tree up close, to zoom in and go through it ring by ring.")
+                        Button("Explore this tree", systemImage: "plus.magnifyingglass") {
+                            exploreScope = scope
+                            hintDone(.explore, told: false)
+                        }
+                        .accessibilityHint("Opens the tree up close, to zoom in and go through it ring by ring.")
                     }
                 }
             }
@@ -420,6 +456,10 @@ private struct TreePage: View {
     /// The last look at the trees before today's, when this page is to show what merged since.
     let mergeSince: Date?
     let mergeShown: () -> Void
+    /// A gesture of the tree to tell of, once, in the line under it.
+    let hint: TreeHint?
+    /// Called as a hint is told (true), or as its gesture is found without it (false).
+    let hintDone: (TreeHint, Bool) -> Void
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
     @AppStorage private var customMinutes: Int
@@ -449,11 +489,14 @@ private struct TreePage: View {
     @State private var merge: (plan: HeartwoodMerge, start: Date)?
     /// Names a month that has just settled into the heartwood, for a few seconds.
     @State private var settledLine: String?
+    /// A hint being told, in place of the totals, for a few seconds.
+    @State private var hintLine: String?
 
     static let mergeSeconds = 2.6
 
     init(scope: TreeScope, data: TreeData, welcome: String?, editingTiming: Binding<Bool>,
          mergeSince: Date?, mergeShown: @escaping () -> Void,
+         hint: TreeHint? = nil, hintDone: @escaping (TreeHint, Bool) -> Void = { _, _ in },
          neighbours: (left: TrunkShape?, right: TrunkShape?), frames: TreeFrames, showStats: @escaping () -> Void,
          explore: @escaping () -> Void, plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
         self.scope = scope
@@ -461,6 +504,8 @@ private struct TreePage: View {
         self.plan = plan
         self.mergeSince = mergeSince
         self.mergeShown = mergeShown
+        self.hint = hint
+        self.hintDone = hintDone
         self.neighbours = neighbours
         self.frames = frames
         self.showStats = showStats
@@ -567,6 +612,18 @@ private struct TreePage: View {
             mergeShown()
             showMerge(since: since)
         }
+        .task(id: hint) {
+            guard let hint else { return }
+            try? await Task.sleep(for: .seconds(TreeHint.delaySeconds))
+            guard !Task.isCancelled, abs(slide) < 0.02, settledLine == nil, merge == nil else { return }
+            withAnimation(.easeInOut(duration: 0.8)) { hintLine = hint.line }
+            // Told, so it isn't told again; that ends this task, so the line goes on its own.
+            hintDone(hint, true)
+            Task {
+                try? await Task.sleep(for: .seconds(TreeHint.showsForSeconds))
+                withAnimation(.easeInOut(duration: 0.8)) { hintLine = nil }
+            }
+        }
         .sensoryFeedback(.selection, trigger: selectedRing)
         .sensoryFeedback(.selection, trigger: lengthSlot)
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.7), trigger: replayClock)
@@ -659,6 +716,7 @@ private struct TreePage: View {
             .flatMap { RingSelection.pick(holding: $0, in: data.rings, byDay: true) }
         selectedRing = pick == selectedRing ? nil : pick
         selectedFraction = TreeRingView.fraction(at: location, in: treeSize)
+        if pick != nil { hintDone(.tapRing, false) }
     }
 
     /// Whether there's a day further in (negative) or further out (positive) to step to.
@@ -675,6 +733,7 @@ private struct TreePage: View {
     /// The tree grows again from the pith, ring by ring, out to today.
     private func replay() {
         guard !reduceMotion, !data.rings.isEmpty else { return }
+        hintDone(.replay, false)
         selectedRing = nil
         let seconds = min(4, 1.6 + Double(data.rings.count) * 0.03)
         withAnimation(.easeInOut(duration: seconds)) { replayClock = replayClock.rounded(.down) + 1 }
@@ -826,6 +885,7 @@ private struct TreePage: View {
 
     private var caption: String {
         if let settledLine { return settledLine }
+        if let hintLine { return hintLine }
         let total = data.total
         guard total.sits > 0 else {
             return scope.mode == nil ? "Your first ring will grow here." : "Your first \(scope.title.lowercased()) ring will grow here."

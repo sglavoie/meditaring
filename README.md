@@ -210,6 +210,12 @@ practice's own tree they count that practice's sits. A knot stays at the same pl
 when the sit merges into a month or a year, and tapping the ring names it. There's no badge and
 nothing to lose; they're just there to be found.
 
+**Found, then told once.** What the trees can do that nothing on screen says is told once each, in
+the line under the tree, a few seconds after it comes into view: after 2 sits "Tap a ring to see the
+day it grew.", after 5 "Hold the tree to watch it grow again." (not with Reduce Motion, which has no
+replay), and after 10 "The magnifier, top right, takes you up close." One a day at most, for seven
+seconds, with nothing to dismiss; a gesture already found is never told.
+
 **Share this tree** (the share button on the home screen) makes a print of the tree on screen: the
 slice on warm paper, its name, the months it spans and what it holds, as a PNG for Photos, Messages
 or a printer.
@@ -394,6 +400,7 @@ Settings stay as they are. It asks first, and can't be undone.
   the next; `Rings/WoodSheen.swift` is the light that follows the phone's lean.
 - `Rings/WoodSheen.swift` also sets the sun over the slice as a sit begins (`Sunset`, driven by
   the `woodSunset` environment value from `HomeView`) and raises it on the summary.
+- `Model/TreeHint.swift` decides which hint the trees tell, and when.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`, animating highlights, replays
   and the newest ring's growth, and finds the ring under a tap. `Rings/Forest.swift` lays every
