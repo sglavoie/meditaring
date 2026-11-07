@@ -136,37 +136,69 @@ voice:
         fi
     done
 
-# Trim, level and bundle the breathing sounds: one folder per set in Design/Breath/raw, takes named inhale, top-up, exhale (-2, -3…)
+# Trim, level and bundle the breathing sounds: one folder per set in Design/Breath/raw, takes named for their seconds: inhale-3, exhale-6, exhale-6-2, top-up
 breath:
     #!/usr/bin/env bash
     set -euo pipefail
     raw=Design/Breath/raw
     out=Meditaring/Breath
+    # The whole seconds a set should cover: box breathing's 2-10 s in and out (BoxTiming.breathRange),
+    # and a cyclic sigh's 2-6 s in and 3-15 s out (SighTiming).
+    inhales=$(seq 2 10)
+    exhales=$(seq 2 15)
     mkdir -p "$out"
     # Start clean, so a set or take removed from raw/ doesn't linger in the app.
     find "$out" -name '*.m4a' -delete
     shopt -s nullglob
     sets=("$raw"/*/)
-    (( ${#sets[@]} )) || { echo "No sets in $raw. Put each set's breaths in its own folder, e.g. $raw/1/inhale.wav." >&2; exit 1; }
+    (( ${#sets[@]} )) || { echo "No sets in $raw. Put each set's breaths in its own folder, e.g. $raw/1/inhale-3.wav." >&2; exit 1; }
     for dir in "${sets[@]}"; do
         set=$(basename "$dir")
         [[ "$set" == *--* ]] && { echo "Set names can't contain '--': $set" >&2; exit 1; }
         declare -A count=([inhale]=0 [top-up]=0 [exhale]=0)
+        declare -A have=()
+        warnings=()
         for src in "$dir"*; do
             name=$(basename "${src%.*}")
-            if [[ ! "$name" =~ ^(inhale|top-up|exhale)(-[0-9]+)?$ ]]; then
-                echo "  skipped $(basename "$src"): name it inhale, top-up or exhale, with -2, -3… for more takes" >&2
+            if [[ ! "$name" =~ ^(inhale|top-up|exhale)(-([0-9]+)(-[0-9]+)?)?$ ]]; then
+                warnings+=("skipped $(basename "$src"): name it inhale-<seconds>, exhale-<seconds> or top-up, with -2, -3… for more takes")
                 continue
             fi
+            kind=${BASH_REMATCH[1]}
+            seconds=${BASH_REMATCH[3]}
             # A breath is soft and noise-like, so it is trimmed closer to the room's floor than a voice
             # and barely denoised: strong noise reduction would take the breath away with the hiss.
             {{just_executable()}} _shape "$src" "$out/breath-$set--$name.m4a" 4 3 -28
-            count[${BASH_REMATCH[1]}]=$(( ${count[${BASH_REMATCH[1]}]} + 1 ))
+            count[$kind]=$(( ${count[$kind]} + 1 ))
+            length=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$out/breath-$set--$name.m4a")
+            if [[ "$kind" == top-up ]]; then
+                # Always the same 1 s sip (SighTiming.topUp): its number counts takes, not seconds.
+                if awk -v l="$length" 'BEGIN { exit !(l > 1.1) }'; then
+                    warnings+=("$(printf '%s sounds for %.1f s, past the 1 s sip: it will be cut short' "$name" "$length")")
+                fi
+            elif [[ -n "$seconds" ]]; then
+                have[$kind-$seconds]=1
+                # Played as recorded, never sped up or slowed down, so the breath itself should last
+                # its count: past it, it gets cut short; well short of it, the step goes quiet early.
+                if awk -v l="$length" -v s="$seconds" 'BEGIN { exit !(l > s + 0.1) }'; then
+                    warnings+=("$(printf '%s sounds for %.1f s, past its %s s: it will be cut short. Breathe it again, a little shorter' "$name" "$length" "$seconds")")
+                elif awk -v l="$length" -v s="$seconds" 'BEGIN { exit !(l < s * 0.8) }'; then
+                    warnings+=("$(printf '%s sounds for only %.1f s of its %s s: breathe it again, for the whole count' "$name" "$length" "$seconds")")
+                fi
+            else
+                warnings+=("$(printf '%s has no seconds in its name (%.1f s): name it %s-<seconds> so the set can be checked' "$name" "$length" "$kind")")
+            fi
         done
+        missing_in=() missing_out=()
+        for s in $inhales; do [[ -n "${have[inhale-$s]:-}" ]] || missing_in+=("$s"); done
+        for s in $exhales; do [[ -n "${have[exhale-$s]:-}" ]] || missing_out+=("$s"); done
         echo "✓ set $set: ${count[inhale]} inhale, ${count[top-up]} top-up, ${count[exhale]} exhale"
         (( ${count[inhale]} && ${count[exhale]} )) || echo "  needs at least one inhale and one exhale to be used"
         (( ${count[top-up]} )) || echo "  no top-up: a cyclic sigh shortens an inhale for its second sip"
-        unset count
+        (( ${#missing_in[@]} )) && echo "  inhales missing (s): ${missing_in[*]}"
+        (( ${#missing_out[@]} )) && echo "  exhales missing (s): ${missing_out[*]}"
+        for w in "${warnings[@]}"; do echo "  $w"; done
+        unset count have
     done
 
 # Trims `src`, levels it to `loudness` LUFS and writes it to `dst` as AAC. `margin` dB above the

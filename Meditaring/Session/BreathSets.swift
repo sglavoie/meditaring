@@ -2,8 +2,9 @@ import Foundation
 
 /// The recorded sets of breaths in the app, each a few calm breaths by one person in one sitting:
 /// inhales, the short second sips of a cyclic sigh, and exhales, with any number of takes of each.
-/// Bundled as "breath-<set>--<take>.m4a" (`just breath` names them), where a take is "inhale",
-/// "inhale-2", "top-up", "exhale-3"…
+/// Bundled as "breath-<set>--<take>.m4a" (`just breath` names them), where a take is named for its
+/// kind and the seconds it was breathed for: "inhale-3", "top-up", "exhale-12", or "exhale-6-2"
+/// for a second take of a 6 s exhale. A sit with a 6 s exhale plays the set's 6 s exhales, as recorded.
 ///
 /// Like the spoken focus names, each sit breathes with one set, and the next sit of that practice
 /// with another. Within a sit the set's takes take turns, so no two breaths in a row sound the same.
@@ -14,7 +15,7 @@ struct BreathSets: Sendable, Equatable {
         case exhale
     }
 
-    /// The takes each set has, by set name, then kind, in name order: "inhale", "inhale-2"…
+    /// The takes each set has, by set name, then kind, in name order: "inhale-2", "inhale-3"…
     let takes: [String: [Kind: [String]]]
 
     static let prefix = "breath-"
@@ -45,12 +46,23 @@ struct BreathSets: Sendable, Equatable {
         return (set, kind, take)
     }
 
-    /// "exhale-2" is an exhale; "exhale-long" and "exhaled" aren't anything.
+    /// "exhale", "exhale-6" and "exhale-6-2" are exhales; "exhale-long" and "exhaled" aren't anything.
     static func kind(of take: String) -> Kind? {
         Kind.allCases.first { kind in
-            take == kind.rawValue
-                || take.hasPrefix(kind.rawValue + "-") && Int(take.dropFirst(kind.rawValue.count + 1)) != nil
+            guard take.hasPrefix(kind.rawValue) else { return false }
+            let numbers = take.dropFirst(kind.rawValue.count)
+            guard !numbers.isEmpty else { return true }
+            guard numbers.first == "-" else { return false }
+            let parts = numbers.dropFirst().split(separator: "-", omittingEmptySubsequences: false)
+            return parts.count <= 2 && parts.allSatisfy { !$0.isEmpty && Int($0) != nil }
         }
+    }
+
+    /// The seconds a take was breathed for, from its name: 6 for "exhale-6" and "exhale-6-2".
+    /// Nil for a top-up, which is always a short sip: "top-up-2" is its second take.
+    static func seconds(of take: String) -> Int? {
+        guard let kind = kind(of: take), kind != .topUp else { return nil }
+        return take.dropFirst(kind.rawValue.count + 1).split(separator: "-").first.flatMap { Int($0) }
     }
 
     static func resourceName(set: String, take: String) -> String { prefix + set + VoiceSets.separator + take }

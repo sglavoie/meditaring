@@ -8,7 +8,10 @@ struct BreathSetsTests {
         #expect(BreathSets.parse("breath-soft--top-up")! == ("soft", .topUp, "top-up"))
         #expect(BreathSets.parse("breath-2--exhale")! == ("2", .exhale, "exhale"))
         #expect(BreathSets.parse("breath-2--exhaled") == nil)
+        #expect(BreathSets.parse("breath-2--exhale-12-2")! == ("2", .exhale, "exhale-12-2"))
         #expect(BreathSets.parse("breath-2--exhale-long") == nil)
+        #expect(BreathSets.parse("breath-2--exhale-6-") == nil)
+        #expect(BreathSets.parse("breath-2--exhale-6-2-1") == nil)
         #expect(BreathSets.parse("breath---inhale") == nil)
         #expect(BreathSets.parse("1--feet") == nil)
         // The spoken focus names leave the breaths alone.
@@ -58,34 +61,58 @@ struct BreathClipsTests {
         (samples.reduce(0) { $0 + Double($1 * $1) } / Double(samples.count)).squareRoot()
     }
 
-    @Test func everyTakeFitsItsStepExactly() {
-        for seconds in [1.0, 2.5, 4, 9] {
-            let length = Int(4 * rate)
-            #expect(BreathClips.fit(noise(seconds: seconds), to: length, sampleRate: rate).count == length)
-        }
+    private func take(_ seconds: Int?, sounding: Double, seed: UInt64 = 7) -> BreathTake {
+        BreathTake(seconds: seconds, samples: noise(seconds: sounding, seed: seed))
     }
 
-    @Test func stretchingKeepsTheBreathAsLoud() {
-        let take = noise(seconds: 3)
-        for target in [2.0, 4.5] {
-            let fitted = BreathClips.fit(take, to: Int(target * rate), sampleRate: rate)
-            let middle = fitted[fitted.count / 4 ..< fitted.count * 3 / 4]
-            #expect(abs(rms(middle) - rms(take[...])) < 0.2 * rms(take[...]))
-        }
+    @Test func readsTheSecondsFromTheName() {
+        #expect(BreathSets.seconds(of: "exhale-6") == 6)
+        #expect(BreathSets.seconds(of: "exhale-6-2") == 6)
+        #expect(BreathSets.seconds(of: "inhale") == nil)
+        // A top-up's number counts its takes, not seconds.
+        #expect(BreathSets.seconds(of: "top-up-2") == nil)
     }
 
-    @Test func aTakeFarTooShortLeavesQuietRatherThanSmearing() {
-        let fitted = BreathClips.fit(noise(seconds: 1), to: Int(6 * rate), sampleRate: rate)
-        // Slowed by at most double, so the last part of the step is quiet.
-        #expect(fitted[Int(2.1 * rate)...].allSatisfy { $0 == 0 })
-        #expect(rms(fitted[..<Int(1.5 * rate)]) > 0.1)
+    /// Played as recorded, never sped up or slowed down: quiet after it fills out the step.
+    @Test func aTakePlaysAtItsOwnPace() {
+        let recorded = noise(seconds: 5.5)
+        let fitted = BreathClips.fit(recorded, to: Int(6 * rate), sampleRate: rate)
+        #expect(fitted.count == Int(6 * rate))
+        #expect(Array(fitted[..<recorded.count]) == recorded)
+        #expect(fitted[recorded.count...].allSatisfy { $0 == 0 })
     }
 
-    @Test func keepsTheTakesClosestToTheStep() {
-        let takes = [noise(seconds: 1), noise(seconds: 4), noise(seconds: 5), noise(seconds: 12)]
-        let kept = BreathClips.takes(from: takes, length: Int(4 * rate), sampleRate: rate)
+    @Test func aTakeRunningPastItsStepTrailsOff() {
+        let fitted = BreathClips.fit(noise(seconds: 7), to: Int(6 * rate), sampleRate: rate)
+        #expect(fitted.count == Int(6 * rate))
+        #expect(abs(fitted[fitted.count - 1]) < 0.01)
+    }
+
+    /// A 6 s exhale plays the 6 s takes only, taking turns, and not the 5 s or 7 s ones.
+    @Test func eachCountPlaysTheTakesRecordedForIt() {
+        let takes = [take(5, sounding: 4.8), take(6, sounding: 5.6), take(6, sounding: 5.9, seed: 8), take(7, sounding: 6.7)]
+        let kept = BreathClips.takes(from: takes, seconds: 6, sampleRate: rate)
         #expect(kept.count == 2)
-        #expect(kept.allSatisfy { $0.count == Int(4 * rate) })
+        #expect(kept.allSatisfy { $0.count == Int(6 * rate) })
+    }
+
+    /// A count the set lacks borrows the nearest it has, the shorter on a tie.
+    @Test func aMissingCountBorrowsTheNearest() {
+        let takes = [take(4, sounding: 3.8), take(8, sounding: 7.8)]
+        let kept = BreathClips.takes(from: takes, seconds: 6, sampleRate: rate)
+        #expect(kept.count == 1)
+        #expect(kept[0][Int(4 * rate)...].allSatisfy { $0 == 0 })
+        // Unnamed, a take counts for as long as it sounds.
+        #expect(BreathClips.takes(from: [take(nil, sounding: 2.9), take(nil, sounding: 8)], seconds: 3, sampleRate: rate)
+            .first?[Int(2.95 * rate)...].allSatisfy { $0 == 0 } == true)
+    }
+
+    @Test func everyTopUpTakeFitsTheSip() {
+        let plan = SessionPlan(minutes: 1, pattern: .cyclicSigh())
+        let clips = BreathClips(plan: plan, recordings: [.inhale: [take(3, sounding: 3)], .exhale: [take(6, sounding: 6)],
+                                                         .topUp: [take(nil, sounding: 0.6), take(nil, sounding: 0.8, seed: 9)]],
+                                sampleRate: rate, level: 1)
+        #expect(clips.topUp?.takes.count == 2)
     }
 
     @Test func noTakePlaysTwiceInARow() {
@@ -99,23 +126,25 @@ struct BreathClipsTests {
 
     @Test func aSetWithoutAnExhaleBreathesNothing() {
         let plan = SessionPlan(minutes: 1, pattern: .box(BoxTiming()))
-        #expect(!BreathClips(plan: plan, recordings: [.inhale: [noise(seconds: 4)]], sampleRate: rate, level: 1).isOn)
+        #expect(!BreathClips(plan: plan, recordings: [.inhale: [take(4, sounding: 4)]], sampleRate: rate, level: 1).isOn)
         #expect(!BreathClips(plan: SessionPlan(minutes: 1, pattern: nil),
-                             recordings: [.inhale: [noise(seconds: 4)], .exhale: [noise(seconds: 4)]],
+                             recordings: [.inhale: [take(4, sounding: 4)], .exhale: [take(4, sounding: 4)]],
                              sampleRate: rate, level: 1).isOn)
     }
 
     @Test func aCyclicSighWithoutATopUpSipsFromTheInhale() {
         let plan = SessionPlan(minutes: 1, pattern: .cyclicSigh())
-        let clips = BreathClips(plan: plan, recordings: [.inhale: [noise(seconds: 3)], .exhale: [noise(seconds: 6)]],
+        let clips = BreathClips(plan: plan, recordings: [.inhale: [take(2, sounding: 2), take(3, sounding: 3)],
+                                                         .exhale: [take(6, sounding: 6)]],
                                 sampleRate: rate, level: 1)
+        #expect(clips.topUp?.takes.count == 1)
         #expect(clips.topUp?.takes.first?.count == Int(rate))
     }
 
     /// The breath plays through the inhale and exhale, the holds are quiet, and no tone sounds.
     @Test func theSitBreathesInPlaceOfTheTones() {
         let plan = SessionPlan(minutes: 1, pattern: .box(BoxTiming()), leadIn: 0)
-        let clips = BreathClips(plan: plan, recordings: [.inhale: [noise(seconds: 4)], .exhale: [noise(seconds: 4, seed: 9)]],
+        let clips = BreathClips(plan: plan, recordings: [.inhale: [take(4, sounding: 3.8)], .exhale: [take(4, sounding: 3.9, seed: 9)]],
                                 sampleRate: rate, level: 1)
         let samples = render(plan: plan, clips: clips, seconds: 16)
         let second = Int(rate)

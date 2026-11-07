@@ -64,7 +64,7 @@ final class SessionAudio {
         let clips = audible ? voice.map { FocusClips(urls: $0.urls, sampleRate: sampleRate) } ?? .none : .none
         let breathClips = audible ? breath.map { breath in
             BreathClips(plan: plan,
-                        recordings: breath.urls.mapValues { $0.compactMap { FocusClips.decode($0, sampleRate: sampleRate) } },
+                        recordings: BreathTake.load(breath.urls, sampleRate: sampleRate),
                         sampleRate: sampleRate, level: breath.level)
         } ?? .none : .none
         let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, background: background,
@@ -414,7 +414,7 @@ final class CueVoice: @unchecked Sendable {
     }
 
     /// One breath of `pattern` as the sit plays it, for hearing the cue before choosing it.
-    static func oneBreath(pattern: BreathPattern, breath: [BreathSets.Kind: [[Float]]]?, level: Double,
+    static func oneBreath(pattern: BreathPattern, breath: [BreathSets.Kind: [BreathTake]]?, level: Double,
                           sampleRate: Double) -> [Float] {
         let plan = SessionPlan(minutes: 0, pattern: pattern, leadIn: 0)
         let clips = breath.map { BreathClips(plan: plan, recordings: $0, sampleRate: sampleRate, level: level) } ?? .none

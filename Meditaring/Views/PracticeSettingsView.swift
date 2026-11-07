@@ -182,7 +182,7 @@ struct PracticeSettingsView: View {
         if set != nil { sampleBreathSet += 1 }
         let level = BreathSound.level(volume: breathVolume)
         preview.playOnce { rate in
-            let recordings = set.map { sets.urls(set: $0).mapValues { $0.compactMap { FocusClips.decode($0, sampleRate: rate) } } }
+            let recordings = set.map { BreathTake.load(sets.urls(set: $0), sampleRate: rate) }
             return CueVoice.oneBreath(pattern: pattern, breath: recordings, level: level, sampleRate: rate)
         }
     }
@@ -191,7 +191,7 @@ struct PracticeSettingsView: View {
         guard breathSound == .human else {
             return "Tap one to hear a breath with your counts."
         }
-        var text = "Each take is stretched or shortened to your counts. Holds are quiet, as a held breath is. Tap Human breath to hear one."
+        var text = "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one."
         if BreathSets.bundled.usable.count > 1 {
             text += " Each sit breathes with a different recording than the last."
         }
