@@ -236,6 +236,15 @@ devices:
 open: gen
     open {{project}}
 
+# Serve the website (meditaring.sglavoie.com) locally with the Workers runtime
+website:
+    cd website && npx -y wrangler@4.149.0 dev
+
+# Publish the website to meditaring.sglavoie.com (pushing website/ to main does this too)
+website-deploy:
+    scripts/check-website.sh
+    cd website && npx -y wrangler@4.149.0 deploy
+
 # Remove build output and the generated project
 clean:
     rm -rf {{derived}} {{dev_derived}} {{project}}
