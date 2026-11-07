@@ -67,7 +67,7 @@ struct PlanCard: View {
             .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
-        HoldToBegin(title: "Begin day \(step.number)") { begin(mode, step.minutes) }
+        SlideToBegin(title: "Begin day \(step.number)") { begin(mode, step.minutes) }
             .padding(.top, 6)
     }
 

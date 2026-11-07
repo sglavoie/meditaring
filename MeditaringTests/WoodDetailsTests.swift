@@ -142,12 +142,6 @@ struct WoodDetailsTests {
         #expect(LengthPicker.parts(90) == ("1:30", "h"))
     }
 
-    @Test func theRisingToneIsAWholeWav() {
-        let data = HoldFeedback.risingTone(seconds: 0.5, sampleRate: 8_000)
-        #expect(data.prefix(4) == Data("RIFF".utf8))
-        #expect(data.count == 44 + Int(1.4 * 8_000) * 2)
-    }
-
     @MainActor @Test func aTreePrintsAsAPoster() throws {
         let sources = Milestones.mark(sits(from: Date.now.addingTimeInterval(-60 * 86_400), days: 50))
         let poster = TreePoster(title: "All practice", data: TreeData(sources: sources, marksGaps: true), shape: .all)

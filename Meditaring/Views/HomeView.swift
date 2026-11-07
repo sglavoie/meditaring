@@ -647,7 +647,7 @@ private struct TreePage: View {
             VStack(spacing: 20) {
                 settings(for: mode)
                 lengthPicker
-                HoldToBegin(title: "Begin") {
+                SlideToBegin(title: "Begin") {
                     begin(mode, boxTiming, sighTiming, choice.minutes(lengths: lengths, custom: customMinutes))
                 }
                 // Extra room so a thumb picking a length doesn't land on Begin.

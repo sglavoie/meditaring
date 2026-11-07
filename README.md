@@ -195,11 +195,10 @@ or a printer.
 
 ## Opening and closing a sit
 
-**Begin** fills with gold while it's held, and a sit starts once it's full, so a stray brush while
-choosing a length can't start one; a quick tap says to hold. While it's held, a swell grows under the
-thumb and a soft tone rises a fifth with it; lifting early lets both fall away, and a sit beginning
-lets the tone ring out. The tone follows the ringer switch, and a sit with **Haptics only** on makes
-none. The lengths above it are a row of numbers, the chosen one in a pill of wood that slides
+**Slide to begin**: a sit starts once the knob reaches the far end, gold filling the wood behind it,
+so a stray brush while choosing a length can't start one. Letting go short of the end slides the
+knob home, and a tap nudges it to show the way. It makes no sound, only a soft tap under the thumb
+as the sit begins; VoiceOver begins at once, as any button. The lengths above it are a row of numbers, the chosen one in a pill of wood that slides
 between them; the fifth is the practice's own length. Night falls slowly over the tree, and a
 drop falls into still water as the sit opens. Each return answers where the finger landed with a
 faint gold ripple, for a sit with eyes open. At the end the screen brightens into the summary like

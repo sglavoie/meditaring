@@ -55,6 +55,19 @@ final class ReturnChime {
             let attack = min(t / 0.006, 1)
             samples[i] = Int16(max(-1, min(1, 0.5 * (body + shimmer) * attack)) * Double(Int16.max))
         }
-        return HoldFeedback.wav(samples, sampleRate: Int(sampleRate))
+        return Self.wav(samples, sampleRate: Int(sampleRate))
+    }
+
+    /// Samples as a 16-bit mono WAV that AVAudioPlayer can play from memory.
+    nonisolated static func wav(_ samples: [Int16], sampleRate: Int) -> Data {
+        var data = Data()
+        func append<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
+        let bytes = samples.count * 2
+        data.append(contentsOf: Array("RIFF".utf8)); append(UInt32(36 + bytes))
+        data.append(contentsOf: Array("WAVEfmt ".utf8)); append(UInt32(16)); append(UInt16(1)); append(UInt16(1))
+        append(UInt32(sampleRate)); append(UInt32(sampleRate * 2)); append(UInt16(2)); append(UInt16(16))
+        data.append(contentsOf: Array("data".utf8)); append(UInt32(bytes))
+        samples.forEach { append($0) }
+        return data
     }
 }
