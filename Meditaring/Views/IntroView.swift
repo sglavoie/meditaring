@@ -28,12 +28,13 @@ struct IntroView: View {
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             .background(Palette.background.ignoresSafeArea())
             .toolbar {
-                // Kept in place on the last page, only faded out, so the bar doesn't change
-                // its layout under the swipe.
-                Button("Skip") { onFinish(false) }
-                    .opacity(page < Self.pages - 1 ? 1 : 0)
-                    .disabled(page >= Self.pages - 1)
-                    .animation(.easeInOut(duration: 0.2), value: page)
+                // Removed outright on the last page rather than faded: the bar draws its glass
+                // capsule behind an item even when the item itself is invisible.
+                if page < Self.pages - 1 {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Skip") { onFinish(false) }
+                    }
+                }
             }
         }
         .onAppear { haptics.start() }
