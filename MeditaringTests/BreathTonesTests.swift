@@ -20,7 +20,9 @@ struct BreathTonesTests {
         #expect(BreathTones(rawValue: "196,294,shh") == shh)
         #expect(BreathTones(rawValue: "196,294")?.sound == .wave)
         #expect(BreathTones(rawValue: "196,294,wave")?.sound == .wave)
-        #expect(BreathTones(rawValue: "196,294,hum") == nil)
+        #expect(BreathTones(rawValue: "196,294,hum")?.sound == .hum)
+        #expect(BreathTones(rawValue: "196,294,flute")?.sound == .flute)
+        #expect(BreathTones(rawValue: "196,294,drum") == nil)
         #expect(BreathTones(rawValue: "196,294,") == nil)
         #expect(BreathTones(rawValue: "196,294,shh,shh") == nil)
     }
@@ -67,36 +69,86 @@ struct BreathTonesTests {
         #expect(abs(crossings - 500) <= 2)
     }
 
-    @Test func theShhIsADelicateBreathAtTheChosenPitchesBand() {
-        let rate = 48_000.0
+    /// The middle of a 2-second full hold in one box breath, holding steady at `end`.
+    private func hold(_ sound: BreathTones.Sound, start: Int = 100, end: Int = 300,
+                      rate: Double = 48_000) -> ArraySlice<Float> {
         let pattern = BreathPattern.box(BoxTiming(inhale: 2, holdIn: 2, exhale: 2, holdOut: 2))
-        func hold(_ sound: BreathTones.Sound) -> ArraySlice<Float> {
-            let samples = CueVoice.oneBreath(pattern: pattern, breath: nil, level: 0,
-                                             tones: BreathTones(start: 100, end: 300, sound: sound), sampleRate: rate)
-            return samples[Int(2.5 * rate)..<Int(3.5 * rate)]
+        let samples = CueVoice.oneBreath(pattern: pattern, breath: nil, level: 0,
+                                         tones: BreathTones(start: start, end: end, sound: sound), sampleRate: rate)
+        return samples[Int(2.5 * rate)..<Int(3.5 * rate)]
+    }
+
+    private func rms(_ x: ArraySlice<Float>) -> Double {
+        (x.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(x.count)).squareRoot()
+    }
+
+    /// The RMS of `x`'s content at `hertz`, by the Goertzel algorithm.
+    private func level(of x: ArraySlice<Float>, at hertz: Double, rate: Double = 48_000) -> Double {
+        let coefficient = 2 * cos(2 * .pi * hertz / rate)
+        var s1 = 0.0, s2 = 0.0
+        for sample in x {
+            (s1, s2) = (Double(sample) + coefficient * s1 - s2, s1)
         }
-        func rms(_ x: ArraySlice<Float>) -> Double {
-            (x.reduce(0.0) { $0 + Double($1) * Double($1) } / Double(x.count)).squareRoot()
+        let power = s1 * s1 + s2 * s2 - coefficient * s1 * s2
+        return power.squareRoot() / Double(x.count) * 2.squareRoot()
+    }
+
+    @Test func everySoundPlaysAtItsLevelAgainstTheWave() {
+        let wave = rms(hold(.wave))
+        let levels: [BreathTones.Sound: Double] = [
+            .shh: BreathTimbres.shhLevel, .hum: BreathTimbres.humLevel, .flute: BreathTimbres.fluteLevel,
+        ]
+        for (sound, expected) in levels {
+            #expect(abs(rms(hold(sound)) / wave - expected) < 0.05, "\(sound)")
         }
-        let wave = hold(.wave), shh = hold(.shh)
-        // As loud as the wave, brought down to its delicate level.
-        #expect(abs(rms(shh) / rms(wave) - CueVoice.shhLevel) < 0.05)
-        // Noise, not a tone: centred three octaves above the 300 Hz hold, it crosses zero
-        // near 2.4 kHz, far more often than the wave's 300 times a second.
+    }
+
+    @Test func theShhIsBreathNotATone() {
+        // Centred three octaves above the 300 Hz hold, it crosses zero near 2.4 kHz,
+        // far more often than the wave's 300 times a second.
+        let shh = hold(.shh)
         let crossings = zip(shh, shh.dropFirst()).filter { $0 < 0 && $1 >= 0 }.count
         #expect(crossings > 1_800 && crossings < 3_000)
     }
 
-    @Test func theShhComesOutAtASinesLoudnessAtAnyCentre() {
+    @Test func theHumAndFluteSoundTheChosenPitch() {
+        for sound in [BreathTones.Sound.hum, .flute] {
+            let x = hold(sound)
+            let atPitch = level(of: x, at: 300)
+            // Its strongest part is the pitch itself, well above a note a fifth away that it never plays.
+            #expect(atPitch > 0.3 * rms(x), "\(sound)")
+            #expect(atPitch > 10 * level(of: x, at: 450), "\(sound)")
+        }
+    }
+
+    @Test func theHumHasHarmonicsTheWaveDoesNot() {
+        #expect(level(of: hold(.hum), at: 600) > 0.1 * rms(hold(.hum)))
+        #expect(level(of: hold(.wave), at: 600) < 0.01 * rms(hold(.wave)))
+    }
+
+    @Test func theNoiseComesOutAtASinesLoudnessAtAnyCentre() {
         for centre in [320.0, 2_000, 8_000] {
-            var shh = BreathShh(sampleRate: 48_000)
+            var noise = BreathNoise(sampleRate: 48_000, q: BreathTimbres.shhQ, seed: 1)
             var sum = 0.0
             let count = 96_000
             for _ in 0..<count {
-                let x = shh.next(centre: centre)
+                let x = noise.next(centre: centre)
                 sum += x * x
             }
             #expect(abs((sum / Double(count)).squareRoot() - 0.5.squareRoot()) < 0.07, "at \(centre) Hz")
+        }
+    }
+
+    @Test func theHumComesOutAtASinesLoudnessFromLowToHigh() {
+        for frequency in [40.0, 196, 1_000] {
+            var hum = BreathHum(sampleRate: 48_000)
+            var sum = 0.0
+            let count = 48_000
+            for _ in 0..<count {
+                let x = hum.next(frequency: frequency)
+                sum += x * x
+            }
+            #expect(abs((sum / Double(count)).squareRoot() - 0.5.squareRoot()) < 0.03, "at \(frequency) Hz")
         }
     }
 

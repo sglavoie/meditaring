@@ -3,15 +3,15 @@ import Foundation
 /// The pitches the breath tones glide between, shared by the cyclic sigh and box breathing.
 /// Breathing in glides from `start` to `end`; breathing out glides back down to `start`.
 /// A hold rests where the breath left off, and the cyclic sigh's top-up sips a whole tone above `end`.
-/// The glide plays as a sine wave or as a soft "shh".
-/// Persisted as "start,end" in whole hertz, or "start,end,shh" for the shh.
+/// The glide plays as a sine wave, a soft "shh", a hum or a breathy flute.
+/// Persisted as "start,end" in whole hertz for the wave, or "start,end,shh" and so on for the others.
 struct BreathTones: Sendable, Equatable, RawRepresentable {
     static let storageKey = "breathTones"
     static let range = 40...1_000
 
     /// What the glide sounds like. The pitches and their glide are the same for either.
     enum Sound: String, CaseIterable, Identifiable, Sendable {
-        case wave, shh
+        case wave, shh, hum, flute
 
         var id: String { rawValue }
 
@@ -19,6 +19,8 @@ struct BreathTones: Sendable, Equatable, RawRepresentable {
             switch self {
             case .wave: "Wave"
             case .shh: "Shh"
+            case .hum: "Hum"
+            case .flute: "Flute"
             }
         }
     }

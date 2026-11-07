@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// What the breath tones sound like and the pitches they glide between, for the cyclic sigh and
-/// box breathing alike. The sound comes first: a sine wave or a soft shh. Each end has a slider for reaching it by ear and a field for typing an exact value in hertz,
+/// box breathing alike. The sound comes first: a sine wave, a shh, a hum or a flute. Each end has
+/// a slider for reaching it by ear and a field for typing an exact value in hertz,
 /// and one breath of either practice can be heard with the meditator's own counts.
 struct BreathTonesSection: View {
     @AppStorage(BreathTones.storageKey) private var tones = BreathTones()
@@ -18,15 +19,14 @@ struct BreathTonesSection: View {
 
     var body: some View {
         Section {
-            LabeledContent {
+            // Stacked like the pitches below: four choices beside the label would crowd at large text sizes.
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Sound", systemImage: "waveform")
                 Picker("Sound", selection: $tones.sound) {
                     ForEach(BreathTones.Sound.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
-                .fixedSize()
-            } label: {
-                Label("Sound", systemImage: "waveform")
             }
             pitch("Starts at", systemImage: "arrow.down.to.line", value: $tones.start, end: .start)
             pitch("Ends at", systemImage: "arrow.up.to.line", value: $tones.end, end: .end)
@@ -46,13 +46,14 @@ struct BreathTonesSection: View {
     }
 
     private var footer: String {
-        var text = "For the cyclic sigh and box breathing, when their breath cue is Tones. Wave is a pure tone; Shh is a soft breath of sound that follows the same pitches, three octaves up. The tone glides from the starting pitch up to the ending one as you breathe in, then back down as you breathe out. The top-up sip sounds a step above, and each hold rests where the breath left off. Any pitch from \(BreathTones.label(BreathTones.range.lowerBound)) to \(BreathTones.label(BreathTones.range.upperBound)) works."
+        var text = "For the cyclic sigh and box breathing, when their breath cue is Tones. Wave is a pure tone. Shh is a soft breath of sound that follows the same pitches three octaves up. Hum is a voice humming them with closed lips, and Flute a breathy wooden flute. The tone glides from the starting pitch up to the ending one as you breathe in, then back down as you breathe out. The top-up sip sounds a step above, and each hold rests where the breath left off. Any pitch from \(BreathTones.label(BreathTones.range.lowerBound)) to \(BreathTones.label(BreathTones.range.upperBound)) works."
         if tones.start == tones.end {
             text += " Both are the same now, so the tone keeps one pitch."
         } else if tones.start > tones.end {
             text += " The start is higher now, so the tone falls as you breathe in and rises as you breathe out."
         }
-        if min(tones.start, tones.end) < 150 {
+        // The shh sits well above the pitches, and the hum's harmonics carry a low note on any speaker.
+        if [.wave, .flute].contains(tones.sound), min(tones.start, tones.end) < 150 {
             text += " A phone's speaker barely plays below about 150 Hz; headphones carry the low notes."
         }
         return text
