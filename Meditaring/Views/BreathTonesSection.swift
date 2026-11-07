@@ -9,15 +9,19 @@ struct BreathTonesSection: View {
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
     @State private var preview = SoundPreview()
     @FocusState private var editing: End?
+    /// The breath being heard, if any, so its button reads Stop until it ends.
+    @State private var hearing: Practice?
+    @State private var hearingEnds: Task<Void, Never>?
 
     enum End: Hashable { case start, end }
+    enum Practice { case sigh, box }
 
     var body: some View {
         Section {
             pitch("Starts at", systemImage: "arrow.down.to.line", value: $tones.start, end: .start)
             pitch("Ends at", systemImage: "arrow.up.to.line", value: $tones.end, end: .end)
-            Button("Hear a cyclic sigh", systemImage: "play.fill") { play(.cyclicSigh(sighTiming)) }
-            Button("Hear a box breath", systemImage: "play.fill") { play(.box(boxTiming)) }
+            hearButton("Hear a cyclic sigh", practice: .sigh, pattern: .cyclicSigh(sighTiming))
+            hearButton("Hear a box breath", practice: .box, pattern: .box(boxTiming))
             Button("Reset to \(BreathTones.label(BreathTones().start)) \u{2192} \(BreathTones.label(BreathTones().end))") {
                 tones = BreathTones()
             }
@@ -27,13 +31,7 @@ struct BreathTonesSection: View {
         } footer: {
             Text(footer)
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { editing = nil }
-            }
-        }
-        .onDisappear { preview.stopAll() }
+        .onDisappear(perform: stopHearing)
     }
 
     private var footer: String {
@@ -49,12 +47,37 @@ struct BreathTonesSection: View {
         return text
     }
 
-    private func play(_ pattern: BreathPattern) {
+    private func hearButton(_ title: String, practice: Practice, pattern: BreathPattern) -> some View {
+        let playing = hearing == practice
+        return Button(playing ? "Stop" : title, systemImage: playing ? "stop.fill" : "play.fill") {
+            if playing { stopHearing() } else { play(pattern, as: practice) }
+        }
+        .accessibilityLabel(playing ? "Stop \(title.lowercased())" : title)
+    }
+
+    private func play(_ pattern: BreathPattern, as practice: Practice) {
         editing = nil
         let tones = tones
-        preview.playOnce { rate in
+        hearingEnds?.cancel()
+        guard let length = preview.playOnce({ rate in
             CueVoice.oneBreath(pattern: pattern, breath: nil, level: 0, tones: tones, sampleRate: rate)
+        }) else {
+            hearing = nil
+            return
         }
+        hearing = practice
+        hearingEnds = Task {
+            try? await Task.sleep(for: length)
+            guard !Task.isCancelled else { return }
+            hearing = nil
+        }
+    }
+
+    private func stopHearing() {
+        hearingEnds?.cancel()
+        hearingEnds = nil
+        hearing = nil
+        preview.stopAll()
     }
 
     private func pitch(_ title: String, systemImage: String, value: Binding<Int>, end: End) -> some View {
@@ -97,6 +120,15 @@ private struct HertzField: View {
                 .accessibilityLabel("\(title), in hertz")
             Text("Hz")
                 .foregroundStyle(.secondary)
+        }
+        // On the field being typed in alone: a toolbar on the section lands on every row, one Done each.
+        .toolbar {
+            if editing.wrappedValue == end {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { editing.wrappedValue = nil }
+                }
+            }
         }
         .onAppear { text = String(value) }
         .onChange(of: value) { _, value in

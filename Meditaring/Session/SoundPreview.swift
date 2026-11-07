@@ -40,15 +40,19 @@ final class SoundPreview {
     }
 
     /// Plays a short sound once, made at the engine's rate, in the bell's place.
-    func playOnce(_ make: (Double) -> [Float]) {
-        guard let rate = start() else { return }
+    /// Returns how long it lasts, or nil if it can't play.
+    @discardableResult
+    func playOnce(_ make: (Double) -> [Float]) -> Duration? {
+        guard let rate = start() else { return nil }
         let samples = make(rate)
         state.bell.withLock { slot in
             slot.samples = samples
             slot.fresh = true
         }
-        bellEnds = .now + .seconds(Double(samples.count) / rate)
+        let length = Duration.seconds(Double(samples.count) / rate)
+        bellEnds = .now + length
         if !isPlaying { release() }
+        return length
     }
 
     /// Starts the engine if needed, returning its sample rate, or nil if it can't play.
