@@ -38,4 +38,29 @@ struct MomentsTests {
         #expect(low.x < 0.1)
     }
 
+    // MARK: One key
+
+    @Test func everyTuneIsInCMajorPentatonic() {
+        // C D E G A, in any octave: no F or B to rub against the closing bell's C.
+        let pitchClasses: Set<Int> = [0, 2, 4, 7, 9]
+        for frequency in ReturnChime.scale + [ReturnChime.tonic] {
+            let semitones = Int((12 * log2(frequency / 261.63)).rounded())
+            #expect(pitchClasses.contains(((semitones % 12) + 12) % 12), "\(frequency) Hz is outside C pentatonic")
+        }
+        #expect(ReturnChime.scale == ReturnChime.scale.sorted())
+    }
+
+    @Test func theHomeNoteIsSoftAndUnclipped() {
+        let data = ReturnChime.homeNote()
+        let peak = data.dropFirst(44).withUnsafeBytes { raw in
+            raw.bindMemory(to: Int16.self).map { abs(Int($0)) }.max() ?? 0
+        }
+        #expect(peak > 1000 && peak < Int(Int16.max))
+    }
+
+    @Test func aTuneTakesAsLongAsItsRingTookToGrow() {
+        #expect(ReturnChime.tuneSeconds(returns: 0) == 2.4)
+        #expect(ReturnChime.tuneSeconds(returns: 100) == 4.5)
+    }
+
 }

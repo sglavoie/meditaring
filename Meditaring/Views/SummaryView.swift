@@ -41,7 +41,7 @@ struct SummaryView: View {
     private var marks: [Double] { tree?.rings.last?.marks ?? [] }
 
     /// Slow enough for the slice to turn without hurry and for each return's note to ring.
-    private var growSeconds: Double { min(4.5, 2.4 + 0.15 * Double(marks.count)) }
+    private var growSeconds: Double { ReturnChime.tuneSeconds(returns: marks.count) }
 
     /// The tree's very first ring, which grows from a drop rather than from close up.
     private var isFirstRing: Bool {
@@ -235,12 +235,15 @@ struct SummaryView: View {
                 sown = true
                 return
             }
-            if !summary.silent && summary.returns > 0 { chime.prepare() }
+            // The tune, and the low C it comes home to; a first ring's drop sounds that C too.
+            let sounds = !summary.silent && (summary.returns > 0 || isFirstRing)
+            if sounds { chime.prepare() }
             if !closesIn { closeUp = 0 }
             if isFirstRing {
                 // A drop falls where the pith will be, and the slice's first wood appears around it.
                 try? await Task.sleep(for: .seconds(1.2))
                 withAnimation(.easeOut(duration: 1.4)) { sown = true }
+                if sounds { chime.resolve() }
                 try? await Task.sleep(for: .seconds(1.2))
             } else {
                 // Once the dawn has mostly come up, with the bell still ringing out.
@@ -249,6 +252,8 @@ struct SummaryView: View {
             withAnimation(.easeInOut(duration: growSeconds)) { growth = 1 }
             try? await Task.sleep(for: .seconds(growSeconds))
             settled = true
+            // The returns' tune comes home as the ring closes.
+            if sounds && summary.returns > 0 { chime.resolve() }
             // A breath with the ring wide and closed, then the view pulls back and it settles in among the others.
             try? await Task.sleep(for: .seconds(0.5))
             withAnimation(.easeInOut(duration: 1.8)) { closeUp = 0 }

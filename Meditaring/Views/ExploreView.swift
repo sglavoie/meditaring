@@ -19,6 +19,10 @@ struct ExploreView: View {
     @State private var treeSize = CGSize.zero
     /// Where the finger is while the magnifier is out.
     @State private var loupe: CGPoint?
+    /// Plays a sit's returns back as the tune its summary played.
+    @State private var chime = ReturnChime()
+    /// The ring whose tune is playing, while it plays.
+    @State private var playing: Int?
 
     /// How much more the magnifier enlarges than the tree beneath it.
     static let loupeZoom = 4.0
@@ -53,6 +57,8 @@ struct ExploreView: View {
             }
         }
         .sensoryFeedback(.selection, trigger: selected)
+        .onChange(of: selected) { stopTune() }
+        .onDisappear { stopTune() }
         #if DEBUG
         .onReceive(NotificationCenter.default.publisher(for: DebugTree.step)) { note in
             guard let step = note.object as? DebugTree.Step else { return }
@@ -296,11 +302,41 @@ struct ExploreView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
+            if let ring, ring.span == .sit, ring.kind == .growth, !ring.marks.isEmpty, let selected {
+                Button {
+                    playTune(of: ring, at: selected)
+                } label: {
+                    Label(playing == selected ? "Playing its returns" : "Hear its returns",
+                          systemImage: playing == selected ? "speaker.wave.2.fill" : "music.note")
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .font(.callout)
+                .buttonStyle(.bordered)
+                .tint(Wood.glow)
+                .padding(.top, 4)
+                .accessibilityHint("Plays this sit's returns back as notes, a step higher each time, as its summary did.")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.surface))
         .padding(.bottom, 24)
+    }
+
+    /// Each return of the ring as a note, a step higher than the last, then home.
+    private func playTune(of ring: TreeRing, at index: Int) {
+        chime.playTune(ring.marks)
+        playing = index
+        let seconds = ReturnChime.tuneSeconds(returns: ring.marks.count) + 1.5
+        Task {
+            try? await Task.sleep(for: .seconds(seconds))
+            if playing == index { playing = nil }
+        }
+    }
+
+    private func stopTune() {
+        chime.stopTune()
+        playing = nil
     }
 
     /// The sit behind a sit ring: the one that began when the ring did.

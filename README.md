@@ -187,7 +187,9 @@ a tick for each ring it crosses. Here every ring is its own pick, sit by sit, an
 **Further out** step through them one at a time. Below the tree, the ring picked says more than its
 label at home: when the sit began, its practice and timing, how long it lasted against what was
 planned, time sat after the bell, returns and returns a minute, pauses, how it felt before and after,
-its carved word and its milestones; for a month or a year, the sits, time, returns and average sit,
+its carved word and its milestones, and **Hear its returns** plays the sit's returns back as the tune
+its summary played, each note where it fell round the ring and a light tap with it, then home to C
+(quiet with the phone on silent); for a month or a year, the sits, time, returns and average sit,
 and how the time was shared between practices.
 
 **Seasons.** Like a real trunk, each ring records when it grew: wood from late spring and summer is
@@ -229,12 +231,17 @@ close up: seen through a round lens at the bark, the slice turns beneath a gold 
 so its growing tip stays at twelve o'clock, and one full turn brings it back as it was. Each return
 ticks in as the ring reaches it, felt as a light tap and heard as a soft bell note a step higher than
 the last on a pentatonic scale, so a sit's returns play back as a short tune of its own, while "You
-came back" counts up. A silent sit makes no sound. Once the ring has closed, the light rises over the slice from the near rim
-as a sun coming up (or the lamp turned up after dark), and the view pulls back to the whole slice. A tree's very first ring grows from a drop instead: it falls where the pith will be,
-a gold ripple spreads, and the wood appears ("Your first ring"). A sit that reached a milestone says
+came back" counts up. A silent sit makes no sound. Once the ring has closed, the tune comes home to a low C, the
+light rises over the slice from the near rim as a sun coming up (or the lamp turned up after dark),
+and the view pulls back to the whole slice. A tree's very first ring grows from a drop instead: it falls where the pith will be,
+a gold ripple spreads with that same low C, and the wood appears ("Your first ring"). A sit that reached a milestone says
 so under the summary, and its knot appears as the ring reaches it. **Done** carries the tree back
 down to its place on the home screen. The opening ripple plays in full on the day's first launch;
 later launches just fade in.
+
+**One key.** Every sound the app makes is in C: the closing bell rings C with its fifth, a return's
+chime is A and E, and the returns' tunes are C major pentatonic from G4, so a tune played while the
+bell rings out sits inside it, with no B or F to rub against it.
 
 **Carve a word** on the summary keeps a word or a line with the ring ("restless", "rain on the
 window"). It's offered, never asked for. Tapping the ring on the tree shows it in quotes, for as long
@@ -461,5 +468,6 @@ gains a property (as `Sit.note` did, for carved words).
   always has a sample history).
 - The sunset as a sit begins and the sunrise on the summary: whether 1.5 s of sunset before a
   nightfall delayed by 0.55 s reads as a sunset rather than a lag, and whether the dusk is too dark.
+- Hear its returns in Explore, and the low C under the closing bell and under a first ring's drop.
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.
