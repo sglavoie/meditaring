@@ -79,6 +79,7 @@ struct HomeView: View {
     @AppStorage(TreeHint.shownAtKey) private var hintShownAt = 0.0
     /// The last year of sitting told as it came round.
     @AppStorage(YearOfRings.celebratedKey) private var yearsCelebrated = 0
+    @AppStorage(SeasonalIcon.key) private var iconFollowsSeasons = false
     /// A year being told, with its tree as it stood on the anniversary.
     @State private var yearShown: YearShown?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -250,6 +251,7 @@ struct HomeView: View {
                 Reminders.reschedule()
                 beginRequestedSit()
                 offerYear()
+                SeasonalIcon.apply(following: iconFollowsSeasons)
                 // The sapwood follows the calendar, so a new day may merge rings into the heartwood.
                 growForest()
                 noteTreesSeen()

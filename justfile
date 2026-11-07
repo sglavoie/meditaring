@@ -100,6 +100,19 @@ icon:
     sips -s format jpeg -s formatOptions 100 "$out/AppIcon.png" --out "$out/AppIcon.jpg" >/dev/null
     sips -s format png "$out/AppIcon.jpg" --out "$out/AppIcon.png" >/dev/null
     rm "$out/AppIcon.jpg"
+    # The seasons' icons, for Settings → App icon → Follow the seasons. Tinted shares the main one's.
+    for season in spring summer autumn winter; do
+        name="AppIcon-$(tr '[:lower:]' '[:upper:]' <<< "${season:0:1}")${season:1}"
+        set_dir="Meditaring/Assets.xcassets/$name.appiconset"
+        mkdir -p "$set_dir"
+        resvg -w 1024 -h 1024 Design/Logo/seasons/app-icon-$season.svg "$set_dir/$name.png"
+        sips -s format jpeg -s formatOptions 100 "$set_dir/$name.png" --out "$set_dir/$name.jpg" >/dev/null
+        sips -s format png "$set_dir/$name.jpg" --out "$set_dir/$name.png" >/dev/null
+        rm "$set_dir/$name.jpg"
+        resvg -w 1024 -h 1024 Design/Logo/seasons/app-icon-$season-dark.svg "$set_dir/$name-Dark.png"
+        cp "$out/AppIcon-Tinted.png" "$set_dir/$name-Tinted.png"
+        sed "s/AppIcon/$name/g" "$out/Contents.json" > "$set_dir/Contents.json"
+    done
     # The launch screen's drop, the first frame of the opening ripple.
     drop=Meditaring/Assets.xcassets/LaunchDrop.imageset
     resvg -w 336 -h 336 Design/Logo/launch-drop.svg "$drop/LaunchDrop@2x.png"

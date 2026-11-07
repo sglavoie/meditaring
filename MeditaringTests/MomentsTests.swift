@@ -150,4 +150,17 @@ struct MomentsTests {
         #expect(YearOfRings(number: 3, records: records, calendar: calendar) == nil)
     }
 
+    // MARK: Seasonal icon
+
+    @Test func theIconFollowsTheSeasonsWhereThePhoneIs() {
+        #expect(SeasonalIcon.quarter(of: date(2026, 4, 1), southern: false, calendar: calendar) == .spring)
+        #expect(SeasonalIcon.quarter(of: date(2026, 7, 1), southern: false, calendar: calendar) == .summer)
+        #expect(SeasonalIcon.quarter(of: date(2026, 11, 7), southern: false, calendar: calendar) == .autumn)
+        #expect(SeasonalIcon.quarter(of: date(2026, 1, 7), southern: false, calendar: calendar) == .winter)
+        #expect(SeasonalIcon.quarter(of: date(2026, 12, 1), southern: false, calendar: calendar) == .winter)
+        #expect(SeasonalIcon.quarter(of: date(2026, 11, 7), southern: true, calendar: calendar) == .spring)
+        #expect(SeasonalIcon.quarter(of: date(2026, 1, 7), southern: true, calendar: calendar) == .summer)
+        #expect(SeasonalIcon.Quarter.autumn.iconName == "AppIcon-Autumn")
+        #expect(SeasonalIcon.iconName(following: false) == nil)
+    }
 }

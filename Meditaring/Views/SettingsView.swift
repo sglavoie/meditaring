@@ -21,6 +21,7 @@ struct SettingsView: View {
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
     @AppStorage(BreathLight.key) private var breathLight = BreathLight.defaultOn
+    @AppStorage(SeasonalIcon.key) private var iconFollowsSeasons = false
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage(Mood.ratingsKey) private var ratesMood = false
     @AppStorage(HealthSync.mindfulKey) private var savesMindful = false
@@ -155,6 +156,16 @@ struct SettingsView: View {
                     Text("Sit screen").fontDesign(.serif)
                 } footer: {
                     Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") can go once you know the gestures.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.")
+                }
+                Section {
+                    Toggle(isOn: $iconFollowsSeasons) {
+                        Label("Follow the seasons", systemImage: "leaf")
+                    }
+                    .onChange(of: iconFollowsSeasons) { _, follows in SeasonalIcon.apply(following: follows) }
+                } header: {
+                    Text("App icon").fontDesign(.serif)
+                } footer: {
+                    Text("The icon changes with the seasons where you are: a green night in spring, a warm one in summer, the ring turned amber in autumn and frosted in winter. iOS says so each time it changes.")
                 }
                 Section {
                     Toggle(isOn: $ratesMood) {

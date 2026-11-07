@@ -268,6 +268,14 @@ print** shares the tree as a print, and **Carry on** goes home. After dark it co
 lamp. A year noticed more than 30 days late is let go rather than told, and years missed altogether
 don't pile up: only the latest is told.
 
+## The app icon
+
+**Settings → App icon → Follow the seasons** lets the icon change with the seasons where the phone
+is set: the same mark on a green night in spring, a warm indigo one in summer, its ring and drop
+turned amber in autumn and frosted in winter (south of the equator the seasons turn over). Off by
+default, since iOS shows an alert each time an app changes its icon; the icon is only changed when
+the season has. `just icon` renders the four from `Design/Logo/seasons/`.
+
 ## Widgets, Siri and Control Center
 
 - **Your tree** widget, on the Home Screen, in StandBy and on the Lock Screen: the tree of all
@@ -415,7 +423,8 @@ Settings stay as they are. It asks first, and can't be undone.
 - `Rings/WoodSheen.swift` also sets the sun over the slice as a sit begins (`Sunset`, driven by
   the `woodSunset` environment value from `HomeView`) and raises it on the summary.
 - `Model/TreeHint.swift` decides which hint the trees tell, and when; `Model/YearOfRings.swift`
-  decides when a year is told and what it held, and `Views/YearRingView.swift` tells it.
+  decides when a year is told and what it held, and `Views/YearRingView.swift` tells it;
+  `Model/SeasonalIcon.swift` picks the season's icon.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`, animating highlights, replays
   and the newest ring's growth, and finds the ring under a tap. `Rings/Forest.swift` lays every
@@ -495,5 +504,6 @@ gains a property (as `Sit.note` did, for carved words).
 - The grain under Begin: whether nine ticks feel like wood or like a ratchet, and how strong they are.
 - Hear its returns in Explore, and the low C under the closing bell and under a first ring's drop.
 - A year of rings with real history (the dev variant's sample sits work with `MEDITARING_DEBUG_YEAR`).
+- The seasonal icons on a home screen, and the alert iOS shows as they change.
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.

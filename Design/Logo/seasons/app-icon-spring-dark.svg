@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Dark appearance for spring: transparent, so iOS lays the mark on its own dark background. -->
+  <g transform="translate(81.92 81.92) scale(8.6016)">
+    <path d="M61.11 13.66 A38 38 0 1 1 38.89 13.66" fill="none" stroke="#CDE8D6" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="19" fill="none" stroke="#D9C98A" stroke-width="4.4"/>
+    <circle cx="50" cy="12" r="5.4" fill="#D9C98A"/>
+  </g>
+</svg>

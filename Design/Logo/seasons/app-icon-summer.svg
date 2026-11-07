@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- The icon for summer: a warm indigo night, the arc sunlit, the ring full gold. Full-bleed, as app-icon.svg. -->
+  <rect width="1024" height="1024" fill="#1B1E2E"/>
+  <g transform="translate(81.92 81.92) scale(8.6016)">
+    <path d="M61.11 13.66 A38 38 0 1 1 38.89 13.66" fill="none" stroke="#E6DCC4" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="19" fill="none" stroke="#F0B85A" stroke-width="4.4"/>
+    <circle cx="50" cy="12" r="5.4" fill="#F0B85A"/>
+  </g>
+</svg>
