@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The pitches the breath tones glide between, for the cyclic sigh and box breathing alike.
-/// Each end has a slider for reaching it by ear and a field for typing an exact value in hertz,
+/// What the breath tones sound like and the pitches they glide between, for the cyclic sigh and
+/// box breathing alike. The sound comes first: a sine wave or a soft shh. Each end has a slider for reaching it by ear and a field for typing an exact value in hertz,
 /// and one breath of either practice can be heard with the meditator's own counts.
 struct BreathTonesSection: View {
     @AppStorage(BreathTones.storageKey) private var tones = BreathTones()
@@ -18,14 +18,25 @@ struct BreathTonesSection: View {
 
     var body: some View {
         Section {
+            LabeledContent {
+                Picker("Sound", selection: $tones.sound) {
+                    ForEach(BreathTones.Sound.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            } label: {
+                Label("Sound", systemImage: "waveform")
+            }
             pitch("Starts at", systemImage: "arrow.down.to.line", value: $tones.start, end: .start)
             pitch("Ends at", systemImage: "arrow.up.to.line", value: $tones.end, end: .end)
             hearButton("Hear a cyclic sigh", practice: .sigh, pattern: .cyclicSigh(sighTiming))
             hearButton("Hear a box breath", practice: .box, pattern: .box(boxTiming))
+            // Only the pitches: the sound is its own choice, made just above.
             Button("Reset to \(BreathTones.label(BreathTones().start)) \u{2192} \(BreathTones.label(BreathTones().end))") {
-                tones = BreathTones()
+                tones = BreathTones(start: BreathTones().start, end: BreathTones().end, sound: tones.sound)
             }
-            .disabled(tones == BreathTones())
+            .disabled(tones.hasDefaultPitches)
         } header: {
             Text("Breath tones")
         } footer: {
@@ -35,7 +46,7 @@ struct BreathTonesSection: View {
     }
 
     private var footer: String {
-        var text = "For the cyclic sigh and box breathing, when their breath cue is Tones. The tone glides from the starting pitch up to the ending one as you breathe in, then back down as you breathe out. The top-up sip sounds a step above, and each hold rests where the breath left off. Any pitch from \(BreathTones.label(BreathTones.range.lowerBound)) to \(BreathTones.label(BreathTones.range.upperBound)) works."
+        var text = "For the cyclic sigh and box breathing, when their breath cue is Tones. Wave is a pure tone; Shh is a soft breath of sound that follows the same pitches, three octaves up. The tone glides from the starting pitch up to the ending one as you breathe in, then back down as you breathe out. The top-up sip sounds a step above, and each hold rests where the breath left off. Any pitch from \(BreathTones.label(BreathTones.range.lowerBound)) to \(BreathTones.label(BreathTones.range.upperBound)) works."
         if tones.start == tones.end {
             text += " Both are the same now, so the tone keeps one pitch."
         } else if tones.start > tones.end {

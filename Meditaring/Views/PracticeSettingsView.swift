@@ -202,7 +202,7 @@ struct PracticeSettingsView: View {
 
     private var breathFooter: String {
         guard breathSound == .human else {
-            return "Tap one to hear a breath with your counts. The tones' pitches are set for both paced practices in Settings, on the tree of all practice."
+            return "Tap one to hear a breath with your counts. The tones' sound and pitches are set for both paced practices in Settings, on the tree of all practice."
         }
         var text = "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one."
         if BreathSets.bundled.usable.count > 1 {

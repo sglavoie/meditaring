@@ -3,30 +3,59 @@ import Foundation
 /// The pitches the breath tones glide between, shared by the cyclic sigh and box breathing.
 /// Breathing in glides from `start` to `end`; breathing out glides back down to `start`.
 /// A hold rests where the breath left off, and the cyclic sigh's top-up sips a whole tone above `end`.
-/// Persisted as "start,end", in whole hertz.
+/// The glide plays as a sine wave or as a soft "shh".
+/// Persisted as "start,end" in whole hertz, or "start,end,shh" for the shh.
 struct BreathTones: Sendable, Equatable, RawRepresentable {
     static let storageKey = "breathTones"
     static let range = 40...1_000
+
+    /// What the glide sounds like. The pitches and their glide are the same for either.
+    enum Sound: String, CaseIterable, Identifiable, Sendable {
+        case wave, shh
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .wave: "Wave"
+            case .shh: "Shh"
+            }
+        }
+    }
+
+    /// The shh is a band of breathy noise this many times the pitch, three octaves up, where a
+    /// whispered "shh" lives. Down at the pitch itself, noise only rumbles.
+    static let shhRatio = 8.0
 
     /// G3, where the tones have always started.
     var start = 196
     /// D4, a fifth above, where they've always peaked.
     var end = 294
+    /// The sine wave, as the tones have always sounded.
+    var sound = Sound.wave
 
     init() {}
 
-    init(start: Int, end: Int) {
+    init(start: Int, end: Int, sound: Sound = .wave) {
         self.start = Self.clamped(start)
         self.end = Self.clamped(end)
+        self.sound = sound
     }
 
     init?(rawValue: String) {
-        let values = rawValue.split(separator: ",").compactMap { Int($0) }
-        guard values.count == 2, Self.range.contains(values[0]), Self.range.contains(values[1]) else { return nil }
-        self.init(start: values[0], end: values[1])
+        let parts = rawValue.split(separator: ",", omittingEmptySubsequences: false)
+        guard parts.count == 2 || parts.count == 3,
+              let start = Int(parts[0]), let end = Int(parts[1]),
+              Self.range.contains(start), Self.range.contains(end) else { return nil }
+        let sound = parts.count == 3 ? Sound(rawValue: String(parts[2])) : .wave
+        guard let sound else { return nil }
+        self.init(start: start, end: end, sound: sound)
     }
 
-    var rawValue: String { "\(start),\(end)" }
+    var rawValue: String { sound == .wave ? "\(start),\(end)" : "\(start),\(end),\(sound.rawValue)" }
+
+    /// Whether the pitches are the ones the tones have always had, whatever the sound.
+    var hasDefaultPitches: Bool { start == Self().start && end == Self().end }
 
     static func saved(defaults: UserDefaults = .standard) -> BreathTones {
         defaults.string(forKey: storageKey).flatMap(BreathTones.init(rawValue:)) ?? BreathTones()

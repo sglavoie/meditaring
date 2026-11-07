@@ -200,8 +200,10 @@ final class CueVoice: @unchecked Sendable {
     private let reminderLevel: Double
     /// A person breathing in place of the tones, when the practice chose it and has recordings.
     private let breathClips: BreathClips
-    /// The pitches the breath tones glide between.
+    /// The pitches the breath tones glide between, and whether they glide as a wave or a shh.
     private let tones: BreathTones
+    /// The shh, when the tones sound as one.
+    private var shh: BreathShh
     /// The minute bell, rendered once: empty when minute bells are off or the sit is silent.
     private let minuteBellSamples: [Float]
 
@@ -224,6 +226,7 @@ final class CueVoice: @unchecked Sendable {
         self.reminder = reminder
         self.reminderLevel = reminderLevel
         self.tones = tones
+        shh = BreathShh(sampleRate: clock.sampleRate)
         self.clips = clips
         self.breathClips = breathClips
         self.voiceLevel = voiceLevel
@@ -339,8 +342,9 @@ final class CueVoice: @unchecked Sendable {
     }
 
     /// Rising for the inhale, a brief higher swell for the top-up, a long fall for the exhale,
-    /// between the pitches set in `tones`. A hold keeps a soft steady tone where the breath left off:
-    /// high when full, low when empty. A recorded breath plays instead when there is one, and its holds are quiet.
+    /// between the pitches set in `tones`, as a sine wave or a soft shh. A hold keeps a soft steady tone
+    /// where the breath left off: high when full, low when empty. A recorded breath plays instead when
+    /// there is one, and its holds are quiet.
     private func breath(_ t: Double) -> Double {
         let moment = plan.moment(at: t)
         if breathClips.isOn { return breathClips.sample(moment) }
@@ -355,9 +359,18 @@ final class CueVoice: @unchecked Sendable {
         case .holdOut: amplitude = 0.04 * hold(p)
         case .settling, .open, .focus, .overtime, .finished: return 0
         }
-        breathPhase = (breathPhase + frequency / sampleRate).truncatingRemainder(dividingBy: 1)
-        return amplitude * sin(2 * .pi * breathPhase)
+        switch tones.sound {
+        case .wave:
+            breathPhase = (breathPhase + frequency / sampleRate).truncatingRemainder(dividingBy: 1)
+            return amplitude * sin(2 * .pi * breathPhase)
+        case .shh:
+            return amplitude * Self.shhLevel * shh.next(centre: frequency * BreathTones.shhRatio)
+        }
     }
+
+    /// The shh, at a sine's RMS, sits up where the ear is keenest and a phone's speaker plays fully,
+    /// so it would sound far louder than the wave. Brought down by about 9 dB, it's as delicate.
+    static let shhLevel = 0.35
 
     /// Fades in and out quickly so the hold reads as one steady tone between the breaths.
     private func hold(_ p: Double) -> Double {
