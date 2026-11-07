@@ -139,7 +139,7 @@ private struct TryAReturn: View {
 
     var body: some View {
         IntroPage(symbol: "hand.tap", title: "Your mind will wander") {
-            Text("That's expected. When you notice, tap anywhere on the screen and come back. That tap is a return, and every return is a success: noticing is the skill being trained.")
+            Text("That's expected. When you notice, let whatever you find be there for a moment, then tap anywhere on the screen and come back. That tap is a return, and every return is a success: noticing is the skill being trained.")
             Text("Tap with two fingers to pause a sit.")
         } footer: {
             surface

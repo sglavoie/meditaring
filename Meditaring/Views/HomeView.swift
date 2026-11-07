@@ -333,6 +333,7 @@ struct HomeView: View {
                               minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
                               minuteBell: MinuteBell.saved(mode, defaults: defaults),
                               speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
+                              remindsToAllow: SessionController.remindsToAllow(mode, defaults: defaults),
                               voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
                               breathSound: BreathSound.saved(mode, defaults: defaults),
                               breathVolume: BreathSound.volume(mode, defaults: defaults),

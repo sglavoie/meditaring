@@ -1,7 +1,8 @@
 # Spoken focus names
 
-The body scan, loving-kindness and open awareness name each focus aloud. Each name is a short
-recording, one per line of `lines.txt` (file name, then the words to say).
+The body scan, loving-kindness and open awareness name each focus aloud, and natural breath and
+open awareness can say "let it be" midway. Each is a short recording, one per line of
+`lines.txt` (file name, then the words to say).
 
 ## Sets
 

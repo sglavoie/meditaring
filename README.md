@@ -9,6 +9,10 @@ has wandered, you tap to mark a **return**. Every sit grows a ring on your tree.
 - **Eyes-free.** Sound and haptics carry the breath. The screen is black and works as one big
   catch button.
 - **Noticing is the practice.** A return is a success, never a mistake.
+- **Allowing is part of it.** Whatever a sit brings up can be there too: the guide asks the
+  meditator to let it be, without fixing it or pushing it away, before coming back. In a trial that
+  took mindfulness training apart (Lindsay et al., 2018), acceptance was the part that lowered
+  stress reactivity; noticing alone didn't.
 - **Nothing is taken away.** Missed days leave a thin dormant line. The tree never withers.
 - **No medical claims.**
 
@@ -34,6 +38,12 @@ different set than the last one, so the same words don't always sound the same. 
 see [Design/Voice](Design/Voice/README.md) and run `just voice`. The screen names the focus
 too, and a return goes back to it. Each practice grows its own tree in its own
 wood, and the guide gives its steps and its own **Take care** notes.
+
+Natural breath and open awareness have no cues once they begin, so they can carry the allowing
+instruction into the sit instead: **Say "let it be" midway** in their settings has the voice say
+it once, halfway through, with no tone before it, since a tone means attention moves on. It lands
+20 s after a minute bell rather than on one. It's off by default, so a quiet sit stays quiet, and
+it shares the practice's **Voice volume**, recording sets and synthesized fallback.
 
 ## Breath timing
 

@@ -107,6 +107,18 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         words.lowercased().replacingOccurrences(of: " ", with: "-")
     }
 
+    /// The few words a quiet voice can say once, halfway through, inviting the meditator to let
+    /// whatever is there be there. Only for the practices with no cues after they begin; nil for the rest.
+    var allowingReminder: String? {
+        switch self {
+        case .natural, .openAwareness: "let it be"
+        case .cyclicSigh, .box, .bodyScan, .lovingKindness: nil
+        }
+    }
+
+    /// The recorded clip for `allowingReminder`, a line in `Design/Voice/lines.txt` like the focuses.
+    var allowingReminderClipName: String? { allowingReminder.map(Self.clipName) }
+
     /// What the voice says as each focus begins: just its name, as plainly as it can be said.
     var spokenFocuses: [String] {
         switch self {

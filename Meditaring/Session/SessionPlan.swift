@@ -141,6 +141,8 @@ struct SessionPlan: Sendable, Equatable {
     var continuesAfterBell: Bool
     /// Whether a soft bell marks each whole minute since the first breath.
     var minuteBells: Bool
+    /// When the voice says the practice's `allowingReminder`, in seconds since the sit began; nil for none.
+    var reminderAt: Double?
 
     /// The longest a sit carries on past the bell before it ends on its own and is kept.
     static let overtimeLimit = 60.0 * 60
@@ -149,8 +151,9 @@ struct SessionPlan: Sendable, Equatable {
     static let minuteBellClearance = 10.0
 
     /// `focuses` only applies to an unpaced sit: a paced one follows its breath instead.
+    /// `reminder` asks for the allowing reminder halfway through; only an unpaced sit has one.
     init(minutes: Int, pattern: BreathPattern?, focuses: Int = 0, leadIn: Double = 6,
-         continuesAfterBell: Bool = false, minuteBells: Bool = false) {
+         continuesAfterBell: Bool = false, minuteBells: Bool = false, reminder: Bool = false) {
         self.pattern = pattern
         self.focuses = pattern == nil ? max(0, focuses) : 0
         self.leadIn = leadIn
@@ -165,7 +168,23 @@ struct SessionPlan: Sendable, Equatable {
             cycles = 0
             breathingDuration = max(1, seconds)
         }
+        reminderAt = reminder && pattern == nil
+            ? leadIn + Self.reminderOffset(breathingDuration: breathingDuration, minuteBells: minuteBells)
+            : nil
     }
+
+    /// Halfway through the sit, moved on a little when a minute bell would ring at the same time,
+    /// so the words never land on a bell.
+    static func reminderOffset(breathingDuration: Double, minuteBells: Bool) -> Double {
+        let half = breathingDuration / 2
+        guard minuteBells else { return half }
+        let minute = (half / 60).rounded() * 60
+        guard minute > 0, abs(half - minute) < minuteBellClearance else { return half }
+        return minute + reminderBellGap
+    }
+
+    /// How long after a minute bell the reminder comes, when it would have landed on one.
+    static let reminderBellGap = 20.0
 
     var totalDuration: Double { leadIn + breathingDuration }
 

@@ -57,6 +57,14 @@ final class SessionController {
     nonisolated static func speaksFocuses(_ mode: SessionMode, defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: speaksFocusesKey(mode)) as? Bool ?? true
     }
+    /// `@AppStorage` key for saying the practice's allowing reminder halfway through, kept per practice.
+    nonisolated static func remindsToAllowKey(_ mode: SessionMode) -> String { "remindsToAllow.\(mode.rawValue)" }
+
+    /// Whether a practice says its allowing reminder: off until the meditator turns it on, so a
+    /// quiet sit stays quiet. Never for a practice without one.
+    nonisolated static func remindsToAllow(_ mode: SessionMode, defaults: UserDefaults = .standard) -> Bool {
+        mode.allowingReminder != nil && defaults.bool(forKey: remindsToAllowKey(mode))
+    }
     /// `@AppStorage` key for how loud a practice's voice is, 0...1, kept per practice.
     nonisolated static func voiceVolumeKey(_ mode: SessionMode) -> String { "voiceVolume.\(mode.rawValue)" }
 
@@ -110,8 +118,10 @@ final class SessionController {
     @ObservationIgnored private let faceDown = FaceDownWatcher()
     /// Whether nothing is heard right now: a silent sit, or a phone lying face down.
     private var silenced: Bool { hapticsOnly || isFaceDown }
-    /// Names each focus aloud as it begins; nil when the practice has none, speech is off, or the sit is silent.
+    /// Says what has no recording aloud, a focus's name or the allowing reminder; nil when nothing needs it.
     @ObservationIgnored private var speech: FocusSpeech?
+    /// Whether this sit names its focuses, apart from `speech`, which may be there for the reminder alone.
+    @ObservationIgnored private var namesFocuses = false
     /// Starts the sit once the meditator has said how they feel, or skipped it.
     @ObservationIgnored private var pendingBegin: ((Mood?) -> Void)?
     /// Whether this sit asks how the meditator feels, before and after.
@@ -145,7 +155,7 @@ final class SessionController {
 
     func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int, hapticsOnly: Bool = false,
                keepSitting: Bool = false, faceDownSilences: Bool = true, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
-               speaksFocuses: Bool = true,
+               speaksFocuses: Bool = true, remindsToAllow: Bool = false,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
                breathTones: BreathTones = BreathTones(),
@@ -153,13 +163,17 @@ final class SessionController {
                context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
-                               focuses: mode.focuses.count, continuesAfterBell: keepSitting, minuteBells: minuteBells)
+                               focuses: mode.focuses.count, continuesAfterBell: keepSitting, minuteBells: minuteBells,
+                               reminder: remindsToAllow && mode.allowingReminder != nil && !hapticsOnly)
+        let namesFocuses = speaksFocuses && !hapticsOnly && !mode.focuses.isEmpty
+        let voice = voiceClips(for: mode, focuses: namesFocuses, reminder: plan.reminderAt != nil, volume: voiceVolume)
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
             try audio.start(plan: plan, background: background, minuteBell: minuteBell, tones: breathTones,
                             audible: !hapticsOnly,
-                            voice: speaksFocuses && !hapticsOnly ? voiceClips(for: mode, volume: voiceVolume) : nil,
+                            voice: namesFocuses ? voice.map { ($0.focuses, $0.level) } : nil,
+                            reminder: plan.reminderAt != nil ? voice.map { ($0.reminder, $0.level) } : nil,
                             breath: breathSound == .human && !hapticsOnly && plan.pattern != nil
                                 ? breathRecordings(for: mode, plan: plan, volume: breathVolume) : nil,
                             startAt: startAt) { [weak self] cause in
@@ -187,7 +201,8 @@ final class SessionController {
         self.context = context
         self.hapticsOnly = hapticsOnly
         // Recordings play from the audio itself; the synthesized voice only fills in for missing ones.
-        speech = speaksFocuses && !hapticsOnly && !mode.focuses.isEmpty && !audio.clips.isComplete
+        self.namesFocuses = namesFocuses
+        speech = (namesFocuses && !audio.clips.isComplete) || (plan.reminderAt != nil && !audio.hasReminderClip)
             ? FocusSpeech(volume: voiceVolume) : nil
         catches = CatchLog()
         pauses = PauseLog()
@@ -390,12 +405,14 @@ final class SessionController {
             let previous = moment.phase
             let previousFocus = moment.focus
             let previousBell = plan.minuteBell(at: elapsed)?.minute
+            let previousElapsed = elapsed
             elapsed = clock.elapsed
             moment = plan.moment(at: elapsed)
             if moment.phase != previous || moment.focus != previousFocus {
                 haptics.cue(moment.phase)
                 if moment.phase == .focus { speakFocus() }
             }
+            if let at = plan.reminderAt, previousElapsed < at, elapsed >= at { speakReminder() }
             // The minute bell rings from the audio; a silent sit feels it instead.
             if silenced, let bell = plan.minuteBell(at: elapsed)?.minute, bell != previousBell {
                 haptics.minute()
@@ -493,8 +510,12 @@ final class SessionController {
     }
 
     /// The recordings this sit's voice reads from: one set for the whole sit, another than last time.
-    private func voiceClips(for mode: SessionMode, volume: Double) -> (urls: [URL?], level: Double)? {
-        let needed = mode.focusClipNames
+    /// `focuses` asks for the focus names, `reminder` for the allowing reminder; nil when neither is wanted.
+    private func voiceClips(for mode: SessionMode, focuses: Bool,
+                            reminder: Bool, volume: Double) -> (focuses: [URL?], reminder: URL?, level: Double)? {
+        let names = focuses ? mode.focusClipNames : []
+        let reminderName = reminder ? mode.allowingReminderClipName : nil
+        let needed = names + [reminderName].compactMap { $0 }
         guard !needed.isEmpty else { return nil }
         let defaults = UserDefaults.standard
         var random = SystemRandomNumberGenerator()
@@ -502,7 +523,8 @@ final class SessionController {
                                         using: &random)
         if let set = choice.set { defaults.set(set, forKey: VoiceSets.lastSetKey(mode)) }
         let urls = zip(choice.sources, needed).map { set, line in set.flatMap { VoiceSets.url(set: $0, line: line) } }
-        return (urls, CueVoice.voiceLevel(volume: volume))
+        return (Array(urls.prefix(names.count)), reminderName == nil ? nil : urls.last!,
+                CueVoice.voiceLevel(volume: volume))
     }
 
     /// The set this sit breathes with: one for the whole sit, another than last time. Nil when the
@@ -521,9 +543,15 @@ final class SessionController {
 
     private func speakFocus() {
         let words = mode.spokenFocuses
-        guard let speech, !isFaceDown, words.indices.contains(moment.focus), audio?.clips.clip(for: moment.focus) == nil
+        guard namesFocuses, let speech, !isFaceDown, words.indices.contains(moment.focus), audio?.clips.clip(for: moment.focus) == nil
         else { return }
         speech.speak(words[moment.focus])
+    }
+
+    /// The allowing reminder in the synthesized voice, when it has no recording.
+    private func speakReminder() {
+        guard let speech, !isFaceDown, audio?.hasReminderClip == false, let words = mode.allowingReminder else { return }
+        speech.speak(words, delay: 0)
     }
 
     /// Also runs while paused, so a sit killed mid-pause keeps that pause, close to its length.

@@ -8,6 +8,7 @@ struct PracticeSettingsView: View {
     @AppStorage private var minuteBells: Bool
     @AppStorage private var minuteBell: MinuteBell
     @AppStorage private var speaksFocuses: Bool
+    @AppStorage private var remindsToAllow: Bool
     @AppStorage private var voiceVolume: Double
     @State private var sampleVoice = FocusSpeech()
     @AppStorage private var breathSound: BreathSound
@@ -27,6 +28,7 @@ struct PracticeSettingsView: View {
         _minuteBells = AppStorage(wrappedValue: false, SessionController.minuteBellKey(mode))
         _minuteBell = AppStorage(wrappedValue: MinuteBell.standard, MinuteBell.storageKey(mode))
         _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
+        _remindsToAllow = AppStorage(wrappedValue: false, SessionController.remindsToAllowKey(mode))
         _voiceVolume = AppStorage(wrappedValue: CueVoice.defaultVoiceVolume, SessionController.voiceVolumeKey(mode))
         _breathSound = AppStorage(wrappedValue: .tones, BreathSound.storageKey(mode))
         _breathVolume = AppStorage(wrappedValue: BreathSound.defaultVolume, BreathSound.volumeKey(mode))
@@ -38,13 +40,21 @@ struct PracticeSettingsView: View {
                 if hapticsOnly {
                     Section { silentSitsNotice }
                 }
-                if !mode.focuses.isEmpty {
+                if !mode.focuses.isEmpty || mode.allowingReminder != nil {
                     Section {
-                        Toggle(isOn: $speaksFocuses) {
-                            Label(mode == .openAwareness ? "Speak at the start" : "Speak each \(focusNoun)",
-                                  systemImage: "waveform")
+                        if !mode.focuses.isEmpty {
+                            Toggle(isOn: $speaksFocuses) {
+                                Label(mode == .openAwareness ? "Speak at the start" : "Speak each \(focusNoun)",
+                                      systemImage: "waveform")
+                            }
+                            .accessibilityHint("A soft voice names each \(focusNoun) as it begins, so you can keep your eyes closed.")
                         }
-                        .accessibilityHint("A soft voice names each \(focusNoun) as it begins, so you can keep your eyes closed.")
+                        if let words = mode.allowingReminder {
+                            Toggle(isOn: $remindsToAllow) {
+                                Label("Say \u{201C}\(words)\u{201D} midway", systemImage: "leaf")
+                            }
+                            .accessibilityHint("Once, halfway through the sit, a soft voice reminds you to let whatever is there be there.")
+                        }
                         Group {
                             HStack {
                                 Image(systemName: "speaker.fill")
@@ -58,7 +68,7 @@ struct PracticeSettingsView: View {
                             }
                             Button("Hear the voice", systemImage: "play.fill", action: playSample)
                         }
-                        .disabled(!speaksFocuses)
+                        .disabled(!speaksAtAll)
                     } header: {
                         Text("Voice")
                     } footer: {
@@ -227,9 +237,18 @@ struct PracticeSettingsView: View {
         .accessibilityHint("Chooses this breath cue and plays one breath.")
     }
 
+    /// Whether the voice says anything in this practice's sits, for its volume and sample.
+    private var speaksAtAll: Bool {
+        (speaksFocuses && !mode.focuses.isEmpty) || (remindsToAllow && mode.allowingReminder != nil)
+    }
+
     private func playSample() {
         sampleVoice.volume = voiceVolume
-        sampleVoice.sample(mode)
+        if speaksFocuses && !mode.focuses.isEmpty {
+            sampleVoice.sample(mode)
+        } else {
+            sampleVoice.sampleReminder(mode)
+        }
     }
 
     /// What one step of the practice is called, for the voice setting.
@@ -242,9 +261,16 @@ struct PracticeSettingsView: View {
     }
 
     private var voiceFooter: String {
-        var text = mode == .openAwareness
-            ? "A soft voice says \u{201C}open awareness\u{201D} as the sit begins, after the opening tone."
-            : "A soft voice names each \(focusNoun) just after its tone, such as \u{201C}\(mode.spokenFocuses[0])\u{201D}. Off, the tone and taps alone mark each move."
+        var parts: [String] = []
+        if mode == .openAwareness {
+            parts.append("A soft voice says \u{201C}open awareness\u{201D} as the sit begins, after the opening tone.")
+        } else if !mode.focuses.isEmpty {
+            parts.append("A soft voice names each \(focusNoun) just after its tone, such as \u{201C}\(mode.spokenFocuses[0])\u{201D}. Off, the tone and taps alone mark each move.")
+        }
+        if let words = mode.allowingReminder {
+            parts.append("Midway, it can say \u{201C}\(words)\u{201D} once, with no tone: a reminder to let whatever is there be there, a thought, an ache, restlessness, without fixing it. Off, nothing more is said until the bell.")
+        }
+        var text = parts.joined(separator: " ")
         if VoiceSets().lines.count > 1 {
             text += " Each sit uses a different recording than the last."
         }

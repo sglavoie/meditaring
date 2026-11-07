@@ -42,4 +42,25 @@ struct CueVoiceTests {
         #expect(samples.map(abs).max() == 0)
         #expect(clock.elapsed == 30)
     }
+
+    /// The recorded reminder plays once, at its moment, and nothing else plays around it.
+    @Test func reminderPlaysAtItsMomentOnly() {
+        let rate = 1_000.0
+        let plan = SessionPlan(minutes: 1, pattern: nil, leadIn: 0, reminder: true)
+        let clock = AudioClock(sampleRate: rate)
+        let clip = [Float](repeating: 0.5, count: 500)
+        let voice = CueVoice(plan: plan, clock: clock, background: BackgroundSound(kind: .off),
+                             reminder: clip, reminderLevel: 0.6)
+        let frames = 50_000
+        let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1)!
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(frames))!
+        buffer.frameLength = AVAudioFrameCount(frames)
+        voice.render(frameCount: frames, into: UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList))
+        let samples = Array(UnsafeBufferPointer(start: buffer.floatChannelData![0], count: frames))
+        let start = Int(plan.reminderAt! * rate)
+        #expect(start == 30_000)
+        #expect(samples[..<start].allSatisfy { $0 == 0 })
+        #expect(samples[start..<(start + 500)].allSatisfy { abs($0 - 0.3) < 1e-6 })
+        #expect(samples[(start + 500)...].allSatisfy { $0 == 0 })
+    }
 }

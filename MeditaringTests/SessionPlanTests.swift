@@ -143,6 +143,63 @@ struct NewPracticeTests {
         #expect(!SessionController.speaksFocuses(.bodyScan, defaults: defaults))
         #expect(SessionController.speaksFocuses(.lovingKindness, defaults: defaults))
     }
+
+    @Test func remindingToAllowIsOffUntilTurnedOnAndOnlyWhereThereIsAReminder() {
+        let defaults = UserDefaults(suiteName: "remindsToAllowTest")!
+        defaults.removePersistentDomain(forName: "remindsToAllowTest")
+        #expect(!SessionController.remindsToAllow(.natural, defaults: defaults))
+        defaults.set(true, forKey: SessionController.remindsToAllowKey(.natural))
+        #expect(SessionController.remindsToAllow(.natural, defaults: defaults))
+        #expect(!SessionController.remindsToAllow(.openAwareness, defaults: defaults))
+        defaults.set(true, forKey: SessionController.remindsToAllowKey(.box))
+        #expect(!SessionController.remindsToAllow(.box, defaults: defaults))
+    }
+
+    @Test func onlyThePracticesWithoutLaterCuesHaveAnAllowingReminder() {
+        let reminded = SessionMode.allCases.filter { $0.allowingReminder != nil }
+        #expect(Set(reminded) == [.natural, .openAwareness])
+        #expect(SessionMode.natural.allowingReminderClipName == "let-it-be")
+        #expect(SessionMode.box.allowingReminderClipName == nil)
+    }
+
+    @Test func linesFileHasEveryLineTheVoiceCanSay() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../Design/Voice/lines.txt")
+        let names = Set(try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
+            .compactMap { $0.split(separator: "\t").first.map(String.init) })
+        let needed = SessionMode.allCases.flatMap { $0.focusClipNames + [$0.allowingReminderClipName].compactMap { $0 } }
+        #expect(Set(needed).isSubset(of: names))
+    }
+}
+
+struct ReminderPlanTests {
+    @Test func comesHalfwayThroughTheSit() {
+        let plan = SessionPlan(minutes: 5, pattern: nil, reminder: true)
+        #expect(plan.reminderAt == plan.leadIn + 150)
+    }
+
+    @Test func isOnlyThereWhenAskedForAndTheSitIsUnpaced() {
+        #expect(SessionPlan(minutes: 5, pattern: nil).reminderAt == nil)
+        #expect(SessionPlan(minutes: 5, pattern: .cyclicSigh(), reminder: true).reminderAt == nil)
+    }
+
+    @Test func stepsOffAMinuteBell() {
+        // Halfway through ten minutes is the fifth minute's bell, so it comes 20 s after it.
+        let plan = SessionPlan(minutes: 10, pattern: nil, minuteBells: true, reminder: true)
+        #expect(plan.reminderAt == plan.leadIn + 300 + SessionPlan.reminderBellGap)
+        // Halfway through five minutes falls between two bells, and stays there.
+        let odd = SessionPlan(minutes: 5, pattern: nil, minuteBells: true, reminder: true)
+        #expect(odd.reminderAt == odd.leadIn + 150)
+        // Without minute bells, a whole minute is fine.
+        let quiet = SessionPlan(minutes: 10, pattern: nil, reminder: true)
+        #expect(quiet.reminderAt == quiet.leadIn + 300)
+    }
+
+    @Test func aOneMinuteSitStillHasRoomForIt() {
+        let plan = SessionPlan(minutes: 1, pattern: nil, minuteBells: true, reminder: true)
+        #expect(plan.reminderAt == plan.leadIn + 30)
+        #expect(plan.reminderAt! < plan.totalDuration)
+    }
 }
 
 struct BoxPlanTests {

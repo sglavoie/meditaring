@@ -33,7 +33,8 @@ struct GuideView: View {
                 case .natural:
                     Section("The breath") {
                         Text("Don't control the breath. Let it be fast or slow, deep or shallow, and simply feel it: the air at the nostrils, or the rise and fall of the belly.")
-                        Text("There are no cues to follow. The sit is quiet, and a bell rings when the time is up.")
+                        Text("Whatever comes with it, an itch, a worry, restlessness, can be there too. You don't have to fix it or push it away.")
+                        Text("There are no cues to follow. The sit is quiet, and a bell rings when the time is up. If you like, a soft voice can say \u{201C}let it be\u{201D} once, halfway through; turn it on in this practice's settings.")
                     }
                 case .cyclicSigh:
                     Section("The breath") {
@@ -62,7 +63,7 @@ struct GuideView: View {
                 case .bodyScan:
                     Section("The scan") {
                         Text("Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell.")
-                        Text("At each part, simply feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change.")
+                        Text("At each part, simply feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change, discomfort included: let each part be as it is.")
                     }
                     Section("Cues") {
                         Text("A soft tone and two gentle taps mark each move, and a quiet voice names the next part: \u{201C}feet\u{201D}, \u{201C}lower legs\u{201D}, and so on. The tone rises a little each time, so you can tell where you are even with the voice turned off in this practice's settings.")
@@ -86,7 +87,7 @@ struct GuideView: View {
                 case .openAwareness:
                     Section("Awareness") {
                         Text("There's no anchor. Let sounds, sensations, thoughts and feelings come and go, noticing each one without holding on or pushing it away.")
-                        Text("A soft tone and a quiet \u{201C}open awareness\u{201D} open the sit once you've settled, and the bell closes it. There are no other cues. The voice can be turned off in this practice's settings.")
+                        Text("A soft tone and a quiet \u{201C}open awareness\u{201D} open the sit once you've settled, and the bell closes it. There are no other cues, unless you ask for a soft \u{201C}let it be\u{201D} halfway through. Both are in this practice's settings.")
                         Text("If it feels too open, rest with the breath for a few moments, then widen again.")
                     }
                 case nil:
@@ -100,7 +101,8 @@ struct GuideView: View {
                     }
                 }
                 Section("The practice") {
-                    Text("Your mind will wander. That's expected. When you notice, tap anywhere on the screen and return \(returnTo). You'll hear a soft chime, or feel a tap if the sit is silent.")
+                    Text("Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then tap anywhere on the screen and return \(returnTo). You'll hear a soft chime, or feel a tap if the sit is silent.")
+                    Text("The same goes for whatever you feel while you sit, pleasant or not. It doesn't have to change for the sit to go well.")
                     Text("Noticing is the skill being trained, so every return is a success, not a mistake.")
                 }
                 Section("Eyes-free") {

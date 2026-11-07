@@ -23,6 +23,16 @@ final class FocusSpeech {
     /// time there's more than one, or the synthesized voice.
     func sample(_ mode: SessionMode, bundle: Bundle = .main) {
         guard let name = mode.focusClipNames.first, let words = mode.spokenFocuses.first else { return }
+        sample(line: name, words: words, bundle: bundle)
+    }
+
+    /// The practice's allowing reminder, as a sit would say it.
+    func sampleReminder(_ mode: SessionMode, bundle: Bundle = .main) {
+        guard let name = mode.allowingReminderClipName, let words = mode.allowingReminder else { return }
+        sample(line: name, words: words, bundle: bundle)
+    }
+
+    private func sample(line name: String, words: String, bundle: Bundle) {
         stop()
         var random = SystemRandomNumberGenerator()
         let choice = VoiceSets(bundle: bundle).choose(for: [name], avoiding: lastSampleSet, using: &random)

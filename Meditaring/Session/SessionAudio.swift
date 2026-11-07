@@ -40,6 +40,8 @@ final class SessionAudio {
     private(set) var clock: AudioClock?
     /// The recorded focus names this sit plays, if any. Focuses missing one are left to `FocusSpeech`.
     private(set) var clips = FocusClips.none
+    /// Whether the allowing reminder plays from a recording; without one `FocusSpeech` says it.
+    private(set) var hasReminderClip = false
     /// Called when the system takes the audio away (a call, Siri) or the headphones are disconnected.
     private var onDisruption: (@MainActor (PauseCause) -> Void)?
 
@@ -47,9 +49,11 @@ final class SessionAudio {
     /// `voice` holds the recorded name of each focus (nil where there's none) and how loud to play them.
     /// `breath` holds one set's breathing recordings, by kind, to breathe with instead of the tones.
     /// `tones` holds the pitches the tones glide between.
+    /// `reminder` holds the recorded allowing reminder (nil when there's none) and how loud to play it.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
                minuteBell: MinuteBell = .standard, tones: BreathTones = BreathTones(), audible: Bool = true,
                voice: (urls: [URL?], level: Double)? = nil,
+               reminder: (url: URL?, level: Double)? = nil,
                breath: (urls: [BreathSets.Kind: [URL]], level: Double)? = nil, startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
         self.onDisruption = onDisruption
         let session = AVAudioSession.sharedInstance()
@@ -63,6 +67,7 @@ final class SessionAudio {
         }
         let clock = AudioClock(sampleRate: sampleRate)
         let clips = audible ? voice.map { FocusClips(urls: $0.urls, sampleRate: sampleRate) } ?? .none : .none
+        let reminderClip = audible ? reminder?.url.flatMap { FocusClips.decode($0, sampleRate: sampleRate) } : nil
         let breathClips = audible ? breath.map { breath in
             BreathClips(plan: plan,
                         recordings: BreathTake.load(breath.urls, sampleRate: sampleRate),
@@ -71,6 +76,8 @@ final class SessionAudio {
         let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, background: background,
                                                                               minuteBell: minuteBell,
                                                                               clips: clips, voiceLevel: voice?.level ?? 0,
+                                                                              reminder: reminderClip ?? [],
+                                                                              reminderLevel: reminder?.level ?? 0,
                                                                               breathClips: breathClips,
                                                                               tones: tones,
                                                                               audible: audible,
@@ -81,6 +88,7 @@ final class SessionAudio {
         try engine.start()
         self.clock = clock
         self.clips = clips
+        hasReminderClip = reminderClip != nil
         observeDisruptions()
     }
 
@@ -187,6 +195,9 @@ final class CueVoice: @unchecked Sendable {
     private var noiseFallingSilent = false
     private let clips: FocusClips
     private let voiceLevel: Double
+    /// The recorded allowing reminder, played at `plan.reminderAt`; empty for none.
+    private let reminder: [Float]
+    private let reminderLevel: Double
     /// A person breathing in place of the tones, when the practice chose it and has recordings.
     private let breathClips: BreathClips
     /// The pitches the breath tones glide between.
@@ -207,8 +218,11 @@ final class CueVoice: @unchecked Sendable {
 
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
          minuteBell: MinuteBell = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
+         reminder: [Float] = [], reminderLevel: Double = 0,
          breathClips: BreathClips = .none, tones: BreathTones = BreathTones(), audible: Bool = true, startAt: Double = 0) {
         self.plan = plan
+        self.reminder = reminder
+        self.reminderLevel = reminderLevel
         self.tones = tones
         self.clips = clips
         self.breathClips = breathClips
@@ -291,7 +305,7 @@ final class CueVoice: @unchecked Sendable {
 
     private func nextSample() -> Double {
         let t = Double(frame) / sampleRate
-        return background(t) + breath(t) + focusCue(t) + spokenFocus(t) + chime() + minuteBell(t) + bell(t)
+        return background(t) + breath(t) + focusCue(t) + spokenFocus(t) + spokenReminder() + chime() + minuteBell(t) + bell(t)
     }
 
     /// The practice's noise or tone, from the very first moment of the sit. Its swell starts
@@ -392,6 +406,16 @@ final class CueVoice: @unchecked Sendable {
         let index = Int((t - start - FocusSpeech.delayAfterCue) * sampleRate)
         guard index >= 0, let clip = clips.clip(for: plan.moment(at: t).focus), index < clip.count else { return 0 }
         return voiceLevel * Double(clip[index])
+    }
+
+    /// The recorded allowing reminder, once, at its moment. No tone comes before it: a tone means
+    /// attention moves on, and here it stays where it is.
+    private func spokenReminder() -> Double {
+        guard !reminder.isEmpty, let at = plan.reminderAt else { return 0 }
+        // Counted in whole frames, like the minute bell, so every sample plays exactly once.
+        let index = frame - Int((at * sampleRate).rounded())
+        guard index >= 0, index < reminder.count else { return 0 }
+        return reminderLevel * Double(reminder[index])
     }
 
     /// The recordings are levelled to about -26 LUFS, peaking near -12 dB. At the default volume
