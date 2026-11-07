@@ -9,8 +9,7 @@ struct StartOverTests {
     let defaults: UserDefaults
 
     init() throws {
-        container = try ModelContainer(for: Sit.self, WhyEntry.self,
-                                       configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container = try TestStore.container(for: Sit.self, WhyEntry.self)
         defaults = UserDefaults(suiteName: "StartOverTests.\(UUID().uuidString)")!
         let context = container.mainContext
         for day in 0..<3 {

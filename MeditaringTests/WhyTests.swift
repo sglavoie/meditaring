@@ -41,8 +41,9 @@ struct WhyTests {
     }
 
     @MainActor @Test func writingBuildsAJournal() throws {
-        let container = try ModelContainer(for: WhyEntry.self,
-                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestStore.container(for: WhyEntry.self)
+        // The context doesn't keep its container alive, and Swift may let it go after its last use.
+        defer { withExtendedLifetime(container) {} }
         let context = container.mainContext
         func entries() throws -> [WhyEntry] { try context.fetch(FetchDescriptor<WhyEntry>()) }
         Why.write("to be kidner", entries: try entries(), now: date(1, 8), context: context)
