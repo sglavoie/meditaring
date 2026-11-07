@@ -181,10 +181,27 @@ struct SettingsView: View {
                     Text(iCloudFooter)
                 }
                 startOverSection
+                aboutSection
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
+        }
+    }
+
+    /// The support page and privacy policy, which App Review asks to be reachable from inside the app.
+    private var aboutSection: some View {
+        Section {
+            Link(destination: SiteLinks.support) {
+                Label("Support", systemImage: "questionmark.circle")
+            }
+            Link(destination: SiteLinks.privacy) {
+                Label("Privacy Policy", systemImage: "hand.raised")
+            }
+        } header: {
+            Text("About")
+        } footer: {
+            Text("Meditaring \(SiteLinks.version). Questions and bug reports are welcome on the support page.")
         }
     }
 
