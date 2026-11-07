@@ -61,7 +61,7 @@ struct LastSitView: View {
                             }
                         }
                     } header: {
-                        Text("Interruptions")
+                        Text("Interruptions").fontDesign(.serif)
                     } footer: {
                         Text(Format.pauses(sit.pauses) ?? "")
                     }
@@ -71,7 +71,7 @@ struct LastSitView: View {
                         Text(Format.count(returns, "return")).monospacedDigit()
                     }
                 } header: {
-                    Text("Times you came back")
+                    Text("Times you came back").fontDesign(.serif)
                 } footer: {
                     Text("Fix the count if a tap was missed or landed by accident. Returns you add are spread through the sit.")
                 }
@@ -82,7 +82,7 @@ struct LastSitView: View {
                             if text.count > SessionController.carvedLimit { note = String(text.prefix(SessionController.carvedLimit)) }
                         }
                 } header: {
-                    Text("Carved in the ring")
+                    Text("Carved in the ring").fontDesign(.serif)
                 } footer: {
                     Text("Shown when you tap this sit's ring on the tree, for as long as it stays in the sapwood.")
                 }

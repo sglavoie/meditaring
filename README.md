@@ -216,6 +216,9 @@ day it grew.", after 5 "Hold the tree to watch it grow again." (not with Reduce 
 replay), and after 10 "The magnifier, top right, takes you up close." One a day at most, for seven
 seconds, with nothing to dismiss; a gesture already found is never told.
 
+**In the serif.** Every screen's title, and the headings of Settings and each practice's settings,
+are set in the serif, like the trees' names and the summary, so the whole app reads as one book.
+
 **Share this tree** (the share button on the home screen) makes a print of the tree on screen: the
 slice on warm paper, its name, the months it spans and what it holds, as a PNG for Photos, Messages
 or a printer.

@@ -56,7 +56,7 @@ struct WhyView: View {
                     .buttonStyle(.borderless)
                 }
             } header: {
-                Text("Why you sit")
+                Text("Why you sit").fontDesign(.serif)
             } footer: {
                 Text(writingFooter)
             }
@@ -85,7 +85,7 @@ struct WhyView: View {
                         try? context.save()
                     }
                 } header: {
-                    Text("Earlier")
+                    Text("Earlier").fontDesign(.serif)
                 } footer: {
                     Text("What you wrote before, newest first. Swipe one to delete it.")
                 }

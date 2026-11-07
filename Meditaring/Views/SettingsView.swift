@@ -70,7 +70,7 @@ struct SettingsView: View {
                         Button("Reset order") { withAnimation { practices.resetOrder() } }
                     }
                 } header: {
-                    Text("Practices")
+                    Text("Practices").fontDesign(.serif)
                 } footer: {
                     Text("Touch and hold a practice, then drag it to change the order of the pages. A practice that's off has no page to swipe to. Its sits stay in the tree of all practice, and its own tree comes back when you turn it on again. One practice always stays on.")
                 }
@@ -87,7 +87,7 @@ struct SettingsView: View {
                     }
                     .disabled(lengths == SitLengths())
                 } header: {
-                    Text("Sit lengths")
+                    Text("Sit lengths").fontDesign(.serif)
                 } footer: {
                     Text("Every practice offers these four lengths. Each practice also has a custom length of its own, set on its page just before you begin.")
                 }
@@ -100,7 +100,7 @@ struct SettingsView: View {
                     }
                     .disabled(hapticsOnly)
                 } header: {
-                    Text("Cues")
+                    Text("Cues").fontDesign(.serif)
                 } footer: {
                     Text("Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.\n\nFace down for silence lets a sit go silent the same way while the phone lies face down, with two soft taps to say so. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room.")
                 }
@@ -110,7 +110,7 @@ struct SettingsView: View {
                         Label("Keep sitting after the bell", systemImage: "hourglass")
                     }
                 } header: {
-                    Text("When time is up")
+                    Text("When time is up").fontDesign(.serif)
                 } footer: {
                     Text("The bell still rings, then the sit carries on unpaced for as long as you like: the cues stop and you breathe naturally. After a cyclic sigh or box breathing, this is a good way to sit longer than the breathwork itself. Taps still mark returns. To end it, tap with two fingers, then End sit. The extra time is counted in the sit and grows its ring. A sit carries on for up to \(Int(SessionPlan.overtimeLimit / 60)) minutes past the bell, then ends on its own and is kept.")
                 }
@@ -152,7 +152,7 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Sit screen")
+                    Text("Sit screen").fontDesign(.serif)
                 } footer: {
                     Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") can go once you know the gestures.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.")
                 }
@@ -161,7 +161,7 @@ struct SettingsView: View {
                         Label("Rate how you feel", systemImage: "face.smiling")
                     }
                 } header: {
-                    Text("How you feel")
+                    Text("How you feel").fontDesign(.serif)
                 } footer: {
                     Text("Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped.")
                 }
@@ -176,7 +176,7 @@ struct SettingsView: View {
                         Label("iCloud", systemImage: SitStore.syncing && SitStore.hasAccount ? "checkmark.icloud" : "icloud.slash")
                     }
                 } header: {
-                    Text("Your sits")
+                    Text("Your sits").fontDesign(.serif)
                 } footer: {
                     Text(iCloudFooter)
                 }
@@ -206,7 +206,7 @@ struct SettingsView: View {
                     Text("Nothing was erased. Try again in a moment.")
                 }
         } header: {
-            Text("Start over")
+            Text("Start over").fontDesign(.serif)
         } footer: {
             Text("Erases every sit and its ring, its stats and the starting plan, to begin again from nothing. Settings stay as they are.")
         }
@@ -252,7 +252,7 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text("Starting plan")
+            Text("Starting plan").fontDesign(.serif)
         } footer: {
             Text("Five minutes a day for the first week, with a different practice to try each day. Then a little longer each week: \(StartingPlan.weekMinutes.dropFirst().map(String.init).joined(separator: ", then ")) minutes, with any practice. It moves on with the days you sit, not the calendar, so a day off simply waits. Today's sit is on the tree of all practice, ready to begin.")
         }
@@ -330,7 +330,7 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text("Reminder")
+            Text("Reminder").fontDesign(.serif)
         } footer: {
             Text(reminderFooter)
         }
@@ -414,7 +414,7 @@ struct SettingsView: View {
             }
             .disabled(!ratesMood)
         } header: {
-            Text("Apple Health")
+            Text("Apple Health").fontDesign(.serif)
         } footer: {
             Text(healthFooter)
         }

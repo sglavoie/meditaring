@@ -15,6 +15,7 @@ struct MeditaringApp: App {
         } catch {
             fatalError("Couldn't open the sit store: \(error)")
         }
+        Typography.applySerifTitles()
         #if DEBUG
         SampleSits.seedIfConfigured(container)
         // For checking the sit's transitions without a finger on the glass:

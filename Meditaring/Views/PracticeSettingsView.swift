@@ -100,7 +100,7 @@ struct PracticeSettingsView: View {
                 Section {
                     choice(.off)
                 } header: {
-                    Text("Background sound")
+                    Text("Background sound").fontDesign(.serif)
                 }
                 Section("Noise") {
                     ForEach(BackgroundSound.Kind.noises) { choice($0) }
@@ -111,7 +111,7 @@ struct PracticeSettingsView: View {
                 Section {
                     ForEach(BackgroundSound.Kind.tones) { choice($0) }
                 } header: {
-                    Text("Tones")
+                    Text("Tones").fontDesign(.serif)
                 }
                 Section {
                     // On the rows, not the section: a section's `disabled` doesn't reach its rows.

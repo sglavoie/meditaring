@@ -50,3 +50,23 @@ extension Font {
         return Font(UIFont(descriptor: figures, size: 0))
     }
 }
+
+/// The app's titles are set in the serif, as the trees' names and the summary are, so a settings
+/// sheet or a guide reads as part of the same book rather than a stock screen.
+enum Typography {
+    /// Every navigation bar's titles, large and inline, in the serif at the system's sizes and
+    /// weights, still following Dynamic Type.
+    @MainActor
+    static func applySerifTitles() {
+        // Only the fonts: the bars keep the system's own backgrounds and materials.
+        let bar = UINavigationBar.appearance()
+        bar.titleTextAttributes = [.font: serif(.headline, weight: .semibold)]
+        bar.largeTitleTextAttributes = [.font: serif(.largeTitle, weight: .regular)]
+    }
+
+    static func serif(_ style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
+        let base = UIFontDescriptor.preferredFontDescriptor(withTextStyle: style)
+            .addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: weight]])
+        return UIFont(descriptor: base.withDesign(.serif) ?? base, size: 0)
+    }
+}
