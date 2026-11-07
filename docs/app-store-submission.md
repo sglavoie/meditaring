@@ -11,10 +11,10 @@ what is already done, and what is left. Apple's rules change: re-read the
   for `meditaring.sglavoie.com`, served by Cloudflare as Launchgrid's is. `just website` previews
   it, `just website-deploy` publishes it, and a push to `main` that touches `website/` does too.
 - **The app links to both pages** from Settings › About, and ships a privacy manifest.
-- **Deployed November 7, 2026**, but Cloudflare Access (Zero Trust) puts every new `*.sglavoie.com`
-  host behind a login. Give `meditaring.sglavoie.com` the same public bypass `launchgrid.sglavoie.com`
-  has, then check that `curl -I https://meditaring.sglavoie.com/` answers 200, not 302: App Review
-  can't sign in to Access.
+- **Live since November 7, 2026.** Cloudflare Access (Zero Trust) puts every new `*.sglavoie.com`
+  host behind a login, so the site needed a public bypass like `launchgrid.sglavoie.com`'s. Keep it:
+  `curl -I https://meditaring.sglavoie.com/` must answer 200, not a 302 to the Access login, since
+  App Review can't sign in.
 - **Before entering the URLs:** create the `meditaring@sglavoie.com` address (the domain's mail is on
   iCloud+, so add it under Custom Email Domain), add the `meditaring.sglavoie.com` custom domain
   to the Worker on first deploy, and check that the support address receives mail.
