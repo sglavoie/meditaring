@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meditaring: an eyes-free meditation companion for iPhone</title>
+    <meta
+      name="description"
+      content="Meditaring paces each sit with sound and gentle taps, so you can meditate with your eyes closed. Tap when you notice your mind has wandered, and every sit grows a ring on your tree. Free, with no account, no ads and no tracking."
+    />
+    <link rel="canonical" href="https://meditaring.sglavoie.com/" />
+    <meta property="og:title" content="Meditaring" />
+    <meta
+      property="og:description"
+      content="An eyes-free meditation companion for iPhone. Notice, come back, and every sit grows a ring on your tree."
+    />
+    <meta property="og:url" content="https://meditaring.sglavoie.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://meditaring.sglavoie.com/icon.png" />
+    <meta property="og:image:alt" content="The Meditaring app icon: an open pale ring around a gold ring, with a gold drop in the gap" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f1ea" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#142029" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/demo.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" />Meditaring</a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="/support/">Support</a>
+          <a href="/privacy/">Privacy</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <div>
+            <h1>Notice. Come back. <em>Grow a ring.</em></h1>
+            <p class="lede">
+              Meditaring carries each sit with sound and gentle taps, so your
+              eyes can stay closed. When you notice your mind has wandered,
+              tap anywhere. Every sit grows a ring on your tree.
+            </p>
+            <div class="cta">
+              <span class="badge">
+                <span>Coming soon<small>to the App Store</small></span>
+              </span>
+              <p class="status">Free, for iPhone with iOS 18 or later.</p>
+            </div>
+          </div>
+          <div>
+            <!-- demo.js paces this as a cyclic sigh, and a click or Return marks a return. -->
+            <div class="sit" id="demo-sit" tabindex="0" role="button" aria-label="A sample sit. Press to mark a return." aria-describedby="demo-sit-meta">
+              <div class="glow" aria-hidden="true"></div>
+              <div class="breath" aria-hidden="true">
+                <svg viewBox="0 0 100 100">
+                  <path class="open" d="M61.11 13.66 A38 38 0 1 1 38.89 13.66" />
+                  <g class="core"><circle cx="50" cy="50" r="19" /></g>
+                  <circle class="drop" cx="50" cy="12" r="4.4" />
+                </svg>
+              </div>
+              <p class="prompt" aria-hidden="true">In through the nose</p>
+              <p class="meta" id="demo-sit-meta" aria-live="polite"></p>
+            </div>
+            <p class="tries">
+              Try it: tap the screen, or
+              <button type="button" data-sit="return">mark a return</button>
+              and <button type="button" data-sit="pause">pause</button>. In the
+              app, sound and taps carry the breath and the screen stays dark.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="eyes-free">
+        <div class="wrap split">
+          <div>
+            <h2 id="eyes-free">Made to be sat with, not looked at.</h2>
+            <p>
+              The screen goes dark and becomes one big button. Everything else
+              arrives by ear and by touch.
+            </p>
+          </div>
+          <ul class="features">
+            <li>
+              <h3>The breath, by sound and taps</h3>
+              <p>
+                Soft tones and haptics pace each breath, with a bell to close
+                the sit. Choose a hum, a breathy flute or a soft shh, or sit
+                with haptics only.
+              </p>
+            </li>
+            <li>
+              <h3>A return always gets through</h3>
+              <p>
+                Tap anywhere on the glass. With the phone locked, press the
+                AirPods stem, a headset button or the Lock Screen control. A
+                phone call pauses the sit, and it picks up where it left off.
+              </p>
+            </li>
+            <li>
+              <h3>Face down for silence</h3>
+              <p>
+                Lay the phone face down and the sound fades, two soft taps say
+                so, and the haptics carry on. Turn it back up and the sound
+                returns mid-breath.
+              </p>
+            </li>
+            <li>
+              <h3>A breath light</h3>
+              <p>
+                If you like, a warm glow fills the screen on each inhale and
+                ebbs on each exhale. In a dim room it shows through closed
+                eyelids.
+              </p>
+            </li>
+            <li>
+              <h3>Sounds to sit with</h3>
+              <p>
+                A bell each minute, or none. A background of soft noise, a pure
+                tone or a singing bowl left to ring out. Every sound is
+                synthesized on the phone, and every strike of a bowl is
+                different.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="practices">
+        <div class="wrap split">
+          <div>
+            <h2 id="practices">Six practices, six trees.</h2>
+            <p>
+              Each practice has its own page, its own settings and its own
+              tree. A seventh tree holds all of them.
+            </p>
+          </div>
+          <ul class="features practices">
+            <li class="breath-led">
+              <h3>Natural breath</h3>
+              <p>No pacing. Rest attention on the breath as it is.</p>
+            </li>
+            <li class="breath-led">
+              <h3>Cyclic sigh</h3>
+              <p>
+                A nasal inhale, a short top-up, then a long exhale through the
+                mouth. You set the counts.
+              </p>
+            </li>
+            <li class="breath-led">
+              <h3>Box breathing</h3>
+              <p>In, hold, out, hold, at four counts of your choosing.</p>
+            </li>
+            <li>
+              <h3>Body scan</h3>
+              <p>
+                Attention moves up through ten parts of the body, each named by
+                a soft voice, from the feet to the whole body.
+              </p>
+            </li>
+            <li>
+              <h3>Loving-kindness</h3>
+              <p>
+                Good wishes to yourself, someone you love, someone you barely
+                know, someone difficult, then all beings.
+              </p>
+            </li>
+            <li>
+              <h3>Open awareness</h3>
+              <p>No anchor. One soft tone opens the sit, and the bell closes it.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="rings">
+        <div class="wrap split">
+          <div>
+            <h2 id="rings">Every sit grows a ring.</h2>
+            <p>
+              Your practice becomes a slice of wood. Wide rings for long sits,
+              thin ones for short. After four weeks, rings settle into the
+              heartwood as a month. Summer wood is paler, winter wood darker.
+            </p>
+            <p>
+              Missed days leave a thin dormant line. The tree never withers,
+              and nothing you've grown is taken away. A few sits leave a knot,
+              just there to be found.
+            </p>
+          </div>
+          <!-- Sample sits, drawn by demo.js. -->
+          <figure class="tree">
+            <div class="slice">
+              <canvas id="demo-tree" width="520" height="520" tabindex="0" role="img"
+                aria-label="A sample tree of five months of sits. Use the arrow keys to step through its rings."
+                aria-describedby="ring-label"></canvas>
+            </div>
+            <p class="ring-label" id="ring-label" aria-live="polite"></p>
+            <div class="ring-steps">
+              <button type="button" id="ring-in">Further in</button>
+              <button type="button" id="ring-out">Further out</button>
+            </div>
+            <figcaption>
+              A sample tree. In the app, you can zoom in and step through every
+              ring, sit by sit.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="gentle">
+        <div class="wrap split">
+          <div>
+            <h2 id="gentle">Gentle by design.</h2>
+            <p>
+              A return is a success, never a mistake. Meditaring keeps no score
+              and never scolds.
+            </p>
+          </div>
+          <ul class="features">
+            <li>
+              <h3>A starting plan</h3>
+              <p>
+                Four weeks of short daily sits, beginning at five minutes with a
+                different practice to try each day. It moves on with the days
+                you sit, not the calendar, so a day off simply waits.
+              </p>
+            </li>
+            <li>
+              <h3>Why you sit</h3>
+              <p>
+                Write one line on why you meditate, in your own words. Now and
+                then it comes back as a sit settles in.
+              </p>
+            </li>
+            <li>
+              <h3>Carve a word</h3>
+              <p>
+                Keep a word or a line with a ring, like “restless” or “rain on
+                the window”. It's offered, never asked for.
+              </p>
+            </li>
+            <li>
+              <h3>A reminder that invites</h3>
+              <p>
+                One note a day, if you want it, linked to something you already
+                do, like your morning coffee. It stays quiet on days you've
+                already sat.
+              </p>
+            </li>
+            <li>
+              <h3>How you feel</h3>
+              <p>
+                Rate how you feel before and after, on the seven steps Apple
+                Health uses, if you'd like to see how sitting changes things.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="around">
+        <div class="wrap split">
+          <div>
+            <h2 id="around">Around your iPhone.</h2>
+          </div>
+          <ul class="features">
+            <li>
+              <h3>Widgets and a Live Activity</h3>
+              <p>
+                Your tree on the Home Screen, in StandBy and on the Lock Screen.
+                During a sit, the time left shows on the Lock Screen and in the
+                Dynamic Island.
+              </p>
+            </li>
+            <li>
+              <h3>Siri, Shortcuts and Control Center</h3>
+              <p>
+                Begin a sit from Control Center, the Action button or Siri:
+                “Start box breathing in Meditaring”.
+              </p>
+            </li>
+            <li>
+              <h3>Apple Health, if you choose</h3>
+              <p>
+                Save each sit as Mindful Minutes and each rating as a State of
+                Mind. Both are off until you turn them on.
+              </p>
+            </li>
+            <li>
+              <h3>Kept in iCloud</h3>
+              <p>
+                Sits are kept in your own private iCloud, so a new iPhone grows
+                the same trees.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="private">
+        <div class="wrap split">
+          <div>
+            <h2 id="private">Your practice is yours.</h2>
+          </div>
+          <div class="prose">
+            <p>
+              Meditaring has no account, no analytics, no ads and no purchases.
+              Your sits are stored on your iPhone and in your own private
+              iCloud, which only you can read. The developer never sees them.
+            </p>
+            <p>
+              The <a href="/privacy/">privacy policy</a> says exactly what the
+              app keeps and where.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="care">
+        <div class="wrap split">
+          <div>
+            <h2 id="care">Take care.</h2>
+          </div>
+          <div class="prose">
+            <p>
+              Meditaring is a companion for meditation, not a medical device or
+              a treatment, and it makes no medical claims.
+            </p>
+            <div class="care">
+              <p>
+                If paced breathing makes you lightheaded, let the breath find
+                its own pace again. If difficult feelings come up during or
+                after a sit, they're worth talking about with someone you trust
+                or a health professional.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="made">
+        <div class="wrap split">
+          <div>
+            <h2 id="made">How it was made.</h2>
+          </div>
+          <div class="prose">
+            <p>
+              Most of Meditaring was written by AI: its code, its tests, and the
+              text and design of this website were generated by Claude,
+              Anthropic's AI model. Sébastien Lavoie decided what Meditaring
+              should be, directed the work, tested it and chose what ships, and
+              is responsible for it, bugs included.
+            </p>
+            <p>
+              None of that AI is in the app. Meditaring contains no AI features
+              and sends nothing to any AI service. Its sounds are synthesized
+              on your iPhone, and its spoken words are recordings, with Apple's
+              on-device voice for any not yet recorded.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="get">
+        <div class="wrap split">
+          <div>
+            <h2 id="get">Get Meditaring.</h2>
+          </div>
+          <dl class="facts">
+            <dt>Price</dt>
+            <dd>Free. Every feature is included, with no ads and no purchases.</dd>
+            <dt>Requires</dt>
+            <dd>An iPhone with iOS 18 or later.</dd>
+            <dt>Where</dt>
+            <dd>The App Store version is on the way.</dd>
+            <dt>Help</dt>
+            <dd>
+              Questions and bug reports go to the
+              <a href="/support/">support page</a>.
+            </dd>
+          </dl>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          © 2026 Sébastien Lavoie. Mostly written by AI:
+          <a href="/#made">how it was made</a>.
+        </p>
+        <nav aria-label="Footer">
+          <a href="/support/">Support</a>
+          <a href="/privacy/">Privacy policy</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
