@@ -271,8 +271,8 @@ light rises over the slice from the near rim as a sun coming up (or the lamp tur
 and the view pulls back to the whole slice. A tree's very first ring grows from a drop instead: it falls where the pith will be,
 a gold ripple spreads with that same low C, and the wood appears ("Your first ring"). A sit that reached a milestone says
 so under the summary, and its knot appears as the ring reaches it. **Done** carries the tree back
-down to its place on the home screen. The opening ripple plays in full on the day's first launch;
-later launches just fade in.
+down to its place on the home screen. The opening ripple plays on every cold start; coming back
+from the background goes straight to where you were.
 
 **One key.** Every sound the app makes is in C: the closing bell rings C with its fifth, a return's
 chime is A and E (the other return sounds ring on A, E, D or G), and the returns' tunes are C major pentatonic from G4, so a tune played while the

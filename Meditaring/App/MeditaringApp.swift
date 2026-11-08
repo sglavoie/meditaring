@@ -6,8 +6,6 @@ struct MeditaringApp: App {
     let container: ModelContainer
     /// The opening ripple plays once per cold start, never when coming back from the background.
     @State private var showingLaunch = true
-    /// In full on the day's first cold start; a quick fade after that.
-    @State private var fullLaunch = LaunchPolicy.thisLaunch()
 
     init() {
         do {
@@ -32,7 +30,7 @@ struct MeditaringApp: App {
             ZStack {
                 HomeView()
                 if showingLaunch {
-                    LaunchRippleOverlay(full: fullLaunch) { showingLaunch = false }
+                    LaunchRippleOverlay { showingLaunch = false }
                 }
             }
             // The moss, set as the tint so system controls, links and symbols take it too.

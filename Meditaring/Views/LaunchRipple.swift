@@ -142,29 +142,10 @@ struct LaunchRippleMark: View {
     }
 }
 
-/// The ripple plays in full on the first cold start of a day. Later the same day it would only
-/// stand between the meditator and a sit, so the launch screen's drop just fades.
-enum LaunchPolicy {
-    static let lastFullKey = "launchRipple.lastFull"
-
-    static func playsInFull(lastFull: Date?, now: Date = .now, calendar: Calendar = .current) -> Bool {
-        lastFull.map { !calendar.isDate($0, inSameDayAs: now) } ?? true
-    }
-
-    /// Whether this launch plays the ripple, noting it when it does.
-    @MainActor static func thisLaunch(defaults: UserDefaults = .standard) -> Bool {
-        let lastFull = defaults.object(forKey: lastFullKey) as? Date
-        guard playsInFull(lastFull: lastFull) else { return false }
-        defaults.set(Date.now, forKey: lastFullKey)
-        return true
-    }
-}
-
 /// Covers the app on a cold start, plays the ripple, then fades away to the home screen and
 /// calls `onFinish` to be removed. A tap skips ahead to the fade; with Reduce Motion on, the
-/// mark simply shows and fades. When `full` is off, the drop of the launch screen fades at once.
+/// mark simply shows and fades.
 struct LaunchRippleOverlay: View {
-    var full = true
     var onFinish: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// When the ripple started: set as the overlay first appears, the same moment its timer starts.
@@ -180,8 +161,8 @@ struct LaunchRippleOverlay: View {
     private static let hold = 0.35
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion || !full)) { timeline in
-            let t = !full ? 0 : reduceMotion ? LaunchRipple.duration
+        TimelineView(.animation(paused: reduceMotion)) { timeline in
+            let t = reduceMotion ? LaunchRipple.duration
                 : start.map { timeline.date.timeIntervalSince($0) - Self.lead } ?? 0
             LaunchRippleMark(frame: t >= LaunchRipple.duration ? LaunchRipple.rest : LaunchRipple.frame(at: t))
         }
@@ -197,7 +178,7 @@ struct LaunchRippleOverlay: View {
         .accessibilityHidden(true)
         .task {
             start = .now
-            let wait = !full ? 0.05 : reduceMotion ? 0.4 : Self.lead + LaunchRipple.duration + Self.hold
+            let wait = reduceMotion ? 0.4 : Self.lead + LaunchRipple.duration + Self.hold
             try? await Task.sleep(for: .seconds(wait))
             fadeOut()
         }

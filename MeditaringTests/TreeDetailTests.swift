@@ -89,12 +89,6 @@ struct TreeDetailTests {
 
     // MARK: Launch, requests and the widget
 
-    @Test func rippleplaysInFullOncePerDay() {
-        #expect(LaunchPolicy.playsInFull(lastFull: nil, now: now, calendar: calendar))
-        #expect(!LaunchPolicy.playsInFull(lastFull: now.addingTimeInterval(-3_600), now: now, calendar: calendar))
-        #expect(LaunchPolicy.playsInFull(lastFull: ago(1), now: now, calendar: calendar))
-    }
-
     @Test func requestedSitIsTakenOnceWhileFresh() throws {
         let defaults = try #require(UserDefaults(suiteName: "PendingSitTests"))
         defaults.removePersistentDomain(forName: "PendingSitTests")
