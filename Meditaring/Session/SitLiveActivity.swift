@@ -9,7 +9,8 @@ final class SitLiveActivity {
     private var activity: Activity<SitActivityAttributes>?
     private static let log = Logger(subsystem: "com.sglavoie.meditaring", category: "live-activity")
 
-    func start(practice: String, symbol: String, elapsed: Double, total: Double) {
+    /// Nil `total` is an open-ended sit, whose time counts up.
+    func start(practice: String, symbol: String, elapsed: Double, total: Double?) {
         end()
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             Self.log.info("Live Activities are off for the app")
@@ -24,8 +25,8 @@ final class SitLiveActivity {
         }
     }
 
-    func sitting(elapsed: Double, total: Double) { update(.sitting, elapsed: elapsed, total: total) }
-    func paused(elapsed: Double, total: Double) { update(.paused, elapsed: elapsed, total: total) }
+    func sitting(elapsed: Double, total: Double?) { update(.sitting, elapsed: elapsed, total: total) }
+    func paused(elapsed: Double, total: Double?) { update(.paused, elapsed: elapsed, total: total) }
     func overtime(elapsed: Double, total: Double) { update(.overtime, elapsed: elapsed, total: total) }
 
     func end() {
@@ -34,7 +35,7 @@ final class SitLiveActivity {
         Task.detached { await Self.find(id)?.end(nil, dismissalPolicy: .immediate) }
     }
 
-    private func update(_ phase: SitActivityAttributes.ContentState.Phase, elapsed: Double, total: Double) {
+    private func update(_ phase: SitActivityAttributes.ContentState.Phase, elapsed: Double, total: Double?) {
         guard let id = activity?.id else { return }
         let content = content(phase, elapsed: elapsed, total: total)
         Task.detached { await Self.find(id)?.update(content) }
@@ -46,8 +47,14 @@ final class SitLiveActivity {
     }
 
     private func content(_ phase: SitActivityAttributes.ContentState.Phase, elapsed: Double,
-                         total: Double) -> ActivityContent<SitActivityAttributes.ContentState> {
+                         total: Double?) -> ActivityContent<SitActivityAttributes.ContentState> {
         let now = Date.now
+        guard let total else {
+            let startedAt = now.addingTimeInterval(-elapsed)
+            let state = SitActivityAttributes.ContentState(phase: phase, startedAt: startedAt, bellAt: startedAt,
+                                                           remaining: elapsed, openEnded: true)
+            return ActivityContent(state: state, staleDate: nil)
+        }
         let bellAt = now.addingTimeInterval(total - elapsed)
         let state = SitActivityAttributes.ContentState(phase: phase, startedAt: bellAt.addingTimeInterval(-total),
                                                        bellAt: bellAt, remaining: max(0, total - elapsed))

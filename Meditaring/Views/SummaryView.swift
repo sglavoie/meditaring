@@ -174,6 +174,13 @@ struct SummaryView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
+            if summary.endedAtOpenLimit {
+                Text("Sat \(Int(SessionPlan.openEndedLimit / 3600)) hours, so the bell rang and the sit ended on its own and was kept.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+            }
             if summary.endedWhilePaused {
                 Text(summary.saved ? "Paused for 30 minutes, so the sit ended on its own and was kept."
                                    : "Paused for 30 minutes, so the sit ended on its own.")

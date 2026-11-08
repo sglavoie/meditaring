@@ -18,6 +18,8 @@ struct SitSummary: Equatable {
     var endedWhilePaused = false
     /// True when the sit carried on past the bell until the overtime limit ended it.
     var endedAtOvertimeLimit = false
+    /// True when an open-ended sit lasted until `SessionPlan.openEndedLimit` ended it.
+    var endedAtOpenLimit = false
     /// Whether the summary asks how the meditator feels now.
     var asksMood = false
     var moodBefore: Mood?
@@ -158,7 +160,8 @@ final class SessionController {
         stage = .idle
     }
 
-    func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int, hapticsOnly: Bool = false,
+    /// Nil `minutes` begins an open-ended sit, which lasts until the meditator ends it.
+    func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int?, hapticsOnly: Bool = false,
                keepSitting: Bool = false, faceDownSilences: Bool = true, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
                speaksFocuses: Bool = true, remindsToAllow: Bool = false,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
@@ -189,7 +192,8 @@ final class SessionController {
             return
         }
 
-        let sit = Sit(startedAt: .now, plannedSeconds: plan.totalDuration, mode: mode,
+        // An open-ended sit planned no length, so it records none: only what was sat.
+        let sit = Sit(startedAt: .now, plannedSeconds: plan.isOpenEnded ? 0 : plan.totalDuration, mode: mode,
                       timing: mode.timing(box: box, sigh: sigh))
         sit.moodBefore = moodBefore?.rawValue
         context.insert(sit)
@@ -225,9 +229,9 @@ final class SessionController {
 
         // Keep the screen from auto-locking so a tap anywhere always lands.
         UIApplication.shared.isIdleTimerDisabled = true
-        remote.activate(duration: plan.totalDuration) { [weak self] in self?.remotePress() }
+        remote.activate(duration: plan.isOpenEnded ? nil : plan.totalDuration) { [weak self] in self?.remotePress() }
         if startAt > 0 { remote.setPaused(false, elapsed: startAt) }
-        live.start(practice: mode.title, symbol: mode.symbol, elapsed: startAt, total: plan.totalDuration)
+        live.start(practice: mode.title, symbol: mode.symbol, elapsed: startAt, total: liveTotal)
         stage = .running
 
         ticker = Task { [weak self] in
@@ -279,7 +283,7 @@ final class SessionController {
         speech?.setPaused(true)
         remote.setPaused(true, elapsed: elapsed)
         haptics.paused()
-        live.paused(elapsed: elapsed, total: plan.totalDuration)
+        live.paused(elapsed: elapsed, total: liveTotal)
         stage = .paused(cause)
         save()
     }
@@ -295,13 +299,16 @@ final class SessionController {
         if elapsed >= plan.totalDuration {
             live.overtime(elapsed: elapsed, total: plan.totalDuration)
         } else {
-            live.sitting(elapsed: elapsed, total: plan.totalDuration)
+            live.sitting(elapsed: elapsed, total: liveTotal)
         }
         stage = .running
         save()
     }
 
-    /// Ends the sit early. Whatever was sat still grows a ring.
+    /// The length the Live Activity counts down to; nil for an open-ended sit, which counts up.
+    private var liveTotal: Double? { plan.isOpenEnded ? nil : plan.totalDuration }
+
+    /// Ends the sit early, or an open-ended one when the meditator is done. Whatever was sat still grows a ring.
     func end() {
         finish(completed: false)
     }
@@ -475,9 +482,12 @@ final class SessionController {
         haptics.stop()
         isFaceDown = false
 
-        // A sit ended any time after the bell, from the paused screen too, was sat in full.
-        let completed = completed || elapsed >= plan.totalDuration
         let sitSeconds = plan.sitSeconds(elapsed: elapsed)
+        // A sit ended any time after the bell, from the paused screen too, was sat in full. An
+        // open-ended sit has no bell to reach: ending it is how it's meant to end, so it's complete
+        // whenever it's long enough to keep.
+        let completed = completed || elapsed >= plan.totalDuration
+            || (plan.isOpenEnded && sitSeconds >= Sit.minimumSeconds)
         let extraSeconds = plan.extraSeconds(sitSeconds: sitSeconds)
         let saved = completed || sitSeconds >= Sit.minimumSeconds
         if let sit, let context {
@@ -508,6 +518,7 @@ final class SessionController {
                                      pauses: pauses.pauses,
                                      endedWhilePaused: endedWhilePaused,
                                      endedAtOvertimeLimit: endedAtOvertimeLimit,
+                                     endedAtOpenLimit: plan.isOpenEnded && atBell,
                                      asksMood: ratesMood && saved,
                                      moodBefore: moodBefore,
                                      silent: hapticsOnly,
@@ -566,7 +577,10 @@ final class SessionController {
         sit.sitSeconds = plan.sitSeconds(elapsed: elapsed)
         sit.extraSeconds = plan.extraSeconds(sitSeconds: sit.sitSeconds)
         // Once the bell has rung the sit was sat in full, so it stays complete if the app is killed.
-        if elapsed >= plan.totalDuration { sit.completed = true }
+        // An open-ended sit is complete as soon as it's long enough to keep: it has no bell to reach.
+        if elapsed >= plan.totalDuration || (plan.isOpenEnded && sit.sitSeconds >= Sit.minimumSeconds) {
+            sit.completed = true
+        }
         sit.catchOffsets = catches.offsets
         sit.pauses = pauses.pauses
         try? context.save()

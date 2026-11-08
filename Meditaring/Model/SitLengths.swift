@@ -40,30 +40,50 @@ struct SitLengths: Sendable, Equatable, RawRepresentable {
     }
 }
 
-/// Which length a practice's page has picked: one of the four shared ones, or its own.
+/// Which length a practice's page has picked: one of the four shared ones, its own, or none at all.
 enum LengthChoice: Hashable, Sendable {
     case preset(Int)
     case custom
+    /// No length: the sit goes on until the meditator ends it, and records however long that was.
+    case open
 
-    /// `@AppStorage` key for a practice's choice, stored as the slot 0...3, or 4 for custom.
+    /// The slot `open` is stored as, after the custom one.
+    static let openSlot = SitLengths.count + 1
+
+    /// `@AppStorage` key for a practice's choice, stored as the slot 0...3, 4 for custom, or 5 for open.
     static func storageKey(_ scope: String) -> String { "sitLengthChoice.\(scope)" }
     /// `@AppStorage` key for a practice's custom length in minutes.
     static func customKey(_ scope: String) -> String { "sitLengthCustom.\(scope)" }
     static let defaultCustom = 20
 
     init(slot: Int) {
-        self = (0..<SitLengths.count).contains(slot) ? .preset(slot) : .custom
+        self = (0..<SitLengths.count).contains(slot) ? .preset(slot) : slot == Self.openSlot ? .open : .custom
     }
 
     var slot: Int {
-        if case .preset(let slot) = self { slot } else { SitLengths.count }
+        switch self {
+        case .preset(let slot): slot
+        case .custom: SitLengths.count
+        case .open: Self.openSlot
+        }
     }
 
-    func minutes(lengths: SitLengths, custom: Int) -> Int {
+    /// The sit's length in minutes, or nil for an open-ended one.
+    func minutes(lengths: SitLengths, custom: Int) -> Int? {
         switch self {
         case .preset(let slot): lengths[slot]
         case .custom: SitLengths.clamped(custom)
+        case .open: nil
         }
+    }
+
+    /// A sit split equally between several focuses needs a length to split, so those practices
+    /// can't be open-ended. Open awareness, with its one focus, can.
+    static func offersOpen(_ mode: SessionMode) -> Bool { mode.focuses.count <= 1 }
+
+    /// The choice as `mode` can take it: open falls back to the custom length where it isn't offered.
+    func available(for mode: SessionMode) -> LengthChoice {
+        self == .open && !Self.offersOpen(mode) ? .custom : self
     }
 
     /// The choice before lengths could be set: a length in minutes, kept per practice.

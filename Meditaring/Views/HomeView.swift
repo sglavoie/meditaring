@@ -383,6 +383,7 @@ struct HomeView: View {
         let defaults = UserDefaults.standard
         let start = LengthChoice.migrating(minutes: defaults.object(forKey: "sessionMinutes.\(key)") as? Int)
         let choice = LengthChoice(slot: defaults.object(forKey: LengthChoice.storageKey(key)) as? Int ?? start.slot)
+            .available(for: mode)
         let lengths = defaults.string(forKey: SitLengths.storageKey).flatMap(SitLengths.init(rawValue:)) ?? SitLengths()
         let custom = defaults.object(forKey: LengthChoice.customKey(key)) as? Int ?? start.custom
         let minutes = request.minutes.map(SitLengths.clamped) ?? choice.minutes(lengths: lengths, custom: custom)
@@ -404,7 +405,8 @@ struct HomeView: View {
         page = TreeScope.all.storageKey
     }
 
-    private func beginSit(mode: SessionMode, box: BoxTiming, sigh: SighTiming, minutes: Int) {
+    /// Nil `minutes` begins an open-ended sit.
+    private func beginSit(mode: SessionMode, box: BoxTiming, sigh: SighTiming, minutes: Int?) {
         guard !session.isPresented, !checkingSilentSwitch else { return }
         let defaults = UserDefaults.standard
         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
@@ -483,7 +485,7 @@ final class TreeFrames {
 private struct TreePage: View {
     let scope: TreeScope
     let data: TreeData
-    let begin: (SessionMode, BoxTiming, SighTiming, Int) -> Void
+    let begin: (SessionMode, BoxTiming, SighTiming, Int?) -> Void
     let showStats: () -> Void
     let explore: () -> Void
     /// The greeting for someone coming back after a while, if they are.
@@ -538,7 +540,7 @@ private struct TreePage: View {
          mergeSince: Date?, mergeShown: @escaping () -> Void,
          hint: TreeHint? = nil, hintDone: @escaping (TreeHint, Bool) -> Void = { _, _ in },
          neighbours: (left: TrunkShape?, right: TrunkShape?), frames: TreeFrames, showStats: @escaping () -> Void,
-         explore: @escaping () -> Void, plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int) -> Void) {
+         explore: @escaping () -> Void, plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int?) -> Void) {
         self.scope = scope
         self.data = data
         self.plan = plan
@@ -808,7 +810,10 @@ private struct TreePage: View {
         }
     }
 
-    private var choice: LengthChoice { LengthChoice(slot: lengthSlot) }
+    private var choice: LengthChoice {
+        let choice = LengthChoice(slot: lengthSlot)
+        return scope.mode.map(choice.available) ?? choice
+    }
 
     /// The four shared lengths, then this practice's own. Picking it shows hour and minute
     /// dials above the lengths, away from Begin, so turning them can't start a sit by accident.
@@ -822,7 +827,17 @@ private struct TreePage: View {
                 .frame(height: 120)
                 .transition(.opacity)
             }
-            LengthPicker(slot: $lengthSlot.animation(), lengths: lengths, custom: customMinutes)
+            LengthPicker(slot: Binding { choice.slot } set: { lengthSlot = $0 }.animation(), lengths: lengths,
+                         custom: customMinutes, offersOpen: scope.mode.map(LengthChoice.offersOpen) ?? false)
+            if choice == .open {
+                Text("No bell. Sit as long as you like, then tap with two fingers and End sit.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    // Wraps onto a second line instead of truncating when the controls are short of height.
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
+            }
         }
     }
 

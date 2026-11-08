@@ -15,7 +15,8 @@ enum FastFinish {
     }
 
     /// Where the sit's clock starts: `secondsLeft` before the end of a sit of `minutes`, else 0.
-    static func startAt(minutes: Int, plan: SessionPlan, secondsLeft: Double? = configuredSeconds) -> Double {
+    /// An open-ended sit (nil `minutes`) always starts from the beginning.
+    static func startAt(minutes: Int?, plan: SessionPlan, secondsLeft: Double? = configuredSeconds) -> Double {
         guard minutes == Self.minutes, let secondsLeft else { return 0 }
         return max(0, plan.totalDuration - secondsLeft)
     }

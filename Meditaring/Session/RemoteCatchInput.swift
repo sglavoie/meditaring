@@ -13,7 +13,8 @@ final class RemoteCatchInput {
     private static let overtimeHint = "Time is up. Breathe naturally, sit as long as you like"
     private static let pausedHint = "Paused. Press play to carry on"
 
-    func activate(duration: Double, onPress: @escaping @MainActor @Sendable () -> Void) {
+    /// Nil `duration` is an open-ended sit: the Lock Screen counts up with no end.
+    func activate(duration: Double?, onPress: @escaping @MainActor @Sendable () -> Void) {
         runningHint = Self.sittingHint
         let center = MPRemoteCommandCenter.shared()
         let commands = [center.togglePlayPauseCommand, center.playCommand, center.pauseCommand,
@@ -22,13 +23,14 @@ final class RemoteCatchInput {
             command.isEnabled = true
             registrations.append((command, Self.addTarget(to: command, onPress: onPress)))
         }
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+        var info: [String: Any] = [
             MPMediaItemPropertyTitle: "Meditaring",
             MPMediaItemPropertyArtist: Self.sittingHint,
-            MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: 0.0,
             MPNowPlayingInfoPropertyPlaybackRate: 1.0,
         ]
+        if let duration { info[MPMediaItemPropertyPlaybackDuration] = duration }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
     /// Shows the Lock Screen as paused or playing, at the sit's current time.

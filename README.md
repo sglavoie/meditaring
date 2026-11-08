@@ -120,6 +120,18 @@ as a full sit. The extra time is part of the sit and grows its ring: the sit kee
 length and, separately, how much of it came after the bell, shown on the summary and in **Last sit**.
 A sit carries on for up to an hour past the bell, then ends on its own and is kept.
 
+## Open-ended sits
+
+The last choice in a practice's lengths, **∞ open**, sits with no length: there's no bell to sit
+towards, the breath (or the practice) simply carries on, and the sit ends when you end it, with a
+two-finger tap then **End sit**. How long it lasted is kept all the same and grows its ring; it
+counts as a full sit, since ending it is how it's meant to end, and plans no length, so its ring
+shows no **Planned**. The Lock Screen and the Live Activity count up instead of down. Minute bells
+still ring if they're on. Midway has no meaning without a length, so **Say "let it be" midway** stays
+quiet, and **Keep sitting after the bell** has nothing to follow. Body scan and loving-kindness
+share the sit equally between their focuses, so they need a length and don't offer it. A sit left
+running ends on its own after 3 hours: the bell rings and the sit is kept.
+
 ## A bell each minute
 
 Each practice's settings (the wrench on its page) have a **Bell each minute** switch, remembered per practice. With it on, a
@@ -230,7 +242,7 @@ so a stray brush while choosing a length can't start one. Letting go short of th
 knob home, and a tap nudges it to show the way. It makes no sound, but the thumb feels the wood: the gold uncovers
 nine faint lines of grain, and crossing each one is a light tick that firms up towards the end
 (sliding back is quiet), then a soft tap as the sit begins; VoiceOver begins at once, as any button. The lengths above it are a row of numbers, the chosen one in a pill of wood that slides
-between them; the fifth is the practice's own length. First the sun sets over the tree: the light on the wood slides
+between them; the fifth is the practice's own length, and the sixth, **∞ open**, no length at all. First the sun sets over the tree: the light on the wood slides
 low towards the far rim, turns amber and goes out, and the slice dims to dusk (after dark, the lamp
 is turned down); then night closes in over it, and a drop falls into still water as the sit opens.
 With Reduce Motion the night simply falls. Each return answers where the finger landed with a

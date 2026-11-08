@@ -141,25 +141,34 @@ struct SessionPlan: Sendable, Equatable {
     var continuesAfterBell: Bool
     /// Whether a soft bell marks each whole minute since the first breath.
     var minuteBells: Bool
+    /// Whether the sit has no length: no bell to sit towards, it lasts until the meditator ends it,
+    /// or until `openEndedLimit`, when the bell rings after all and the sit is kept.
+    var isOpenEnded: Bool
     /// When the voice says the practice's `allowingReminder`, in seconds since the sit began; nil for none.
     var reminderAt: Double?
 
     /// The longest a sit carries on past the bell before it ends on its own and is kept.
     static let overtimeLimit = 60.0 * 60
 
+    /// The longest an open-ended sit lasts before the bell rings and it ends on its own, so a sit
+    /// left running doesn't grow a ring all day.
+    static let openEndedLimit = 3.0 * 60 * 60
+
     /// A minute bell this close to the closing bell, either side, is left out so the two don't blur.
     static let minuteBellClearance = 10.0
 
     /// `focuses` only applies to an unpaced sit: a paced one follows its breath instead.
     /// `reminder` asks for the allowing reminder halfway through; only an unpaced sit has one.
-    init(minutes: Int, pattern: BreathPattern?, focuses: Int = 0, leadIn: Double = 6,
+    /// Nil `minutes` makes the sit open-ended: it has no midway, so no reminder, and nothing to sit past.
+    init(minutes: Int?, pattern: BreathPattern?, focuses: Int = 0, leadIn: Double = 6,
          continuesAfterBell: Bool = false, minuteBells: Bool = false, reminder: Bool = false) {
         self.pattern = pattern
         self.focuses = pattern == nil ? max(0, focuses) : 0
         self.leadIn = leadIn
-        self.continuesAfterBell = continuesAfterBell
+        isOpenEnded = minutes == nil
+        self.continuesAfterBell = continuesAfterBell && minutes != nil
         self.minuteBells = minuteBells
-        let seconds = Double(minutes) * 60
+        let seconds = minutes.map { Double($0) * 60 } ?? Self.openEndedLimit
         if let pattern {
             // Paced sits round up to whole breaths so they never end mid-exhale.
             cycles = max(1, Int((seconds / pattern.cycle).rounded(.up)))
@@ -168,7 +177,7 @@ struct SessionPlan: Sendable, Equatable {
             cycles = 0
             breathingDuration = max(1, seconds)
         }
-        reminderAt = reminder && pattern == nil
+        reminderAt = reminder && pattern == nil && minutes != nil
             ? leadIn + Self.reminderOffset(breathingDuration: breathingDuration, minuteBells: minuteBells)
             : nil
     }

@@ -1,19 +1,25 @@
 import SwiftUI
 
 /// The sit lengths as a row of numbers, the chosen one held in a pill of the practice's wood that
-/// slides from one to the next. The fifth is the practice's own length.
+/// slides from one to the next. The fifth is the practice's own length; the sixth, where the
+/// practice offers it, is no length at all.
 struct LengthPicker: View {
     @Binding var slot: Int
     let lengths: SitLengths
     let custom: Int
+    var offersOpen = false
     @Namespace private var namespace
+
+    private var options: [Int] {
+        Array(0...SitLengths.count) + (offersOpen ? [LengthChoice.openSlot] : [])
+    }
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(0...SitLengths.count, id: \.self) { option in
+            ForEach(options, id: \.self) { option in
                 let selected = option == slot
                 let minutes = option < SitLengths.count ? lengths[option] : SitLengths.clamped(custom)
-                let parts = Self.parts(minutes)
+                let parts = option == LengthChoice.openSlot ? (number: "∞", unit: "open") : Self.parts(minutes)
                 Button {
                     withAnimation(.spring(duration: 0.35, bounce: 0.18)) { slot = option }
                 } label: {
@@ -22,7 +28,7 @@ struct LengthPicker: View {
                             .font(.title3.weight(selected ? .semibold : .regular))
                             .fontDesign(.serif)
                             .monospacedDigit()
-                        Text(option < SitLengths.count ? parts.unit : "own")
+                        Text(option == SitLengths.count ? "own" : parts.unit)
                             .font(.caption2.weight(.medium))
                             .textCase(.uppercase)
                             .tracking(0.6)
@@ -41,8 +47,9 @@ struct LengthPicker: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(option < SitLengths.count
-                                    ? Self.spoken(minutes) : "Your own length, \(Self.spoken(minutes))")
+                .accessibilityLabel(option < SitLengths.count ? Self.spoken(minutes)
+                                    : option == SitLengths.count ? "Your own length, \(Self.spoken(minutes))"
+                                    : "Open-ended, no bell")
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }

@@ -65,11 +65,16 @@ struct SitActivityWidget: Widget {
 }
 
 /// Time left before the bell, counting down by itself; held while paused; counting up past it.
+/// An open-ended sit has no bell, so its time sat counts up instead.
 private struct SitTime: View {
     let state: SitActivityAttributes.ContentState
 
     var body: some View {
         switch state.phase {
+        case .sitting where state.openEnded:
+            Text(state.startedAt, style: .timer)
+                .monospacedDigit()
+                .multilineTextAlignment(.trailing)
         case .sitting:
             Text(timerInterval: state.startedAt...state.bellAt, countsDown: true)
                 .monospacedDigit()
@@ -91,6 +96,10 @@ private struct SitProgress: View {
 
     var body: some View {
         switch state.phase {
+        case .sitting where state.openEnded:
+            Text("No bell")
+                .font(.caption)
+                .foregroundStyle(MarkColor.mist.opacity(0.7))
         case .sitting:
             ProgressView(timerInterval: state.startedAt...state.bellAt, countsDown: false) {
                 EmptyView()

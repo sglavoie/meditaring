@@ -14,8 +14,10 @@ struct SitActivityAttributes: ActivityAttributes {
         var startedAt: Date
         /// When the bell rings, or rang, past the bell.
         var bellAt: Date
-        /// Seconds left before the bell, held still while paused.
+        /// Seconds left before the bell, held still while paused. For an open-ended sit, seconds sat.
         var remaining: Double
+        /// Whether the sit has no bell, so its time counts up from `startedAt` with nothing to fill.
+        var openEnded = false
     }
 
     var practice: String
