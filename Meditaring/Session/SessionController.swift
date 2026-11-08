@@ -45,7 +45,7 @@ final class SessionController {
     }
 
     /// `@AppStorage` key for replacing every sound with haptics.
-    static let hapticsOnlyKey = "hapticsOnly"
+    static let hapticsOnlyKey = SitCues.hapticsOnlyKey
     /// `@AppStorage` key for carrying on past the bell until the meditator ends the sit.
     static let keepSittingKey = "keepSittingAfterBell"
     /// `@AppStorage` key for letting a sit fall silent while the phone lies face down. On unless turned off.
@@ -121,12 +121,17 @@ final class SessionController {
     @ObservationIgnored private var wallStart = ContinuousClock.now
     /// Whether the running sit is silent, so a return is felt as a tap instead of heard as a chime.
     @ObservationIgnored private var hapticsOnly = false
+    /// Whether the running sit plays sound with no haptics under it.
+    @ObservationIgnored private var soundOnly = false
     /// What a return sounds like in the running sit; a vibration is felt even when the sit isn't silent.
     @ObservationIgnored private var returnSound = ReturnSound.standard
     @ObservationIgnored private let haptics = SessionHaptics()
     @ObservationIgnored private let faceDown = FaceDownWatcher()
     /// Whether nothing is heard right now: a silent sit, or a phone lying face down.
     private var silenced: Bool { hapticsOnly || isFaceDown }
+    /// Whether the breath and pause taps are felt: always, unless the sit is sound only and the
+    /// sound can be heard. Face down, the haptics take over even then, since nothing else is left.
+    private var feelsCues: Bool { !soundOnly || silenced }
     /// Says what has no recording aloud, a focus's name or the allowing reminder; nil when nothing needs it.
     @ObservationIgnored private var speech: FocusSpeech?
     /// Whether this sit names its focuses, apart from `speech`, which may be there for the reminder alone.
@@ -163,7 +168,8 @@ final class SessionController {
     }
 
     /// Nil `minutes` begins an open-ended sit, which lasts until the meditator ends it.
-    func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int?, hapticsOnly: Bool = false,
+    func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int?,
+               hapticsOnly: Bool = false, soundOnly: Bool = false,
                keepSitting: Bool = false, faceDownSilences: Bool = true, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
                returnSound: ReturnSound = .standard,
                speaksFocuses: Bool = true, remindsToAllow: Bool = false,
@@ -213,6 +219,7 @@ final class SessionController {
         self.sit = sit
         self.context = context
         self.hapticsOnly = hapticsOnly
+        self.soundOnly = soundOnly && !hapticsOnly
         self.returnSound = returnSound
         // Recordings play from the audio itself; the synthesized voice only fills in for missing ones.
         self.namesFocuses = namesFocuses
@@ -294,7 +301,7 @@ final class SessionController {
         audio.setPaused(true)
         speech?.setPaused(true)
         remote.setPaused(true, elapsed: elapsed)
-        haptics.paused()
+        if feelsCues { haptics.paused() }
         live.paused(elapsed: elapsed, total: liveTotal)
         stage = .paused(cause)
         save()
@@ -307,7 +314,7 @@ final class SessionController {
         audio?.setPaused(false)
         speech?.setPaused(false)
         remote.setPaused(false, elapsed: elapsed)
-        haptics.resumed()
+        if feelsCues { haptics.resumed() }
         if elapsed >= plan.totalDuration {
             live.overtime(elapsed: elapsed, total: plan.totalDuration)
         } else {
@@ -433,7 +440,7 @@ final class SessionController {
             elapsed = clock.elapsed
             moment = plan.moment(at: elapsed)
             if moment.phase != previous || moment.focus != previousFocus {
-                haptics.cue(moment.phase)
+                if feelsCues { haptics.cue(moment.phase) }
                 if moment.phase == .focus { speakFocus() }
             }
             if let at = plan.reminderAt, previousElapsed < at, elapsed >= at { speakReminder() }

@@ -66,6 +66,16 @@ you feel lightheaded, and that difficult feelings after a sit are worth talking 
 
 Presses less than 0.8 s apart count once.
 
+## Sound, haptics or both
+
+**Sits play** in Settings chooses how every sit carries its cues. **Sound and haptics**, the
+default, plays the sit aloud and taps each breath step under it. **Sound only** leaves out the
+taps: no breath taps, and none for pausing or carrying on; a **Vibration** return is still felt,
+since that is the sound it was given. **Haptics only** makes every sit silent and lets taps carry
+it all. A sound-only sit laid face down still goes silent, and the taps take over until it's
+turned back up, so it's never left with nothing. The choice is kept as two switches, `hapticsOnly`
+and `soundOnly`, so the haptics-only setting from before carries over unchanged.
+
 ## On silent
 
 A sit plays through the ring/silent switch, so when the phone is on silent and its own speaker

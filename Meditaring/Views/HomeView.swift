@@ -416,6 +416,7 @@ struct HomeView: View {
                 // Their own reason to sit comes back now and then, as the sit settles in.
                 let why = Why.forSit(entries: whys)
                 session.begin(mode: mode, box: box, sigh: sigh, minutes: minutes, hapticsOnly: hapticsOnly,
+                              soundOnly: defaults.bool(forKey: SitCues.soundOnlyKey),
                               keepSitting: keepSitting, faceDownSilences: faceDownSilences,
                               minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
                               minuteBell: MinuteBell.saved(mode, defaults: defaults),

@@ -15,6 +15,7 @@ struct SettingsView: View {
     @AppStorage("homePage") private var homePage = SessionMode.default.rawValue
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
+    @AppStorage(SitCues.soundOnlyKey) private var soundOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
     @AppStorage(SessionController.faceDownSilencesKey) private var faceDownSilences = true
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
@@ -40,6 +41,16 @@ struct SettingsView: View {
     @FocusState private var editingRoutine: Bool
     /// Set when the meditator said no to notifications, so the footer points to the Settings app.
     @State private var remindersDenied = false
+
+    /// The three ways a sit can carry its cues, kept as two switches that are never both on.
+    private var cues: Binding<SitCues> {
+        Binding {
+            SitCues(hapticsOnly: hapticsOnly, soundOnly: soundOnly)
+        } set: {
+            hapticsOnly = $0.isHapticsOnly
+            soundOnly = $0.isSoundOnly
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -93,8 +104,10 @@ struct SettingsView: View {
                     Text("Every practice offers these four lengths. Each practice also has a custom length of its own, set on its page just before you begin.")
                 }
                 Section {
-                    Toggle(isOn: $hapticsOnly) {
-                        Label("Haptics only", systemImage: "iphone.radiowaves.left.and.right")
+                    Picker(selection: cues) {
+                        ForEach(SitCues.allCases) { Text($0.title).tag($0) }
+                    } label: {
+                        Label("Sits play", systemImage: "iphone.radiowaves.left.and.right")
                     }
                     Toggle(isOn: $faceDownSilences) {
                         Label("Face down for silence", systemImage: "iphone.slash")
@@ -103,7 +116,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Cues").fontDesign(.serif)
                 } footer: {
-                    Text("Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.\n\nFace down for silence lets a sit go silent the same way while the phone lies face down, with two soft taps to say so. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room.")
+                    Text("Sound and haptics plays each sit aloud and taps the breath under it. Sound only leaves those taps out, and the ones for pausing and carrying on, so nothing is felt but a Vibration return. Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.\n\nFace down for silence lets a sit go silent the same way while the phone lies face down, with two soft taps to say so, even when it plays sound only. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room.")
                 }
                 ReturnSoundSection()
                 BreathTonesSection()
