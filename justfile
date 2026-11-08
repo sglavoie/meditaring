@@ -225,7 +225,7 @@ _shape src dst margin nr loudness:
     # 0.3 s: a fixed threshold would cut a soft final consonant (the t of "feet", a short burst
     # after a silent gap) in one room and keep hiss in another. Trimming looks at peaks, not
     # averages, so a burst that brief still counts as sound.
-    floor=$(ffmpeg -hide_banner -nostats -sseof -0.3 -i "$src" -af "highpass=f=80,astats=metadata=0:measure_perchannel=none:measure_overall=Peak_level" -f null - 2>&1 | sed -n 's/.*Peak level dB: *//p' | tail -n 1)
+    floor=$(ffmpeg -nostdin -hide_banner -nostats -sseof -0.3 -i "$src" -af "highpass=f=80,astats=metadata=0:measure_perchannel=none:measure_overall=Peak_level" -f null - 2>&1 | sed -n 's/.*Peak level dB: *//p' | tail -n 1)
     threshold=$(awk -v f="$floor" -v m="{{margin}}" 'BEGIN { t = f + m; if (t < -65) t = -65; if (t > -35) t = -35; printf "%.1f", t }')
     noise=$(awk -v f="$floor" 'BEGIN { n = f - 6; if (n < -80) n = -80; if (n > -20) n = -20; printf "%.0f", n }')
     trim="start_periods=1:start_threshold=${threshold}dB:detection=peak:window=0.005"
@@ -235,9 +235,9 @@ _shape src dst margin nr loudness:
     # Two-pass loudness levelling to a quiet, even level, so every clip and every set match
     # without boosting a recording's hiss more than needed.
     target="I={{loudness}}:TP=-9:LRA=11"
-    stats=$(ffmpeg -hide_banner -nostats -i "$src" -af "$shape,loudnorm=$target:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
+    stats=$(ffmpeg -nostdin -hide_banner -nostats -i "$src" -af "$shape,loudnorm=$target:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p')
     level="loudnorm=$target:linear=true:measured_I=$(jq -r .input_i <<<"$stats"):measured_TP=$(jq -r .input_tp <<<"$stats"):measured_LRA=$(jq -r .input_lra <<<"$stats"):measured_thresh=$(jq -r .input_thresh <<<"$stats"):offset=$(jq -r .target_offset <<<"$stats")"
-    ffmpeg -hide_banner -loglevel error -y -i "$src" -af "$shape,$level" -ac 1 -ar 48000 -c:a aac -b:a 96k "{{dst}}"
+    ffmpeg -nostdin -hide_banner -loglevel error -y -i "$src" -af "$shape,$level" -ac 1 -ar 48000 -c:a aac -b:a 96k "{{dst}}"
 
 # List paired iPhones and available simulators
 devices:
