@@ -105,6 +105,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.\n\nFace down for silence lets a sit go silent the same way while the phone lies face down, with two soft taps to say so. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room.")
                 }
+                ReturnSoundSection()
                 BreathTonesSection()
                 Section {
                     Toggle(isOn: $keepSitting) {

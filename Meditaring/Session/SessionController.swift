@@ -121,6 +121,8 @@ final class SessionController {
     @ObservationIgnored private var wallStart = ContinuousClock.now
     /// Whether the running sit is silent, so a return is felt as a tap instead of heard as a chime.
     @ObservationIgnored private var hapticsOnly = false
+    /// What a return sounds like in the running sit; a vibration is felt even when the sit isn't silent.
+    @ObservationIgnored private var returnSound = ReturnSound.standard
     @ObservationIgnored private let haptics = SessionHaptics()
     @ObservationIgnored private let faceDown = FaceDownWatcher()
     /// Whether nothing is heard right now: a silent sit, or a phone lying face down.
@@ -163,6 +165,7 @@ final class SessionController {
     /// Nil `minutes` begins an open-ended sit, which lasts until the meditator ends it.
     func begin(mode: SessionMode, box: BoxTiming, sigh: SighTiming = SighTiming(), minutes: Int?, hapticsOnly: Bool = false,
                keepSitting: Bool = false, faceDownSilences: Bool = true, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
+               returnSound: ReturnSound = .standard,
                speaksFocuses: Bool = true, remindsToAllow: Bool = false,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
@@ -178,7 +181,8 @@ final class SessionController {
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
-            try audio.start(plan: plan, background: background, minuteBell: minuteBell, tones: breathTones,
+            try audio.start(plan: plan, background: background, minuteBell: minuteBell, returnSound: returnSound,
+                            tones: breathTones,
                             audible: !hapticsOnly,
                             voice: namesFocuses ? voice.map { ($0.focuses, $0.level) } : nil,
                             reminder: plan.reminderAt != nil ? voice.map { ($0.reminder, $0.level) } : nil,
@@ -209,6 +213,7 @@ final class SessionController {
         self.sit = sit
         self.context = context
         self.hapticsOnly = hapticsOnly
+        self.returnSound = returnSound
         // Recordings play from the audio itself; the synthesized voice only fills in for missing ones.
         self.namesFocuses = namesFocuses
         speech = (namesFocuses && !audio.clips.isComplete) || (plan.reminderAt != nil && !audio.hasReminderClip)
@@ -246,8 +251,15 @@ final class SessionController {
         guard stage == .running, let clock = audio?.clock else { return }
         elapsed = clock.elapsed
         guard catches.record(at: elapsed) else { return }
-        // A return is heard as a chime, or felt instead when the sit is silent.
-        if silenced { haptics.returned() } else { audio?.chime() }
+        // A return is heard as its sound, or felt instead when the sit is silent. Vibration is
+        // always felt, silent or not.
+        if !returnSound.isHeard {
+            haptics.returnedFading()
+        } else if silenced {
+            haptics.returned()
+        } else {
+            audio?.chime()
+        }
     }
 
     /// A tap on the screen. Face down, the glass rests on the floor or a cushion, so it's ignored;

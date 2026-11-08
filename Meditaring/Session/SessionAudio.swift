@@ -51,7 +51,8 @@ final class SessionAudio {
     /// `tones` holds the pitches the tones glide between.
     /// `reminder` holds the recorded allowing reminder (nil when there's none) and how loud to play it.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
-               minuteBell: MinuteBell = .standard, tones: BreathTones = BreathTones(), audible: Bool = true,
+               minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard,
+               tones: BreathTones = BreathTones(), audible: Bool = true,
                voice: (urls: [URL?], level: Double)? = nil,
                reminder: (url: URL?, level: Double)? = nil,
                breath: (urls: [BreathSets.Kind: [URL]], level: Double)? = nil, startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
@@ -75,6 +76,7 @@ final class SessionAudio {
         } ?? .none : .none
         let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, background: background,
                                                                               minuteBell: minuteBell,
+                                                                              returnSound: returnSound,
                                                                               clips: clips, voiceLevel: voice?.level ?? 0,
                                                                               reminder: reminderClip ?? [],
                                                                               reminderLevel: reminder?.level ?? 0,
@@ -206,11 +208,15 @@ final class CueVoice: @unchecked Sendable {
     private var timbres: BreathTimbres
     /// The minute bell, rendered once: empty when minute bells are off or the sit is silent.
     private let minuteBellSamples: [Float]
+    /// The return sound, rendered once: empty when the sit is silent.
+    private let returnSamples: [Float]
 
     private var frame = 0
     private var breathPhase = 0.0
     private var lastChimeRequest = 0
-    private var chimeStartFrame: Int?
+    /// Where each return still ringing began, oldest first. Returns close together ring over each
+    /// other rather than cut each other off; reserved up front, so the render thread never allocates.
+    private var chimeStarts: [Int] = []
     /// Output level, ramped so pausing and resuming fade rather than click.
     private var gain = 1.0
     private let gainStep: Double
@@ -219,7 +225,7 @@ final class CueVoice: @unchecked Sendable {
     private let muteStep: Double
 
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
-         minuteBell: MinuteBell = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
+         minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
          reminder: [Float] = [], reminderLevel: Double = 0,
          breathClips: BreathClips = .none, tones: BreathTones = BreathTones(), audible: Bool = true, startAt: Double = 0) {
         self.plan = plan
@@ -234,6 +240,8 @@ final class CueVoice: @unchecked Sendable {
         self.audible = audible
         sampleRate = clock.sampleRate
         minuteBellSamples = plan.minuteBells && audible ? minuteBell.samples(sampleRate: clock.sampleRate) : []
+        returnSamples = audible ? returnSound.samples(sampleRate: clock.sampleRate) : []
+        chimeStarts.reserveCapacity(Self.ringingReturns)
         gainStep = 1 / (Self.fadeSeconds * clock.sampleRate)
         muteStep = 1 / (Self.muteFadeSeconds * clock.sampleRate)
         noise = background.isOn ? NoiseGenerator(kind: background.kind, sampleRate: clock.sampleRate,
@@ -258,6 +266,9 @@ final class CueVoice: @unchecked Sendable {
     static let muteFadeSeconds = 1.0
     /// How long a sit ended early takes to fall silent.
     static let endingFadeSeconds = 1.5
+    /// How many returns may ring at once. One more lets the oldest go, by then mostly faded:
+    /// even the longest sound has fallen by about 30 dB after a third of its length.
+    static let ringingReturns = 8
     /// How long the background sound takes to fade away under the closing bell.
     static let noiseTailSeconds = 6.0
     /// How long the background sound takes to fade away when set to stop partway through.
@@ -287,7 +298,8 @@ final class CueVoice: @unchecked Sendable {
         let requests = clock.chimeRequests.load(ordering: .relaxed)
         if requests != lastChimeRequest {
             lastChimeRequest = requests
-            chimeStartFrame = frame
+            if chimeStarts.count == Self.ringingReturns { chimeStarts.removeFirst() }
+            chimeStarts.append(frame)
         }
         let muted = clock.muted.load(ordering: .relaxed)
         for i in 0..<frameCount {
@@ -369,15 +381,17 @@ final class CueVoice: @unchecked Sendable {
         min(1, p * 8, (1 - p) * 8)
     }
 
+    /// The chosen return sound, once from its strike for each return still ringing.
     private func chime() -> Double {
-        guard let start = chimeStartFrame else { return 0 }
-        let dt = Double(frame - start) / sampleRate
-        guard dt < 1.5 else {
-            chimeStartFrame = nil
-            return 0
+        guard !chimeStarts.isEmpty else { return 0 }
+        var sample = 0.0
+        for start in chimeStarts {
+            let index = frame - start
+            if index < returnSamples.count { sample += Double(returnSamples[index]) }
         }
-        let envelope = exp(-dt * 3.5) * min(1, dt * 200)
-        return 0.08 * envelope * (sin(2 * .pi * 880 * dt) + 0.5 * sin(2 * .pi * 1320 * dt))
+        // The oldest ends first, so finished ones are always at the front.
+        if frame - chimeStarts[0] >= returnSamples.count - 1 { chimeStarts.removeFirst() }
+        return sample
     }
 
     /// The chosen minute bell, quieter than the closing bell, so it marks the minute without

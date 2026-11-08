@@ -419,6 +419,7 @@ struct HomeView: View {
                               keepSitting: keepSitting, faceDownSilences: faceDownSilences,
                               minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
                               minuteBell: MinuteBell.saved(mode, defaults: defaults),
+                              returnSound: ReturnSound.saved(defaults: defaults),
                               speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
                               remindsToAllow: SessionController.remindsToAllow(mode, defaults: defaults),
                               voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),

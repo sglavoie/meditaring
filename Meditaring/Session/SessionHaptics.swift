@@ -48,6 +48,36 @@ final class SessionHaptics {
         play([(0, 1, 0.7), (0.12, 1, 0.7)])
     }
 
+    /// A return when Vibration is its sound: a firm tap, then a soft buzz that fades away, so the
+    /// return can be followed to stillness as a sound is followed to silence.
+    func returnedFading() {
+        guard let engine else { return }
+        let fade = Self.returnFadeSeconds
+        let events = [
+            CHHapticEvent(eventType: .hapticTransient,
+                          parameters: [CHHapticEventParameter(parameterID: .hapticIntensity, value: 1),
+                                       CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.6)],
+                          relativeTime: 0),
+            CHHapticEvent(eventType: .hapticContinuous,
+                          parameters: [CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.7),
+                                       CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.15)],
+                          relativeTime: 0.04, duration: fade),
+        ]
+        // Falls away quickly at first, then lingers, as a struck sound does.
+        let points = stride(from: 0.0, through: 1.0, by: 0.125).map { x in
+            CHHapticParameterCurve.ControlPoint(relativeTime: 0.04 + x * fade, value: Float(pow(1 - x, 2.2)))
+        }
+        let curve = CHHapticParameterCurve(parameterID: .hapticIntensityControl, controlPoints: points, relativeTime: 0)
+        do {
+            try engine.start()
+            try engine.makePlayer(with: CHHapticPattern(events: events, parameterCurves: [curve]))
+                .start(atTime: CHHapticTimeImmediate)
+        } catch {}
+    }
+
+    /// How long the vibration's buzz takes to fade away.
+    static let returnFadeSeconds = 2.0
+
     /// Three taps fading away: the sit has stopped.
     func paused() {
         play([(0, 0.9, 0.2), (0.22, 0.6, 0.2), (0.44, 0.3, 0.2)])

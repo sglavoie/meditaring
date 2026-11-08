@@ -143,6 +143,19 @@ sounds, every bell is synthesized: each is rendered once when the sit begins, at
 and peaks well under the closing bell. A silent sit feels one soft tap instead. A minute bell within 10 s of the
 closing bell is left out, and minute bells carry on after the bell when the sit does.
 
+## The return sound
+
+**Return sound**, in Settings on the tree of all practice, chooses what a return sounds like in
+every practice: the chime (A and E, gone in a moment, the default), a soft bell, a tingsha, a small
+struck singing bowl or a crystal bowl, or **Vibration**: no sound, just a firm tap and a soft buzz
+fading away over 2 s, in every sit, silent or not (the screen has to be on to feel it). Tapping
+one chooses it and plays it, or plays the vibration. All but the chime ring
+out slowly, for 10 to 22 s, until they've all but faded, so coming back can mean following the
+sound all the way to silence.
+Returns close together ring over each other instead of cutting each other off. Each is
+synthesized once when the sit begins, matched in loudness to the chime, and peaks under the
+closing bell. A silent sit feels a tap instead, as before.
+
 ## Background sound
 
 Each practice's settings can add a sound under the whole sit: white, pink, brown or grey
@@ -262,7 +275,7 @@ down to its place on the home screen. The opening ripple plays in full on the da
 later launches just fade in.
 
 **One key.** Every sound the app makes is in C: the closing bell rings C with its fifth, a return's
-chime is A and E, and the returns' tunes are C major pentatonic from G4, so a tune played while the
+chime is A and E (the other return sounds ring on A, E, D or G), and the returns' tunes are C major pentatonic from G4, so a tune played while the
 bell rings out sits inside it, with no B or F to rub against it.
 
 **Carve a word** on the summary keeps a word or a line with the ring ("restless", "rain on the

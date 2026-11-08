@@ -3,7 +3,7 @@ import Foundation
 
 /// One vibration of a struck instrument: a pitch that fades at its own rate. A `bloom` lets it
 /// swell up after the strike instead of sounding at once, as a gong's upper shimmer does.
-private struct BellMode {
+struct BellMode {
     var frequency: Double
     var amplitude: Double
     /// Seconds to fade by 60 dB.
@@ -12,8 +12,9 @@ private struct BellMode {
     var bloom = 0.0
 }
 
-/// How each minute bell is made: its modes, how sharply it's struck, how long it lasts and how loud it peaks.
-private struct BellRecipe {
+/// How a struck bell is made: its modes, how sharply it's struck, how long it lasts and how loud it peaks.
+/// The minute bells and the return sounds are built from these.
+struct BellRecipe {
     var modes: [BellMode]
     /// How long the strike takes to reach full strength, in seconds: short for metal on metal,
     /// longer for a soft mallet.
@@ -21,6 +22,11 @@ private struct BellRecipe {
     var seconds: Double
     /// Every bell peaks well under the closing bell (near 0.16), so a minute never sounds like the end.
     var peak: Double
+
+    /// The whole bell, from the strike to silence.
+    func samples(sampleRate: Double) -> [Float] {
+        MinuteBell.render(self, sampleRate: sampleRate)
+    }
 }
 
 extension MinuteBell {
@@ -100,10 +106,15 @@ extension MinuteBell {
 
     /// The small background bowl, struck once at a fixed spot so it sounds the same every minute.
     private static func bowl(sampleRate: Double) -> [Float] {
-        var bowl = StruckBowl(shape: .small, sampleRate: sampleRate, listener: 0.37)
+        struckOnce(.small, seconds: bowlSeconds, peak: 0.065, sampleRate: sampleRate)
+    }
+
+    /// `shape` struck once at a fixed spot and let go gently over its last 3 s, peaking at `peak`.
+    static func struckOnce(_ shape: BowlShape, seconds: Double, peak: Double, sampleRate: Double) -> [Float] {
+        var bowl = StruckBowl(shape: shape, sampleRate: sampleRate, listener: 0.37)
         bowl.strike(strength: 1, angle: 0.6, hardness: 0.0004)
-        let count = Int(bowlSeconds * sampleRate)
-        let fadeFrom = Int((bowlSeconds - 3) * sampleRate)
+        let count = Int(seconds * sampleRate)
+        let fadeFrom = Int((seconds - 3) * sampleRate)
         var samples = [Float](repeating: 0, count: count)
         for i in 0..<count {
             var sample = bowl.next()
@@ -113,12 +124,12 @@ extension MinuteBell {
             }
             samples[i] = Float(sample)
         }
-        return normalized(samples, peak: 0.065)
+        return normalized(samples, peak: peak)
     }
 
     /// Built with Accelerate, which runs at full speed even in debug builds, where a plain
     /// per-sample loop over a dozen modes would hold up the start of a sit by most of a second.
-    private static func render(_ recipe: BellRecipe, sampleRate: Double) -> [Float] {
+    static func render(_ recipe: BellRecipe, sampleRate: Double) -> [Float] {
         let count = Int(recipe.seconds * sampleRate)
         let n = vDSP.ramp(withInitialValue: 0.0, increment: 1, count: count)
         var samples = [Double](repeating: 0, count: count)
@@ -146,7 +157,7 @@ extension MinuteBell {
         return normalized(vDSP.doubleToFloat(samples), peak: recipe.peak)
     }
 
-    private static func normalized(_ samples: [Float], peak: Double) -> [Float] {
+    static func normalized(_ samples: [Float], peak: Double) -> [Float] {
         let loudest = vDSP.maximumMagnitude(samples)
         guard loudest > 0 else { return samples }
         return vDSP.multiply(Float(peak) / loudest, samples)
