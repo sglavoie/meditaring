@@ -48,11 +48,12 @@ final class SessionAudio {
     /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
     /// `voice` holds the recorded name of each focus (nil where there's none) and how loud to play them.
     /// `breath` holds one set's breathing recordings, by kind, to breathe with instead of the tones.
-    /// `tones` holds the pitches the tones glide between.
+    /// `tones` holds the pitches the tones glide between; `breathHeard` false leaves the breath unheard,
+    /// for a breath that is felt only, while everything else plays as usual.
     /// `reminder` holds the recorded allowing reminder (nil when there's none) and how loud to play it.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
                minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard,
-               tones: BreathTones = BreathTones(), audible: Bool = true,
+               tones: BreathTones = BreathTones(), breathHeard: Bool = true, audible: Bool = true,
                voice: (urls: [URL?], level: Double)? = nil,
                reminder: (url: URL?, level: Double)? = nil,
                breath: (urls: [BreathSets.Kind: [URL]], level: Double)? = nil, startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
@@ -82,6 +83,7 @@ final class SessionAudio {
                                                                               reminderLevel: reminder?.level ?? 0,
                                                                               breathClips: breathClips,
                                                                               tones: tones,
+                                                                              breathHeard: breathHeard,
                                                                               audible: audible,
                                                                               startAt: startAt))
         engine.attach(node)
@@ -206,6 +208,8 @@ final class CueVoice: @unchecked Sendable {
     private let tones: BreathTones
     /// The tones' sounds besides the wave.
     private var timbres: BreathTimbres
+    /// Whether the breath is heard at all; false when the practice's breath is felt only.
+    private let breathHeard: Bool
     /// The minute bell, rendered once: empty when minute bells are off or the sit is silent.
     private let minuteBellSamples: [Float]
     /// The return sound, rendered once: empty when the sit is silent.
@@ -227,8 +231,10 @@ final class CueVoice: @unchecked Sendable {
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
          minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
          reminder: [Float] = [], reminderLevel: Double = 0,
-         breathClips: BreathClips = .none, tones: BreathTones = BreathTones(), audible: Bool = true, startAt: Double = 0) {
+         breathClips: BreathClips = .none, tones: BreathTones = BreathTones(), breathHeard: Bool = true,
+         audible: Bool = true, startAt: Double = 0) {
         self.plan = plan
+        self.breathHeard = breathHeard
         self.reminder = reminder
         self.reminderLevel = reminderLevel
         self.tones = tones
@@ -358,6 +364,7 @@ final class CueVoice: @unchecked Sendable {
     /// where the breath left off: high when full, low when empty. A recorded breath plays instead when
     /// there is one, and its holds are quiet.
     private func breath(_ t: Double) -> Double {
+        guard breathHeard else { return 0 }
         let moment = plan.moment(at: t)
         if breathClips.isOn { return breathClips.sample(moment) }
         let p = moment.progress

@@ -1,9 +1,9 @@
 import Foundation
 
-/// What a paced breath sounds like, chosen per practice: the synthesized tones, or a person
-/// breathing calmly in time with it.
+/// What a paced breath sounds like, chosen per practice: the synthesized tones, a person
+/// breathing calmly in time with it, or no sound at all, only a tap at each step.
 enum BreathSound: String, CaseIterable, Identifiable, Sendable {
-    case tones, human
+    case tones, human, haptics
 
     static func storageKey(_ mode: SessionMode) -> String { "breathSound.\(mode.rawValue)" }
 
@@ -30,6 +30,7 @@ enum BreathSound: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .tones: "Tones"
         case .human: "Human breath"
+        case .haptics: "Haptics"
         }
     }
 
@@ -37,6 +38,15 @@ enum BreathSound: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .tones: "A soft tone rises as you breathe in and falls as you breathe out."
         case .human: "Someone breathing calmly beside you, in time with your counts."
+        case .haptics: "No sound for the breath: the phone taps each step, so you can feel where it is."
         }
+    }
+
+    /// Whether the breath is heard. Felt only, it leaves the bells, returns and voice as they are.
+    var isHeard: Bool { self != .haptics }
+
+    /// The choices a practice offers: the human breath only once the app has recordings for it.
+    static func offered(recordings: Bool) -> [BreathSound] {
+        allCases.filter { $0 != .human || recordings }
     }
 }

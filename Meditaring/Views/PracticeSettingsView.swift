@@ -20,6 +20,8 @@ struct PracticeSettingsView: View {
     @State private var sampleBreathSet = 0
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @State private var preview = SoundPreview()
+    /// Taps one breath when the breath cue is Haptics.
+    @State private var breathTaps = SessionHaptics()
     @State private var listening = false
 
     init(mode: SessionMode) {
@@ -75,10 +77,10 @@ struct PracticeSettingsView: View {
                         Text(voiceFooter)
                     }
                 }
-                // Only for a paced breath, and only once the app has recordings to breathe with.
-                if pattern != nil, BreathSets.bundled.isAvailable {
+                // Only for a paced breath. The human breath waits until the app has recordings to breathe with.
+                if pattern != nil {
                     Section {
-                        ForEach(BreathSound.allCases) { breathChoice($0) }
+                        ForEach(BreathSound.offered(recordings: BreathSets.bundled.isAvailable)) { breathChoice($0) }
                         if breathSound == .human {
                             HStack {
                                 Image(systemName: "speaker.fill")
@@ -177,6 +179,7 @@ struct PracticeSettingsView: View {
         }
         .onDisappear {
             preview.stopAll()
+            breathTaps.stop()
             sampleVoice.stop()
         }
     }
@@ -187,6 +190,11 @@ struct PracticeSettingsView: View {
     /// One breath as the sit plays it, from the next set in turn.
     private func playBreath() {
         guard let pattern else { return }
+        guard breathSound.isHeard else {
+            preview.stopAll()
+            breathTaps.oneBreath(pattern)
+            return
+        }
         let sets = BreathSets.bundled
         let usable = sets.usable
         let set = breathSound == .human && !usable.isEmpty ? usable[sampleBreathSet % usable.count] : nil
@@ -201,8 +209,13 @@ struct PracticeSettingsView: View {
     }
 
     private var breathFooter: String {
-        guard breathSound == .human else {
-            return "Tap one to hear a breath with your counts. The tones' sound and pitches are set for both paced practices in Settings, on the tree of all practice."
+        switch breathSound {
+        case .tones:
+            return "Tap one to hear a breath with your counts, or feel one with Haptics. The tones' sound and pitches are set for both paced practices in Settings, on the tree of all practice."
+        case .haptics:
+            return "The breath makes no sound. A tap marks the start of each step, firmest for breathing in, softest for a hold, so you can follow it without listening. Bells, returns, the voice and the background sound play as set. The taps come even when sits play sound only. Haptics need the screen on, so keep the phone unlocked. Tap Haptics to feel one breath."
+        case .human:
+            break
         }
         var text = "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one."
         if BreathSets.bundled.usable.count > 1 {
@@ -234,7 +247,7 @@ struct PracticeSettingsView: View {
             .contentShape(Rectangle())
         }
         .accessibilityAddTraits(breathSound == sound ? .isSelected : [])
-        .accessibilityHint("Chooses this breath cue and plays one breath.")
+        .accessibilityHint(sound.isHeard ? "Chooses this breath cue and plays one breath." : "Chooses this breath cue and taps one breath.")
     }
 
     /// Whether the voice says anything in this practice's sits, for its volume and sample.

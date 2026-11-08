@@ -23,7 +23,9 @@ struct GuideView: View {
     }
 
     private var breathCueNote: Text {
-        Text("In this practice's settings, the tones can give way to a person breathing calmly in time with you, with quiet holds.")
+        Text(BreathSets.bundled.isAvailable
+             ? "In this practice's settings, the tones can give way to a person breathing calmly in time with you, with quiet holds, or to taps alone, so the breath is felt rather than heard."
+             : "In this practice's settings, the tones can give way to taps alone, so the breath is felt rather than heard.")
     }
 
     var body: some View {
@@ -45,7 +47,7 @@ struct GuideView: View {
                     Section("Pacing") {
                         Text("Each breath takes \(sighTiming.cycle) seconds: \(sighTiming.inhale) in, \(SighTiming.topUp) more in, \(sighTiming.exhale) out. Change it with the timing button above Begin. A sit rounds up to a whole breath, so it never ends partway through an exhale.")
                         Text("A few minutes of sighing is enough. When the bell rings, let the breath go back to its own pace.")
-                        if BreathSets.bundled.isAvailable { breathCueNote }
+                        breathCueNote
                     }
                 case .box:
                     Section("The breath") {
@@ -58,7 +60,7 @@ struct GuideView: View {
                         Text("Your box is \(boxTiming.inhale) s in, \(boxTiming.holdIn) s hold, \(boxTiming.exhale) s out, \(boxTiming.holdOut) s hold. Change it with the timing button above Begin. A hold set to 0 is skipped.")
                         Text("If a hold feels like a struggle, shorten it. The breath should stay easy.")
                         Text("When the bell rings, let the breath go back to its own pace.")
-                        if BreathSets.bundled.isAvailable { breathCueNote }
+                        breathCueNote
                     }
                 case .bodyScan:
                     Section("The scan") {

@@ -32,14 +32,32 @@ final class SessionHaptics {
 
     /// The start of a breath step, or of a new focus.
     func cue(_ phase: BreathPhase) {
+        let taps = Self.taps(phase)
+        if !taps.isEmpty { play(taps) }
+    }
+
+    /// One breath of `pattern` as a sit taps it, for feeling the cue before choosing it.
+    func oneBreath(_ pattern: BreathPattern) {
+        if engine == nil { start() }
+        var at = 0.0
+        var taps: [(Double, Float, Float)] = []
+        for step in pattern.steps {
+            taps += Self.taps(step.phase).map { ($0.0 + at, $0.1, $0.2) }
+            at += step.seconds
+        }
+        play(taps)
+    }
+
+    /// What marks the start of `phase`, as (seconds from its start, intensity, sharpness).
+    nonisolated static func taps(_ phase: BreathPhase) -> [(Double, Float, Float)] {
         switch phase {
-        case .inhale: play([(0, 0.7, 0.4)])
-        case .topUp: play([(0, 0.55, 0.6)])
-        case .holdIn, .holdOut: play([(0, 0.35, 0.3)])
-        case .exhale: play([(0, 0.5, 0.1)])
+        case .inhale: [(0, 0.7, 0.4)]
+        case .topUp: [(0, 0.55, 0.6)]
+        case .holdIn, .holdOut: [(0, 0.35, 0.3)]
+        case .exhale: [(0, 0.5, 0.1)]
         // Two soft, rounded taps, slower and gentler than a return's.
-        case .focus: play([(0, 0.45, 0.15), (0.3, 0.35, 0.15)])
-        case .settling, .open, .overtime, .finished: break
+        case .focus: [(0, 0.45, 0.15), (0.3, 0.35, 0.15)]
+        case .settling, .open, .overtime, .finished: []
         }
     }
 

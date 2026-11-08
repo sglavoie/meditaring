@@ -55,6 +55,15 @@ breaths. When a paced sit ends at the bell, the summary suggests letting the bre
 pace again. The guide for each practice ends with a short **Take care** section: what to do if
 you feel lightheaded, and that difficult feelings after a sit are worth talking about.
 
+## Breath cue
+
+Each paced practice's settings choose how its breath is carried: **Tones** (the default), a
+**Human breath** once the app has recordings, or **Haptics**, which gives the breath no sound at
+all. The phone taps the start of each step instead, firmest for breathing in and softest for a
+hold, so the breath can be followed without listening. Only the breath goes quiet: bells, returns,
+the voice and the background sound play as set, and the taps come even when **Sits play** is set
+to **Sound only**. Choosing Haptics taps one breath with the practice's counts.
+
 ## A catch always gets through
 
 | Situation | How the catch arrives |

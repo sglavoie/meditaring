@@ -6,6 +6,14 @@ enum BreathPhase: Sendable, Equatable {
     /// `overtime` follows the bell when the meditator chose to keep sitting: unpaced, until they end it.
     /// `focus` rests attention on one of a practice's focuses, as `BreathMoment.focus` says which.
     case settling, open, inhale, topUp, holdIn, exhale, holdOut, focus, overtime, finished
+
+    /// Whether this is a step of a paced breath, which its tones, recordings or taps mark.
+    var isBreathStep: Bool {
+        switch self {
+        case .inhale, .topUp, .holdIn, .exhale, .holdOut: true
+        case .settling, .open, .focus, .overtime, .finished: false
+        }
+    }
 }
 
 struct BreathStep: Sendable, Equatable {

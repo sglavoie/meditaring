@@ -123,6 +123,9 @@ final class SessionController {
     @ObservationIgnored private var hapticsOnly = false
     /// Whether the running sit plays sound with no haptics under it.
     @ObservationIgnored private var soundOnly = false
+    /// Whether the running sit's breath is felt only: no tone or recording, a tap at each step,
+    /// even when the sit otherwise plays sound only.
+    @ObservationIgnored private var feelsBreath = false
     /// What a return sounds like in the running sit; a vibration is felt even when the sit isn't silent.
     @ObservationIgnored private var returnSound = ReturnSound.standard
     @ObservationIgnored private let haptics = SessionHaptics()
@@ -189,6 +192,7 @@ final class SessionController {
         do {
             try audio.start(plan: plan, background: background, minuteBell: minuteBell, returnSound: returnSound,
                             tones: breathTones,
+                            breathHeard: breathSound.isHeard,
                             audible: !hapticsOnly,
                             voice: namesFocuses ? voice.map { ($0.focuses, $0.level) } : nil,
                             reminder: plan.reminderAt != nil ? voice.map { ($0.reminder, $0.level) } : nil,
@@ -220,6 +224,7 @@ final class SessionController {
         self.context = context
         self.hapticsOnly = hapticsOnly
         self.soundOnly = soundOnly && !hapticsOnly
+        feelsBreath = breathSound == .haptics && plan.pattern != nil
         self.returnSound = returnSound
         // Recordings play from the audio itself; the synthesized voice only fills in for missing ones.
         self.namesFocuses = namesFocuses
@@ -440,7 +445,7 @@ final class SessionController {
             elapsed = clock.elapsed
             moment = plan.moment(at: elapsed)
             if moment.phase != previous || moment.focus != previousFocus {
-                if feelsCues { haptics.cue(moment.phase) }
+                if feelsCues || (feelsBreath && moment.phase.isBreathStep) { haptics.cue(moment.phase) }
                 if moment.phase == .focus { speakFocus() }
             }
             if let at = plan.reminderAt, previousElapsed < at, elapsed >= at { speakReminder() }
