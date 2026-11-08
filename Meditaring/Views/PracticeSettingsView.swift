@@ -278,7 +278,7 @@ struct PracticeSettingsView: View {
     }
 
     private var soundFooter: String {
-        var text = "It starts with the sit, swelling in over a few seconds"
+        var text = "Tap a sound to hear it, and tap it again to stop. In a sit, it starts with the sit, swelling in over a few seconds"
         if let minutes = sound.fadeAfter {
             text += sound.kind.isBowl && sound.kind != .bowlSung
                 ? ". After \(minutes) minutes the bowl isn't struck again and rings out to silence, so you can settle with it and go on in quiet."
@@ -348,9 +348,19 @@ struct PracticeSettingsView: View {
         .accessibilityHint("Chooses this bell and plays it.")
     }
 
+    /// Like choosing a ringtone: tapping a sound chooses it and plays it, and tapping the one
+    /// playing stops it. Off chooses silence and stops whatever was playing.
     private func choice(_ kind: BackgroundSound.Kind) -> some View {
-        Button {
-            sound.kind = kind
+        let playing = listening && sound.kind == kind && kind != .off
+        return Button {
+            if kind == .off {
+                sound.kind = .off
+            } else if sound.kind == kind {
+                listening.toggle()
+            } else {
+                sound.kind = kind
+                listening = true
+            }
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -363,6 +373,12 @@ struct PracticeSettingsView: View {
                     }
                 }
                 Spacer()
+                if playing {
+                    Image(systemName: "speaker.wave.2.fill")
+                        .foregroundStyle(.tint)
+                        .symbolEffect(.variableColor.iterative, isActive: playing)
+                        .accessibilityHidden(true)
+                }
                 if sound.kind == kind {
                     Image(systemName: "checkmark")
                         .foregroundStyle(.tint)
@@ -372,6 +388,10 @@ struct PracticeSettingsView: View {
             .contentShape(Rectangle())
         }
         .accessibilityAddTraits(sound.kind == kind ? .isSelected : [])
+        .accessibilityValue(playing ? "Playing" : "")
+        .accessibilityHint(kind == .off ? "Chooses no background sound."
+                           : playing ? "Stops playing this sound."
+                           : "Chooses this background sound and plays it.")
     }
 }
 
