@@ -80,6 +80,17 @@ is private, so unlike Launchgrid the site has no source-code links and support i
   `/usr/bin` first; when exporting from Xcode's Organizer instead, it uses the GUI's PATH and is fine.
 - **Real-device checks:** the README's "Not yet verified" list. Review runs on a real iPhone: a sit
   that plays no sound because of the silent switch, or a widget showing a seedling, reads as a bug.
+- **VoiceOver pass**, before ticking VoiceOver under App Accessibility (below). With VoiceOver on, on
+  the TestFlight build, check that each of these can be done without getting stuck:
+  - The introduction: its pages, Skip, and Slide to begin acting as a button.
+  - A sit: a tap marks a return (the sit screen lets touches through), Magic Tap pauses, and the
+    paused screen's Resume and End sit; Magic Tap on the dark screen after the bell opens the summary.
+  - The summary: the ring's name, returns and rating read out; rating how you feel; Carve a word and
+    Undo sit from the "…"; Done.
+  - Home: switching practices, choosing a length, and swiping up or down on the tree to step through
+    its days.
+  - Settings and their pages, Last sit, Explore this tree, Why you sit.
+  - Nothing read twice, nothing decorative read aloud, every control named for what it does.
 
 ## App Store Connect
 
@@ -95,7 +106,29 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 | EU trader status | Required to be available in the EU (Digital Services Act). A free hobby app may qualify as non-trader; otherwise the address, phone and email given to Apple are shown on the EU product page |
 | Review contact | Name, email and phone in international format; not public |
 | Copyright | 2026 Sébastien Lavoie |
+| App Accessibility | See below |
 | AI disclosure | Not required by the guidelines. To match the website, end the description with the paragraph below |
+
+### App Accessibility
+
+Declare only features that work across the app's common tasks (begin a sit, mark returns, pause and
+end, read the summary, change settings); declaring none is allowed, and the answers can change at
+any time without a new build. Device: **iPhone** only.
+
+| Feature | Answer | Why |
+| --- | --- | --- |
+| Dark Interface | **Yes** | Follows the system's Dark Mode: every colour set has a dark appearance except the launch screen's, which is night in both, the summary turns to lamplight, and a sit is a black screen |
+| Reduced Motion | **Yes** | Handled throughout (`accessibilityReduceMotion`): no opening drop, sunset, tree swell or replay; night simply falls |
+| VoiceOver | **After the VoiceOver pass** (above) | Built for it: labels and hints, direct touch on the sit screen, Magic Tap to pause, resume and open the summary, Slide to begin as a button, the tree adjustable a day at a time. Not yet checked on a device |
+| Larger Text | No, for now | Mostly text styles, but a few fixed sizes (the intro's large line, the tree poster) and the 200% sizes are unchecked; the length row and the slider are likely to overflow |
+| Sufficient Contrast | No, for now | Nothing changes with Increase Contrast, and secondary text on the wood and paper is unmeasured |
+| Differentiate Without Color | No, for now | Little depends on colour alone (moods use size, practices shapes), but the setting isn't read and nothing's been checked |
+| Voice Control | No, for now | Labelled buttons likely work; untried, and marking returns by voice is awkward |
+| Captions | No | The spoken focus names aren't shown as text: a sit's screen stays dark |
+| Audio Descriptions | No | No video |
+
+The accessibility website link is optional. A short accessibility section on the support page
+(VoiceOver, haptics-only sits, Reduce Motion) would make a good one later.
 
 ### Review notes
 
