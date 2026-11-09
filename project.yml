@@ -45,6 +45,9 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         NSMotionUsageDescription: Meditaring follows your head through AirPods, when you turn this on in Settings, so a sit's sounds stay where they are in the room as you turn.
+        # Required by App Store Connect for any app with the HealthKit entitlement, though Meditaring
+        # asks to read nothing (`read: []`), so iOS never shows it.
+        NSHealthShareUsageDescription: Meditaring doesn't read anything from Apple Health. It only saves your sits as Mindful Minutes and your ratings as State of Mind, when you turn these on in Settings.
         NSHealthUpdateUsageDescription: Meditaring saves each sit as Mindful Minutes and, if you rate how you feel, each rating as a State of Mind, when you turn these on in Settings.
     entitlements:
       path: Meditaring/Meditaring.entitlements

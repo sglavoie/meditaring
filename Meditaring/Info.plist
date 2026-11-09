@@ -30,6 +30,8 @@
 	<string>$(MEDITARING_FAST_FINISH_SECONDS)</string>
 	<key>MeditaringSampleDays</key>
 	<string>$(MEDITARING_SAMPLE_DAYS)</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Meditaring doesn't read anything from Apple Health. It only saves your sits as Mindful Minutes and your ratings as State of Mind, when you turn these on in Settings.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Meditaring saves each sit as Mindful Minutes and, if you rate how you feel, each rating as a State of Mind, when you turn these on in Settings.</string>
 	<key>NSMotionUsageDescription</key>

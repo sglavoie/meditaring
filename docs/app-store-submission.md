@@ -44,7 +44,7 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 | Privacy policy linked **inside the app** (5.1.1(i)) and an easy way to contact the developer (1.5) | Settings › About: "Support" and "Privacy Policy" (`Views/SettingsView.swift`, `App/SiteLinks.swift`), with the version and build in the footer, which the support page asks people to quote |
 | Privacy manifest | `Meditaring/PrivacyInfo.xcprivacy` and `Widgets/PrivacyInfo.xcprivacy`: no tracking, no collected data; user defaults for the app's own settings (`CA92.1`) and the App Group shared with the widgets (`1C8F.1`). No other required-reason API is used (no file timestamps, boot time, disk space or keyboard lists) |
 | Export compliance | `ITSAppUsesNonExemptEncryption = false` in `project.yml` |
-| HealthKit purpose string | `NSHealthUpdateUsageDescription` is set. The app reads nothing (`read: []`), so no `NSHealthShareUsageDescription` is needed |
+| HealthKit purpose strings | `NSHealthUpdateUsageDescription` is set. The app reads nothing (`read: []`), but App Store Connect rejects an upload with the HealthKit entitlement and no `NSHealthShareUsageDescription` (found on the first upload, November 9, 2026), so that one is set too and says the app reads nothing |
 | HealthKit visible in the UI (2.5.1) | Settings › Apple Health, off until turned on |
 | No medical claims (1.4.1) | The app, the guide's Take care notes and the website make none. Keep it that way in the description |
 
@@ -87,7 +87,7 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 | --- | --- |
 | Price | Free; no Paid Apps agreement needed |
 | Category | Health & Fitness; Lifestyle as secondary |
-| Name and subtitle | 30 characters each. For example, "Meditaring" and "Eyes-free meditation, by ear" |
+| Name and subtitle | 30 characters each. Name "Meditaring"; subtitle "Meditate with your eyes closed" (exactly 30). The subtitle is indexed for search, but "meditate" may not match "meditation", so keep "meditation" in the keywords |
 | Keywords | 100 characters: meditation,mindfulness,breathing,breathwork,cyclic sigh,box breathing,body scan,timer,calm |
 | Screenshots | iPhone 6.9" (1320×2868 or 1290×2796) is required; up to 10. Smaller iPhones reuse them, and no iPad set is needed (`TARGETED_DEVICE_FAMILY` is iPhone only). Show the tree, a sit, the summary, a practice page, Settings. The "iPhone 18 Pro Max" simulator is 6.9"; `MEDITARING_DEBUG_*` variables (README, Debug builds only) and `just sim-dev` can stage them, in the Parallels VM once it has Xcode. A sit's dark screen makes a poor first screenshot: lead with the tree |
 | App Privacy | Data Not Collected. Sits go to the person's own private CloudKit database, which the developer can't read, and to HealthKit on the device; neither reaches the developer. If review disagrees, declare Health & Fitness and User Content as collected, linked to the user, not used for tracking, for App Functionality only |
