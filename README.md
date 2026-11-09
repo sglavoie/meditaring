@@ -78,15 +78,18 @@ Presses less than 0.8 s apart count once.
 
 ## Settings
 
-Settings opens on what most people choose: why you sit, the starting plan, the practices and their
-lengths, how sits play, the return sound, the reminder and Apple Health. Everything already set as most
-people like it waits under **Fine-tuning**, a row that opens in place: face down for silence,
-headphones, the breath tones, keeping sitting after the bell, the sit screen, the app icon, rating how
-you feel and the opening sound. It stays open or closed as it was last left.
+Settings opens on a short list, like the Settings app: why you sit and the starting plan, then rows
+that each open a page of their own. **Practices** holds which practices have a page and their order, and
+**Sit lengths**, just below it, the four lengths every practice offers. **Sound & haptics** holds how sits play and, a row deeper, the return sound.
+**Reminder** holds the daily reminder. Everything already set as most people like it waits under
+**Fine-tuning**: face down for silence, headphones, the breath tones, keeping sitting after the bell,
+the sit screen, the app icon, rating how you feel and the opening sound. **Your sits** holds iCloud,
+Apple Health and starting over, and **About** the support page and privacy policy. Each row shows
+what it's set to, such as how many practices are on or the reminder's time.
 
 ## Sound, haptics or both
 
-**Sits play** in Settings chooses how every sit carries its cues. **Sound and haptics**, the
+**Settings → Sound & haptics → Sits play** chooses how every sit carries its cues. **Sound and haptics**, the
 default, plays the sit aloud and taps each breath step under it. **Sound only** leaves out the
 taps: no breath taps, and none for pausing or carrying on; a **Vibration** return is still felt,
 since that is the sound it was given. **Haptics only** makes every sit silent and lets taps carry
@@ -165,9 +168,9 @@ running ends on its own after 3 hours: the bell rings and the sit is kept.
 
 ## A bell each minute
 
-Each practice's settings (the wrench on its page) have a **Bell each minute** switch, remembered per practice. With it on, a
+Each practice's settings (the wrench on its page) have a **Bell each minute** row that opens a page of its own, with a switch remembered per practice. With it on, a
 bell marks every whole minute from the first breath, to keep the rhythm or as a gentle
-reminder to carry on. Below the switch, each practice chooses its own bell: a soft bell (the
+reminder to carry on. Below the switch on that page, each practice chooses its own bell: a soft bell (the
 default), a chime, a tingsha, a temple bell, a gong or a struck singing bowl. Tapping one chooses
 it and plays it, over the background sound if that's being listened to. Like the background
 sounds, every bell is synthesized: each is rendered once when the sit begins, at most 10 s long,
@@ -176,7 +179,7 @@ closing bell is left out, and minute bells carry on after the bell when the sit 
 
 ## The return sound
 
-**Return sound**, in Settings on the tree of all practice, chooses what a return sounds like in
+**Settings → Sound & haptics → Return sound** chooses what a return sounds like in
 every practice: the chime (A and E, gone in a moment, the default), a soft bell, a tingsha, a small
 struck singing bowl or a crystal bowl, or **Vibration**: no sound, just a firm tap and a soft buzz
 fading away over 2 s, in every sit, silent or not (the screen has to be on to feel it). Tapping
@@ -189,7 +192,7 @@ closing bell. A silent sit feels a tap instead, as before.
 
 ## Background sound
 
-Each practice's settings can add a sound under the whole sit: white, pink, brown or grey
+Each practice's settings have a **Background sound** row that opens a page of its own, to add a sound under the whole sit: white, pink, brown or grey
 noise, a singing bowl, or a pure tone from 60 Hz to 8 kHz, at a volume of your choosing. The
 bowls are a medium, a large and a small bowl, each struck softly and left to ring until it has
 faded to silence, so it can be followed all the way out, before it's struck again; a set of
@@ -474,7 +477,7 @@ clock still counts every frame once. If the placed graph can't start, the sit pl
 
 ## Apple Health
 
-**Settings → Apple Health** saves each sit from then on as **Mindful Minutes**, split around its
+**Settings → Your sits → Apple Health** saves each sit from then on as **Mindful Minutes**, split around its
 pauses so only time sat counts, and, with ratings on, each rating as a **State of Mind**
 (a momentary emotion) at the start and end of the sit. Both are off until turned on, and asking
 for access happens then. Only the phone a sit was sat on saves it. Undoing, redoing or deleting a
@@ -500,7 +503,7 @@ sync is on. Settings themselves stay on each phone.
 
 ## Starting over
 
-Since the sits live in iCloud, deleting the app doesn't clear them. **Settings → Start over →
+Since the sits live in iCloud, deleting the app doesn't clear them. **Settings → Your sits → Start over →
 Erase all sits** does: every sit and its ring go, on every iPhone signed in to the same account,
 along with anything the app saved to Apple Health, the starting plan, and the introduction, which
 opens again. Your lines on why you sit stay unless you choose **Erase sits and why you sit**.

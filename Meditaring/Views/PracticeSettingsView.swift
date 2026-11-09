@@ -22,7 +22,6 @@ struct PracticeSettingsView: View {
     @State private var preview = SoundPreview()
     /// Taps one breath when the breath cue is Haptics.
     @State private var breathTaps = SessionHaptics()
-    @State private var listening = false
 
     init(mode: SessionMode) {
         self.mode = mode
@@ -100,82 +99,37 @@ struct PracticeSettingsView: View {
                     }
                 }
                 Section {
-                    choice(.off)
-                } header: {
-                    Text("Background sound").fontDesign(.serif)
-                }
-                Section("Noise") {
-                    ForEach(BackgroundSound.Kind.noises) { choice($0) }
-                }
-                Section("Singing bowls") {
-                    ForEach(BackgroundSound.Kind.bowls) { choice($0) }
-                }
-                Section {
-                    ForEach(BackgroundSound.Kind.tones) { choice($0) }
-                } header: {
-                    Text("Tones").fontDesign(.serif)
-                }
-                Section {
-                    // On the rows, not the section: a section's `disabled` doesn't reach its rows.
-                    Group {
-                        HStack {
-                            Image(systemName: "speaker.fill")
-                                .foregroundStyle(.secondary)
-                            Slider(value: $sound.volume, in: 0.05...1)
-                                .accessibilityLabel("Background sound volume")
-                            Image(systemName: "speaker.wave.3.fill")
-                                .foregroundStyle(.secondary)
-                        }
-                        Picker(selection: $sound.fadeAfter) {
-                            Text("The whole sit").tag(Int?.none)
-                            ForEach(BackgroundSound.fadeChoices, id: \.self) { minutes in
-                                Text("The first \(minutes) min").tag(Int?.some(minutes))
-                            }
+                    NavigationLink {
+                        BackgroundSoundView(mode: mode)
+                    } label: {
+                        LabeledContent {
+                            Text(sound.kind.title)
                         } label: {
-                            Label("Plays for", systemImage: "timer")
-                        }
-                        .accessibilityHint("Lets the sound fall silent partway through, so the rest of the sit is quiet.")
-                        Button {
-                            listening.toggle()
-                        } label: {
-                            // A form draws a label button's title in primary and its icon in the
-                            // tint, enabled or not, so dim both by hand while there's nothing to hear.
-                            Label {
-                                Text(listening ? "Stop listening" : "Listen")
-                                    .foregroundStyle(sound.kind == .off ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary))
-                            } icon: {
-                                Image(systemName: listening ? "stop.fill" : "play.fill")
-                                    .foregroundStyle(sound.kind == .off ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.tint))
-                            }
+                            Label("Background sound", systemImage: "waveform.path")
                         }
                     }
-                    .disabled(sound.kind == .off)
-                } header: {
-                    Text("Volume")
                 } footer: {
-                    Text(soundFooter)
+                    Text("Noise, a singing bowl or a pure tone under the whole sit, at a volume of your choosing.")
                 }
                 Section {
-                    Toggle(isOn: $minuteBells.animation()) {
-                        Label("Bell each minute", systemImage: "bell")
-                    }
-                    .accessibilityHint("Rings a bell at every minute of the sit, or taps gently when sits are silent.")
-                    if minuteBells {
-                        ForEach(MinuteBell.allCases) { bellChoice($0) }
+                    NavigationLink {
+                        MinuteBellView(mode: mode)
+                    } label: {
+                        LabeledContent {
+                            Text(minuteBells ? minuteBell.title : "Off")
+                        } label: {
+                            Label("Bell each minute", systemImage: "bell")
+                        }
                     }
                 } header: {
                     Text("Bells")
                 } footer: {
-                    Text(bellFooter)
+                    Text("A bell can mark every whole minute from the first breath.")
                 }
             }
             .navigationTitle("\(mode.title) settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
-        }
-        .onChange(of: listening) { _, on in on ? preview.play(sound) : preview.stop() }
-        .onChange(of: sound) { _, sound in
-            if sound.kind == .off { listening = false } else { preview.update(sound) }
         }
         .onDisappear {
             preview.stopAll()
@@ -290,28 +244,6 @@ struct PracticeSettingsView: View {
         return text
     }
 
-    private var soundFooter: String {
-        var text = "Tap a sound to hear it, and tap it again to stop. In a sit, it starts with the sit, swelling in over a few seconds"
-        if let minutes = sound.fadeAfter {
-            text += sound.kind.isBowl && sound.kind != .bowlSung
-                ? ". After \(minutes) minutes the bowl isn't struck again and rings out to silence, so you can settle with it and go on in quiet."
-                : ". After \(minutes) minutes it fades slowly away, so you can settle with it and go on in quiet."
-            text += " A shorter sit ends before then, with the sound fading under the closing bell."
-        } else {
-            text += ", and fades away under the closing bell, or plays on if you keep sitting."
-        }
-        text += " It fades out and back in around a pause."
-        return text
-    }
-
-    private var bellFooter: String {
-        guard minuteBells else {
-            return "A bell can mark every whole minute from the first breath. A silent sit feels one soft tap instead."
-        }
-        return "The bell marks every whole minute from the first breath, softer than the closing bell. Tap one to hear it."
-
-    }
-
     /// Haptics only silences every sit, while the previews here still play. Said first, not in a
     /// footer, with the way out right beside it.
     private var silentSitsNotice: some View {
@@ -335,77 +267,6 @@ struct PracticeSettingsView: View {
         .accessibilityAction(named: "Play sounds during sits") { hapticsOnly = false }
     }
 
-    private func bellChoice(_ bell: MinuteBell) -> some View {
-        Button {
-            minuteBell = bell
-            preview.ring(bell)
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(bell.title)
-                        .foregroundStyle(.primary)
-                    Text(bell.detail)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                if minuteBell == bell {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.tint)
-                        .fontWeight(.semibold)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .accessibilityAddTraits(minuteBell == bell ? .isSelected : [])
-        .accessibilityHint("Chooses this bell and plays it.")
-    }
-
-    /// Like choosing a ringtone: tapping a sound chooses it and plays it, and tapping the one
-    /// playing stops it. Off chooses silence and stops whatever was playing.
-    private func choice(_ kind: BackgroundSound.Kind) -> some View {
-        let playing = listening && sound.kind == kind && kind != .off
-        return Button {
-            if kind == .off {
-                sound.kind = .off
-            } else if sound.kind == kind {
-                listening.toggle()
-            } else {
-                sound.kind = kind
-                listening = true
-            }
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(kind.title)
-                        .foregroundStyle(.primary)
-                    if let detail = kind.detail {
-                        Text(detail)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-                if playing {
-                    Image(systemName: "speaker.wave.2.fill")
-                        .foregroundStyle(.tint)
-                        .symbolEffect(.variableColor.iterative, isActive: playing)
-                        .accessibilityHidden(true)
-                }
-                if sound.kind == kind {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.tint)
-                        .fontWeight(.semibold)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .accessibilityAddTraits(sound.kind == kind ? .isSelected : [])
-        .accessibilityValue(playing ? "Playing" : "")
-        .accessibilityHint(kind == .off ? "Chooses no background sound."
-                           : playing ? "Stops playing this sound."
-                           : "Chooses this background sound and plays it.")
-    }
 }
 
 #Preview {
