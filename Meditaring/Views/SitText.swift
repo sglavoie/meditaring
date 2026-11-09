@@ -9,6 +9,16 @@ enum SitTextBrightness {
     static let levelKey = "sessionDimLevel"
     /// `@AppStorage` key for showing the "tap anywhere / two-finger tap to pause" hint during a sit.
     static let showHintKey = "showSessionHint"
+    /// `@AppStorage` key for whether the hint has been put away on its own, once, so turning it
+    /// back on afterwards keeps it on.
+    static let hintRetiredKey = "sessionHintRetired"
+    /// How many sits kept before the hint goes on its own: the gestures are known by then.
+    static let hintRetiresAfter = 10
+
+    /// Whether to put the hint away now: once, when enough sits have been kept.
+    static func retiresHint(sitsKept: Int, retired: Bool) -> Bool {
+        !retired && sitsKept >= hintRetiresAfter
+    }
 
     static let defaultLevel = 0.22
     static let levelRange = 0.08...0.6

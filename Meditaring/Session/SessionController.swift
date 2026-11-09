@@ -41,7 +41,11 @@ final class SessionController {
     enum Stage: Equatable {
         /// Asking how the meditator feels before the sit begins.
         case checkingIn
-        case idle, running, paused(PauseCause), finished(SitSummary)
+        case idle, running, paused(PauseCause)
+        /// The bell has rung and the sit is kept, but the screen stays dark: the meditator may still
+        /// have their eyes closed. It waits for the phone to be picked up, or a tap, before the summary.
+        case resting(SitSummary)
+        case finished(SitSummary)
     }
 
     /// `@AppStorage` key for replacing every sound with haptics.
@@ -62,10 +66,10 @@ final class SessionController {
     /// `@AppStorage` key for saying the practice's allowing reminder halfway through, kept per practice.
     nonisolated static func remindsToAllowKey(_ mode: SessionMode) -> String { "remindsToAllow.\(mode.rawValue)" }
 
-    /// Whether a practice says its allowing reminder: off until the meditator turns it on, so a
-    /// quiet sit stays quiet. Never for a practice without one.
+    /// Whether a practice says its allowing reminder: on until the meditator turns it off, since
+    /// allowing is as much the practice as noticing. Never for a practice without one.
     nonisolated static func remindsToAllow(_ mode: SessionMode, defaults: UserDefaults = .standard) -> Bool {
-        mode.allowingReminder != nil && defaults.bool(forKey: remindsToAllowKey(mode))
+        mode.allowingReminder != nil && (defaults.object(forKey: remindsToAllowKey(mode)) as? Bool ?? true)
     }
     /// `@AppStorage` key for how loud a practice's voice is, 0...1, kept per practice.
     nonisolated static func voiceVolumeKey(_ mode: SessionMode) -> String { "voiceVolume.\(mode.rawValue)" }
@@ -103,8 +107,13 @@ final class SessionController {
     var isSitting: Bool {
         switch stage {
         case .running, .paused: true
-        case .idle, .checkingIn, .finished: false
+        case .idle, .checkingIn, .resting, .finished: false
         }
+    }
+
+    /// Whether the sit is over and the screen is waiting, dark, for the eyes to open.
+    var isResting: Bool {
+        if case .resting = stage { true } else { false }
     }
 
     @ObservationIgnored private var audio: SessionAudio?
@@ -130,6 +139,7 @@ final class SessionController {
     @ObservationIgnored private var returnSound = ReturnSound.standard
     @ObservationIgnored private let haptics = SessionHaptics()
     @ObservationIgnored private let faceDown = FaceDownWatcher()
+    @ObservationIgnored private let pickUp = PickUpWatcher()
     /// Whether nothing is heard right now: a silent sit, or a phone lying face down.
     private var silenced: Bool { hapticsOnly || isFaceDown }
     /// Whether the breath and pause taps are felt: always, unless the sit is sound only and the
@@ -179,7 +189,8 @@ final class SessionController {
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
                breathTones: BreathTones = BreathTones(),
-               background: BackgroundSound = BackgroundSound(), moodBefore: Mood? = nil, why: String? = nil,
+               background: BackgroundSound = BackgroundSound(), spatial: Bool = false, followsHead: Bool = false,
+               moodBefore: Mood? = nil, why: String? = nil,
                context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
@@ -198,7 +209,7 @@ final class SessionController {
                             reminder: plan.reminderAt != nil ? voice.map { ($0.reminder, $0.level) } : nil,
                             breath: breathSound == .human && !hapticsOnly && plan.pattern != nil
                                 ? breathRecordings(for: mode, plan: plan, volume: breathVolume) : nil,
-                            startAt: startAt) { [weak self] cause in
+                            startAt: startAt, spatial: spatial, followsHead: followsHead) { [weak self] cause in
                 self?.pause(cause: cause)
             }
         } catch {
@@ -476,7 +487,7 @@ final class SessionController {
                 finish(completed: false, endedWhilePaused: true)
                 return
             }
-        case .idle, .checkingIn, .finished:
+        case .idle, .checkingIn, .resting, .finished:
             return
         }
         if ContinuousClock.now - lastSaved >= .seconds(10) { save() }
@@ -532,7 +543,7 @@ final class SessionController {
         sit = nil
 
         let breaths = plan.pattern == nil ? nil : (completed ? plan.cycles : moment.cycleIndex)
-        stage = .finished(SitSummary(mode: mode,
+        let summary = SitSummary(mode: mode,
                                      minutes: sitSeconds / 60,
                                      extraMinutes: extraSeconds / 60,
                                      breaths: breaths,
@@ -546,7 +557,24 @@ final class SessionController {
                                      asksMood: ratesMood && saved,
                                      moodBefore: moodBefore,
                                      silent: hapticsOnly,
-                                     night: DayLight.isNight()))
+                                     night: DayLight.isNight())
+        // A sit that ended on its own, at the bell or at a limit, may end with the eyes still closed:
+        // the screen stays dark until the phone is picked up or tapped. One ended by hand had them open.
+        if saved && (atBell || endedAtOvertimeLimit) {
+            stage = .resting(summary)
+            pickUp.start { [weak self] in self?.eyesOpened() }
+        } else {
+            stage = .finished(summary)
+        }
+    }
+
+    /// The phone was picked up or tapped after the bell: the summary comes up like dawn.
+    func eyesOpened() {
+        guard case .resting(var summary) = stage else { return }
+        pickUp.stop()
+        // Lamplight or daylight as it is now, which may be a while after the bell.
+        summary.night = DayLight.isNight()
+        stage = .finished(summary)
     }
 
     /// The recordings this sit's voice reads from: one set for the whole sit, another than last time.

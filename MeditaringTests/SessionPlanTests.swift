@@ -144,13 +144,15 @@ struct NewPracticeTests {
         #expect(SessionController.speaksFocuses(.lovingKindness, defaults: defaults))
     }
 
-    @Test func remindingToAllowIsOffUntilTurnedOnAndOnlyWhereThereIsAReminder() {
+    @Test func remindingToAllowIsOnUntilTurnedOffAndOnlyWhereThereIsAReminder() {
         let defaults = UserDefaults(suiteName: "remindsToAllowTest")!
         defaults.removePersistentDomain(forName: "remindsToAllowTest")
-        #expect(!SessionController.remindsToAllow(.natural, defaults: defaults))
-        defaults.set(true, forKey: SessionController.remindsToAllowKey(.natural))
         #expect(SessionController.remindsToAllow(.natural, defaults: defaults))
-        #expect(!SessionController.remindsToAllow(.openAwareness, defaults: defaults))
+        #expect(SessionController.remindsToAllow(.openAwareness, defaults: defaults))
+        defaults.set(false, forKey: SessionController.remindsToAllowKey(.natural))
+        #expect(!SessionController.remindsToAllow(.natural, defaults: defaults))
+        #expect(SessionController.remindsToAllow(.openAwareness, defaults: defaults))
+        #expect(!SessionController.remindsToAllow(.box, defaults: defaults))
         defaults.set(true, forKey: SessionController.remindsToAllowKey(.box))
         #expect(!SessionController.remindsToAllow(.box, defaults: defaults))
     }

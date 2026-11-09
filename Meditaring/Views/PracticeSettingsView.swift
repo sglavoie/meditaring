@@ -30,7 +30,7 @@ struct PracticeSettingsView: View {
         _minuteBells = AppStorage(wrappedValue: false, SessionController.minuteBellKey(mode))
         _minuteBell = AppStorage(wrappedValue: MinuteBell.standard, MinuteBell.storageKey(mode))
         _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
-        _remindsToAllow = AppStorage(wrappedValue: false, SessionController.remindsToAllowKey(mode))
+        _remindsToAllow = AppStorage(wrappedValue: true, SessionController.remindsToAllowKey(mode))
         _voiceVolume = AppStorage(wrappedValue: CueVoice.defaultVoiceVolume, SessionController.voiceVolumeKey(mode))
         _breathSound = AppStorage(wrappedValue: .tones, BreathSound.storageKey(mode))
         _breathVolume = AppStorage(wrappedValue: BreathSound.defaultVolume, BreathSound.volumeKey(mode))

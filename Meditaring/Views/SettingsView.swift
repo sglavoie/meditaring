@@ -18,13 +18,17 @@ struct SettingsView: View {
     @AppStorage(SitCues.soundOnlyKey) private var soundOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
     @AppStorage(SessionController.faceDownSilencesKey) private var faceDownSilences = true
+    @AppStorage(SpatialSound.key) private var spatial = SpatialSound.defaultOn
+    @AppStorage(SpatialSound.followsHeadKey) private var followsHead = false
+    /// Set when motion was refused, so the footer points to the Settings app.
+    @State private var motionDenied = false
     @AppStorage(SitTextBrightness.showHintKey) private var showHint = true
     @AppStorage(SitTextBrightness.dimKey) private var dims = true
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
     @AppStorage(BreathLight.key) private var breathLight = BreathLight.defaultOn
     @AppStorage(SeasonalIcon.key) private var iconFollowsSeasons = false
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
-    @AppStorage(Mood.ratingsKey) private var ratesMood = false
+    @AppStorage(Mood.ratingsKey) private var ratesMood = Mood.ratingsDefault
     @AppStorage(HealthSync.mindfulKey) private var savesMindful = false
     @AppStorage(HealthSync.stateOfMindKey) private var savesStateOfMind = false
     /// Set when this build can't reach Health at all, like the dev variant.
@@ -50,6 +54,31 @@ struct SettingsView: View {
             hapticsOnly = $0.isHapticsOnly
             soundOnly = $0.isSoundOnly
         }
+    }
+
+    /// Placing the sounds around the listener, and keeping them still as the head turns.
+    private var headphonesSection: some View {
+        Section {
+            Toggle(isOn: $spatial.animation()) {
+                Label("Place sounds around you", systemImage: "person.wave.2")
+            }
+            if spatial {
+                Toggle(isOn: Binding { followsHead && !motionDenied } set: { on in
+                    guard on else { return followsHead = false }
+                    HeadTracker.requestAccess { allowed in
+                        motionDenied = !allowed
+                        followsHead = allowed
+                    }
+                }) {
+                    Label("Keep them still as you turn", systemImage: "airpods")
+                }
+            }
+        } header: {
+            Text("Headphones").fontDesign(.serif)
+        } footer: {
+            Text("With headphones, a sit's sounds sit around you instead of inside your head: the breath just in front, the voice beside it, the bells ahead and to the right, a return close by on the left, and a singing bowl behind you. The phone's speaker plays the sit as before.\(spatial ? "\n\nWith AirPods that follow your head, the sounds can also stay where they are in the room when you turn. This asks to use motion, once." : "")\(motionDenied ? " Motion is turned off for Meditaring: allow it in the Settings app, under Privacy & Security, Motion & Fitness." : "")")
+        }
+        .onAppear { motionDenied = SpatialSound.motionRefused }
     }
 
     var body: some View {
@@ -118,6 +147,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Sound and haptics plays each sit aloud and taps the breath under it. Sound only leaves those taps out, and the ones for pausing and carrying on, so nothing is felt but a Vibration return. Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.\n\nFace down for silence lets a sit go silent the same way while the phone lies face down, with two soft taps to say so, even when it plays sound only. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room.")
                 }
+                headphonesSection
                 ReturnSoundSection()
                 BreathTonesSection()
                 Section {
@@ -169,7 +199,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Sit screen").fontDesign(.serif)
                 } footer: {
-                    Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") can go once you know the gestures.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.")
+                    Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") goes on its own after \(SitTextBrightness.hintRetiresAfter) sits; turn it back on here if you'd like it.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.")
                 }
                 Section {
                     Toggle(isOn: $iconFollowsSeasons) {

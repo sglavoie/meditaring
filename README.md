@@ -42,8 +42,8 @@ wood, and the guide gives its steps and its own **Take care** notes.
 Natural breath and open awareness have no cues once they begin, so they can carry the allowing
 instruction into the sit instead: **Say "let it be" midway** in their settings has the voice say
 it once, halfway through, with no tone before it, since a tone means attention moves on. It lands
-20 s after a minute bell rather than on one. It's off by default, so a quiet sit stays quiet, and
-it shares the practice's **Voice volume**, recording sets and synthesized fallback.
+20 s after a minute bell rather than on one. It's on by default, since allowing is as much the
+practice as noticing, and the line is the only thing said in an otherwise quiet sit; it shares the practice's **Voice volume**, recording sets and synthesized fallback.
 
 ## Breath timing
 
@@ -57,7 +57,8 @@ you feel lightheaded, and that difficult feelings after a sit are worth talking 
 
 ## Breath cue
 
-Each paced practice's settings choose how its breath is carried: **Tones** (the default), a
+Each paced practice's settings choose how its breath is carried: **Tones** (the default, gliding as a
+soft **Shh** unless Settings chooses the wave, a hum or a flute), a
 **Human breath** once the app has recordings, or **Haptics**, which gives the breath no sound at
 all. The phone taps the start of each step instead, firmest for breathing in and softest for a
 hold, so the breath can be followed without listening. Only the breath goes quiet: bells, returns,
@@ -117,6 +118,9 @@ ebb on each exhale, for the cyclic sigh and box breathing: the first inhale of a
 it and the top-up the rest, and a box hold keeps it still. In a dim room it shows through closed
 eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.
 On by default: it's the one light a sit shows, and the first thing an open eye sees of the breath.
+
+The sit screen's tap hint ("Tap anywhere when you notice you've drifted / Two-finger tap to pause")
+puts itself away after 10 sits kept, once: **Settings → Show tap hint** brings it back for good.
 
 ## Pausing and ending early
 
@@ -278,7 +282,12 @@ between them; the fifth is the practice's own length, and the sixth, **∞ open*
 low towards the far rim, turns amber and goes out, and the slice dims to dusk (after dark, the lamp
 is turned down); then night closes in over it, and a drop falls into still water as the sit opens.
 With Reduce Motion the night simply falls. Each return answers where the finger landed with a
-faint gold ripple, for a sit with eyes open. At the end the screen brightens into the summary like
+faint gold ripple, for a sit with eyes open. When the bell ends a sit, the screen stays dark: the eyes
+may still be closed, and the summary's dawn shouldn't be what opens them. It waits, as long as you
+like, for the phone to be picked up (tilted well away from how it lay, or grabbed, by the
+accelerometer, with no permission) or a tap, and a dim line after a few seconds says so for an
+open eye. Unlocking the phone counts too. A sit ended by hand goes straight on. Then the screen
+brightens into the summary like
 dawn, or, after dark, into lamplight: warm, dim paper with light text, so an evening sit doesn't end
 in glare. The ring is named for when it grew ("A November evening ring"). The tree grows its new ring
 close up: seen through a round lens at the bark, the slice turns beneath a gold ring being laid down,
@@ -338,16 +347,24 @@ With **Rate how you feel** on in Settings, **Begin** first asks how you feel rig
 seven steps Apple Health uses for State of Mind, from very unpleasant to very pleasant. One tap
 rates it and begins the sit; **Skip and begin** begins without it. The summary asks again. The
 stats then show **How you felt**: the average change from before to after, in steps, over the
-sits rated both times, and in **All practice** the same for each practice. It's off by default,
-and **Last sit** shows both ratings.
+sits rated both times, and in **All practice** the same for each practice. It's on by default,
+since the change a sit makes is one of the best things the app can show, and skipping is one tap;
+the introduction's one-minute first sit leaves it out, so that first minute is only slide and sit.
+**Last sit** shows both ratings.
 
 ## A gentle start
 
-Before a first sit, a short introduction opens on its own: how a sit is carried by sound and taps,
-then a small sit screen where a return (one finger) and a pause (two fingers) can be tried, with
-the same haptics a sit makes, then the tree, then the offer of a **starting plan**. **Skip** leaves
-it at any point, and **How it works** on the tree of all practice shows it again. Someone who has
-already sat never sees it on its own.
+Before a first sit, a short introduction opens on its own, and the first thing it asks for is a
+sit. It opens at night, as the launch leaves it, with the breath light slowly breathing behind
+three lines: sound and taps carry the breath, a tap marks a wandering mind, a bell ends the minute.
+**Slide to begin** starts a real one-minute cyclic sigh on the tree of all practice, so the first
+thing anyone does here is sit, and the summary grows the tree's first ring from a drop. Once the
+tree is back home, the introduction picks up: a small sit screen where a return (one finger) and a
+pause (two fingers) can be tried, with the same haptics a sit makes, then the tree ("Your first
+ring"), then the offer of a **starting plan**. **Look around first** goes to those pages without
+sitting, **Skip** leaves at any point, and **How it works** on the tree of all practice shows it
+again, where the welcome leads on rather than to a sit. Someone who has already sat never sees it
+on its own. The first sit is sat before any plan begins, so it doesn't count as the plan's first day.
 
 The plan is four weeks of short daily sits. The first week is five minutes a day, each day with a
 practice to try and one line to bring to it: natural breath twice, the cyclic sigh, a body scan,
@@ -394,6 +411,24 @@ bare alarm, so the note names it ("With your coffee done, a few quiet minutes ar
 like them."), and choosing one moves the time, every day's, to when it usually happens, which
 you can still change. **Something else…** takes a routine in your own words, written as it would begin a
 sentence ("after I walk the dog", "when the kids are asleep"), and the note opens with it. Reminders are scheduled a day at a time, 60 days ahead, and top up whenever the app opens.
+
+## Headphones
+
+With headphones on, a sit's sounds sit around you instead of inside your head: the breath just in
+front, the voice a little to its left, the bells ahead and to the right, low as if on the floor, a
+return close by on the left, and a singing bowl behind you, with a little of a room's reverb on the
+struck sounds. Noise and pure tones fill the space rather than coming from somewhere, so they stay
+unplaced. **Settings → Headphones → Place sounds around you** turns it off. The phone's speaker plays
+the sit as before, and a sit that began on the speaker stays as it was; headphones taken off or put
+on partway through switch between placed and unplaced.
+
+**Keep them still as you turn**, with AirPods that follow the head, turns the listener with the head
+(`CMHeadphoneMotionManager`), so the sounds stay where they were in the room when the sit began. It
+asks for Motion & Fitness once, when turned on, so a sit never stops to ask; it's off by default.
+
+The sit is still synthesized as one render, split into five parts (`SitStem`): whichever part's node
+is pulled first renders the next frames of all of them, and each reads its own copy, so the sample
+clock still counts every frame once. If the placed graph can't start, the sit plays unplaced.
 
 ## Apple Health
 

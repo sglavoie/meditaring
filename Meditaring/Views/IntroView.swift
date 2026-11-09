@@ -1,28 +1,64 @@
 import SwiftUI
 
-/// A short walk through the app before the first sit: how a sit is carried, the one tap that
-/// matters (tried out for real), the tree, and the offer of a starting plan.
-/// Opens on its own the first time, and again from the guide on the tree of all practice.
+/// The first minutes in the app: a welcome at night that leads straight into a first, one-minute
+/// sit, so the first thing anyone does here is sit, not read. Its ring is grown on the summary as
+/// any other, and then the pages carry on: the one tap that matters (tried out for real), the tree,
+/// and the offer of a starting plan. Opens on its own the first time, and again from the guide,
+/// where the welcome leads to the pages instead.
 struct IntroView: View {
     /// Whether a starting plan is already under way, so the last page doesn't offer another.
     let planUnderWay: Bool
+    /// Begins the first sit, from the welcome. Nil where no sit can begin, as in the guide.
+    var beginFirstSit: (() -> Void)? = nil
+    /// Set while the first sit covers the introduction. Once it has, the welcome has done its work,
+    /// so the introduction comes back on the pages.
+    var hidden = false
+    /// Whether the tree has a ring yet, so its page can speak of the first one.
+    var hasRing = false
     /// Called with true when the meditator chose to start the plan.
     let onFinish: (_ startsPlan: Bool) -> Void
+    /// Whether the welcome has led on to the pages.
+    @State private var welcomed = false
     @State private var page = 0
     /// Started once with the introduction rather than when the practice page appears, since
     /// bringing up the haptic engine blocks for a moment and would stall the swipe onto that page.
     @State private var haptics = SessionHaptics()
-    private static let pages = 4
+    private static let pages = 3
+
+    /// The length of the first sit, in minutes.
+    static let firstSitMinutes = 1
+    /// The practice the first sit paces: the one the app was built around, whose breath can be heard and seen.
+    static let firstSitMode = SessionMode.cyclicSigh
 
     var body: some View {
+        ZStack {
+            if welcomed {
+                pager.transition(.opacity)
+            } else {
+                IntroWelcome(begin: beginFirstSit, lookAround: { withAnimation(.easeInOut(duration: 0.6)) { welcomed = true } },
+                             skip: { onFinish(false) })
+                    .transition(.opacity)
+            }
+        }
+        .onAppear { haptics.start() }
+        .onDisappear { haptics.stop() }
+        // Swapped while still unseen, as it comes back: the welcome stays up as the sit's night falls over it.
+        .onChange(of: hidden) { _, hidden in
+            guard !hidden else { return }
+            var unseen = Transaction()
+            unseen.disablesAnimations = true
+            withTransaction(unseen) { welcomed = true }
+        }
+    }
+
+    private var pager: some View {
         NavigationStack {
             // A plain binding: the paging view animates a swipe itself, and an animated binding
             // makes it run a second animation on top of the first, so the page jumps.
             TabView(selection: $page) {
-                welcome.tag(0)
-                TryAReturn(haptics: haptics).tag(1)
-                rings.tag(2)
-                start.tag(3)
+                TryAReturn(haptics: haptics).tag(0)
+                rings.tag(1)
+                start.tag(2)
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
@@ -39,22 +75,15 @@ struct IntroView: View {
                     .padding(.trailing, 16)
             }
         }
-        .onAppear { haptics.start() }
-        .onDisappear { haptics.stop() }
-    }
-
-    private var welcome: some View {
-        IntroPage(symbol: "wind", title: "Welcome to Meditaring") {
-            Text("A few quiet minutes, carried by sound and gentle taps, so you can keep your eyes closed the whole way through.")
-            Text("You choose a practice and a length, then Begin. A bell rings when the time is up.")
-        } footer: {
-            next
-        }
     }
 
     private var rings: some View {
-        IntroPage(symbol: "tree", title: "A ring for every sit") {
-            Text("Each sit grows a ring on a tree, and each return leaves a small mark on it. Every practice has its own tree, and one tree holds them all.")
+        IntroPage(symbol: "tree", title: hasRing ? "Your first ring" : "A ring for every sit") {
+            if hasRing {
+                Text("That sit grew the first ring on your tree. Each sit grows another, and each return leaves a small mark on it. Every practice has its own tree, and one tree holds them all.")
+            } else {
+                Text("Each sit grows a ring on a tree, and each return leaves a small mark on it. Every practice has its own tree, and one tree holds them all.")
+            }
             Text("A day without a sit takes nothing away. The tree never withers.")
         } footer: {
             next
@@ -139,7 +168,7 @@ private struct IntroPage<Content: View, Footer: View>: View {
 }
 
 /// The page where a return and a pause are tried on a small sit screen, with the same taps
-/// a sit makes, so the first sit holds no surprises.
+/// a sit makes, so the next sit holds no surprises.
 private struct TryAReturn: View {
     @State private var returns = 0
     @State private var paused = false
@@ -203,6 +232,80 @@ private struct TryAReturn: View {
     private func twoFingerTapped() {
         paused = true
         haptics.paused()
+    }
+}
+
+/// The first screen anyone sees here: night, as the launch leaves it, breathing slowly with the
+/// breath light, and an invitation to sit for a minute before anything else. Sliding to begin opens
+/// a real sit, so its ring is the tree's first. In the guide, where no sit can begin, it leads on.
+private struct IntroWelcome: View {
+    let begin: (() -> Void)?
+    let lookAround: () -> Void
+    let skip: () -> Void
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Palette.night.ignoresSafeArea()
+            // The breath light, a little softer than in a sit, so the page itself seems to breathe.
+            BreathGlowPreview()
+                .opacity(0.6)
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                VStack(spacing: 14) {
+                    Text("Welcome")
+                        .font(.largeTitle.weight(.light))
+                        .fontDesign(.serif)
+                        .foregroundStyle(.white.opacity(0.92))
+                    Text(begin == nil ? "A few quiet minutes, with your eyes closed." : "Let\u{2019}s begin with a minute together.")
+                        .font(.title3.weight(.light))
+                        .fontDesign(.serif)
+                        .foregroundStyle(.white.opacity(0.75))
+                }
+                .multilineTextAlignment(.center)
+                .opacity(shown ? 1 : 0)
+                Spacer(minLength: 0)
+                VStack(spacing: 12) {
+                    Text("Sound and gentle taps carry the breath, so you can close your eyes.")
+                    Text("If your mind wanders, tap anywhere and come back.")
+                    Text(begin == nil ? "A bell rings when the time is up." : "A bell rings when the minute is up.")
+                }
+                .font(.callout)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.white.opacity(0.6))
+                .opacity(shown ? 1 : 0)
+                .padding(.bottom, 36)
+                VStack(spacing: 18) {
+                    if let begin {
+                        SlideToBegin(title: "Begin", action: begin)
+                        Button("Look around first", action: lookAround)
+                            .foregroundStyle(.white.opacity(0.7))
+                    } else {
+                        Button(action: lookAround) {
+                            Text("Next")
+                                .font(.title3.weight(.medium))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        Button("Skip", action: skip)
+                            .foregroundStyle(.white.opacity(0.7))
+                    }
+                }
+                .opacity(shown ? 1 : 0)
+            }
+            .padding(.horizontal, 28)
+            .padding(.bottom, 24)
+        }
+        // After dark, whatever the system's appearance: the slide's after-dark colours stand out on the night.
+        .environment(\.colorScheme, .dark)
+        // The launch ripple plays over this on a cold start; the words come up once it has cleared.
+        .task {
+            guard !reduceMotion else { return shown = true }
+            try? await Task.sleep(for: .seconds(LaunchRipple.duration - 0.4))
+            withAnimation(.easeInOut(duration: 1.6)) { shown = true }
+        }
     }
 }
 

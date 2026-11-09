@@ -40,6 +40,7 @@ targets:
         UIBackgroundModes: [audio, remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        NSMotionUsageDescription: Meditaring follows your head through AirPods, when you turn this on in Settings, so a sit's sounds stay where they are in the room as you turn.
         NSHealthUpdateUsageDescription: Meditaring saves each sit as Mindful Minutes and, if you rate how you feel, each rating as a State of Mind, when you turn these on in Settings.
     entitlements:
       path: Meditaring/Meditaring.entitlements

@@ -50,13 +50,17 @@ struct HomeView: View {
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
     @AppStorage(SessionController.faceDownSilencesKey) private var faceDownSilences = true
-    @AppStorage(Mood.ratingsKey) private var ratesMood = false
+    @AppStorage(Mood.ratingsKey) private var ratesMood = Mood.ratingsDefault
+    @AppStorage(SitTextBrightness.showHintKey) private var showsTapHint = true
+    @AppStorage(SitTextBrightness.hintRetiredKey) private var tapHintRetired = false
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
     @AppStorage(StartingPlan.startedKey) private var planStarted = 0.0
     @AppStorage(StartingPlan.introSeenKey) private var introSeen = false
     /// The introduction, which opens on its own before a first sit.
     @State private var showingIntro = false
+    /// Set while the introduction's first sit covers it: it steps aside, then comes back on its pages.
+    @State private var introAway = false
     /// The app opens on the page last used, the default mode the first time.
     @AppStorage("homePage") private var page = SessionMode.default.rawValue
     /// Every tree, laid out once per change to the sits rather than on every redraw.
@@ -148,7 +152,7 @@ struct HomeView: View {
                         neighbours: neighbours,
                         frames: treeFrames,
                         showStats: { statsScope = scope }, explore: { exploreScope = scope },
-                        plan: planCard, begin: beginSit)
+                        plan: planCard, begin: { beginSit(mode: $0, box: $1, sigh: $2, minutes: $3) })
     }
 
     private func tree(_ scope: TreeScope) -> TreeData {
@@ -258,7 +262,10 @@ struct HomeView: View {
             }
             .onChange(of: sits.map(SitPrint.init), initial: true) {
                 // A running sit saves itself every few seconds; its tree grows once, as it ends.
-                if !session.isSitting { growForest() }
+                if !session.isSitting {
+                    growForest()
+                    retireTapHint()
+                }
             }
             .onChange(of: session.isSitting) { _, sitting in
                 if !sitting { growForest() }
@@ -291,6 +298,13 @@ struct HomeView: View {
         // The sun sets over the slice as a sit begins, and the night closes in after it. Once the
         // summary covers the trees, the light is back where the day has it, for the tree to come home to.
         .onChange(of: session.isPresented) { _, presented in
+            if showingIntro {
+                // Over the sit's night as it falls, the welcome's own night fades away beneath it;
+                // once the tree has come home, the introduction comes back on its pages.
+                withAnimation(presented ? .easeInOut(duration: 1).delay(0.9) : .easeInOut(duration: 0.8).delay(0.8)) {
+                    introAway = presented
+                }
+            }
             if presented && !reduceMotion {
                 withAnimation(SessionView.sunset) { sunset = 1 }
             } else {
@@ -309,11 +323,14 @@ struct HomeView: View {
         // Over the whole screen rather than presented, so it opens beneath the launch ripple.
         .overlay {
             if showingIntro {
-                IntroView(planUnderWay: false) { startsPlan in
+                IntroView(planUnderWay: false, beginFirstSit: beginFirstSit, hidden: introAway, hasRing: lastSit != nil) { startsPlan in
                     if startsPlan { startPlan() }
                     introSeen = true
                     withAnimation { showingIntro = false }
                 }
+                .opacity(introAway ? 0 : 1)
+                .allowsHitTesting(!introAway)
+                .accessibilityHidden(introAway)
                 .transition(.opacity)
             }
         }
@@ -399,14 +416,31 @@ struct HomeView: View {
         beginSit(mode: mode, box: boxTiming, sigh: sighTiming, minutes: minutes)
     }
 
+    /// The sit screen's tap hint goes once the gestures are known, a single time: turned back on, it stays.
+    private func retireTapHint() {
+        let kept = sits.count(where: { $0.sitSeconds >= Sit.minimumSeconds })
+        guard SitTextBrightness.retiresHint(sitsKept: kept, retired: tapHintRetired) else { return }
+        tapHintRetired = true
+        showsTapHint = false
+    }
+
+    /// The introduction's first sit: a minute of the paced breath, on the tree of all practice,
+    /// so its ring is the first there.
+    private func beginFirstSit() {
+        page = TreeScope.all.storageKey
+        beginSit(mode: IntroView.firstSitMode, box: boxTiming, sigh: sighTiming, minutes: IntroView.firstSitMinutes,
+                 asksMood: false)
+    }
+
     private func startPlan() {
         planStarted = Date.now.timeIntervalSince1970
         // The plan's card lives on the tree of all practice.
         page = TreeScope.all.storageKey
     }
 
-    /// Nil `minutes` begins an open-ended sit.
-    private func beginSit(mode: SessionMode, box: BoxTiming, sigh: SighTiming, minutes: Int?) {
+    /// Nil `minutes` begins an open-ended sit. `asksMood` false leaves out the rating either side,
+    /// for the introduction's first minute, which is only slide and sit.
+    private func beginSit(mode: SessionMode, box: BoxTiming, sigh: SighTiming, minutes: Int?, asksMood: Bool = true) {
         guard !session.isPresented, !checkingSilentSwitch else { return }
         let defaults = UserDefaults.standard
         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
@@ -427,10 +461,13 @@ struct HomeView: View {
                               breathSound: BreathSound.saved(mode, defaults: defaults),
                               breathVolume: BreathSound.volume(mode, defaults: defaults),
                               breathTones: BreathTones.saved(defaults: defaults),
-                              background: background, moodBefore: mood, why: why, context: context)
+                              background: background,
+                              spatial: SpatialSound.isOn(defaults: defaults),
+                              followsHead: SpatialSound.followsHead(defaults: defaults),
+                              moodBefore: mood, why: why, context: context)
                 if why != nil, session.stage == .running { Why.shown() }
             }
-            if ratesMood { session.checkIn(then: begin) } else { begin(nil) }
+            if ratesMood && asksMood { session.checkIn(then: begin) } else { begin(nil) }
         }
         // On silent, the sit would still play aloud: it offers to keep to haptics this once.
         guard !hapticsOnly else { return start(true) }

@@ -56,7 +56,7 @@ struct SessionView: View {
     static let dawn = Animation.easeInOut(duration: 2.4)
 
     enum Step: Equatable {
-        case idle, checkingIn, running, paused, finished
+        case idle, checkingIn, running, paused, resting, finished
 
         init(_ stage: SessionController.Stage) {
             self = switch stage {
@@ -64,6 +64,7 @@ struct SessionView: View {
             case .checkingIn: .checkingIn
             case .running: .running
             case .paused: .paused
+            case .resting: .resting
             case .finished: .finished
             }
         }
@@ -103,6 +104,9 @@ struct SessionView: View {
                     .transition(.opacity)
             case .paused(let cause):
                 PausedView(session: session, cause: cause)
+                    .transition(.opacity)
+            case .resting:
+                RestingAfterBell(onOpen: session.eyesOpened)
                     .transition(.opacity)
             case .idle, .running:
                 running
@@ -233,5 +237,53 @@ private struct WhyOnSitScreen: View {
         .padding(.top, 140)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// After the bell, the sit stays dark: eyes may still be closed, and the summary's dawn would wake
+/// them. Picking up the phone or a tap brings it up. A line fades in for an open eye, so the
+/// stillness reads as a choice and not a stall.
+private struct RestingAfterBell: View {
+    let onOpen: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
+    @State private var shown = false
+
+    var body: some View {
+        ZStack {
+            Palette.night.ignoresSafeArea()
+            VStack {
+                Spacer()
+                Text("rest here as long as you like")
+                    .font(.title2.weight(.light))
+                    .foregroundStyle(.white.opacity(shown ? level : 0))
+                Spacer()
+                Text("Pick up the phone or tap to see your ring")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(shown ? SitTextBrightness.hint(forPrompt: level) : 0))
+                    .padding(.bottom, 24)
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 32)
+            SitTouchSurface(onTap: { _ in onOpen() }, onTwoFingerTap: onOpen)
+                .ignoresSafeArea()
+        }
+        // Once the bell has had a few seconds to itself.
+        .task {
+            try? await Task.sleep(for: .seconds(4))
+            withAnimation(.easeInOut(duration: 3)) { shown = true }
+        }
+        // Back from a locked screen, the eyes are open: the phone was just unlocked to look.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { onOpen() }
+        }
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+        .accessibilityElement()
+        .accessibilityLabel("The sit is over. Rest here as long as you like.")
+        .accessibilityHint("Double-tap to see your ring.")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, onOpen)
+        .accessibilityAction(.magicTap, onOpen)
     }
 }

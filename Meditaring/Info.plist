@@ -32,6 +32,8 @@
 	<string>$(MEDITARING_SAMPLE_DAYS)</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Meditaring saves each sit as Mindful Minutes and, if you rate how you feel, each rating as a State of Mind, when you turn these on in Settings.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Meditaring follows your head through AirPods, when you turn this on in Settings, so a sit's sounds stay where they are in the room as you turn.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>

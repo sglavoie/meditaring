@@ -44,6 +44,13 @@ final class SessionAudio {
     private(set) var hasReminderClip = false
     /// Called when the system takes the audio away (a call, Siri) or the headphones are disconnected.
     private var onDisruption: (@MainActor (PauseCause) -> Void)?
+    /// Where the sounds are placed around the listener, when the sit began with headphones on.
+    private var environment: AVAudioEnvironmentNode?
+    /// The node playing each part of the sit into `environment`, in `SitStem` order.
+    private var stemNodes: [AVAudioSourceNode] = []
+    /// Whether the background sound is a bowl, which is placed, rather than a noise or tone, which isn't.
+    private var bowl = false
+    private var head: HeadTracker?
 
     /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
     /// `voice` holds the recorded name of each focus (nil where there's none) and how loud to play them.
@@ -51,12 +58,15 @@ final class SessionAudio {
     /// `tones` holds the pitches the tones glide between; `breathHeard` false leaves the breath unheard,
     /// for a breath that is felt only, while everything else plays as usual.
     /// `reminder` holds the recorded allowing reminder (nil when there's none) and how loud to play it.
+    /// `spatial` places the sounds around the listener when headphones are on; `followsHead` also
+    /// keeps them still in the room as the head turns, with AirPods that can tell.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
                minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard,
                tones: BreathTones = BreathTones(), breathHeard: Bool = true, audible: Bool = true,
                voice: (urls: [URL?], level: Double)? = nil,
                reminder: (url: URL?, level: Double)? = nil,
-               breath: (urls: [BreathSets.Kind: [URL]], level: Double)? = nil, startAt: Double = 0, onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
+               breath: (urls: [BreathSets.Kind: [URL]], level: Double)? = nil, startAt: Double = 0, spatial: Bool = false, followsHead: Bool = false,
+               onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
         self.onDisruption = onDisruption
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default)
@@ -75,21 +85,38 @@ final class SessionAudio {
                         recordings: BreathTake.load(breath.urls, sampleRate: sampleRate),
                         sampleRate: sampleRate, level: breath.level)
         } ?? .none : .none
-        let node = Self.makeSourceNode(format: format, voice: CueVoice(plan: plan, clock: clock, background: background,
-                                                                              minuteBell: minuteBell,
-                                                                              returnSound: returnSound,
-                                                                              clips: clips, voiceLevel: voice?.level ?? 0,
-                                                                              reminder: reminderClip ?? [],
-                                                                              reminderLevel: reminder?.level ?? 0,
-                                                                              breathClips: breathClips,
-                                                                              tones: tones,
-                                                                              breathHeard: breathHeard,
-                                                                              audible: audible,
-                                                                              startAt: startAt))
-        engine.attach(node)
-        engine.connect(node, to: engine.mainMixerNode, format: format)
+        let cues = CueVoice(plan: plan, clock: clock, background: background,
+                            minuteBell: minuteBell,
+                            returnSound: returnSound,
+                            clips: clips, voiceLevel: voice?.level ?? 0,
+                            reminder: reminderClip ?? [],
+                            reminderLevel: reminder?.level ?? 0,
+                            breathClips: breathClips,
+                            tones: tones,
+                            breathHeard: breathHeard,
+                            audible: audible,
+                            startAt: startAt)
+        // A silent sit has nothing to place, and a speaker can't place anything.
+        if spatial && audible && SpatialSound.headphonesConnected(session.currentRoute) {
+            try placeAround(voice: cues, format: format, bowl: background.isOn && background.kind.isBowl)
+            if followsHead, let environment {
+                let head = HeadTracker()
+                head.start(turning: environment)
+                self.head = head
+            }
+        } else {
+            playUnplaced(cues, format: format)
+        }
         engine.prepare()
-        try engine.start()
+        do {
+            try engine.start()
+        } catch where environment != nil {
+            // Placing the sounds is never worth losing the sit over: play them as before instead.
+            unplace()
+            playUnplaced(cues, format: format)
+            engine.prepare()
+            try engine.start()
+        }
         self.clock = clock
         self.clips = clips
         hasReminderClip = reminderClip != nil
@@ -121,6 +148,8 @@ final class SessionAudio {
         Task {
             if delay > .zero { try? await Task.sleep(for: delay) }
             engine.stop()
+            head?.stop()
+            head = nil
             observers.forEach(NotificationCenter.default.removeObserver)
             observers = []
             onDisruption = nil
@@ -133,6 +162,73 @@ final class SessionAudio {
     private nonisolated static func makeSourceNode(format: AVAudioFormat, voice: CueVoice) -> AVAudioSourceNode {
         AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList in
             voice.render(frameCount: Int(frameCount), into: UnsafeMutableAudioBufferListPointer(audioBufferList))
+            return noErr
+        }
+    }
+
+    /// The whole sit from one node, as one mono mix: on a speaker, or silent.
+    private func playUnplaced(_ cues: CueVoice, format: AVAudioFormat) {
+        let node = Self.makeSourceNode(format: format, voice: cues)
+        engine.attach(node)
+        engine.connect(node, to: engine.mainMixerNode, format: format)
+    }
+
+    /// Takes the placed parts out again.
+    private func unplace() {
+        head?.stop()
+        head = nil
+        stemNodes.forEach(engine.detach)
+        stemNodes = []
+        if let environment { engine.detach(environment) }
+        environment = nil
+    }
+
+    /// One node per part of the sit, each placed around the listener in an environment that
+    /// renders them for headphones, with a little of a room's reverb for the bells.
+    private func placeAround(voice: CueVoice, format: AVAudioFormat, bowl: Bool) throws {
+        guard let stereo = AVAudioFormat(standardFormatWithSampleRate: format.sampleRate, channels: 2) else {
+            throw CocoaError(.featureUnsupported)
+        }
+        let environment = AVAudioEnvironmentNode()
+        environment.reverbParameters.enable = true
+        environment.reverbParameters.loadFactoryReverbPreset(.mediumRoom)
+        environment.reverbParameters.level = -6
+        // Every part is placed at the same distance, the reference one, so none is quieter for it.
+        environment.distanceAttenuationParameters.referenceDistance = 1
+        environment.distanceAttenuationParameters.rolloffFactor = 0
+        engine.attach(environment)
+        engine.connect(environment, to: engine.mainMixerNode, format: stereo)
+        let splitter = StemSplitter(voice: voice)
+        stemNodes = SitStem.allCases.map { stem in
+            let node = Self.makeStemNode(format: format, splitter: splitter, stem: stem)
+            engine.attach(node)
+            engine.connect(node, to: environment, format: format)
+            node.position = SpatialSound.position(stem, bowl: bowl)
+            node.reverbBlend = SpatialSound.reverbBlend(stem)
+            return node
+        }
+        self.environment = environment
+        self.bowl = bowl
+        renderForRoute()
+    }
+
+    /// Places the parts for headphones, or plays them unplaced on a speaker, as the route is now:
+    /// headphones may be taken off, or put on, partway through.
+    private func renderForRoute() {
+        guard environment != nil else { return }
+        let placed = SpatialSound.headphonesConnected()
+        for (stem, node) in zip(SitStem.allCases, stemNodes) {
+            node.renderingAlgorithm = .HRTFHQ
+            node.sourceMode = placed && SpatialSound.isPlaced(stem, bowl: bowl) ? .pointSource : .bypass
+            node.reverbBlend = placed ? SpatialSound.reverbBlend(stem) : 0
+        }
+    }
+
+    private nonisolated static func makeStemNode(format: AVAudioFormat, splitter: StemSplitter, stem: SitStem) -> AVAudioSourceNode {
+        AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList in
+            let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
+            guard let out = buffers.first?.mData?.assumingMemoryBound(to: Float.self) else { return noErr }
+            splitter.pull(stem, frameCount: Int(frameCount), into: out)
             return noErr
         }
     }
@@ -162,6 +258,7 @@ final class SessionAudio {
                                             object: nil, queue: .main) { [weak self] note in
             let reason = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
             MainActor.assumeIsolated {
+                self?.renderForRoute()
                 guard reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
                 self?.onDisruption?(.headphones)
             }
@@ -281,22 +378,40 @@ final class CueVoice: @unchecked Sendable {
     /// Slow enough that the silence seems to arrive on its own. Struck bowls ring out instead.
     static let noiseFadeAwaySeconds = 30.0
 
+    /// The sit as one mono mix, the same in every channel.
     func render(frameCount: Int, into buffers: UnsafeMutableAudioBufferListPointer) {
+        renderStems(frameCount: frameCount) { i, stems, level in
+            let sample = Float(max(-1, min(1, stems.sum * level)))
+            for buffer in buffers {
+                buffer.mData?.assumingMemoryBound(to: Float.self)[i] = sample
+            }
+        }
+    }
+
+    /// The sit split into its parts, one buffer per `SitStem`, in order, so each can be placed
+    /// around the listener. Summed, they make what `render(frameCount:into:)` plays.
+    func render(frameCount: Int, stems buffers: [UnsafeMutablePointer<Float>]) {
+        renderStems(frameCount: frameCount) { i, stems, level in
+            for stem in SitStem.allCases {
+                buffers[stem.rawValue][i] = Float(max(-1, min(1, stems[stem] * level)))
+            }
+        }
+    }
+
+    /// Works out every frame, calling `write` with its parts and the level to play them at.
+    /// The clock moves on here, once for every frame played, however the frames are then laid out.
+    private func renderStems(frameCount: Int, _ write: (Int, Stems, Double) -> Void) {
         let ending = clock.ending.load(ordering: .relaxed)
         let paused = clock.paused.load(ordering: .relaxed) || ending
         if paused && (gain == 0 || !audible) {
             // Silence that doesn't advance the clock: paused time isn't sit time.
             gain = 0
-            for buffer in buffers {
-                buffer.mData?.initializeMemory(as: Float.self, repeating: 0, count: frameCount)
-            }
+            for i in 0..<frameCount { write(i, Stems(), 0) }
             return
         }
         guard audible else {
             // Silence still advances the clock: time is counted in frames played.
-            for buffer in buffers {
-                buffer.mData?.initializeMemory(as: Float.self, repeating: 0, count: frameCount)
-            }
+            for i in 0..<frameCount { write(i, Stems(), 0) }
             frame += frameCount
             clock.framesRendered.store(frame, ordering: .relaxed)
             return
@@ -312,21 +427,40 @@ final class CueVoice: @unchecked Sendable {
             muteGain = muted ? max(0, muteGain - muteStep) : min(1, muteGain + muteStep)
             gain = paused ? max(0, gain - (ending ? gainStep * Self.fadeSeconds / Self.endingFadeSeconds : gainStep))
                 : min(1, gain + gainStep)
-            var sample: Float = 0
             if gain > 0 {
-                sample = Float(max(-1, min(1, nextSample() * gain * Self.ease(muteGain))))
+                write(i, nextStems(), gain * Self.ease(muteGain))
                 frame += 1
-            }
-            for buffer in buffers {
-                buffer.mData?.assumingMemoryBound(to: Float.self)[i] = sample
+            } else {
+                write(i, Stems(), 0)
             }
         }
         clock.framesRendered.store(frame, ordering: .relaxed)
     }
 
-    private func nextSample() -> Double {
+    /// One frame of each part of the sit.
+    struct Stems {
+        var breath = 0.0, voice = 0.0, bells = 0.0, returns = 0.0, background = 0.0
+
+        var sum: Double { breath + voice + bells + returns + background }
+
+        subscript(stem: SitStem) -> Double {
+            switch stem {
+            case .breath: breath
+            case .voice: voice
+            case .bells: bells
+            case .returns: returns
+            case .background: background
+            }
+        }
+    }
+
+    private func nextStems() -> Stems {
         let t = Double(frame) / sampleRate
-        return background(t) + breath(t) + focusCue(t) + spokenFocus(t) + spokenReminder() + chime() + minuteBell(t) + bell(t)
+        return Stems(breath: breath(t),
+                     voice: focusCue(t) + spokenFocus(t) + spokenReminder(),
+                     bells: minuteBell(t) + bell(t),
+                     returns: chime(),
+                     background: background(t))
     }
 
     /// The practice's noise or tone, from the very first moment of the sit. Its swell starts

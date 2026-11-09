@@ -30,7 +30,9 @@ struct BreathTonesTests {
     @Test func defaultPitchesIgnoreTheSound() {
         #expect(BreathTones(start: 196, end: 294, sound: .shh).hasDefaultPitches)
         #expect(!BreathTones(start: 200, end: 294).hasDefaultPitches)
-        #expect(BreathTones().sound == .wave)
+        #expect(BreathTones().sound == .shh)
+        #expect(BreathTones().rawValue == "196,294,shh")
+        #expect(BreathTones.Sound.allCases.first == .shh)
     }
 
     @Test func keepsToTheRange() {
