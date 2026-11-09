@@ -6,7 +6,9 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
+    # The version people see on the App Store, and the build number, which every upload must raise.
+    # Both reach the app and the widgets through their Info.plist, which must match.
+    MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     # The app's bundle identifier. The widgets and the App Group they share are named after it, so
     # `just device-dev` and `just sim-dev` override this one setting to build "Meditaring Dev".
@@ -23,6 +25,8 @@ targets:
       path: Meditaring/Info.plist
       properties:
         CFBundleDisplayName: $(MEDITARING_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # Days of sample history the dev variant seeds on first launch; 0 seeds nothing.
         MeditaringSampleDays: $(MEDITARING_SAMPLE_DAYS)
         # Seconds before the end that a 3-minute sit starts in the dev variant; 0 plays it in full.
@@ -76,6 +80,8 @@ targets:
       path: Widgets/Info.plist
       properties:
         CFBundleDisplayName: $(MEDITARING_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         MeditaringAppGroup: group.$(MEDITARING_BUNDLE_ID)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

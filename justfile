@@ -88,6 +88,56 @@ sim-dev days="2555": gen
     xcrun simctl install "$udid" {{dev_derived}}/Build/Products/Debug-iphonesimulator/Meditaring.app
     xcrun simctl launch "$udid" {{dev_bundle_id}}
 
+# Archive a release build and export it for App Store Connect into build/export, without uploading it
+archive: gen
+    @{{just_executable()}} _release export
+
+# Archive a release build and upload it to App Store Connect (raise CURRENT_PROJECT_VERSION first)
+upload: gen
+    @{{just_executable()}} _release upload
+
+# Archives with automatic signing, then exports to `destination` ("export" or "upload"). Uses the
+# Apple Account signed in under Xcode › Settings › Accounts, as `just device` does.
+[private]
+_release destination:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    archive={{derived}}/Meditaring.xcarchive
+    out={{derived}}/export
+    options={{derived}}/ExportOptions.plist
+    rm -rf "$archive" "$out"
+    mkdir -p {{derived}}
+    version=$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' project.yml)
+    build=$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *"\(.*\)"/\1/p' project.yml)
+    echo "Archiving Meditaring $version ($build)…"
+    xcodebuild archive -project {{project}} -scheme {{scheme}} -configuration Release \
+        -destination generic/platform=iOS -archivePath "$archive" -derivedDataPath {{derived}} \
+        -allowProvisioningUpdates DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic -quiet
+    plutil -create xml1 "$options"
+    plutil -insert method -string app-store-connect "$options"
+    plutil -insert destination -string "{{destination}}" "$options"
+    plutil -insert teamID -string {{team}} "$options"
+    plutil -insert signingStyle -string automatic "$options"
+    plutil -insert uploadSymbols -bool YES "$options"
+    # project.yml stays the one place the version and build are set.
+    plutil -insert manageAppVersionAndBuildNumber -bool NO "$options"
+    # Packaging runs Apple's /usr/bin/rsync, which starts its other end as whatever `rsync` is first
+    # on PATH; Homebrew's rejects the flags Apple's passes ("Copy failed"), so Apple's goes first.
+    PATH="/usr/bin:$PATH" xcodebuild -exportArchive -archivePath "$archive" -exportPath "$out" \
+        -exportOptionsPlist "$options" -allowProvisioningUpdates -quiet
+    if [[ "{{destination}}" == upload ]]; then
+        echo "✓ Uploaded $version ($build). It appears in App Store Connect › TestFlight once processed."
+        exit 0
+    fi
+    # CloudKit's silent pushes need the production environment in the build that ships.
+    app=$(mktemp -d)
+    trap 'rm -rf "$app"' EXIT
+    unzip -q "$out"/*.ipa -d "$app"
+    env=$(codesign -d --entitlements - --xml "$app/Payload/Meditaring.app" 2>/dev/null \
+        | plutil -extract aps-environment raw -o - - 2>/dev/null || echo missing)
+    [[ "$env" == production ]] || { echo "aps-environment is '$env', not production: don't upload this build." >&2; exit 1; }
+    echo "✓ $out/Meditaring.ipa: $version ($build), signed for distribution, push environment production."
+
 # Render the app icon and launch screen PNGs from the SVG sources in Design/Logo
 icon:
     #!/usr/bin/env bash

@@ -1,6 +1,6 @@
 # App Store submission
 
-**Written November 7, 2026.** What Apple asks for before Meditaring can be accepted on the App Store,
+**Written November 7, 2026; brought up to date November 9, 2026.** What Apple asks for before Meditaring can be accepted on the App Store,
 what is already done, and what is left. Apple's rules change: re-read the
 [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) and the
 [App Privacy details](https://developer.apple.com/app-store/app-privacy-details/) before submitting.
@@ -15,10 +15,13 @@ what is already done, and what is left. Apple's rules change: re-read the
   host behind a login, so the site needed a public bypass like `launchgrid.sglavoie.com`'s. Keep it:
   `curl -I https://meditaring.sglavoie.com/` must answer 200, not a 302 to the Access login, since
   App Review can't sign in.
-- **Before entering the URLs:** create the `meditaring@sglavoie.com` address (the domain's mail is on
-  iCloud+, so add it under Custom Email Domain), add the `meditaring.sglavoie.com` custom domain
-  to the Worker on first deploy, and check that the support address receives mail.
-- The rest is App Store Connect paperwork and two release checks (CloudKit and push environments).
+- **Before entering the URLs:** check that `meditaring@sglavoie.com` receives mail (the domain's
+  mail is on iCloud+, under Custom Email Domain). Support URL rule 1.5 needs a working contact.
+- **A release build archives, signs and exports.** `just archive` makes `build/export/Meditaring.ipa`
+  and checks it's signed for production; `just upload` sends one to App Store Connect. Checked on
+  November 9, 2026: 1.0 (1), production push and CloudKit environments, App Group on both targets.
+- What's left: the App Store Connect record and paperwork, the CloudKit schema, screenshots, and the
+  real-device checks.
 
 ## URLs for App Store Connect
 
@@ -45,15 +48,36 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 | HealthKit visible in the UI (2.5.1) | Settings › Apple Health, off until turned on |
 | No medical claims (1.4.1) | The app, the guide's Take care notes and the website make none. Keep it that way in the description |
 
+## Order of work
+
+1. **App Store Connect › Apps › + › New App**: iOS, name "Meditaring", primary language English (U.S.
+   or Canada), bundle ID `com.sglavoie.meditaring` (already registered by automatic signing), SKU
+   `meditaring-ios`, Full Access. If the name is taken, pick a variant ("Meditaring: Meditate by
+   ear"): the name in the store doesn't have to match the one under the icon.
+2. **CloudKit schema** (below), once the 1.0 model is final.
+3. `just upload`, then **TestFlight** › internal testing on your own iPhone. TestFlight builds use
+   the *production* CloudKit environment and the App Store's signing, so this is the first time the
+   real sync, HealthKit, widgets and push are exercised together. Work through the real-device list.
+4. Screenshots, metadata, App Privacy, age rating (sections below).
+5. Pick the build on the version page, add the review notes, and **Add for Review**. Choose a manual
+   release, so approval doesn't publish it before the website's badge is ready.
+
 ## Before uploading a release build
 
 - **CloudKit schema:** deploy the development schema to production in the CloudKit Console (see the
-  README's Build section). A production build against an undeployed schema syncs nothing.
-- **Push environment:** `Meditaring.entitlements` says `aps-environment: development`. Archive with
-  automatic signing and check that the exported app's entitlements say `production`
-  (`codesign -d --entitlements - Meditaring.app`).
-- **Versions:** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (0.1.0, build 1).
-  Each upload needs a higher build number.
+  README's Build section). A production build against an undeployed schema syncs nothing. Deploy
+  only once the 1.0 model is settled: production record types and fields can't be deleted or
+  renamed afterwards, only added to. Fields added since (open-ended sits, carved words, pauses…)
+  must exist in development first, so sit once in a development build with every feature in use
+  before deploying.
+- **Push environment:** `Meditaring.entitlements` says `aps-environment: development`; exporting
+  re-signs it as `production`. `just archive` checks this and fails if it doesn't.
+- **Versions:** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (1.0, build 1),
+  read by both targets' Info.plist. Each upload needs a higher build number; a new version number
+  can start again at 1. (Until November 9 the Info.plist hardcoded 1.0 (1), so raising the build in
+  `project.yml` did nothing.)
+- **Rsync on PATH:** Homebrew's `rsync` breaks Xcode's packaging ("Copy failed"). The recipes put
+  `/usr/bin` first; when exporting from Xcode's Organizer instead, it uses the GUI's PATH and is fine.
 - **Real-device checks:** the README's "Not yet verified" list. Review runs on a real iPhone: a sit
   that plays no sound because of the silent switch, or a widget showing a seedling, reads as a bug.
 
@@ -65,9 +89,9 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 | Category | Health & Fitness; Lifestyle as secondary |
 | Name and subtitle | 30 characters each. For example, "Meditaring" and "Eyes-free meditation, by ear" |
 | Keywords | 100 characters: meditation,mindfulness,breathing,breathwork,cyclic sigh,box breathing,body scan,timer,calm |
-| Screenshots | iPhone 6.9" (1320×2868 or 1290×2796) is required; up to 10. Show a sit, the tree, the summary, a practice page, Settings. `MEDITARING_DEBUG_*` variables (README) can stage them on the simulator, in the Parallels VM once it has Xcode |
+| Screenshots | iPhone 6.9" (1320×2868 or 1290×2796) is required; up to 10. Smaller iPhones reuse them, and no iPad set is needed (`TARGETED_DEVICE_FAMILY` is iPhone only). Show the tree, a sit, the summary, a practice page, Settings. The "iPhone 18 Pro Max" simulator is 6.9"; `MEDITARING_DEBUG_*` variables (README, Debug builds only) and `just sim-dev` can stage them, in the Parallels VM once it has Xcode. A sit's dark screen makes a poor first screenshot: lead with the tree |
 | App Privacy | Data Not Collected. Sits go to the person's own private CloudKit database, which the developer can't read, and to HealthKit on the device; neither reaches the developer. If review disagrees, declare Health & Fitness and User Content as collected, linked to the user, not used for tracking, for App Functionality only |
-| Age rating | Answer the questionnaire; every answer is "none" |
+| Age rating | Answer the questionnaire; every answer is "none" or "no" (no user-generated content shared with others, no web access, no messaging, no ads). Apple's 2025 questionnaire also asks about medical or wellness topics: meditation without treatment claims is "none" there; it should come out 4+ |
 | EU trader status | Required to be available in the EU (Digital Services Act). A free hobby app may qualify as non-trader; otherwise the address, phone and email given to Apple are shown on the EU product page |
 | Review contact | Name, email and phone in international format; not public |
 | Copyright | 2026 Sébastien Lavoie |
@@ -75,14 +99,22 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 
 ### Review notes
 
-> Meditaring is an eyes-free meditation timer. Choose a length on the home screen and slide to
-> begin. During a sit the screen is dark and is one big button: a one-finger tap marks a "return"
-> (noticing the mind has wandered), a two-finger tap pauses. When the phone is on silent, the app
-> asks whether to sit with haptics only; choose Play Sound to hear the cues. To see the end of a sit
-> quickly, choose the shortest length. No account or sign-in is needed.
+> Meditaring is an eyes-free meditation timer. No account or sign-in is needed.
+>
+> On first launch, a short introduction asks for a one-minute sit: slide "Slide to begin" to the end
+> to start it, or tap "Look around first" or "Skip". Afterwards, choose a length on the home screen
+> and slide to begin. During a sit the screen is dark and is one big button: a one-finger tap marks
+> a "return" (noticing the mind has wandered), a two-finger tap pauses and offers End sit. When the
+> phone is on silent, the app asks whether to sit with haptics only; choose Play Sound to hear the
+> cues. The first sit is one minute long; after that, the "∞ open" length ends whenever you choose.
+> When the bell rings, the screen stays dark until the phone is picked up or tapped, so eyes can
+> stay closed.
 >
 > HealthKit: the app only writes Mindful Minutes and, if mood ratings are on, State of Mind samples,
 > after the user turns these on in Settings › Apple Health. It reads nothing from HealthKit.
+> Motion & Fitness: asked for only when the user turns on Settings › Headphones › "Keep them still
+> as you turn", to follow AirPods head tracking. Notifications: asked for only when a daily reminder
+> is turned on.
 > Background audio: the audio background mode keeps a sit's timing and cues running while the
 > phone is locked, and lets AirPods and Lock Screen controls mark returns.
 
@@ -127,6 +159,7 @@ SIX PRACTICES
 
 EYES-FREE
 • Tones and haptics pace the breath, or haptics alone
+• Sit for a set time, or open-ended until you choose to end
 • Tap anywhere to mark a return, or press your AirPods or the Lock Screen control
 • Lay the phone face down to sit in silence
 • Two-finger tap to pause
@@ -139,6 +172,7 @@ GENTLE BY DESIGN
 • A daily reminder that never scolds
 
 AROUND YOUR IPHONE
+• With headphones, sounds placed around you, held still as you turn your head with AirPods
 • Widgets, a Live Activity, Control Center and Siri
 • Works with Apple Health: save sits as Mindful Minutes and ratings as State of Mind, if you choose
 • Sits kept in your own private iCloud
