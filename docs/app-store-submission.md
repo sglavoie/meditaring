@@ -45,7 +45,7 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 | Privacy manifest | `Meditaring/PrivacyInfo.xcprivacy` and `Widgets/PrivacyInfo.xcprivacy`: no tracking, no collected data; user defaults for the app's own settings (`CA92.1`) and the App Group shared with the widgets (`1C8F.1`). No other required-reason API is used (no file timestamps, boot time, disk space or keyboard lists) |
 | Export compliance | `ITSAppUsesNonExemptEncryption = false` in `project.yml` |
 | HealthKit purpose strings | `NSHealthUpdateUsageDescription` is set. The app reads nothing (`read: []`), but App Store Connect rejects an upload with the HealthKit entitlement and no `NSHealthShareUsageDescription` (found on the first upload, November 9, 2026), so that one is set too and says the app reads nothing |
-| HealthKit visible in the UI (2.5.1) | Settings › Apple Health, off until turned on |
+| HealthKit visible in the UI (2.5.1) | Settings › Your sits › Apple Health, off until turned on |
 | No medical claims (1.4.1) | The app, the guide's Take care notes and the website make none. Keep it that way in the description |
 
 ## Order of work
@@ -99,8 +99,8 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 | Price | Free; no Paid Apps agreement needed |
 | Category | Health & Fitness; Lifestyle as secondary |
 | Name and subtitle | 30 characters each. Name "Meditaring"; subtitle "Meditate with your eyes closed" (exactly 30). The subtitle is indexed for search, but "meditate" may not match "meditation", so keep "meditation" in the keywords |
-| Keywords | 100 characters: meditation,mindfulness,breathing,breathwork,cyclic sigh,box breathing,body scan,timer,calm |
-| Screenshots | iPhone 6.9" (1320×2868 or 1290×2796) is required; up to 10. Smaller iPhones reuse them, and no iPad set is needed (`TARGETED_DEVICE_FAMILY` is iPhone only). Show the tree, a sit, the summary, a practice page, Settings. The "iPhone 18 Pro Max" simulator is 6.9"; `MEDITARING_DEBUG_*` variables (README, Debug builds only) and `just sim-dev` can stage them, in the Parallels VM once it has Xcode. A sit's dark screen makes a poor first screenshot: lead with the tree |
+| Keywords | 100 characters: meditation,mindfulness,breathing,breathwork,cyclic sigh,box breathing,body scan,timer,calm,zen,focus (exactly 100; no spaces after commas) |
+| Screenshots | **`just screenshots`** makes every image into `build/app-store`; see `Design/AppStore/README.md`. Required: iPhone with Dynamic Island, medium display (1206×2622, from the iPhone 18 Pro simulator), up to 10. Optional: iPhone Duo (outer display 1398×2034; inner 2007×2853, which `simctl` can't capture), required from April 2027 for apps built with the iOS 27.1 SDK; the larger iPhones get scaled copies. Header (3840×1646) and search results (3840×2560) images are optional and only shown on iOS 27. Lead with the tree: a sit's dark screen says little on its own |
 | App Privacy | Data Not Collected. Sits go to the person's own private CloudKit database, which the developer can't read, and to HealthKit on the device; neither reaches the developer. If review disagrees, declare Health & Fitness and User Content as collected, linked to the user, not used for tracking, for App Functionality only |
 | Age rating | Answer the questionnaire; every answer is "none" or "no" (no user-generated content shared with others, no web access, no messaging, no ads). Apple's 2025 questionnaire also asks about medical or wellness topics: meditation without treatment claims is "none" there; it should come out 4+ |
 | EU trader status | Required to be available in the EU (Digital Services Act). A free hobby app may qualify as non-trader; otherwise the address, phone and email given to Apple are shown on the EU product page |
@@ -143,9 +143,11 @@ The accessibility website link is optional. A short accessibility section on the
 > When the bell rings, the screen stays dark until the phone is picked up or tapped, so eyes can
 > stay closed.
 >
+> Settings is the gear at the top left of the home screen.
+>
 > HealthKit: the app only writes Mindful Minutes and, if mood ratings are on, State of Mind samples,
-> after the user turns these on in Settings › Apple Health. It reads nothing from HealthKit.
-> Motion & Fitness: asked for only when the user turns on Settings › Headphones › "Keep them still
+> after the user turns these on in Settings › Your sits › Apple Health. It reads nothing from HealthKit.
+> Motion & Fitness: asked for only when the user turns on Settings › Fine-tuning › "Keep them still
 > as you turn", to follow AirPods head tracking. Notifications: asked for only when a daily reminder
 > is turned on.
 > Background audio: the audio background mode keeps a sit's timing and cues running while the

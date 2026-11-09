@@ -408,6 +408,9 @@ private struct ReturnsLine: View, @MainActor Animatable {
             }
         }
         .contentTransition(.numericText(value: Double(shown)))
+        // Always on as many lines as it needs: with the rating below it, a short screen would
+        // otherwise cut it to one line ("Each one is t…").
+        .fixedSize(horizontal: false, vertical: true)
         .onChange(of: shown) { old, new in
             guard growth < 1, new > old else { return }
             onReach(new)

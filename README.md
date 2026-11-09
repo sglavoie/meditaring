@@ -649,6 +649,8 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just voice` | Clean, trim, level and bundle each set of spoken focus names in `Design/Voice/raw` |
 | `just website` | Serve the website (`website/`, meditaring.sglavoie.com) locally |
 | `just website-deploy` | Check and publish the website; a push to `main` that changes it does this too |
+| `just screenshots` | Capture and caption the App Store images into `build/app-store` (see `Design/AppStore/README.md`) |
+| `just screenshots-compose` | Re-caption the last captures, after editing captions, without the simulators |
 | `just clean` | Remove build output and the generated project |
 
 `just device-dev` and `just sim-dev` install **Meditaring Dev** beside the real app, with its own
@@ -660,7 +662,10 @@ glass: `MEDITARING_DEBUG_BEGIN=natural:3` asks for a sit at launch, `MEDITARING_
 taps Done on the summary that many seconds in, and `MEDITARING_DEBUG_TREE="3:select=0,5:replay,8:highlight=box,10:page=all"`
 drives the trees (`explore`, `zoom=6` and `loupe` look at a tree up close). `MEDITARING_DEBUG_HOUR=22.5` sets the hour the light on the wood and the
 lamplit summary go by. `MEDITARING_DEBUG_YEAR=1` tells that year of rings at launch, whatever the
-calendar says. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
+calendar says. `MEDITARING_DEBUG_SIT="mood=1,10:return,24:return,open"` sits the sit it begins: it
+answers the check-in with that rating (-3 to 3), marks a return at each time (seconds into the
+sit), and opens the summary a moment after the bell instead of waiting for the phone to be picked
+up. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
 
 Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
 `MEDITARING_SIMULATOR` (simulator name).

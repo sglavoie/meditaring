@@ -153,6 +153,9 @@ final class SessionController {
     @ObservationIgnored private var pendingBegin: ((Mood?) -> Void)?
     /// Whether this sit asks how the meditator feels, before and after.
     @ObservationIgnored private var ratesMood = false
+    #if DEBUG
+    @ObservationIgnored private var debugReturns: Task<Void, Never>?
+    #endif
     @ObservationIgnored private let health = HealthSync.shared
     @ObservationIgnored private let live = SitLiveActivity()
 
@@ -161,6 +164,9 @@ final class SessionController {
         guard stage == .idle else { return }
         pendingBegin = begin
         stage = .checkingIn
+        #if DEBUG
+        if let mood = DebugSit.checkIn { checkedIn(mood) }
+        #endif
     }
 
     /// The rating before the sit, or nil to skip it. Either way the sit begins.
@@ -261,6 +267,14 @@ final class SessionController {
         if startAt > 0 { remote.setPaused(false, elapsed: startAt) }
         live.start(practice: mode.title, symbol: mode.symbol, elapsed: startAt, total: liveTotal)
         stage = .running
+        #if DEBUG
+        debugReturns = Task { [weak self] in
+            for at in DebugSit.returns {
+                try? await Task.sleep(for: .seconds(at))
+                self?.markCatch()
+            }
+        }
+        #endif
 
         ticker = Task { [weak self] in
             while !Task.isCancelled {
@@ -500,6 +514,10 @@ final class SessionController {
         pauses.end(now: wallNow)
         ticker?.cancel()
         ticker = nil
+        #if DEBUG
+        debugReturns?.cancel()
+        debugReturns = nil
+        #endif
         remote.deactivate()
         live.end()
         faceDown.stop()
@@ -565,6 +583,14 @@ final class SessionController {
         if saved && (atBell || endedAtOvertimeLimit) {
             stage = .resting(summary)
             pickUp.start { [weak self] in self?.eyesOpened() }
+            #if DEBUG
+            if DebugSit.opensSummary {
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(1))
+                    self?.eyesOpened()
+                }
+            }
+            #endif
         } else {
             stage = .finished(summary)
         }
@@ -641,3 +667,35 @@ final class SessionController {
         lastSaved = .now
     }
 }
+
+#if DEBUG
+/// Sits a scripted sit without a finger on the glass, for staging screenshots and checking the
+/// summary: MEDITARING_DEBUG_SIT="mood=1,12:return,25:return,open" answers the check-in with that
+/// Mood (-3 to 3), marks a return at each time (seconds after the sit begins, each one after the
+/// last), and opens the summary a moment after the bell instead of waiting for the phone to be
+/// picked up. Pair it with MEDITARING_DEBUG_BEGIN to start the sit.
+enum DebugSit {
+    private static var items: [Substring] {
+        (ProcessInfo.processInfo.environment["MEDITARING_DEBUG_SIT"] ?? "").split(separator: ",")
+    }
+
+    static var checkIn: Mood? {
+        items.lazy.compactMap { item -> Mood? in
+            guard item.hasPrefix("mood=") else { return nil }
+            return Int(item.dropFirst(5)).flatMap(Mood.init(rawValue:))
+        }.first
+    }
+
+    /// The wait before each return, from the one before.
+    static var returns: [Double] {
+        let times = items.compactMap { item -> Double? in
+            let parts = item.split(separator: ":")
+            guard parts.count == 2, parts[1] == "return" else { return nil }
+            return Double(parts[0])
+        }.sorted()
+        return zip(times, [0] + times).map { $0 - $1 }
+    }
+
+    static var opensSummary: Bool { items.contains("open") }
+}
+#endif

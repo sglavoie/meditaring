@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Captures the App Store screenshots listed in Design/AppStore/scenes.json, on simulators of their
+# own, booted headless (Simulator.app never opens), into build/app-store/raw/<device>/<scene>.png.
+# `just screenshots` runs this, then scripts/app-store-compose.py.
+#
+#   scripts/app-store-capture.sh                  every device, every scene
+#   scripts/app-store-capture.sh iphone           one device: iphone or duo
+#   scripts/app-store-capture.sh iphone summary   one scene on one device
+#
+# The app is a Debug build with its own bundle ID, no iCloud and seven years of sample sits, so the
+# MEDITARING_DEBUG_* hooks can stage each scene and nothing reaches a real store.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+only_device=${1:-}
+only_scene=${2:-}
+scenes=Design/AppStore/scenes.json
+out=build/app-store/raw
+derived=build-shots
+bundle=com.sglavoie.meditaring.shots
+app=$derived/Build/Products/Debug-iphonesimulator/Meditaring.app
+
+# name|device type|display to capture. The Duo is captured folded, on its outer display (LCD):
+# simctl can't unfold it, so its inner display (LCD-1, 2007×2853) stays black.
+devices=(
+    "iphone|iPhone-18-Pro|LCD"
+    "duo|iPhone-Duo|LCD"
+)
+
+xcodegen generate --quiet
+echo "Building the screenshot variant…"
+xcodebuild build -project Meditaring.xcodeproj -scheme Meditaring \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" \
+    MEDITARING_BUNDLE_ID=$bundle MEDITARING_DISPLAY_NAME=Meditaring \
+    MEDITARING_CLOUDKIT_CONTAINER='' CODE_SIGN_ENTITLEMENTS='' MEDITARING_SAMPLE_DAYS=2555 -quiet
+
+# The newest available runtime that runs this device type.
+runtime_for() {
+    xcrun simctl list runtimes -j | jq -r --arg t "com.apple.CoreSimulator.SimDeviceType.$1" '
+        [.runtimes[] | select(.isAvailable) | select(any(.supportedDeviceTypes[]?; .identifier == $t))]
+        | last | .identifier // empty'
+}
+
+# The simulator kept for screenshots on this device type, created on first use.
+simulator_for() {
+    local name="Meditaring Shots ${1//-/ }" udid runtime
+    udid=$(xcrun simctl list devices -j | jq -r --arg n "$name" '[.devices[][] | select(.name == $n)][0].udid // empty')
+    if [[ -z "$udid" ]]; then
+        runtime=$(runtime_for "$1")
+        [[ -n "$runtime" ]] || { echo "No runtime for $1: install it in Xcode › Settings › Components." >&2; exit 1; }
+        udid=$(xcrun simctl create "$name" "com.apple.CoreSimulator.SimDeviceType.$1" "$runtime")
+    fi
+    echo "$udid"
+}
+
+capture_device() {
+    local key=$1 type=$2 display=$3 udid
+    udid=$(simulator_for "$type")
+    echo "▸ $key ($type)"
+    xcrun simctl boot "$udid" 2>/dev/null || true
+    xcrun simctl bootstatus "$udid" -b >/dev/null
+    booted+=("$udid")
+    xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+        --cellularMode active --cellularBars 4 --batteryState discharging --batteryLevel 100
+
+    # A fresh install seeds the sample sits in the background on its first launch, after the
+    # introduction has already been decided on, so it's launched once to seed, then told the
+    # introduction, the tree's hints and this year's rings have all been seen.
+    xcrun simctl uninstall "$udid" $bundle 2>/dev/null || true
+    xcrun simctl install "$udid" "$app"
+    xcrun simctl launch "$udid" $bundle >/dev/null
+    sleep 15
+    xcrun simctl terminate "$udid" $bundle 2>/dev/null || true
+    xcrun simctl spawn "$udid" defaults write $bundle introSeen -bool YES
+    xcrun simctl spawn "$udid" defaults write $bundle yearsCelebrated -int 99
+    xcrun simctl spawn "$udid" defaults write $bundle treeHintsSeen -string "tapRing,replay,explore"
+
+    mkdir -p "$out/$key"
+    local count i id wait appearance
+    count=$(jq '.scenes | length' "$scenes")
+    for ((i = 0; i < count; i++)); do
+        id=$(jq -r ".scenes[$i].id" "$scenes")
+        [[ -z "$only_scene" || "$id" == "$only_scene" ]] || continue
+        wait=$(jq -r ".scenes[$i].wait" "$scenes")
+        appearance=$(jq -r ".scenes[$i].appearance // \"light\"" "$scenes")
+        local vars=()
+        while IFS= read -r line; do vars+=("SIMCTL_CHILD_$line"); done \
+            < <(jq -r ".scenes[$i].env // {} | to_entries[] | \"\(.key)=\(.value)\"" "$scenes")
+        echo "  $id (${wait}s)"
+        xcrun simctl ui "$udid" appearance "$appearance"
+        xcrun simctl terminate "$udid" $bundle 2>/dev/null || true
+        env ${vars[@]+"${vars[@]}"} xcrun simctl launch "$udid" $bundle >/dev/null
+        sleep "$wait"
+        xcrun simctl io "$udid" screenshot --display="$display" "$out/$key/$id.png" >/dev/null 2>&1
+        xcrun simctl terminate "$udid" $bundle 2>/dev/null || true
+    done
+}
+
+# Every simulator booted here is shut down again, however the script ends.
+booted=()
+cleanup() {
+    for udid in ${booted[@]+"${booted[@]}"}; do
+        xcrun simctl status_bar "$udid" clear 2>/dev/null || true
+        xcrun simctl shutdown "$udid" 2>/dev/null || true
+    done
+}
+trap cleanup EXIT
+
+found=0
+for entry in "${devices[@]}"; do
+    IFS='|' read -r key type display <<< "$entry"
+    [[ -z "$only_device" || "$key" == "$only_device" ]] || continue
+    found=1
+    capture_device "$key" "$type" "$display"
+done
+(( found )) || { echo "No device named '$only_device': iphone or duo." >&2; exit 1; }
+echo "✓ Raw screenshots in $out"

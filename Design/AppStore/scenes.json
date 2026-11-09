@@ -1,0 +1,68 @@
+{
+  "_comment": "The App Store screenshots, in store order. `just screenshots` captures each scene on every device, then captions it. `env` goes to the app at launch (the MEDITARING_DEBUG_* hooks, Debug builds only; see the README's Build section); `wait` is the seconds before the capture; `appearance` is the simulator's light or dark mode; `backdrop` is the caption's background, paper or night. `hero` scenes also go into the header and search results images.",
+  "scenes": [
+    {
+      "id": "tree",
+      "caption": "Every sit grows a ring",
+      "appearance": "light",
+      "backdrop": "paper",
+      "hero": true,
+      "wait": 9,
+      "env": { "MEDITARING_DEBUG_TREE": "1:page=all", "MEDITARING_DEBUG_HOUR": "10" }
+    },
+    {
+      "id": "sit",
+      "caption": "Sound and taps carry the breath",
+      "appearance": "light",
+      "backdrop": "night",
+      "hero": true,
+      "wait": 11,
+      "env": { "MEDITARING_DEBUG_BEGIN": "cyclicSigh:5", "MEDITARING_DEBUG_SIT": "mood=1" }
+    },
+    {
+      "id": "summary",
+      "caption": "Each return is the practice",
+      "appearance": "light",
+      "backdrop": "paper",
+      "hero": true,
+      "wait": 80,
+      "env": {
+        "MEDITARING_DEBUG_BEGIN": "cyclicSigh:1",
+        "MEDITARING_DEBUG_SIT": "mood=1,10:return,24:return,39:return,51:return,open",
+        "MEDITARING_DEBUG_HOUR": "10"
+      }
+    },
+    {
+      "id": "ring",
+      "caption": "Tap a ring to see the day it grew",
+      "appearance": "light",
+      "backdrop": "paper",
+      "wait": 8,
+      "env": { "MEDITARING_DEBUG_TREE": "1:page=all,4:select=3", "MEDITARING_DEBUG_HOUR": "10" }
+    },
+    {
+      "id": "practices",
+      "caption": "Six practices, all eyes-free",
+      "appearance": "light",
+      "backdrop": "paper",
+      "wait": 9,
+      "env": { "MEDITARING_DEBUG_TREE": "1:page=box", "MEDITARING_DEBUG_HOUR": "16" }
+    },
+    {
+      "id": "closer",
+      "caption": "Years of sitting, in the wood",
+      "appearance": "light",
+      "backdrop": "paper",
+      "wait": 12,
+      "env": { "MEDITARING_DEBUG_TREE": "1:page=all,3:explore", "MEDITARING_DEBUG_HOUR": "10" }
+    },
+    {
+      "id": "evening",
+      "caption": "Lamplight for evening sits",
+      "appearance": "dark",
+      "backdrop": "night",
+      "wait": 9,
+      "env": { "MEDITARING_DEBUG_TREE": "1:page=lovingKindness", "MEDITARING_DEBUG_HOUR": "21.5" }
+    }
+  ]
+}

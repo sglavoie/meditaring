@@ -88,6 +88,15 @@ sim-dev days="2555": gen
     xcrun simctl install "$udid" {{dev_derived}}/Build/Products/Debug-iphonesimulator/Meditaring.app
     xcrun simctl launch "$udid" {{dev_bundle_id}}
 
+# Capture and caption the App Store images into build/app-store (device: iphone or duo; scene: an id from Design/AppStore/scenes.json)
+screenshots device="" scene="":
+    scripts/app-store-capture.sh {{device}} {{scene}}
+    scripts/app-store-compose.py
+
+# Re-caption the last captures after editing captions in Design/AppStore/scenes.json, without the simulators
+screenshots-compose:
+    scripts/app-store-compose.py
+
 # Archive a release build and export it for App Store Connect into build/export, without uploading it
 archive: gen
     @{{just_executable()}} _release export
