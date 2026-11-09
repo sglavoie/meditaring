@@ -78,4 +78,20 @@ struct WaitingRingTests {
         let peak = samples.suffix(22_050).map { abs(Int($0)) }.max() ?? 0
         #expect(peak < 104)
     }
+
+    @Test func theLaunchSoundSwellsOnceAndEasesAway() {
+        let wav = LaunchSound.ripple()
+        let samples = wav.dropFirst(44).withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
+        // Its loudness in 50 ms steps: once past the loudest, every step is quieter than the one
+        // before, with no pulse or dip that would be heard as a stutter.
+        let step = 2_205
+        let levels = stride(from: 0, to: samples.count - step, by: step).map { start in
+            (samples[start..<start + step].reduce(0.0) { $0 + Double($1) * Double($1) } / Double(step)).squareRoot()
+        }
+        let loudest = levels.indices.max { levels[$0] < levels[$1] } ?? 0
+        #expect(loudest < 6)
+        for i in (loudest + 1)..<levels.count where levels[i - 1] > 30 {
+            #expect(levels[i] < levels[i - 1], "louder again at \(Double(i) * 0.05) s")
+        }
+    }
 }
