@@ -122,13 +122,18 @@ struct SummaryView: View {
                     .accessibilityHidden(true)
             }
             VStack(spacing: 20) {
+                // On as many lines as they need: on a short screen, as on iPhone Duo's outer display,
+                // the tree above gives up its room first, rather than the ring's name being cut off.
                 Text(title)
                     .font(.title.weight(.light))
                     .fontDesign(.serif)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 24)
                 Text(details)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 if isFirstRing {
                     Text("Every tree begins with one.")
                         .font(.callout)

@@ -681,6 +681,10 @@ The App Store checklist, with the privacy policy and support URLs, is in
 
 ## Not yet verified (needs a real device)
 
+- iPhone Duo: the outer display is checked in the simulator (home pages, a sit, the summary, Explore,
+  the introduction), where short pages close up their rows; Settings, Last sit and the custom
+  length's dials there, and everything on the inner display, which the simulator can't unfold to.
+
 - Sits syncing between two iPhones, and coming back after a reinstall.
 - Catches from AirPods and the Lock Screen while locked. The simulator has no media remote.
 - How the cue tones sound and how well the haptics pace the breath.

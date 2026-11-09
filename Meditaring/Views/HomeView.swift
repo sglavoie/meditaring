@@ -609,6 +609,9 @@ private struct TreePage: View {
     @State private var treeSize = CGSize.zero
     /// How far the page is swiped off centre, as a fraction of its width: negative to the left.
     @State private var slide = 0.0
+    /// A short page, as on iPhone Duo's outer display or a small iPhone: the rows close up so the
+    /// title, the tree's line and the controls all keep their room.
+    @State private var compact = false
     /// Rings going into the heartwood, and when they began to.
     @State private var merge: (plan: HeartwoodMerge, start: Date)?
     /// Names a month that has just settled into the heartwood, for a few seconds.
@@ -619,6 +622,8 @@ private struct TreePage: View {
     static let mergeSeconds = 2.6
     /// The least height the tree keeps at the largest text sizes.
     static let smallestTree = 120.0
+    /// Below this page height the rows close up (`compact`). An iPhone 18 Pro's page is about 760.
+    static let compactHeight = 680.0
 
     init(scope: TreeScope, data: TreeData, welcome: String?, openSettings: @escaping (SessionMode) -> Void,
          quickStart: QuickStart, goTo: @escaping (SessionMode) -> Void,
@@ -684,7 +689,7 @@ private struct TreePage: View {
     }
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: compact ? 12 : 24) {
             Label(practice: scope.mode, title: scope.title)
                 .font(.title3.weight(.medium))
                 .fontDesign(.serif)
@@ -727,7 +732,9 @@ private struct TreePage: View {
         .padding(.horizontal, 20)
         .padding(.top, 12)
         // Room for the page dots, which sit at the very bottom of the screen, with air between them and Begin.
-        .padding(.bottom, 54)
+        .padding(.bottom, compact ? 46 : 54)
+        // The page fills the height it's offered whatever the spacing, so this can't feed back on itself.
+        .onGeometryChange(for: Bool.self) { $0.size.height < Self.compactHeight } action: { compact = $0 }
         // Behind everything, so it only catches taps that land on bare page: off the tree, a tap
         // lets go of the day picked on it. Buttons, chips and the tree itself keep their own taps.
         .background {
@@ -890,14 +897,14 @@ private struct TreePage: View {
     @ViewBuilder
     private var controls: some View {
         if let mode = scope.mode {
-            VStack(spacing: 20) {
+            VStack(spacing: compact ? 12 : 20) {
                 RecipeLine(mode: mode) { openSettings(mode) }
                 lengthPicker
                 SlideToBegin(title: "Begin") {
                     begin(mode, boxTiming, sighTiming, choice.minutes(lengths: lengths, custom: customMinutes))
                 }
                 // Extra room so a thumb picking a length doesn't land on Begin.
-                .padding(.top, 20)
+                .padding(.top, compact ? 10 : 20)
             }
         } else if let plan {
             plan
@@ -929,7 +936,7 @@ private struct TreePage: View {
                     dial("Hours", selection: customPart(\.hours), in: 0...SitLengths.maxHours, unit: "h")
                     dial("Minutes", selection: customPart(\.minutes), in: 0...59, unit: "min")
                 }
-                .frame(height: 120)
+                .frame(height: compact ? 96 : 120)
                 .transition(.opacity)
             }
             LengthPicker(slot: Binding { choice.slot } set: { lengthSlot = $0 }.animation(), lengths: lengths,
@@ -1130,7 +1137,10 @@ private struct CalloutPlacement: Layout {
         guard let label = subviews.first else { return }
         let size = label.sizeThatFits(.unspecified)
         let above = point.y - size.height - 22 > -bounds.height * 0.1
-        let x = min(max(point.x, size.width / 2 - 8), bounds.width - size.width / 2 + 8)
+        // Kept within the tree's width, give or take a little; a label wider than the tree, as on a
+        // small one, centres on it instead, where clamping both ways would push it off one side.
+        let x = size.width > bounds.width + 16 ? bounds.width / 2
+            : min(max(point.x, size.width / 2 - 8), bounds.width - size.width / 2 + 8)
         let y = above ? point.y - 18 - size.height / 2 : point.y + 18 + size.height / 2
         label.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y), anchor: .center, proposal: ProposedViewSize(size))
         if subviews.count > 1 {
