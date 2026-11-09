@@ -79,7 +79,7 @@ struct ExploreView: View {
 
     private var treeArea: some View {
         TreeRingView(rings: data.rings, selected: selected.map { $0...$0 }, viewport: viewport, shape: shape,
-                     lifelike: true, castsShadow: false)
+                     lifelike: true, castsShadow: false, engraves: true)
             .onGeometryChange(for: CGSize.self) { $0.size } action: { treeSize = $0 }
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .contentShape(Rectangle())
@@ -169,7 +169,7 @@ struct ExploreView: View {
                             y: above ? finger.y - d * 0.5 - 50 : finger.y + d * 0.5 + 50)
         let lens = TreeRingView(rings: data.rings, selected: selected.map { $0...$0 },
                                 viewport: loupeViewport(finger: finger, size: size), shape: shape,
-                                lifelike: true, castsShadow: false)
+                                lifelike: true, castsShadow: false, engraves: true)
         return lens
             .frame(width: d, height: d)
             .background(Palette.surface)

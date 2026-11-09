@@ -151,8 +151,11 @@ struct LaunchRippleOverlay: View {
     /// When the ripple started: set as the overlay first appears, the same moment its timer starts.
     @State private var start: Date?
     @State private var fading = false
+    @State private var sound = LaunchSound()
 
     private static let fade = 0.5
+    /// When the drop meets the water, in the ripple's own time: the splash starts spreading.
+    private static let dropLands = 0.56
 
     /// How long the first frame holds still, so the system has finished fading out the launch
     /// screen (the same picture) before anything moves.
@@ -181,6 +184,14 @@ struct LaunchRippleOverlay: View {
             let wait = reduceMotion ? 0.4 : Self.lead + LaunchRipple.duration + Self.hold
             try? await Task.sleep(for: .seconds(wait))
             fadeOut()
+        }
+        // The drop is heard as it lands, and the ripple rings out as the home screen comes up.
+        // With Reduce Motion no drop falls, so nothing is heard.
+        .task {
+            guard !reduceMotion, LaunchSound.shouldPlay() else { return }
+            sound.prepare()
+            try? await Task.sleep(for: .seconds(Self.lead + Self.dropLands))
+            await sound.play()
         }
     }
 

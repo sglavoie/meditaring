@@ -69,10 +69,12 @@ struct WoodSheen: View, @MainActor Animatable {
     var sunset = 0.0
     /// Whether the light is coming up rather than going down, so it rises from the east.
     var rising = false
+    /// Room the tree leaves outside its bark for today's ring, waiting, as `TreeRingView.waiting`.
+    var reserve = 0.0
 
-    var animatableData: Double {
-        get { sunset }
-        set { sunset = newValue }
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(sunset, reserve) }
+        set { (sunset, reserve) = (newValue.first, newValue.second) }
     }
     @Environment(\.woodLightFollowsTilt) private var follows
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -140,7 +142,7 @@ struct WoodSheen: View, @MainActor Animatable {
 
     /// Keeps drawing to the slice itself, bark included; nil before the tree has a size.
     private func clip(_ context: inout GraphicsContext, _ size: CGSize) -> CGRect? {
-        let outline = TreeRingView.outline(in: size, rings: rings, shape: shape)
+        let outline = TreeRingView.outline(in: size, rings: rings, shape: shape, reserve: reserve)
         let bounds = outline.boundingRect
         guard bounds.width > 1 else { return nil }
         context.clip(to: outline)

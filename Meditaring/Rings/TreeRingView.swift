@@ -34,21 +34,66 @@ struct TreeRingView: View, @MainActor Animatable {
     /// Whether a lifelike slice casts its own shadow. Off where the slice turns, so the shadow can be
     /// cast from outside the turn and stay put beneath it.
     var castsShadow = true
+    /// A ring's carved word, cut into the wood along the middle of the ring and reading clockwise
+    /// over the top of the slice, so it's upright. Each ring's sits a little to one side or the
+    /// other, so a stack of carved rings doesn't line up like a ruler. Too small to read, it's left out.
+    private func drawEngraving(_ ring: TreeRing, opacity: Double, in context: inout GraphicsContext,
+                               center: CGPoint, scale: Double) {
+        let size = min(ring.width * scale * 0.62, 15)
+        guard size * viewport.zoom >= 2, opacity > 0.05 else { return }
+        let mid = (ring.inner + ring.outer) / 2 * scale
+        guard mid > size else { return }
+        let font = Font.system(size: size, design: .serif).italic()
+        let glyphs = ring.note.map { character in
+            (dark: context.resolve(Text(String(character)).font(font).foregroundStyle(Wood.mark.opacity(0.62 * opacity))),
+             light: context.resolve(Text(String(character)).font(font).foregroundStyle(Color.white.opacity(0.22 * opacity))))
+        }
+        // A little open, as letters cut by hand are.
+        let widths = glyphs.map { $0.dark.measure(in: CGSize(width: 1000, height: 1000)).width + size * 0.06 }
+        let total = widths.reduce(0, +)
+        // Never more than most of the way round.
+        guard total / mid < 1.7 * .pi else { return }
+        var rng = SplitMix64(seed: ring.seed ^ 0xC2B2_AE3D_27D4_EB4F)
+        let middle = (rng.unit() - 0.5) * 0.16
+        var angle = wobble.angle(middle) - total / mid / 2
+        for (glyph, width) in zip(glyphs, widths) {
+            let at = angle + width / mid / 2
+            let point = wobble.point(center: center, radius: mid, angle: at, seed: ring.seed)
+            var letter = context
+            letter.translateBy(x: point.x, y: point.y)
+            letter.rotate(by: .radians(at + .pi / 2))
+            // Incised: a faint light edge just below each stroke, the cut itself dark.
+            letter.draw(glyph.light, at: CGPoint(x: 0, y: size * 0.05), anchor: .center)
+            letter.draw(glyph.dark, at: .zero, anchor: .center)
+            angle += width / mid
+        }
+    }
 
-    var animatableData: AnimatablePair<AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<AnimatablePair<Double, Double>, Double>>,
-                                       TreeViewport.AnimatableData> {
+    /// Today's ring, waiting: on a day not yet sat, how wide the ring the chosen length would grow
+    /// is, in the rings' own units. A faint gold line is drawn where its outer edge will be, and
+    /// the tree is scaled as it will be once it has grown, so the summary's ring lands on the line.
+    /// 0 draws none.
+    var waiting: Double = 0
+    /// Whether the words carved into sit rings are cut into the wood along them, as in Explore and
+    /// on a print. At home a ring's word shows in its label instead.
+    var engraves = false
+
+    var animatableData: AnimatablePair<AnimatablePair<AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<AnimatablePair<Double, Double>, Double>>,
+                                                      TreeViewport.AnimatableData>, Double> {
         get {
-            AnimatablePair(AnimatablePair(AnimatablePair(highlightClock, replayClock),
-                                          AnimatablePair(AnimatablePair(growth, newRingGlow), emphasis)),
-                           viewport.animatableData)
+            AnimatablePair(AnimatablePair(AnimatablePair(AnimatablePair(highlightClock, replayClock),
+                                                         AnimatablePair(AnimatablePair(growth, newRingGlow), emphasis)),
+                                          viewport.animatableData),
+                           waiting)
         }
         set {
-            highlightClock = newValue.first.first.first
-            replayClock = newValue.first.first.second
-            growth = newValue.first.second.first.first
-            newRingGlow = newValue.first.second.first.second
-            emphasis = newValue.first.second.second
-            viewport.animatableData = newValue.second
+            highlightClock = newValue.first.first.first.first
+            replayClock = newValue.first.first.first.second
+            growth = newValue.first.first.second.first.first
+            newRingGlow = newValue.first.first.second.first.second
+            emphasis = newValue.first.first.second.second
+            viewport.animatableData = newValue.first.second
+            waiting = newValue.second
         }
     }
 
@@ -78,26 +123,27 @@ struct TreeRingView: View, @MainActor Animatable {
     }
 
     /// The tree's outer edge, bark included, as drawn in `size`: for the light that plays over it.
-    nonisolated static func outline(in size: CGSize, rings: [TreeRing], shape: TrunkShape) -> Path {
+    nonisolated static func outline(in size: CGSize, rings: [TreeRing], shape: TrunkShape, reserve: Double = 0) -> Path {
         let center = CGPoint(x: size.width / 2, y: size.height / 2)
         let outermost = rings.last?.outer ?? RingLayout.pithRadius
-        let radius = outermost * scale(size: size, rings: rings, shape: shape) + bark(size)
+        let radius = outermost * scale(size: size, rings: rings, shape: shape, reserve: reserve) + bark(size)
         return Wobble(shape: shape).path(center: center, radius: radius, seed: rings.last?.seed ?? 0)
     }
 
     /// Where on screen a point of the ring at `index` falls, `fraction` of the way round.
     nonisolated static func point(onRing index: Int, fraction: Double, in size: CGSize, rings: [TreeRing],
-                                  shape: TrunkShape, viewport: TreeViewport = TreeViewport()) -> CGPoint? {
-        point(onPick: index...index, fraction: fraction, in: size, rings: rings, shape: shape, viewport: viewport)
+                                  shape: TrunkShape, viewport: TreeViewport = TreeViewport(), reserve: Double = 0) -> CGPoint? {
+        point(onPick: index...index, fraction: fraction, in: size, rings: rings, shape: shape, viewport: viewport, reserve: reserve)
     }
 
     /// Where on screen the middle of a run of rings falls, `fraction` of the way round.
     nonisolated static func point(onPick pick: ClosedRange<Int>, fraction: Double, in size: CGSize, rings: [TreeRing],
-                                  shape: TrunkShape, viewport: TreeViewport = TreeViewport()) -> CGPoint? {
+                                  shape: TrunkShape, viewport: TreeViewport = TreeViewport(), reserve: Double = 0) -> CGPoint? {
         guard rings.indices.contains(pick.lowerBound), rings.indices.contains(pick.upperBound) else { return nil }
         let wobble = Wobble(shape: shape)
         let center = CGPoint(x: size.width / 2, y: size.height / 2)
-        let mid = (rings[pick.lowerBound].inner + rings[pick.upperBound].outer) / 2 * scale(size: size, rings: rings, shape: shape)
+        let mid = (rings[pick.lowerBound].inner + rings[pick.upperBound].outer) / 2
+            * scale(size: size, rings: rings, shape: shape, reserve: reserve)
         let p = wobble.point(center: center, radius: mid, angle: wobble.angle(fraction), seed: rings[pick.upperBound].seed)
         return viewport.toScreen(p, in: size)
     }
@@ -114,9 +160,10 @@ struct TreeRingView: View, @MainActor Animatable {
     /// Roughly five daily five-minute sits.
     nonisolated private static let youngTreeRadius = 30.0
 
-    /// Points per unit of ring width, so the tree fits its frame with its bark.
-    nonisolated static func scale(size: CGSize, rings: [TreeRing], shape: TrunkShape) -> Double {
-        let outermost = rings.last?.outer ?? RingLayout.pithRadius
+    /// Points per unit of ring width, so the tree fits its frame with its bark. `reserve` leaves room
+    /// outside the outermost ring for one still to grow, so the tree is drawn as it will be.
+    nonisolated static func scale(size: CGSize, rings: [TreeRing], shape: TrunkShape, reserve: Double = 0) -> Double {
+        let outermost = (rings.last?.outer ?? RingLayout.pithRadius) + max(0, reserve)
         // A young tree is drawn at its true size so it visibly grows; it only fills the frame later.
         let displayed = max(outermost, youngTreeRadius)
         // Room for the thickest a lifelike bark gets, so it's never cut off at the frame.
@@ -128,12 +175,12 @@ struct TreeRingView: View, @MainActor Animatable {
     /// The ring under a point of a tree drawn in `size`, if any: nil on the pith or outside the bark.
     /// A tap that just misses, within `tolerance` points on screen, takes the nearest ring.
     nonisolated static func ring(at point: CGPoint, in size: CGSize, rings: [TreeRing], shape: TrunkShape,
-                                 viewport: TreeViewport = TreeViewport(), tolerance: Double = 0) -> Int? {
+                                 viewport: TreeViewport = TreeViewport(), tolerance: Double = 0, reserve: Double = 0) -> Int? {
         let p = viewport.toTree(point, in: size)
         let dx = p.x - size.width / 2, dy = p.y - size.height / 2
         let wobble = Wobble(shape: shape)
         let outline = wobble.radius(1, angle: atan2(dy, dx), seed: 0)
-        let scale = scale(size: size, rings: rings, shape: shape)
+        let scale = scale(size: size, rings: rings, shape: shape, reserve: reserve)
         let r = (dx * dx + dy * dy).squareRoot() / scale / outline
         return RingSelection.ring(atRadius: r, in: rings, tolerance: tolerance / (scale * viewport.zoom))
     }
@@ -157,7 +204,7 @@ struct TreeRingView: View, @MainActor Animatable {
             viewport.apply(to: &context, in: size)
             let outermost = rings.last?.outer ?? RingLayout.pithRadius
             let bark = Self.bark(size)
-            let scale = Self.scale(size: size, rings: rings, shape: shape)
+            let scale = Self.scale(size: size, rings: rings, shape: shape, reserve: waiting)
             // Replaying, the tree grows out from the pith; otherwise all of it shows.
             let reveal = RingClock.progress(replayClock)
             let revealed = RingLayout.pithRadius + (outermost - RingLayout.pithRadius) * reveal
@@ -195,6 +242,13 @@ struct TreeRingView: View, @MainActor Animatable {
             if lifelike && reveal >= 1 {
                 drawChecks(rings, in: &context, center: center, scale: scale)
             }
+            if engraves && reveal >= 1 {
+                for (index, ring) in rings.enumerated() where ring.kind == .growth && ring.span == .sit
+                    && !ring.note.isEmpty && index != growingIndex {
+                    let quiet = ring.segments.map(muted).min() ?? 0
+                    drawEngraving(ring, opacity: 1 - 0.75 * quiet, in: &context, center: center, scale: scale)
+                }
+            }
             // Knots last among the wood, so a ring further out never covers one that spills over.
             for (index, ring) in rings.enumerated() where ring.kind == .growth && !ring.knots.isEmpty && ring.outer <= revealed {
                 let reached = index == growingIndex ? growth : 1
@@ -216,6 +270,9 @@ struct TreeRingView: View, @MainActor Animatable {
             let pith = wobble.path(center: center, radius: RingLayout.pithRadius * scale, seed: 0)
             context.fill(pith, with: .color(Wood.pith))
             drawBark(rings, in: &context, center: center, scale: scale, bark: bark, revealed: revealed, whole: reveal >= 1)
+            if waiting > 0.01, reveal >= 1, growingIndex == nil, let last = rings.last {
+                drawWaiting(after: last, in: &context, center: center, scale: scale, bark: bark)
+            }
             drawSelection(rings, in: &context, center: center, scale: scale)
         }
         .aspectRatio(1, contentMode: .fit)
@@ -257,6 +314,18 @@ struct TreeRingView: View, @MainActor Animatable {
         let dot = width * 0.9 + 1.5
         context.fill(Path(ellipseIn: CGRect(x: front.x - dot, y: front.y - dot, width: 2 * dot, height: 2 * dot)),
                      with: .color(Wood.glow))
+    }
+
+    /// Today's ring, waiting: a faint dashed gold line round the bark, where the bark will be once
+    /// today's sit has grown its ring. Not a nag: a place set at the table.
+    private func drawWaiting(after last: TreeRing, in context: inout GraphicsContext, center: CGPoint, scale: Double, bark: Double) {
+        let now = last.outer * scale + bark * (lifelike ? 1.5 : 1)
+        let radius = max((last.outer + waiting) * scale + bark * 0.5, now + bark * 1.4)
+        // Fades in with the reserve as it opens, so a new day's line arrives rather than appears.
+        let opacity = min(1, waiting / 1.5)
+        let line = wobble.path(center: center, radius: radius, seed: last.seed)
+        context.stroke(line, with: .color(Wood.glow.opacity(0.55 * opacity)),
+                       style: StrokeStyle(lineWidth: max(0.8, bark * 0.28), lineCap: .round, dash: [0.1, max(3, bark * 1.1)]))
     }
 
     /// At least a few points wide, however thin the ring is on this tree.

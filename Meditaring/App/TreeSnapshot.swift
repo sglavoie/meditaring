@@ -22,11 +22,34 @@ enum TreeSnapshot {
         guard let png = renderer.uiImage?.pngData() else { return }
         do {
             try png.write(to: url, options: .atomic)
+            // StandBy's tree: the lifelike slice under the lamp, as the app shows it after dark.
+            if let lampURL = AppGroup.treeLampImageURL, let lamp = lampImage(tree.rings) {
+                try lamp.write(to: lampURL, options: .atomic)
+            }
         } catch {
             return
         }
         summary.save()
         last = (tree.rings, summary)
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// The tree as a slice of real wood in lamplight, on the night it sits in, with the pool of
+    /// warm light beneath it. Transparent round it, so StandBy's black shows through.
+    private static func lampImage(_ rings: [TreeRing]) -> Data? {
+        let side = 360.0
+        let view = ZStack {
+            LampPool()
+            TreeRingView(rings: rings, lifelike: true, castsShadow: false)
+                .overlay { WoodSheen(rings: rings, shape: .all) }
+                .padding(side * 0.12)
+        }
+        .frame(width: side, height: side)
+        .environment(\.colorScheme, .dark)
+        .environment(\.woodLightFollowsTilt, false)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        renderer.isOpaque = false
+        return renderer.uiImage?.pngData()
     }
 }

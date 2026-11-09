@@ -20,6 +20,8 @@ struct TreeEntry: TimelineEntry {
     let date: Date
     let image: UIImage?
     let summary: TreeSummary?
+    /// The tree as a slice of wood under a lamp, for StandBy.
+    var lampImage: UIImage? = nil
 }
 
 struct TreeProvider: TimelineProvider {
@@ -40,7 +42,8 @@ struct TreeProvider: TimelineProvider {
 
     private func entry() -> TreeEntry {
         let image = AppGroup.treeImageURL.flatMap { UIImage(contentsOfFile: $0.path(percentEncoded: false)) }
-        return TreeEntry(date: .now, image: image, summary: TreeSummary.load())
+        let lamp = AppGroup.treeLampImageURL.flatMap { UIImage(contentsOfFile: $0.path(percentEncoded: false)) }
+        return TreeEntry(date: .now, image: image, summary: TreeSummary.load(), lampImage: lamp)
     }
 }
 
@@ -56,6 +59,9 @@ private struct WidgetPaper: View {
 struct TreeWidgetView: View {
     let entry: TreeEntry
     @Environment(\.widgetFamily) private var family
+    /// Off in StandBy, where the widget sits on black with no background of its own.
+    @Environment(\.showsWidgetContainerBackground) private var showsBackground
+    @Environment(\.widgetRenderingMode) private var renderingMode
 
     private var hasRings: Bool { (entry.summary?.sits ?? 0) > 0 }
 
@@ -93,6 +99,8 @@ struct TreeWidgetView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        case .systemSmall where !showsBackground && renderingMode == .fullColor:
+            standBy
         default:
             VStack(spacing: 6) {
                 tree
@@ -102,6 +110,29 @@ struct TreeWidgetView: View {
                         .fontDesign(.serif)
                         .foregroundStyle(.secondary)
                 }
+            }
+        }
+    }
+
+    /// StandBy, on the bedside table: the slice under its lamp, dim and warm, on the dark of the
+    /// room, and the line beneath it in lamplight rather than white.
+    private var standBy: some View {
+        VStack(spacing: 4) {
+            if let lamp = entry.lampImage {
+                Image(uiImage: lamp)
+                    .resizable()
+                    .scaledToFit()
+                    .opacity(0.82)
+                    .accessibilityLabel("Your tree")
+            } else {
+                tree
+            }
+            if let line = entry.summary?.lastSatLine(now: entry.date) {
+                Text(line)
+                    .font(.caption2)
+                    .fontDesign(.serif)
+                    .italic()
+                    .foregroundStyle(Color(red: 0.95, green: 0.70, blue: 0.40).opacity(0.7))
             }
         }
     }

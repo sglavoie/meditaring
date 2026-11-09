@@ -32,6 +32,7 @@ enum TreeScope: Hashable, Identifiable {
 struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     @Query(sort: \Sit.startedAt) private var sits: [Sit]
     @Query(sort: \WhyEntry.writtenAt) private var whys: [WhyEntry]
     @State private var session = SessionController()
@@ -204,11 +205,20 @@ struct HomeView: View {
                 }
                 if tree(scope).total.sits > 0 {
                     ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: TreePosterFile(title: scope.title, data: tree(scope), shape: .of(scope.mode)),
-                                  preview: SharePreview("\(scope.title), as a print", image: Image(systemName: "tree"))) {
+                        Menu {
+                            ShareLink(item: TreePosterFile(title: scope.title, data: tree(scope), shape: .of(scope.mode)),
+                                      preview: SharePreview("\(scope.title), as a print", image: Image(systemName: "tree"))) {
+                                Label("Share as a print", systemImage: "photo.artframe")
+                            }
+                            ShareLink(item: TreeWallpaperFile(title: scope.title, data: tree(scope), shape: .of(scope.mode),
+                                                              dark: colorScheme == .dark),
+                                      preview: SharePreview("\(scope.title), as a wallpaper", image: Image(systemName: "lock.iphone"))) {
+                                Label("Save as a wallpaper", systemImage: "lock.iphone")
+                            }
+                        } label: {
                             Label("Share this tree", systemImage: "square.and.arrow.up")
                         }
-                        .accessibilityHint("Shares a print of this tree, with its name and what it holds.")
+                        .accessibilityHint("Shares a print of this tree, or saves it as a Lock Screen wallpaper.")
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -630,7 +640,8 @@ private struct TreePage: View {
 
     private var selectedPoint: CGPoint {
         selectedRing.flatMap {
-            TreeRingView.point(onPick: $0, fraction: selectedFraction, in: treeSize, rings: data.rings, shape: shape)
+            TreeRingView.point(onPick: $0, fraction: selectedFraction, in: treeSize, rings: data.rings, shape: shape,
+                               reserve: waiting)
         } ?? .zero
     }
 
@@ -751,8 +762,9 @@ private struct TreePage: View {
     private func treeRings(_ rings: [TreeRing]) -> some View {
         TreeRingView(rings: rings, highlight: highlight, fadingHighlight: fadingGroup,
                      highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape,
-                     lifelike: true)
-            .overlay { WoodSheen(rings: data.rings, shape: shape, sunset: sunset) }
+                     lifelike: true, waiting: waiting)
+            .animation(.easeInOut(duration: 0.6), value: waiting)
+            .overlay { WoodSheen(rings: data.rings, shape: shape, sunset: sunset, reserve: waiting) }
             .background { LampPool().opacity(1 - sunset) }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 treeSize = frame.size
@@ -793,7 +805,8 @@ private struct TreePage: View {
     /// Tapping a ring outlines its day and says what it holds; tapping that day again, or the pith,
     /// lets go. A tap that just misses a thin ring takes the nearest one.
     private func select(at location: CGPoint) {
-        let pick = TreeRingView.ring(at: location, in: treeSize, rings: data.rings, shape: shape, tolerance: 12)
+        let pick = TreeRingView.ring(at: location, in: treeSize, rings: data.rings, shape: shape, tolerance: 12,
+                                     reserve: waiting)
             .flatMap { RingSelection.pick(holding: $0, in: data.rings, byDay: true) }
         selectedRing = pick == selectedRing ? nil : pick
         selectedFraction = TreeRingView.fraction(at: location, in: treeSize)
@@ -847,6 +860,15 @@ private struct TreePage: View {
                 .foregroundStyle(.secondary)
                 .frame(minHeight: 96)
         }
+    }
+
+    /// Today's ring, waiting, as wide as the chosen length would grow it: only on a tree that has
+    /// rings and none from today. The tree of all practice, and an open sit, go by the last sit's length.
+    private var waiting: Double {
+        guard !data.rings.isEmpty, merge == nil,
+              !data.sources.contains(where: { Calendar.current.isDateInToday($0.date) }) else { return 0 }
+        let chosen = scope.mode == nil ? nil : choice.minutes(lengths: lengths, custom: customMinutes).map(Double.init)
+        return RingLayout.growthWidth(minutes: chosen ?? data.sources.last.map { $0.minutes.rounded() } ?? 10)
     }
 
     private var choice: LengthChoice {

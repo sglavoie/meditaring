@@ -1,6 +1,7 @@
 import CoreTransferable
 import SwiftUI
 import UniformTypeIdentifiers
+import UIKit
 
 /// A tree as a print: the slice on warm paper, its name, the time it spans and what it holds.
 /// Always light, the way paper is, whatever the phone's appearance.
@@ -24,7 +25,7 @@ struct TreePoster: View {
                     .padding(.top, 14)
             }
             Spacer(minLength: 40)
-            TreeRingView(rings: data.rings, shape: shape, lifelike: true)
+            TreeRingView(rings: data.rings, shape: shape, lifelike: true, engraves: true)
                 .frame(width: 900, height: 900)
             Spacer(minLength: 40)
             Text(totals)
@@ -83,5 +84,64 @@ struct TreePosterFile: Transferable {
             return png
         }
         .suggestedFileName { "\($0.title) tree.png" }
+    }
+}
+
+/// A tree as a Lock Screen wallpaper: the slice alone, low on the screen so the clock sits above
+/// it, on the app's paper by day or under its lamp after dark. Nothing written on it, not even
+/// carved words: a Lock Screen is seen by anyone nearby.
+struct TreeWallpaper: View {
+    let data: TreeData
+    let shape: TrunkShape
+    let dark: Bool
+    /// The screen in points, so the picture fills it exactly.
+    let size: CGSize
+
+    var body: some View {
+        let side = min(size.width * 0.8, size.height * 0.45)
+        ZStack {
+            (dark ? Palette.night : Palette.background)
+            ZStack {
+                LampPool()
+                TreeRingView(rings: data.rings, shape: shape, lifelike: true)
+                    .overlay { WoodSheen(rings: data.rings, shape: shape) }
+            }
+            .frame(width: side, height: side)
+            // Below the clock and above where notifications gather, a little under the middle.
+            .position(x: size.width / 2, y: size.height * 0.56)
+        }
+        .frame(width: size.width, height: size.height)
+        .environment(\.colorScheme, dark ? .dark : .light)
+        .environment(\.woodLightFollowsTilt, false)
+    }
+
+    /// The wallpaper as a PNG at the screen's own scale.
+    @MainActor
+    func png(scale: Double) -> Data? {
+        let renderer = ImageRenderer(content: self)
+        renderer.scale = scale
+        return renderer.uiImage?.pngData()
+    }
+}
+
+/// A tree's wallpaper for the share sheet, where Save Image puts it in Photos to set from there.
+struct TreeWallpaperFile: Transferable {
+    let title: String
+    let data: TreeData
+    let shape: TrunkShape
+    let dark: Bool
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .png) { file in
+            let png = await MainActor.run {
+                let screen = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen
+                let size = screen?.bounds.size ?? CGSize(width: 393, height: 852)
+                let scale = screen?.scale ?? 3
+                return TreeWallpaper(data: file.data, shape: file.shape, dark: file.dark, size: size).png(scale: scale)
+            }
+            guard let png else { throw CocoaError(.fileWriteUnknown) }
+            return png
+        }
+        .suggestedFileName { "\($0.title) wallpaper.png" }
     }
 }

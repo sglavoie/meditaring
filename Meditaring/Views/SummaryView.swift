@@ -26,6 +26,11 @@ struct SummaryView: View {
     /// Where the tree is heading, once Done is tapped.
     @State private var leaving: CGRect?
     @State private var settled = false
+    /// Whether what follows the ring has come in: a milestone, Carve a word, how you feel and the
+    /// notes below. It waits for a moment of stillness after the ring has closed, so the ring lands.
+    @State private var revealed = false
+    /// How long nothing moves once the ring has closed, with the low C ringing out over it.
+    static let stillSeconds = 1.8
     /// The new ring's gold, fading once it has closed.
     @State private var glow = 1.0
     /// How close in the view is, 1 at the bark while the ring is laid down, 0 for the whole tree.
@@ -139,8 +144,7 @@ struct SummaryView: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
-                        .opacity(settled || reduceMotion ? 1 : 0)
-                        .animation(.easeInOut(duration: 1.2), value: settled)
+                        .opacity(revealed ? 1 : 0)
                 }
                 ReturnsLine(returns: summary.returns, marks: marks, growth: growth) { chime.play($0) }
                     .font(.title3)
@@ -149,6 +153,7 @@ struct SummaryView: View {
                 if summary.saved {
                     carve
                 }
+            Group {
             if summary.returns == 0 && summary.saved {
                 Text("Next time, a tap marks each drift you notice.")
                     .font(.footnote)
@@ -195,6 +200,10 @@ struct SummaryView: View {
                     .foregroundStyle(.secondary)
             }
             }
+            .opacity(revealed ? 1 : 0)
+            .allowsHitTesting(revealed)
+            .accessibilityHidden(!revealed)
+            }
             .opacity(leaving == nil ? 1 : 0)
             Spacer(minLength: 12)
             VStack(spacing: 16) {
@@ -235,11 +244,12 @@ struct SummaryView: View {
         }
         #endif
         .task {
-            guard !reduceMotion else {
+            guard !reduceMotion, tree != nil else {
                 growth = 1
                 glow = 0
                 closeUp = 0
                 sown = true
+                revealed = true
                 return
             }
             // The tune, and the low C it comes home to; a first ring's drop sounds that C too.
@@ -261,10 +271,14 @@ struct SummaryView: View {
             settled = true
             // The returns' tune comes home as the ring closes.
             if sounds && summary.returns > 0 { chime.resolve() }
-            // A breath with the ring wide and closed, then the view pulls back and it settles in among the others.
-            try? await Task.sleep(for: .seconds(0.5))
+            // A moment of stillness with the ring wide and closed and the low C ringing out over it,
+            // then the view pulls back and it settles in among the others.
+            try? await Task.sleep(for: .seconds(Self.stillSeconds))
             withAnimation(.easeInOut(duration: 1.8)) { closeUp = 0 }
             withAnimation(.easeOut(duration: 2.6)) { glow = 0 }
+            // Only then does anything else come in, once the tree is whole again.
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(.easeInOut(duration: 1.2)) { revealed = true }
         }
     }
 
@@ -310,8 +324,7 @@ struct SummaryView: View {
             Button("Carve a word", systemImage: "pencil.line") { carving = "" }
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-                .opacity(settled || reduceMotion ? 1 : 0)
-                .animation(.easeInOut(duration: 1.2), value: settled)
+                .opacity(revealed ? 1 : 0)
                 .accessibilityHint("Keeps a word or a line with this ring, shown when you tap it on the tree.")
         }
     }

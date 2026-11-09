@@ -19,6 +19,14 @@ struct YearOfRings: Equatable, Sendable {
     var favourite: SessionMode?
     /// The part of the day most sits began in: "morning", "evening".
     var partOfDay: String?
+    /// The year's returns as a tune, played as its tree grows again: the year cut into
+    /// `tuneSlices` stretches, each a note if it was sat in and a rest if it wasn't. A stretch whose
+    /// sits held more returns each rings higher, so the tune climbs where more was noticed.
+    /// Steps up the C pentatonic scale, 0 to 9.
+    var tune: [Int?]
+
+    /// How many stretches the year's tune is cut into: a fortnight each, near enough.
+    static let tuneSlices = 26
 
     /// `@AppStorage` key for the last year told.
     static let celebratedKey = "yearsCelebrated"
@@ -72,6 +80,26 @@ struct YearOfRings: Equatable, Sendable {
         }
         favourite = byMode.count > 1 ? Self.most(byMode, name: \.rawValue) : nil
         partOfDay = Self.most(parts) { $0 }
+        tune = Self.tune(of: year, from: start, to: end)
+    }
+
+    /// The tune of the sits between `start` and `end`. See `tune`.
+    static func tune(of records: [SitRecord], from start: Date, to end: Date) -> [Int?] {
+        let length = end.timeIntervalSince(start)
+        guard length > 0 else { return [] }
+        var sits = [Int](repeating: 0, count: tuneSlices)
+        var returns = [Int](repeating: 0, count: tuneSlices)
+        for record in records {
+            let slice = min(tuneSlices - 1, max(0, Int(record.date.timeIntervalSince(start) / length * Double(tuneSlices))))
+            sits[slice] += 1
+            returns[slice] += record.returns
+        }
+        let rates = zip(sits, returns).map { sits, returns in sits > 0 ? Double(returns) / Double(sits) : nil }
+        let sat = rates.compactMap { $0 }
+        guard let low = sat.min(), let high = sat.max() else { return rates.map { _ in nil } }
+        // All alike, the tune rocks gently between two notes rather than repeating one.
+        guard high > low else { return rates.enumerated().map { $1 == nil ? nil : [2, 4][$0 % 2] } }
+        return rates.map { rate in rate.map { Int((($0 - low) / (high - low) * 9).rounded()) } }
     }
 
     /// The key with the most, ties going to the first in order, so the answer never wavers.

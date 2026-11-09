@@ -27,6 +27,9 @@ struct SettingsView: View {
     @AppStorage(SitTextBrightness.levelKey) private var level = SitTextBrightness.defaultLevel
     @AppStorage(BreathLight.key) private var breathLight = BreathLight.defaultOn
     @AppStorage(SeasonalIcon.key) private var iconFollowsSeasons = false
+    @AppStorage(LaunchSound.key) private var launchSound = LaunchSound.defaultOn
+    /// Whether the finer settings are open. Remembered, so someone who tunes them keeps them in reach.
+    @AppStorage("settingsFineTuningOpen") private var fineTuningOpen = false
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage(Mood.ratingsKey) private var ratesMood = Mood.ratingsDefault
     @AppStorage(HealthSync.mindfulKey) private var savesMindful = false
@@ -138,91 +141,19 @@ struct SettingsView: View {
                     } label: {
                         Label("Sits play", systemImage: "iphone.radiowaves.left.and.right")
                     }
-                    Toggle(isOn: $faceDownSilences) {
-                        Label("Face down for silence", systemImage: "iphone.slash")
-                    }
-                    .disabled(hapticsOnly)
                 } header: {
                     Text("Cues").fontDesign(.serif)
                 } footer: {
-                    Text("Sound and haptics plays each sit aloud and taps the breath under it. Sound only leaves those taps out, and the ones for pausing and carrying on, so nothing is felt but a Vibration return. Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.\n\nFace down for silence lets a sit go silent the same way while the phone lies face down, with two soft taps to say so, even when it plays sound only. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room.")
+                    Text("Sound and haptics plays each sit aloud and taps the breath under it. Sound only leaves those taps out, and the ones for pausing and carrying on, so nothing is felt but a Vibration return. Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.")
                 }
-                headphonesSection
                 ReturnSoundSection()
-                BreathTonesSection()
-                Section {
-                    Toggle(isOn: $keepSitting) {
-                        Label("Keep sitting after the bell", systemImage: "hourglass")
-                    }
-                } header: {
-                    Text("When time is up").fontDesign(.serif)
-                } footer: {
-                    Text("The bell still rings, then the sit carries on unpaced for as long as you like: the cues stop and you breathe naturally. After a cyclic sigh or box breathing, this is a good way to sit longer than the breathwork itself. Taps still mark returns. To end it, tap with two fingers, then End sit. The extra time is counted in the sit and grows its ring. A sit carries on for up to \(Int(SessionPlan.overtimeLimit / 60)) minutes past the bell, then ends on its own and is kept.")
-                }
-                Section {
-                    SitScreenText(
-                        prompt: "in through the nose",
-                        showHint: showHint,
-                        promptOpacity: restingPrompt,
-                        hintOpacity: dims ? SitTextBrightness.hint(forPrompt: level) : SitTextBrightness.brightHint
-                    )
-                    .overlay {
-                        if breathLight {
-                            BreathGlowPreview()
-                                .transition(.opacity)
-                        }
-                    }
-                    .frame(height: 260)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .listRowInsets(EdgeInsets())
-                    .accessibilityElement()
-                    .accessibilityLabel("Preview of the sit screen")
-                    Toggle(isOn: $showHint) {
-                        Label("Show tap hint", systemImage: "hand.tap")
-                    }
-                    Toggle(isOn: $breathLight.animation()) {
-                        Label("Breath light", systemImage: "sun.haze")
-                    }
-                    Toggle(isOn: $dims.animation()) {
-                        Label("Dim text during a sit", systemImage: "moon")
-                    }
-                    if dims {
-                        HStack {
-                            Image(systemName: "sun.min")
-                                .foregroundStyle(.secondary)
-                            Slider(value: $level, in: SitTextBrightness.levelRange)
-                                .accessibilityLabel("Dimmed text brightness")
-                            Image(systemName: "sun.max")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                } header: {
-                    Text("Sit screen").fontDesign(.serif)
-                } footer: {
-                    Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") goes on its own after \(SitTextBrightness.hintRetiresAfter) sits; turn it back on here if you'd like it.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.")
-                }
-                Section {
-                    Toggle(isOn: $iconFollowsSeasons) {
-                        Label("Follow the seasons", systemImage: "leaf")
-                    }
-                    .onChange(of: iconFollowsSeasons) { _, follows in SeasonalIcon.apply(following: follows) }
-                } header: {
-                    Text("App icon").fontDesign(.serif)
-                } footer: {
-                    Text("The icon changes with the seasons where you are: a green night in spring, a warm one in summer, the ring turned amber in autumn and frosted in winter. iOS says so each time it changes.")
-                }
-                Section {
-                    Toggle(isOn: $ratesMood) {
-                        Label("Rate how you feel", systemImage: "face.smiling")
-                    }
-                } header: {
-                    Text("How you feel").fontDesign(.serif)
-                } footer: {
-                    Text("Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped.")
-                }
                 reminderSection
                 if HealthSync.isAvailable {
                     healthSection
+                }
+                fineTuningSection
+                if fineTuningOpen {
+                    fineTuning
                 }
                 Section {
                     LabeledContent {
@@ -241,6 +172,128 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
+        }
+    }
+
+    /// The row that opens and closes the finer settings, like a disclosure group.
+    private var fineTuningSection: some View {
+        Section {
+            Button {
+                withAnimation(.easeInOut(duration: 0.3)) { fineTuningOpen.toggle() }
+            } label: {
+                HStack {
+                    Label("Fine-tuning", systemImage: "slider.horizontal.3")
+                        .foregroundStyle(Color.primary)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(fineTuningOpen ? 90 : 0))
+                }
+                .contentShape(Rectangle())
+            }
+            .accessibilityValue(fineTuningOpen ? "Open" : "Closed")
+            .accessibilityHint(fineTuningOpen ? "Hides the finer settings." : "Shows the finer settings.")
+        } footer: {
+            if !fineTuningOpen {
+                Text("Face down for silence, headphones, the breath tones, after the bell, the sit screen, how you feel, the app icon and the opening sound. Each is already set as most people like it.")
+            }
+        }
+    }
+
+    /// Everything that's already set as most people like it, kept out of the way until asked for.
+    @ViewBuilder
+    private var fineTuning: some View {
+        Section {
+            Toggle(isOn: $faceDownSilences) {
+                Label("Face down for silence", systemImage: "iphone.slash")
+            }
+            .disabled(hapticsOnly)
+        } header: {
+            Text("Face down").fontDesign(.serif)
+        } footer: {
+            Text("Lets a sit go silent while the phone lies face down, with two soft taps to say so, and haptics carry it on, even when it plays sound only. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room.")
+        }
+        headphonesSection
+        BreathTonesSection()
+        Section {
+            Toggle(isOn: $keepSitting) {
+                Label("Keep sitting after the bell", systemImage: "hourglass")
+            }
+        } header: {
+            Text("When time is up").fontDesign(.serif)
+        } footer: {
+            Text("The bell still rings, then the sit carries on unpaced for as long as you like: the cues stop and you breathe naturally. After a cyclic sigh or box breathing, this is a good way to sit longer than the breathwork itself. Taps still mark returns. To end it, tap with two fingers, then End sit. The extra time is counted in the sit and grows its ring. A sit carries on for up to \(Int(SessionPlan.overtimeLimit / 60)) minutes past the bell, then ends on its own and is kept.")
+        }
+        Section {
+            SitScreenText(
+                prompt: "in through the nose",
+                showHint: showHint,
+                promptOpacity: restingPrompt,
+                hintOpacity: dims ? SitTextBrightness.hint(forPrompt: level) : SitTextBrightness.brightHint
+            )
+            .overlay {
+                if breathLight {
+                    BreathGlowPreview()
+                        .transition(.opacity)
+                }
+            }
+            .frame(height: 260)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .listRowInsets(EdgeInsets())
+            .accessibilityElement()
+            .accessibilityLabel("Preview of the sit screen")
+            Toggle(isOn: $showHint) {
+                Label("Show tap hint", systemImage: "hand.tap")
+            }
+            Toggle(isOn: $breathLight.animation()) {
+                Label("Breath light", systemImage: "sun.haze")
+            }
+            Toggle(isOn: $dims.animation()) {
+                Label("Dim text during a sit", systemImage: "moon")
+            }
+            if dims {
+                HStack {
+                    Image(systemName: "sun.min")
+                        .foregroundStyle(.secondary)
+                    Slider(value: $level, in: SitTextBrightness.levelRange)
+                        .accessibilityLabel("Dimmed text brightness")
+                    Image(systemName: "sun.max")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Sit screen").fontDesign(.serif)
+        } footer: {
+            Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") goes on its own after \(SitTextBrightness.hintRetiresAfter) sits; turn it back on here if you'd like it.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.")
+        }
+        Section {
+            Toggle(isOn: $iconFollowsSeasons) {
+                Label("Follow the seasons", systemImage: "leaf")
+            }
+            .onChange(of: iconFollowsSeasons) { _, follows in SeasonalIcon.apply(following: follows) }
+        } header: {
+            Text("App icon").fontDesign(.serif)
+        } footer: {
+            Text("The icon changes with the seasons where you are: a green night in spring, a warm one in summer, the ring turned amber in autumn and frosted in winter. iOS says so each time it changes.")
+        }
+        Section {
+            Toggle(isOn: $ratesMood) {
+                Label("Rate how you feel", systemImage: "face.smiling")
+            }
+        } header: {
+            Text("How you feel").fontDesign(.serif)
+        } footer: {
+            Text("Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped.")
+        }
+        Section {
+            Toggle(isOn: $launchSound) {
+                Label("Opening sound", systemImage: "drop")
+            }
+        } header: {
+            Text("Opening").fontDesign(.serif)
+        } footer: {
+            Text("As the app opens, the drop is heard landing in still water and a soft low C ripples out from it. It stays quiet with the phone on silent, over other audio, and with Haptics only.")
         }
     }
 

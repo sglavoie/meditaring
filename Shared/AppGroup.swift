@@ -18,6 +18,12 @@ enum AppGroup {
         id.flatMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }?
             .appending(path: "tree.png")
     }
+
+    /// The same tree drawn as a slice of wood under a lamp, for StandBy on the bedside table at night.
+    static var treeLampImageURL: URL? {
+        id.flatMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }?
+            .appending(path: "tree-lamp.png")
+    }
 }
 
 /// What the widgets say beside the tree, worked out by the app in its own words.

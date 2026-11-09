@@ -58,8 +58,10 @@ struct FirstMinuteTests {
     @Test func aGrabCountsAtOnceAndOnlyOnce() {
         var detector = PickUpDetector()
         #expect(!feed(&detector, tilted(0), from: 0, seconds: 1))
-        #expect(detector.update(SIMD3(0.3, 0.2, -1.5), at: 1))
-        #expect(!detector.update(SIMD3(0.3, 0.2, -1.5), at: 1.05))
+        let grabbed = detector.update(SIMD3(0.3, 0.2, -1.5), at: 1)
+        let again = detector.update(SIMD3(0.3, 0.2, -1.5), at: 1.05)
+        #expect(grabbed)
+        #expect(!again)
         #expect(!feed(&detector, tilted(60), from: 1.1, seconds: 1))
     }
 

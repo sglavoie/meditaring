@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A year come round: the tree of all practice grows again from the pith out to the day it
-/// turned a year older, a note sounding with each season it passes, then the year's few lines
+/// turned a year older, playing the year's returns back as a tune as it goes, then the year's few lines
 /// come in one by one, and its print can be kept. Told once, on the day's first look after the
 /// anniversary; after dark, under the lamp.
 struct YearRingView: View {
@@ -19,8 +19,9 @@ struct YearRingView: View {
 
     private let night = DayLight.isNight()
 
-    /// The tree's slow growth: as long as a breath or two, longer for more wood.
-    private var growSeconds: Double { min(6, 3.2 + Double(tree.rings.count) * 0.02) }
+    /// The tree's slow growth: long enough for the year's tune to be heard as a tune, a little
+    /// longer for more wood.
+    private var growSeconds: Double { min(8, 6 + Double(tree.rings.count) * 0.02) }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -105,13 +106,14 @@ struct YearRingView: View {
         withAnimation(.easeOut(duration: 1.2)) { titled = true }
         try? await Task.sleep(for: .seconds(1))
         withAnimation(.easeInOut(duration: growSeconds)) { replayClock = 1 }
-        // One note for each season the year grew through: four steps up the scale.
-        let seasons = 4
-        for season in 1...seasons {
-            try? await Task.sleep(for: .seconds(growSeconds / Double(seasons + 1)))
-            chime.play(season * 2 - 1)
+        // The year's own tune as its wood grows again: a note for each stretch it was sat in,
+        // higher where its sits held more returns, and a rest where it wasn't sat in at all.
+        let step = growSeconds / Double(max(1, year.tune.count) + 1)
+        for note in year.tune {
+            try? await Task.sleep(for: .seconds(step))
+            if let note { chime.play(note + 1) }
         }
-        try? await Task.sleep(for: .seconds(growSeconds / Double(seasons + 1)))
+        try? await Task.sleep(for: .seconds(step))
         chime.resolve()
         withAnimation(.easeInOut(duration: 2.2)) { settled = true }
         for line in 1...year.lines.count {

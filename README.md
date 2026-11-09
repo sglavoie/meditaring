@@ -76,6 +76,14 @@ to **Sound only**. Choosing Haptics taps one breath with the practice's counts.
 
 Presses less than 0.8 s apart count once.
 
+## Settings
+
+Settings opens on what most people choose: why you sit, the starting plan, the practices and their
+lengths, how sits play, the return sound, the reminder and Apple Health. Everything already set as most
+people like it waits under **Fine-tuning**, a row that opens in place: face down for silence,
+headphones, the breath tones, keeping sitting after the bell, the sit screen, the app icon, rating how
+you feel and the opening sound. It stays open or closed as it was last left.
+
 ## Sound, haptics or both
 
 **Sits play** in Settings chooses how every sit carries its cues. **Sound and haptics**, the
@@ -109,18 +117,18 @@ It goes by the accelerometer (which way gravity pulls), not by light or the prox
 it works the same in a dark room, needs no permission, and doesn't mistake a hand over the
 screen for face down. The phone counts as face down within about 30° of flat, and as turned up
 past about 50°, so one resting a little crooked on a cushion doesn't flicker between the two.
-**Face down for silence** in Settings turns it off.
+**Settings → Fine-tuning → Face down for silence** turns it off.
 
 ## Breath light
 
-**Settings → Breath light** fills the sit screen with a soft warm glow on each inhale and lets it
+**Settings → Fine-tuning → Breath light** fills the sit screen with a soft warm glow on each inhale and lets it
 ebb on each exhale, for the cyclic sigh and box breathing: the first inhale of a sigh fills most of
 it and the top-up the rest, and a box hold keeps it still. In a dim room it shows through closed
 eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.
 On by default: it's the one light a sit shows, and the first thing an open eye sees of the breath.
 
 The sit screen's tap hint ("Tap anywhere when you notice you've drifted / Two-finger tap to pause")
-puts itself away after 10 sits kept, once: **Settings → Show tap hint** brings it back for good.
+puts itself away after 10 sits kept, once: **Settings → Fine-tuning → Show tap hint** brings it back for good.
 
 ## Pausing and ending early
 
@@ -252,6 +260,13 @@ opening ripple: each one slides and darkens into the month or year ring it joins
 tree makes room. When a month's last sits go in, the line under the tree says so for a moment
 ("September has settled into the heartwood."). Not with Reduce Motion.
 
+**Today's ring, waiting.** On a day a tree hasn't been sat yet, a faint dotted gold line runs round
+its bark, where the bark will be once today's ring has grown: as wide as the length chosen on its page
+(on the tree of all practice, and for an open sit, the last sit's length), moving out as a longer one
+is picked. The tree is drawn as it will be once that ring is in, so the summary's new ring lands on the
+line. It isn't a reminder and says nothing; it's a place set at the table, and it goes once the day is
+sat. A tree with no rings yet shows none, so a first ring still grows from its drop.
+
 **Knots.** A few sits leave a knot in the wood for good: the 10th, 50th, 100th, 250th and 500th, then
 every 500th from the 1,000th, and the first sit on or after each anniversary of the first. On a
 practice's own tree they count that practice's sits. A knot stays at the same place round its ring
@@ -267,9 +282,13 @@ seconds, with nothing to dismiss; a gesture already found is never told.
 **In the serif.** Every screen's title, and the headings of Settings and each practice's settings,
 are set in the serif, like the trees' names and the summary, so the whole app reads as one book.
 
-**Share this tree** (the share button on the home screen) makes a print of the tree on screen: the
-slice on warm paper, its name, the months it spans and what it holds, as a PNG for Photos, Messages
-or a printer.
+**Share this tree** (the share button on the home screen) offers two pictures of the tree on screen.
+**Share as a print** makes the slice on warm paper, its name, the months it spans and what it holds,
+with the carved words cut into their rings, as a PNG for Photos, Messages or a printer. **Save as a
+wallpaper** makes a Lock Screen picture the size of the phone's screen: the slice alone, a little below
+the middle so the clock sits above it, on the paper by day or under the lamp in Dark Mode. Nothing is
+written on it, not even carved words, since anyone nearby sees a Lock Screen. **Save Image** puts it in
+Photos, to set as the wallpaper from there; iOS lets no app set one itself.
 
 ## Opening and closing a sit
 
@@ -296,11 +315,18 @@ ticks in as the ring reaches it, felt as a light tap and heard as a soft bell no
 the last on a pentatonic scale, so a sit's returns play back as a short tune of its own, while "You
 came back" counts up. A silent sit makes no sound. Once the ring has closed, the tune comes home to a low C, the
 light rises over the slice from the near rim as a sun coming up (or the lamp turned up after dark),
-and the view pulls back to the whole slice. A tree's very first ring grows from a drop instead: it falls where the pith will be,
+and the view pulls back to the whole slice. Before it does, nothing moves for a moment: the ring
+stays close up and closed, in gold, while the low C rings out over it. Only once the slice is whole again
+do the milestone, **Carve a word**, how you feel and the notes below come in, so the ring lands before
+anything asks for attention; **Done** is there throughout. A tree's very first ring grows from a drop instead: it falls where the pith will be,
 a gold ripple spreads with that same low C, and the wood appears ("Your first ring"). A sit that reached a milestone says
 so under the summary, and its knot appears as the ring reaches it. **Done** carries the tree back
 down to its place on the home screen. The opening ripple plays on every cold start; coming back
-from the background goes straight to where you were.
+from the background goes straight to where you were. It's heard too: as the drop lands, a tiny rising
+bubble, then a soft low C, with its fifth and octave, ripples out from it and wavers as the rings
+spread, gone in about three seconds. It plays as an ambient sound, so it stays quiet with the phone on
+silent, and it isn't played over other audio, with **Haptics only**, or with Reduce Motion, where no
+drop falls. **Settings → Fine-tuning → Opening sound** turns it off.
 
 **One key.** Every sound the app makes is in C: the closing bell rings C with its fifth, a return's
 chime is A and E (the other return sounds ring on A, E, D or G), and the returns' tunes are C major pentatonic from G4, so a tune played while the
@@ -308,13 +334,18 @@ bell rings out sits inside it, with no B or F to rub against it.
 
 **Carve a word** on the summary keeps a word or a line with the ring ("restless", "rain on the
 window"). It's offered, never asked for. Tapping the ring on the tree shows it in quotes, for as long
-as the sit stays in the sapwood, and **Last sit** can change it.
+as the sit stays in the sapwood, and **Last sit** can change it. In **Explore this tree** and on a
+print, the word is cut into the wood itself, in small serif italics along the middle of its ring and
+reading over the top of the slice, with a faint light edge under each letter as an incised one has;
+zoomed in, it can be read. A word too small to read at the size drawn is left out.
 
 ## A year of rings
 
 On the first look at the trees after each anniversary of the first sit, the year is told, once: the
-tree of all practice as it stood that day grows again from the pith, a note climbing with each season
-it grows through, then home to C as the light rises over it. Its title ("One year of rings", "March
+tree of all practice as it stood that day grows again from the pith, playing the year back as a tune
+as it goes, then home to C as the light rises over it. The year is cut into 26 stretches of about a
+fortnight: each one sat in is a note, rising up the scale the more returns its sits held on average,
+and each one not sat in is a rest, so a year of sitting sounds like no one else's. Its title ("One year of rings", "March
 2025 to March 2026") and a few lines come in one by one: sits and days, time sat, returns, the
 practice given most time and the part of the day most sits began in, and the longest sit. **Keep a
 print** shares the tree as a print, and **Carry on** goes home. After dark it comes up under the
@@ -323,7 +354,7 @@ don't pile up: only the latest is told.
 
 ## The app icon
 
-**Settings → App icon → Follow the seasons** lets the icon change with the seasons where the phone
+**Settings → Fine-tuning → Follow the seasons** lets the icon change with the seasons where the phone
 is set: the same mark on a green night in spring, a warm indigo one in summer, its ring and drop
 turned amber in autumn and frosted in winter (south of the equator the seasons turn over). Off by
 default, since iOS shows an alert each time an app changes its icon; the icon is only changed when
@@ -332,7 +363,9 @@ the season has. `just icon` renders the four from `Design/Logo/seasons/`.
 ## Widgets, Siri and Control Center
 
 - **Your tree** widget, on the Home Screen, in StandBy and on the Lock Screen: the tree of all
-  practice as the app last drew it, and "Sat today" or when you last sat, never the days missed.
+  practice as the app last drew it, and "Sat today" or when you last sat, never the days missed. In
+  StandBy, on the bedside table, it shows the slice of real wood under its lamp instead, dim and warm,
+  with its pool of light on the dark and the line beneath in lamplight.
 - **Begin a Sit**, as a Control Center or Lock Screen control, on the Action button, in Shortcuts or
   with Siri ("Begin a sit in Meditaring", "Start box breathing in Meditaring"). It opens the app
   straight into a sit: the practice named, or the one on screen, or the one sat last, at that
@@ -418,7 +451,7 @@ With headphones on, a sit's sounds sit around you instead of inside your head: t
 front, the voice a little to its left, the bells ahead and to the right, low as if on the floor, a
 return close by on the left, and a singing bowl behind you, with a little of a room's reverb on the
 struck sounds. Noise and pure tones fill the space rather than coming from somewhere, so they stay
-unplaced. **Settings → Headphones → Place sounds around you** turns it off. The phone's speaker plays
+unplaced. **Settings → Fine-tuning → Place sounds around you** turns it off. The phone's speaker plays
 the sit as before, and a sit that began on the speaker stays as it was; headphones taken off or put
 on partway through switch between placed and unplaced.
 
@@ -589,5 +622,12 @@ The App Store checklist, with the privacy policy and support URLs, is in
 - Hear its returns in Explore, and the low C under the closing bell and under a first ring's drop.
 - A year of rings with real history (the dev variant's sample sits work with `MEDITARING_DEBUG_YEAR`).
 - The seasonal icons on a home screen, and the alert iOS shows as they change.
+- Today's ring waiting: whether the dotted line reads as a place set rather than a nag, and whether
+  the new ring lands on it in the summary.
+- The opening sound on the phone's speaker and in AirPods, and that it stays quiet on silent.
+- Carved words cut into the wood: legibility in Explore and on a print, and drawing speed while
+  pinching a tree with many carved rings.
+- The wallpaper on a real Lock Screen, behind the clock, and the StandBy widget at night.
+- A year's tune with real history (`MEDITARING_DEBUG_YEAR=1`).
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.
