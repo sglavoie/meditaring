@@ -136,51 +136,50 @@ struct SummaryView: View {
                         .fontDesign(.serif)
                         .foregroundStyle(.secondary)
                 }
-                if let milestone {
-                    Text(milestone)
-                        .font(.callout)
-                        .italic()
-                        .fontDesign(.serif)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
-                        .opacity(revealed ? 1 : 0)
-                }
                 ReturnsLine(returns: summary.returns, marks: marks, growth: growth) { chime.play($0) }
                     .font(.title3)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
                 if summary.saved {
-                    carve
+                    carved
                 }
-            Group {
-            if summary.asksMood {
-                mood
-            }
-            if let note = summary.marginNote {
-                Text(note)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-            }
-            .opacity(revealed ? 1 : 0)
-            .allowsHitTesting(revealed)
-            .accessibilityHidden(!revealed)
+                // Beside the ring, at most one thing more: see `SummaryAside`.
+                Group {
+                    switch aside {
+                    case .ending(let text), .note(let text):
+                        Text(text)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 32)
+                    case .milestone(let text):
+                        Text(text)
+                            .font(.callout)
+                            .italic()
+                            .fontDesign(.serif)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 32)
+                    case .mood:
+                        mood
+                    case nil:
+                        EmptyView()
+                    }
+                }
+                .opacity(revealed ? 1 : 0)
+                .allowsHitTesting(revealed)
+                .accessibilityHidden(!revealed)
             }
             .opacity(leaving == nil ? 1 : 0)
             Spacer(minLength: 12)
-            VStack(spacing: 16) {
-                if summary.canUndo {
-                    Button("Undo sit", systemImage: "arrow.uturn.backward", action: onUndo)
-                        .buttonStyle(.woodQuietSmall)
-                        .accessibilityHint("Removes this sit and its ring, for a sit started by mistake.")
-                }
+            HStack(spacing: 12) {
                 Button(action: done) {
                     Text("Done").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.wood)
+                if summary.saved {
+                    more
+                }
             }
             .padding(.horizontal, 32)
             .padding(.bottom, 24)
@@ -257,9 +256,10 @@ struct SummaryView: View {
         return DayLight.ringName(sitDate)
     }
 
-    /// A word or a line carved into the ring, offered rather than asked for.
+    /// The word or line carved into the ring, or the field carving it. Offered from the menu beside
+    /// Done rather than asked for here, so the quiet under the ring stays quiet.
     @ViewBuilder
-    private var carve: some View {
+    private var carved: some View {
         if let carving {
             TextField("A word for this ring", text: Binding { carving } set: {
                 self.carving = String($0.prefix(SessionController.carvedLimit))
@@ -285,13 +285,32 @@ struct SummaryView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Changes the word carved into this ring.")
-        } else {
-            Button("Carve a word", systemImage: "pencil.line") { carving = "" }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .opacity(revealed ? 1 : 0)
-                .accessibilityHint("Keeps a word or a line with this ring, shown when you tap it on the tree.")
         }
+    }
+
+    /// What a kept sit can still do, beside Done: carve a word into its ring, or be undone when it
+    /// was short enough to have begun by mistake.
+    private var more: some View {
+        Menu {
+            Button(summary.note.isEmpty ? "Carve a word" : "Change the word", systemImage: "pencil.line") {
+                carving = summary.note
+            }
+            if summary.canUndo {
+                Button("Undo sit", systemImage: "arrow.uturn.backward", role: .destructive, action: onUndo)
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.primary)
+                .frame(width: 50, height: 50)
+                .background(Circle().fill(Color(.secondarySystemFill)))
+                .contentShape(Circle())
+        }
+        .accessibilityLabel("More")
+        .accessibilityHint(summary.canUndo ? "Carve a word into this ring, or undo the sit."
+                                           : "Carve a word into this ring, kept with it on the tree.")
+        .opacity(revealed ? 1 : 0)
+        .allowsHitTesting(revealed)
     }
 
     private func finishCarving() {
@@ -299,6 +318,9 @@ struct SummaryView: View {
         onCarve(carving)
         self.carving = nil
     }
+
+    /// The one thing shown beside the ring, if any.
+    private var aside: SummaryAside? { summary.aside(milestone: milestone) }
 
     /// The milestones this sit reached, each of which left a knot in the wood.
     private var milestone: String? {

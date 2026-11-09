@@ -205,6 +205,27 @@ struct SessionPlan: Sendable, Equatable {
 
     var totalDuration: Double { leadIn + breathingDuration }
 
+    /// How long a paced sit takes to let go of its breath before the bell. Its tones, recordings,
+    /// taps and light fade over this stretch, so the bell lands on a breath the meditator takes at
+    /// their own pace: the sit hands the breath back rather than a note after it asking for that.
+    static let releaseSeconds = 75.0
+    /// The most of a sit the release takes, so a short sit is still mostly paced.
+    static let releaseShare = 0.25
+
+    /// The release's length in this sit: none for an unpaced sit, nor an open-ended one, which has
+    /// no bell to hand the breath back before.
+    var releaseDuration: Double {
+        pattern == nil || isOpenEnded ? 0 : min(Self.releaseSeconds, breathingDuration * Self.releaseShare)
+    }
+
+    /// How strongly the breath is cued at `t`: 1 until the release begins, easing down to 0 at the bell.
+    func breathCue(at t: Double) -> Double {
+        let left = totalDuration - t
+        guard releaseDuration > 0, left < releaseDuration else { return 1 }
+        let x = max(0, left / releaseDuration)
+        return x * x * (3 - 2 * x)
+    }
+
     /// How long attention rests on each focus; 0 when the sit has none.
     var focusSeconds: Double { focuses > 0 ? breathingDuration / Double(focuses) : 0 }
 

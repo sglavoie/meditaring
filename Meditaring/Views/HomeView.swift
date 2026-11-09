@@ -45,6 +45,8 @@ struct HomeView: View {
     @State private var statsScope: TreeScope?
     /// The tree being explored up close, if any.
     @State private var exploreScope: TreeScope?
+    /// Whether the key to the wood is open.
+    @State private var showingKey = false
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
@@ -115,6 +117,7 @@ struct HomeView: View {
     private var canOfferUndo: Bool {
         !session.isPresented && guide == nil && !showingSettings && editingSit == nil
             && statsScope == nil && exploreScope == nil && practiceSettings == nil && !showingIntro && yearShown == nil
+            && !showingKey
     }
 
     /// What the trees can do that nothing on screen says, told once each as the sits build up,
@@ -209,6 +212,7 @@ struct HomeView: View {
             }
             .sheet(item: $practiceSettings) { PracticeSettingsView(mode: $0) }
             .sheet(item: $editingSit) { LastSitView(sit: $0) }
+            .sheet(isPresented: $showingKey) { TreeKeyView() }
             .fullScreenCover(item: $yearShown) { shown in
                 YearRingView(year: shown.year, tree: shown.tree) { yearShown = nil }
             }
@@ -350,6 +354,7 @@ struct HomeView: View {
                 }
             }
             Section {
+                Button("Reading the wood", systemImage: "book.closed") { showingKey = true }
                 Button("How \(scope.mode?.title.lowercased() ?? "it") works", systemImage: "questionmark.circle") {
                     guide = GuideTopic(mode: scope.mode)
                 }
@@ -360,7 +365,7 @@ struct HomeView: View {
                 .accessibilityLabel("This tree")
         }
         .accessibilityLabel("This tree")
-        .accessibilityHint("Explore it up close, open the last sit, share it, or see how it works.")
+        .accessibilityHint("Explore it up close, open the last sit, share it, read the key to its wood, or see how it works.")
     }
 
     /// What the tree of all practice offers to begin when no plan is under way: the practice sat
@@ -438,6 +443,7 @@ struct HomeView: View {
         statsScope = nil
         exploreScope = nil
         practiceSettings = nil
+        showingKey = false
         if practices.isEnabled(mode) { page = key }
         beginSit(mode: mode, box: boxTiming, sigh: sighTiming, minutes: minutes)
     }
@@ -608,9 +614,11 @@ private struct TreePage: View {
     /// Names a month that has just settled into the heartwood, for a few seconds.
     @State private var settledLine: String?
     /// A hint being told, in place of the totals, for a few seconds.
-    @State private var hintLine: String?
+    @State private var hintLine: TreeHint?
 
     static let mergeSeconds = 2.6
+    /// The least height the tree keeps at the largest text sizes.
+    static let smallestTree = 120.0
 
     init(scope: TreeScope, data: TreeData, welcome: String?, openSettings: @escaping (SessionMode) -> Void,
          quickStart: QuickStart, goTo: @escaping (SessionMode) -> Void,
@@ -680,37 +688,41 @@ private struct TreePage: View {
             Label(practice: scope.mode, title: scope.title)
                 .font(.title3.weight(.medium))
                 .fontDesign(.serif)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .layoutPriority(1)
                 // Some symbols, like the wind's curl, rise above the label's frame, and the
                 // paged view clips at its top edge.
                 .padding(.top, 4)
-            if let welcome {
-                Text(welcome)
-                    .font(.body.weight(.medium))
-                    .fontDesign(.serif)
-                    .multilineTextAlignment(.center)
-                    .transition(.opacity)
-            }
             Spacer(minLength: 0)
+            // The tree gives up its room first as the text grows, down to a size still worth looking at.
             tree
                 .padding(.horizontal, 24)
+                .frame(minHeight: Self.smallestTree)
             if showsGroups {
                 groupChips
             }
             Button(action: showStats) {
                 // Set like the label beside a specimen: serif, old-style figures, a little open.
-                Text(caption)
+                // The tree's one voice: whatever is said here is said alone (see `TreeLine`).
+                Text(line.text)
                     .font(.oldStyle(.callout))
                     .tracking(0.3)
                     .lineSpacing(2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(line.isGreeting ? .primary : .secondary)
                     .multilineTextAlignment(.center)
+                    // Three lines at most: a hint or a welcome wraps, and the tree keeps its room.
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.8)
                     .contentTransition(.opacity)
-                    .animation(.easeInOut(duration: 0.25), value: caption)
+                    .animation(Motion.change, value: line)
             }
             .buttonStyle(.plain)
             .accessibilityHint("Shows the numbers behind this tree.")
+            .layoutPriority(1)
             Spacer(minLength: 0)
             controls
+                .layoutPriority(1)
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
@@ -737,13 +749,14 @@ private struct TreePage: View {
         .task(id: hint) {
             guard let hint else { return }
             try? await Task.sleep(for: .seconds(TreeHint.delaySeconds))
-            guard !Task.isCancelled, abs(slide) < 0.02, settledLine == nil, merge == nil else { return }
-            withAnimation(.easeInOut(duration: 0.8)) { hintLine = hint.line }
+            guard !Task.isCancelled, abs(slide) < 0.02, settledLine == nil, merge == nil,
+                  TreeLine.hasRoom(highlight: highlight, welcome: welcome) else { return }
+            withAnimation(Motion.speak) { hintLine = hint }
             // Told, so it isn't told again; that ends this task, so the line goes on its own.
             hintDone(hint, true)
             Task {
                 try? await Task.sleep(for: .seconds(TreeHint.showsForSeconds))
-                withAnimation(.easeInOut(duration: 0.8)) { hintLine = nil }
+                withAnimation(Motion.speak) { hintLine = nil }
             }
         }
         .sensoryFeedback(.selection, trigger: selectedRing)
@@ -781,11 +794,14 @@ private struct TreePage: View {
             // After the opening ripple, and a moment to see the tree as it was.
             try? await Task.sleep(for: .seconds(3))
             merge = (plan, .now)
-            withAnimation(.easeInOut(duration: 0.6)) { settledLine = plan.settledLine() }
+            // Under a welcome the month still settles, only without its line.
+            if welcome == nil {
+                withAnimation(Motion.speak) { settledLine = plan.settledLine() }
+            }
             try? await Task.sleep(for: .seconds(Self.mergeSeconds))
             merge = nil
             try? await Task.sleep(for: .seconds(4))
-            withAnimation(.easeInOut(duration: 0.6)) { settledLine = nil }
+            withAnimation(Motion.speak) { settledLine = nil }
         }
     }
 
@@ -793,7 +809,7 @@ private struct TreePage: View {
         TreeRingView(rings: rings, highlight: highlight, fadingHighlight: fadingGroup,
                      highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape,
                      lifelike: true, waiting: waiting)
-            .animation(.easeInOut(duration: 0.6), value: waiting)
+            .animation(Motion.change, value: waiting)
             .overlay { WoodSheen(rings: data.rings, shape: shape, sunset: sunset, reserve: waiting) }
             .background { LampPool().opacity(1 - sunset) }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
@@ -801,7 +817,8 @@ private struct TreePage: View {
                 // Only at rest, where a summary would carry its tree back to.
                 if abs(slide) < 0.001 { frames[scope] = frame }
             }
-            .modifier(Breathing(active: !reduceMotion))
+            .modifier(Breathing(active: !reduceMotion,
+                                steps: TreeBreath.steps(mode: scope.mode, sigh: sighTiming, box: boxTiming)))
             .contentShape(Circle())
             .onTapGesture { location in select(at: location) }
             .onLongPressGesture(minimumDuration: 0.45) { replay() }
@@ -829,7 +846,7 @@ private struct TreePage: View {
                         .accessibilityHidden(true)
                 }
             }
-            .animation(.easeOut(duration: 0.2), value: selectedRing)
+            .animation(Motion.respond, value: selectedRing)
     }
 
     /// Tapping a ring outlines its day and says what it holds; tapping that day again, or the pith,
@@ -867,7 +884,7 @@ private struct TreePage: View {
         fadingGroup = highlight
         selectedGroup = group
         selectedRing = nil
-        withAnimation(.easeInOut(duration: 0.45)) { highlightClock = highlightClock.rounded(.down) + 1 }
+        withAnimation(Motion.change) { highlightClock = highlightClock.rounded(.down) + 1 }
     }
 
     @ViewBuilder
@@ -956,7 +973,7 @@ private struct TreePage: View {
     private var quickBegin: some View {
         VStack(spacing: 20) {
             Button {
-                withAnimation(.easeInOut(duration: 0.35)) { goTo(quickStart.mode) }
+                withAnimation(Motion.change) { goTo(quickStart.mode) }
             } label: {
                 HStack(spacing: 6) {
                     Label(practice: quickStart.mode)
@@ -966,6 +983,8 @@ private struct TreePage: View {
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.tertiary)
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             }
             .buttonStyle(.woodQuietSmall)
             .accessibilityLabel("\(quickStart.mode.title), \(quickStart.minutes.map(SitLengths.label) ?? "open-ended")")
@@ -1021,17 +1040,24 @@ private struct TreePage: View {
         scope.mode == nil ? SessionMode(rawValue: group) : nil
     }
 
-    private var caption: String {
-        if let settledLine { return settledLine }
-        if let hintLine { return hintLine }
+    /// What the line under the tree says now.
+    private var line: TreeLine {
+        TreeLine.pick(highlight: highlightLine, welcome: welcome, settled: settledLine, hint: hintLine,
+                      totals: totals)
+    }
+
+    /// A tapped group's own totals.
+    private var highlightLine: String? {
+        guard let highlight, let stats = groups.first(where: { $0.group == highlight }) else { return nil }
+        return "\(label(for: highlight)) · \(Self.describe(stats))"
+    }
+
+    private var totals: String {
         let total = data.total
         guard total.sits > 0 else {
             return scope.mode == nil ? "Your first ring will grow here." : "Your first \(scope.title.lowercased()) ring will grow here."
         }
-        guard let highlight, let stats = groups.first(where: { $0.group == highlight }) else {
-            return Self.describe(total)
-        }
-        return "\(label(for: highlight)) · \(Self.describe(stats))"
+        return Self.describe(total)
     }
 
     /// Counts on one line, the time they add up to on the next: "1,757 sits · 3,906 returns".
@@ -1114,15 +1140,26 @@ private struct CalloutPlacement: Layout {
     }
 }
 
-/// A living thing moves: the tree swells and settles, barely, about as slowly as a calm breath.
+/// A living thing moves: the tree swells and settles, barely, at the breath of its page (see
+/// `TreeBreath`), so the home screen already moves at the pace the sit will.
 private struct Breathing: ViewModifier {
     let active: Bool
+    let steps: [TreeBreath.Step]
 
     func body(content: Content) -> some View {
         if active {
-            content.phaseAnimator([1.0, 1.008]) { view, scale in
-                view.scaleEffect(scale)
-            } animation: { _ in .easeInOut(duration: 3.5) }
+            content
+                .keyframeAnimator(initialValue: 1.0, repeating: true) { view, scale in
+                    view.scaleEffect(scale)
+                } keyframes: { _ in
+                    KeyframeTrack {
+                        for step in steps {
+                            CubicKeyframe(step.scale, duration: step.seconds)
+                        }
+                    }
+                }
+                // A new timing starts the breath over at its own pace.
+                .id(steps)
         } else {
             content
         }

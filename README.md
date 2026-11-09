@@ -51,8 +51,7 @@ The cyclic sigh's settings set its two counts, at the top under **Timing**: the 
 6 s) and the long exhale (3 to 15 s); a 1 s top-up always sits between them. Box breathing sets all
 four counts there. Each sit keeps the timing it was sat with. Neither stops a choice, but each gives a short note when a timing
 works against calm: an exhale that doesn't outlast the inhale, or a box hold longer than its
-breaths. When a paced sit ends at the bell with nothing more pressing to say, the summary suggests
-letting the breath find its own pace again. The guide for each practice ends with a short **Take care** section: what to do if
+breaths. The guide for each practice ends with a short **Take care** section: what to do if
 you feel lightheaded, and that difficult feelings after a sit are worth talking about.
 
 ## Breath cue
@@ -226,8 +225,10 @@ tapped. The current streak counts until a whole day goes by without a sit, whate
 
 ## The tree up close
 
-The tree breathes, barely: it swells and settles by less than one percent, about as slowly as a calm
-breath (not with Reduce Motion). Tapping a ring outlines its day in ink, with a light edge inside so it shows on the heartwood too, and a small label beside the
+The tree breathes, barely: it swells and settles by less than one percent, at its page's own breath
+(not with Reduce Motion). A cyclic sigh's tree swells through the inhale and top-up and settles
+through the long exhale, at the counts set for it; a box's holds hold still; the tree of all practice
+and the unpaced practices follow the sigh. So the home screen already moves at the pace the sit will. Tapping a ring outlines its day in ink, with a light edge inside so it shows on the heartwood too, and a small label beside the
 spot says what it holds: a sit's date, length and returns, or a whole day's sits added up when there
 were several; a month's or year's sits, returns and time; or how many days a break lasted. A tap that
 just misses a thin ring takes the nearest one, and the arrows either side of the label step to the day
@@ -289,6 +290,29 @@ the line under the tree, a few seconds after it comes into view: after 2 sits "T
 day it grew.", after 5 "Hold the tree to watch it grow again." (not with Reduce Motion, which has no
 replay), and after 10 "The tree's mark, top right, opens it up close." One a day at most, for seven
 seconds, with nothing to dismiss; a gesture already found is never told.
+
+**One line under the tree.** Everything the home screen has to say is said in the line under the
+tree, one thing at a time (`Model/TreeLine.swift`): the totals of a group tapped first, since that
+answers the meditator's own question; then the welcome back after several days away, which holds
+the line for the day, set in the primary colour since it's said to them; then a month settling into the
+heartwood; then a hint; otherwise the totals. What isn't said waits: under a welcome, a month still
+settles, only without its line, and a hint stays untold for another day.
+
+**Reading the wood.** **Reading the wood**, in the tree's menu, is the key to everything a tree can
+show, set like the plate in a field guide: a made-up tree of all practice above, two and a half years
+old and the same every time (`Rings/SpecimenTree.swift`), and below it a sit, returns, a carved word,
+a break, a month, a quiet month, a year, a knot, and the woods and seasons, each named and said in a
+line. Tapping one outlines its ring on the specimen in ink and looks in close on it through a round
+lens; tapping it again, or the tree, looks at the whole tree again.
+
+**Large text.** At the largest text sizes the home screen gives way in order: the tree shrinks first,
+down to a size still worth looking at; the row of lengths folds into one moss capsule that opens them
+as a menu; and the lines under the tree and above the lengths wrap, then scale a little. The slide to
+begin grows a little with its prompt.
+
+**Design principles.** What each colour, type style and kind of motion means, and the rules above,
+are written down in [Design/PRINCIPLES.md](Design/PRINCIPLES.md); `Views/Motion.swift` holds the
+four kinds of motion every view picks from.
 
 **In the serif.** Every screen's title, and the headings of Settings and each practice's settings,
 are set in the serif, like the trees' names and the summary, so the whole app reads as one book. The
@@ -352,8 +376,8 @@ came back" counts up. A silent sit makes no sound. Once the ring has closed, the
 light rises over the slice from the near rim as a sun coming up (or the lamp turned up after dark),
 and the view pulls back to the whole slice. Before it does, nothing moves for a moment: the ring
 stays close up and closed, in gold, while the low C rings out over it. Only once the slice is whole again
-do the milestone, **Carve a word**, how you feel and the notes below come in, so the ring lands before
-anything asks for attention; **Done** is there throughout. A tree's very first ring grows from a drop instead: it falls where the pith will be,
+does the one thing beside it come in (a milestone, how you feel, or a note), and the **…** beside
+**Done**, so the ring lands before anything asks for attention; **Done** is there throughout. A tree's very first ring grows from a drop instead: it falls where the pith will be,
 a gold ripple spreads with that same low C, and the wood appears ("Your first ring"). A sit that reached a milestone says
 so under the summary, and its knot appears as the ring reaches it. **Done** carries the tree back
 down to its place on the home screen. The opening ripple plays on every cold start; coming back
@@ -363,11 +387,18 @@ spread, gone in about three seconds. It plays as an ambient sound, so it stays q
 silent, and it isn't played over other audio, with **Haptics only**, or with Reduce Motion, where no
 drop falls. **Settings → Fine-tuning → Opening sound** turns it off.
 
-**One note under the summary.** Below the ring, the summary says at most one more thing, the one
-that matters most: what ended the sit on its own (an open sit's 3 hours, an hour past the bell, a
-30-minute pause), then that it was too short to keep, then its pauses, then letting the breath find
-its own pace after a paced sit, then, for a sit with no returns, that a tap marks each drift. The rest
-waits in **Last sit** and **Explore this tree**.
+**One thing beside the ring.** A summary always shows the ring, its name and its returns, and at
+most one thing more, the one that matters most: what ended the sit on its own (an open sit's 3
+hours, an hour past the bell, a 30-minute pause) or that it was too short to keep; then a milestone
+reached; then **How do you feel now?** when ratings are on; then the sit's pauses, or, for a sit with
+no returns, that a tap marks each drift. The rest waits in **Last sit** and **Explore this tree**.
+**Carve a word** and **Undo sit** wait in the **…** beside **Done**; a word once carved shows under
+the returns, and tapping it changes it.
+
+**The breath handed back.** A paced sit lets go of its breath before the bell: over its last 75 s
+(a quarter of a short sit), the tones or recorded breath, the taps and the breath light fade away
+together, so the bell lands on a breath taken at the meditator's own pace. A tap too soft to feel
+is left out. An open-ended sit has no bell to hand it back before, so it stays paced throughout.
 
 **Begin from the tree of all practice.** With no plan under way, the tree of all practice offers the
 practice sat last (if it's still on) at the length its own page has chosen, one slide away. Its name
@@ -377,8 +408,8 @@ above the slide goes to its page, to choose another length; swiping chooses anot
 chime is A and E (the other return sounds ring on A, E, D or G), and the returns' tunes are C major pentatonic from G4, so a tune played while the
 bell rings out sits inside it, with no B or F to rub against it.
 
-**Carve a word** on the summary keeps a word or a line with the ring ("restless", "rain on the
-window"). It's offered, never asked for. Tapping the ring on the tree shows it in quotes, for as long
+**Carve a word**, in the **…** beside **Done** on the summary, keeps a word or a line with the ring
+("restless", "rain on the window"). It's offered, never asked for. Tapping the ring on the tree shows it in quotes, for as long
 as the sit stays in the sapwood, and **Last sit** can change it. In **Explore this tree** and on a
 print, the word is cut into the wood itself, in small serif italics along the middle of its ring and
 reading over the top of the slice, with a faint light edge under each letter as an incised one has;
@@ -520,7 +551,7 @@ metadata. The rating after a sit is saved when its summary closes, so it's final
 
 ## Fixing a sit
 
-A sit ended before 20 s is not kept. A sit under a minute shows **Undo sit** on its summary,
+A sit ended before 20 s is not kept. A sit under a minute offers **Undo sit** in the **…** beside **Done** on its summary,
 for one started by mistake. Shaking the phone, as in Notes, offers to undo the last sit kept
 since the app opened, whatever its length, and shaking again right after offers to redo it; it does nothing during a sit, and follows the Shake to
 Undo setting in Accessibility. **Last sit**, in the tree's menu, opens the latest sit, where you can
@@ -581,6 +612,10 @@ Settings stay as they are. It asks first, and can't be undone.
   the next; `Rings/WoodSheen.swift` is the light that follows the phone's lean.
 - `Rings/WoodSheen.swift` also sets the sun over the slice as a sit begins (`Sunset`, driven by
   the `woodSunset` environment value from `HomeView`) and raises it on the summary.
+- `Model/TreeLine.swift` decides what the line under the tree says, one thing at a time;
+  `Model/SummaryNote.swift` the one thing beside a summary's ring (`SummaryAside`);
+  `Rings/SpecimenTree.swift` grows the made-up tree that `Views/TreeKeyView.swift` reads the wood
+  from; `Views/Motion.swift` holds the four kinds of motion and the resting tree's breath.
 - `Model/TreeHint.swift` decides which hint the trees tell, and when; `Model/YearOfRings.swift`
   decides when a year is told and what it held, and `Views/YearRingView.swift` tells it;
   `Model/SeasonalIcon.swift` picks the season's icon.

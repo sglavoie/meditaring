@@ -50,7 +50,7 @@ struct GuideView: View {
                     }
                     GuideSection("Pacing") {
                         Text("Each breath takes \(sighTiming.cycle) seconds: \(sighTiming.inhale) in, \(SighTiming.topUp) more in, \(sighTiming.exhale) out. Change it from the line above the lengths, which opens this practice's settings. A sit rounds up to a whole breath, so it never ends partway through an exhale.")
-                        Text("A few minutes of sighing is enough. When the bell rings, let the breath go back to its own pace.")
+                        Text("A few minutes of sighing is enough. Over the last minute or so the tones grow softer and fade away before the bell, so the breath can go back to its own pace; let it.")
                         breathCueNote
                     }
                 case .box:
@@ -63,7 +63,7 @@ struct GuideView: View {
                     GuideSection("Timing") {
                         Text("Your box is \(boxTiming.inhale) s in, \(boxTiming.holdIn) s hold, \(boxTiming.exhale) s out, \(boxTiming.holdOut) s hold. Change it from the line above the lengths, which opens this practice's settings. A hold set to 0 is skipped.")
                         Text("If a hold feels like a struggle, shorten it. The breath should stay easy.")
-                        Text("When the bell rings, let the breath go back to its own pace.")
+                        Text("Over the last minute or so the cues grow softer and fade away before the bell, so the breath can go back to its own pace; let it.")
                         breathCueNote
                     }
                 case .bodyScan:

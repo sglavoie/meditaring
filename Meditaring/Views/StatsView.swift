@@ -308,7 +308,8 @@ private struct ShareRow: View {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color(.secondarySystemFill))
-                    Capsule().fill(swatch ?? Palette.accent)
+                    // A share is a record, so it's drawn in wood; moss is kept for what can be pressed.
+                    Capsule().fill(swatch ?? Wood.swatch(for: nil))
                         .frame(width: max(0, proxy.size.width * fraction))
                 }
             }

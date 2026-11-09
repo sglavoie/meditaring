@@ -15,13 +15,64 @@ struct LengthPicker: View {
     }
 
     var body: some View {
+        // At large text sizes the row no longer fits across the screen; the lengths then fold into
+        // one capsule that opens them as a menu, rather than squeezing or cutting their numbers.
+        ViewThatFits(in: .horizontal) {
+            row
+            menu
+        }
+    }
+
+    private func minutes(_ option: Int) -> Int {
+        option < SitLengths.count ? lengths[option] : SitLengths.clamped(custom)
+    }
+
+    private func spokenOption(_ option: Int) -> String {
+        option < SitLengths.count ? Self.spoken(minutes(option))
+            : option == SitLengths.count ? "Your own length, \(Self.spoken(minutes(option)))"
+            : "Open-ended, no bell"
+    }
+
+    /// "10 min", "Own · 25 min", "Open".
+    private func written(_ option: Int) -> String {
+        guard option != LengthChoice.openSlot else { return "Open, no bell" }
+        let parts = Self.parts(minutes(option))
+        let length = "\(parts.number) \(parts.unit)"
+        return option == SitLengths.count ? "Your own · \(length)" : length
+    }
+
+    /// The lengths folded into one capsule of the practice's wood, naming the one chosen.
+    private var menu: some View {
+        Menu {
+            Picker("Length", selection: Binding { slot } set: { new in withAnimation(Motion.place) { slot = new } }) {
+                ForEach(options, id: \.self) { Text(written($0)).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Text(written(slot))
+                    .fontDesign(.serif)
+                    .monospacedDigit()
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.footnote.weight(.semibold))
+            }
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Palette.onAccent)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(Capsule().fill(Palette.accent))
+            .contentShape(Capsule())
+        }
+        .accessibilityLabel("Length")
+        .accessibilityValue(spokenOption(slot))
+    }
+
+    private var row: some View {
         HStack(spacing: 0) {
             ForEach(options, id: \.self) { option in
                 let selected = option == slot
-                let minutes = option < SitLengths.count ? lengths[option] : SitLengths.clamped(custom)
-                let parts = option == LengthChoice.openSlot ? (number: "∞", unit: "open") : Self.parts(minutes)
+                let parts = option == LengthChoice.openSlot ? (number: "∞", unit: "open") : Self.parts(minutes(option))
                 Button {
-                    withAnimation(.spring(duration: 0.35, bounce: 0.18)) { slot = option }
+                    withAnimation(Motion.place) { slot = option }
                 } label: {
                     VStack(spacing: 0) {
                         Text(parts.number)
@@ -34,6 +85,8 @@ struct LengthPicker: View {
                             .tracking(0.6)
                             .opacity(0.75)
                     }
+                    // Room either side, so the row folds into the menu before its numbers crowd.
+                    .padding(.horizontal, 6)
                     .foregroundStyle(selected ? Palette.onAccent : Color.primary.opacity(0.72))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background {
@@ -47,9 +100,7 @@ struct LengthPicker: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(option < SitLengths.count ? Self.spoken(minutes)
-                                    : option == SitLengths.count ? "Your own length, \(Self.spoken(minutes))"
-                                    : "Open-ended, no bell")
+                .accessibilityLabel(spokenOption(option))
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
@@ -80,7 +131,7 @@ struct TrunkDots: View {
             ForEach(pages) { page in
                 let selected = page == selection
                 Button {
-                    withAnimation(.easeInOut(duration: 0.35)) { selection = page }
+                    withAnimation(Motion.change) { selection = page }
                 } label: {
                     TrunkGlyph(shape: .of(page.mode), wood: page.mode.map { Wood.swatch(for: $0) } ?? Wood.swatch(for: nil),
                                selected: selected)
@@ -96,7 +147,7 @@ struct TrunkDots: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 2)
         .background(Capsule().fill(Color(.secondarySystemFill)))
-        .animation(.spring(duration: 0.3), value: selection)
+        .animation(Motion.place, value: selection)
         .sensoryFeedback(.selection, trigger: selection)
     }
 }
@@ -202,7 +253,7 @@ struct WoodButtonStyle: ButtonStyle {
             .contentShape(Capsule())
             .opacity(isEnabled ? (configuration.isPressed ? 0.78 : 1) : 0.4)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .animation(Motion.respond, value: configuration.isPressed)
     }
 }
 

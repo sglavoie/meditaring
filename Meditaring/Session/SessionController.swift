@@ -456,7 +456,9 @@ final class SessionController {
             elapsed = clock.elapsed
             moment = plan.moment(at: elapsed)
             if moment.phase != previous || moment.focus != previousFocus {
-                if feelsCues || (feelsBreath && moment.phase.isBreathStep) { haptics.cue(moment.phase) }
+                if feelsCues || (feelsBreath && moment.phase.isBreathStep) {
+                    haptics.cue(moment.phase, strength: moment.phase.isBreathStep ? plan.breathCue(at: elapsed) : 1)
+                }
                 if moment.phase == .focus { speakFocus() }
             }
             if let at = plan.reminderAt, previousElapsed < at, elapsed >= at { speakReminder() }

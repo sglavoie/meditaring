@@ -15,9 +15,11 @@ struct SlideToBegin: View {
     @State private var grain = 0
     @Environment(\.layoutDirection) private var layoutDirection
 
-    private static let height: CGFloat = 56
+    /// Grows with the text, a little, so a large prompt still has a track to sit in.
+    @ScaledMetric(relativeTo: .title3) private var scaledHeight: CGFloat = 56
+    private var height: CGFloat { min(max(scaledHeight, 56), 76) }
     private static let inset: CGFloat = 4
-    private static var knob: CGFloat { height - inset * 2 }
+    private var knob: CGFloat { height - Self.inset * 2 }
     /// How far along a release still counts as reaching the end.
     private static let completion: CGFloat = 0.92
     /// Lines of grain along the way.
@@ -40,15 +42,15 @@ struct SlideToBegin: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let travel = max(proxy.size.width - Self.knob - Self.inset * 2, 1)
+            let travel = max(proxy.size.width - knob - Self.inset * 2, 1)
             let progress = min(max(offset / travel, 0), 1)
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.accent)
                 Capsule()
                     .fill(Palette.nowPale.opacity(0.85))
-                    .frame(width: Self.knob + Self.inset * 2 + offset)
+                    .frame(width: knob + Self.inset * 2 + offset)
                 // The grain the gold fills, a faint line wherever the thumb feels a tick.
-                GrainLines(travel: travel, filled: Self.knob / 2 + Self.inset + offset)
+                GrainLines(travel: travel, filled: knob / 2 + Self.inset + offset)
                 Text(prompt)
                     .font(.title3.weight(.medium))
                     .foregroundStyle(Palette.onAccent)
@@ -56,7 +58,7 @@ struct SlideToBegin: View {
                     .minimumScaleFactor(0.7)
                     .opacity(1 - Double(progress) * 1.6)
                     .frame(maxWidth: .infinity)
-                    .padding(.horizontal, Self.knob + Self.inset * 2)
+                    .padding(.horizontal, knob + Self.inset * 2)
                 Circle()
                     .fill(Palette.slideKnob)
                     .overlay {
@@ -64,7 +66,7 @@ struct SlideToBegin: View {
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(Palette.slideKnobInk)
                     }
-                    .frame(width: Self.knob, height: Self.knob)
+                    .frame(width: knob, height: knob)
                     .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
                     .scaleEffect(dragging ? 1.05 : 1)
                     .padding(Self.inset)
@@ -73,7 +75,7 @@ struct SlideToBegin: View {
             }
             .clipShape(Capsule())
         }
-        .frame(height: Self.height)
+        .frame(height: height)
         .sensoryFeedback(.impact(weight: .medium, intensity: 0.8), trigger: began)
         // Only going forward: sliding home is quiet.
         .sensoryFeedback(trigger: grain, Self.tick)

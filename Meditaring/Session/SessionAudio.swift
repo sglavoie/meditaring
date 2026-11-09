@@ -503,12 +503,20 @@ final class CueVoice: @unchecked Sendable {
         x * x * (3 - 2 * x)
     }
 
+    /// The breath, as loud as `SessionPlan.breathCue` has it.
+    ///
     /// Rising for the inhale, a brief higher swell for the top-up, a long fall for the exhale,
     /// between the pitches set in `tones`, in the chosen sound. A hold keeps a soft steady tone
     /// where the breath left off: high when full, low when empty. A recorded breath plays instead when
     /// there is one, and its holds are quiet.
     private func breath(_ t: Double) -> Double {
         guard breathHeard else { return 0 }
+        // Before the bell the breath is handed back, its cue fading away.
+        let cue = plan.breathCue(at: t)
+        return cue > 0 ? cue * breathTone(t) : 0
+    }
+
+    private func breathTone(_ t: Double) -> Double {
         let moment = plan.moment(at: t)
         if breathClips.isOn { return breathClips.sample(moment) }
         let p = moment.progress

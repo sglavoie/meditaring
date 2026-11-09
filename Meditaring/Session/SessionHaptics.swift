@@ -30,11 +30,16 @@ final class SessionHaptics {
         engine = nil
     }
 
-    /// The start of a breath step, or of a new focus.
-    func cue(_ phase: BreathPhase) {
-        let taps = Self.taps(phase)
+    /// The start of a breath step, or of a new focus. `strength` softens a breath being handed back
+    /// before the bell (`SessionPlan.breathCue`); too soft to feel, the tap is left out.
+    func cue(_ phase: BreathPhase, strength: Double = 1) {
+        guard strength >= Self.faintest else { return }
+        let taps = Self.taps(phase).map { ($0.0, $0.1 * Float(strength), $0.2) }
         if !taps.isEmpty { play(taps) }
     }
+
+    /// The softest share of a tap worth playing: below it a tap is felt as a doubt, not a cue.
+    static let faintest = 0.3
 
     /// One breath of `pattern` as a sit taps it, for feeling the cue before choosing it.
     func oneBreath(_ pattern: BreathPattern) {

@@ -202,7 +202,7 @@ struct ExploreView: View {
     }
 
     private func zoom(to next: TreeViewport) {
-        if reduceMotion { viewport = next } else { withAnimation(.easeInOut(duration: 0.35)) { viewport = next } }
+        if reduceMotion { viewport = next } else { withAnimation(Motion.change) { viewport = next } }
     }
 
     // MARK: Stepping

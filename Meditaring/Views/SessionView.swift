@@ -134,11 +134,13 @@ struct SessionView: View {
                 promptOpacity: promptOpacity,
                 hintOpacity: dimmed && dims ? SitTextBrightness.hint(forPrompt: level) : SitTextBrightness.brightHint
             )
-            .animation(.easeInOut(duration: 0.6), value: session.moment.phase)
-            .animation(.easeInOut(duration: 0.6), value: session.moment.focus)
+            .animation(Motion.speak, value: session.moment.phase)
+            .animation(Motion.speak, value: session.moment.focus)
             // Over the text's own night, which is opaque; the glow is soft enough to read through.
             if breathLight && session.mode.pattern() != nil {
-                BreathGlow(level: session.isFaceDown ? 0 : BreathLight.level(session.moment, topsUp: session.mode == .cyclicSigh))
+                BreathGlow(level: session.isFaceDown ? 0
+                           : BreathLight.level(session.moment, topsUp: session.mode == .cyclicSigh)
+                               * session.plan.breathCue(at: session.elapsed))
                     // The breath moves on ten times a second; this smooths the steps between.
                     .animation(.linear(duration: 0.12), value: session.moment.progress)
                     .animation(.easeInOut(duration: 0.6), value: session.isFaceDown)

@@ -35,7 +35,7 @@ struct IntroView: View {
             if welcomed {
                 pager.transition(.opacity)
             } else {
-                IntroWelcome(begin: beginFirstSit, lookAround: { withAnimation(.easeInOut(duration: 0.6)) { welcomed = true } },
+                IntroWelcome(begin: beginFirstSit, lookAround: { withAnimation(Motion.change) { welcomed = true } },
                              skip: { onFinish(false) })
                     .transition(.opacity)
             }
@@ -71,7 +71,7 @@ struct IntroView: View {
                 skip
                     .opacity(page < Self.pages - 1 ? 1 : 0)
                     .disabled(page >= Self.pages - 1)
-                    .animation(.easeInOut(duration: 0.2), value: page)
+                    .animation(Motion.respond, value: page)
                     .padding(.trailing, 16)
             }
         }
@@ -142,7 +142,8 @@ private struct IntroPage<Content: View, Footer: View>: View {
             Spacer(minLength: 0)
             Image(systemName: symbol)
                 .font(.system(size: 52, weight: .light))
-                .foregroundStyle(.tint)
+                // Set like an illustration, not a control: moss is kept for what can be pressed.
+                .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             Text(title)
                 .font(.title.weight(.light))
@@ -192,7 +193,7 @@ private struct TryAReturn: View {
                 .multilineTextAlignment(.center)
                 .padding(20)
                 .contentTransition(.opacity)
-                .animation(.easeInOut(duration: 0.3), value: message)
+                .animation(Motion.change, value: message)
             TapRipplesView(ripples: $ripples)
             SitTouchSurface(onTap: { point in
                 tapped()

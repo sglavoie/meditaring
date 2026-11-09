@@ -40,6 +40,7 @@ struct RecipeLine: View {
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.85)
                     .contentTransition(.opacity)
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.semibold))
@@ -47,7 +48,7 @@ struct RecipeLine: View {
             }
         }
         .buttonStyle(.woodQuietSmall)
-        .animation(.easeInOut(duration: 0.25), value: recipe)
+        .animation(Motion.change, value: recipe)
         .accessibilityLabel("\(mode.title) settings")
         .accessibilityValue(recipe.line)
         .accessibilityHint("The timing, voice, background sound and bells for this practice.")

@@ -42,7 +42,7 @@ struct SitRecipeTests {
         #expect(recipe.line == "In 3 + 1, out 6 · silent, felt as taps")
     }
 
-    // MARK: The summary's one note
+    // MARK: The one thing beside a summary's ring
 
     func summary(_ change: (inout SitSummary) -> Void = { _ in }) -> SitSummary {
         var summary = SitSummary(mode: .natural, minutes: 10, returns: 3, completed: true)
@@ -51,37 +51,52 @@ struct SitRecipeTests {
     }
 
     @Test func aQuietSitAtTheBellSaysNothingMore() {
-        #expect(summary().marginNote == nil)
+        #expect(summary().aside(milestone: nil) == nil)
     }
 
     @Test func whatEndedTheSitComesFirst() {
-        let note = summary {
+        let aside = summary {
             $0.endedAtOvertimeLimit = true
             $0.pauses = [SitPause(offset: 60, seconds: 30, cause: .you)]
             $0.returns = 0
-        }.marginNote
-        #expect(note?.hasPrefix("Sat 60 minutes past the bell") == true)
+            $0.asksMood = true
+        }.aside(milestone: "100 sits")
+        guard case .ending(let note) = aside else { Issue.record("Expected the ending, got \(String(describing: aside))"); return }
+        #expect(note.hasPrefix("Sat 60 minutes past the bell"))
     }
 
     @Test func aSitTooShortToKeepSaysSoBeforeItsPauses() {
-        let note = summary {
+        let aside = summary {
             $0.saved = false
             $0.pauses = [SitPause(offset: 5, seconds: 30, cause: .you)]
-        }.marginNote
-        #expect(note == "Too short to keep, so no ring grew.")
+        }.aside(milestone: nil)
+        #expect(aside == .ending("Too short to keep, so no ring grew."))
     }
 
-    @Test func pausesComeBeforeTheBreathAndTheFirstReturnHint() {
-        let note = summary {
+    @Test func aMilestoneComesBeforeHowYouFeel() {
+        let aside = summary { $0.asksMood = true }.aside(milestone: "A hundred sits. A knot has formed in the wood.")
+        #expect(aside == .milestone("A hundred sits. A knot has formed in the wood."))
+    }
+
+    @Test func howYouFeelComesBeforeAQuietNote() {
+        let aside = summary {
+            $0.asksMood = true
+            $0.pauses = [SitPause(offset: 60, seconds: 30, cause: .you)]
+        }.aside(milestone: nil)
+        #expect(aside == .mood)
+    }
+
+    @Test func pausesComeBeforeTheFirstReturnHint() {
+        let aside = summary {
             $0.mode = .cyclicSigh
             $0.returns = 0
             $0.pauses = [SitPause(offset: 60, seconds: 30, cause: .you)]
-        }.marginNote
-        #expect(note == "Paused once for 30 sec")
+        }.aside(milestone: nil)
+        #expect(aside == .note("Paused once for 30 sec"))
     }
 
-    @Test func aPacedSitAtTheBellLetsTheBreathGo() {
-        #expect(summary { $0.mode = .box; $0.returns = 0 }.marginNote == "Let your breath find its own pace again.")
-        #expect(summary { $0.returns = 0 }.marginNote == "Next time, a tap marks each drift you notice.")
+    @Test func aPacedSitNeedsNoWordAboutLettingTheBreathGo() {
+        #expect(summary { $0.mode = .box }.aside(milestone: nil) == nil)
+        #expect(summary { $0.returns = 0 }.aside(milestone: nil) == .note("Next time, a tap marks each drift you notice."))
     }
 }
