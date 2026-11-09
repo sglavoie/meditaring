@@ -73,8 +73,14 @@ struct SitRecipeTests {
         #expect(aside == .ending("Too short to keep, so no ring grew."))
     }
 
-    @Test func aMilestoneComesBeforeHowYouFeel() {
+    @Test func howYouFeelComesBeforeAMilestone() {
+        // The check-in said it would ask again after the sit, so a milestone can't take its place.
         let aside = summary { $0.asksMood = true }.aside(milestone: "A hundred sits. A knot has formed in the wood.")
+        #expect(aside == .mood)
+    }
+
+    @Test func aMilestoneShowsWhenNoRatingIsAsked() {
+        let aside = summary().aside(milestone: "A hundred sits. A knot has formed in the wood.")
         #expect(aside == .milestone("A hundred sits. A knot has formed in the wood."))
     }
 

@@ -39,12 +39,14 @@ extension SitSummary {
         return nil
     }
 
-    /// The one thing beside the ring: what ended the sit, then a milestone, then how the meditator
-    /// feels, then a quiet note. `milestone` is what the new ring's knots say, if it has any.
+    /// The one thing beside the ring: what ended the sit, then how the meditator feels, then a
+    /// milestone, then a quiet note. `milestone` is what the new ring's knots say, if it has any.
+    /// The rating comes before a milestone because the check-in promised to ask again; the
+    /// milestone's knot stays in the wood, and Explore names it.
     func aside(milestone: String?) -> SummaryAside? {
         if let endingNote { return .ending(endingNote) }
-        if let milestone { return .milestone(milestone) }
         if asksMood { return .mood }
+        if let milestone { return .milestone(milestone) }
         if let quietNote { return .note(quietNote) }
         return nil
     }

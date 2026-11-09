@@ -389,8 +389,9 @@ drop falls. **Settings → Fine-tuning → Opening sound** turns it off.
 
 **One thing beside the ring.** A summary always shows the ring, its name and its returns, and at
 most one thing more, the one that matters most: what ended the sit on its own (an open sit's 3
-hours, an hour past the bell, a 30-minute pause) or that it was too short to keep; then a milestone
-reached; then **How do you feel now?** when ratings are on; then the sit's pauses, or, for a sit with
+hours, an hour past the bell, a 30-minute pause) or that it was too short to keep; then **How do
+you feel now?** when you rated how you felt before it, since the check-in promised to ask again;
+then a milestone reached (its knot still forms in the wood, and picking the ring in **Explore this tree** names it); then the sit's pauses, or, for a sit with
 no returns, that a tap marks each drift. The rest waits in **Last sit** and **Explore this tree**.
 **Carve a word** and **Undo sit** wait in the **…** beside **Done**; a word once carved shows under
 the returns, and tapping it changes it.
