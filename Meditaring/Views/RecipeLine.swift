@@ -40,12 +40,15 @@ struct RecipeLine: View {
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.85)
+                    // Wraps onto its second line rather than truncating when the page is short of height.
+                    .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
+            // Air above and below, so a line wrapped onto two doesn't sit flush against the pill's edges.
+            .padding(.vertical, 4)
         }
         .buttonStyle(.woodQuietSmall)
         .animation(Motion.change, value: recipe)
