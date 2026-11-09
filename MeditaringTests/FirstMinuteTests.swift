@@ -168,16 +168,27 @@ struct FirstMinuteTests {
     }
 
     @Test func everyPartIsPlacedAtTheSameDistanceAndTheBowlBehind() {
-        for stem in SitStem.allCases {
-            let p = SpatialSound.position(stem, bowl: true)
-            let distance = (p.x * p.x + p.y * p.y + p.z * p.z).squareRoot()
-            #expect(abs(distance - 1) < 0.02)
+        for kind in [BackgroundSound.Kind.bowl, .bowlMeditation, .pink] {
+            for stem in SitStem.allCases {
+                let p = SpatialSound.position(stem, background: kind)
+                let distance = (p.x * p.x + p.y * p.y + p.z * p.z).squareRoot()
+                #expect(abs(distance - 1) < 0.02)
+            }
         }
-        #expect(SpatialSound.position(.background, bowl: true).z > 0)
-        #expect(SpatialSound.position(.bells, bowl: false).x > 0)
-        #expect(SpatialSound.position(.returns, bowl: false).x < 0)
-        #expect(!SpatialSound.isPlaced(.background, bowl: false))
-        #expect(SpatialSound.isPlaced(.background, bowl: true))
+        #expect(SpatialSound.position(.background, background: .bowl).z > 0)
+        #expect(SpatialSound.position(.bells, background: .off).x > 0)
+        #expect(SpatialSound.position(.returns, background: .off).x < 0)
+        #expect(!SpatialSound.isPlaced(.background, background: .pink))
+        #expect(SpatialSound.isPlaced(.background, background: .bowl))
+        // Only a meditation spreads its bowls, in a half circle around the back.
+        #expect(!SpatialSound.isPlaced(.bowlsLeft, background: .bowlSet))
+        #expect(SpatialSound.isPlaced(.bowlsLeft, background: .bowlMeditation))
+        #expect(SpatialSound.isPlaced(.bowlsRight, background: .bowlMeditation))
+        let left = SpatialSound.position(.bowlsLeft, background: .bowlMeditation)
+        let middle = SpatialSound.position(.background, background: .bowlMeditation)
+        let right = SpatialSound.position(.bowlsRight, background: .bowlMeditation)
+        #expect(left.x < 0 && right.x > 0 && left.z > 0 && right.z > 0)
+        #expect(abs(middle.x) < 0.01 && middle.z > 0.9)
     }
 
     // MARK: Defaults

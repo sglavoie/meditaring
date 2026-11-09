@@ -1,14 +1,17 @@
 import AVFoundation
 import CoreMotion
 
-/// The parts a sit's sound is split into, so each can be placed around the listener.
+/// The parts a sit's sound is split into, so each can be placed around the listener. A bowl
+/// meditation's bowls sit on either side as well as behind, so its left and right bowls are parts
+/// of their own, silent for every other sound.
 enum SitStem: Int, CaseIterable {
-    case breath, voice, bells, returns, background
+    case breath, voice, bells, returns, background, bowlsLeft, bowlsRight
 }
 
 /// With headphones, the sit's sounds sit around the meditator rather than inside the head: the
 /// breath just in front, the voice a little to the left of it, the bells ahead and to the right,
-/// low as if on the floor, a return close by on the left, and a bowl behind. With AirPods that
+/// low as if on the floor, a return close by on the left, and a bowl behind. A bowl meditation's
+/// bowls sit in a half circle around the back, from the left to the right. With AirPods that
 /// track the head, they can also stay where they are in the room as the head turns.
 /// The phone's own speaker plays the sit as before.
 enum SpatialSound {
@@ -36,13 +39,16 @@ enum SpatialSound {
 
     /// Where each part sits, as a direction from the listener: x to the right, y up, and z
     /// behind, so ahead is negative z. All at the same distance, so none is louder for being nearer.
-    static func position(_ stem: SitStem, bowl: Bool) -> AVAudio3DPoint {
+    static func position(_ stem: SitStem, background: BackgroundSound.Kind) -> AVAudio3DPoint {
         let (x, y, z): (Float, Float, Float) = switch stem {
         case .breath: (0, 0, -1)
         case .voice: (-0.26, 0.05, -0.96)
         case .bells: (0.56, -0.26, -0.79)
         case .returns: (-0.68, -0.12, -0.72)
-        case .background: bowl ? (-0.42, -0.2, 0.88) : (0, 0, -1)
+        case .background:
+            background.spreadsBowls ? (0, -0.24, 0.97) : background.isBowl ? (-0.42, -0.2, 0.88) : (0, 0, -1)
+        case .bowlsLeft: (-0.9, -0.22, 0.38)
+        case .bowlsRight: (0.9, -0.22, 0.38)
         }
         return AVAudio3DPoint(x: x, y: y, z: z)
     }
@@ -52,16 +58,21 @@ enum SpatialSound {
         switch stem {
         case .bells: 0.32
         case .returns: 0.22
-        case .background: 0.18
+        case .background, .bowlsLeft, .bowlsRight: 0.18
         case .voice: 0.06
         case .breath: 0
         }
     }
 
     /// Whether a part is placed at all. A noise or a pure tone fills the space rather than coming
-    /// from somewhere, so it plays unplaced; a bowl is struck in one place.
-    static func isPlaced(_ stem: SitStem, bowl: Bool) -> Bool {
-        stem != .background || bowl
+    /// from somewhere, so it plays unplaced; a bowl is struck in one place. The side parts carry
+    /// only a meditation's bowls.
+    static func isPlaced(_ stem: SitStem, background: BackgroundSound.Kind) -> Bool {
+        switch stem {
+        case .background: background.isBowl
+        case .bowlsLeft, .bowlsRight: background.spreadsBowls
+        default: true
+        }
     }
 
     /// Whether the audio goes to headphones, where sounds can be placed; a speaker can't place them.

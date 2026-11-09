@@ -32,7 +32,7 @@ struct BackgroundSoundTests {
         #expect(abs(rms - 1) < (kind.isBowl ? 0.2 : 0.15), "\(kind) RMS \(rms)")
     }
 
-    static let struckBowls: [BackgroundSound.Kind] = [.bowl, .bowlLarge, .bowlSmall, .bowlSet]
+    static let struckBowls: [BackgroundSound.Kind] = [.bowl, .bowlLarge, .bowlSmall, .bowlSet, .bowlMeditation]
     static let loneBowls: [BackgroundSound.Kind] = [.bowl, .bowlLarge, .bowlSmall]
 
     /// Each half second's peak, at full volume, over the first `seconds`.
@@ -162,7 +162,7 @@ struct BackgroundSoundTests {
         #expect(rms[151..<160].allSatisfy { $0 == 0 }, "and silent from then on")
     }
 
-    @Test(arguments: [BackgroundSound.Kind.bowl, .bowlSet])
+    @Test(arguments: [BackgroundSound.Kind.bowl, .bowlSet, .bowlMeditation])
     func aStruckBowlRingsOutWhenSetToFallSilent(kind: BackgroundSound.Kind) {
         let ringOut = NoiseGenerator(kind: kind, sampleRate: 48_000).ringOutSeconds!
         let gone = 60 + Int(ringOut.rounded(.up)) + 1

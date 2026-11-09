@@ -48,8 +48,9 @@ final class SessionAudio {
     private var environment: AVAudioEnvironmentNode?
     /// The node playing each part of the sit into `environment`, in `SitStem` order.
     private var stemNodes: [AVAudioSourceNode] = []
-    /// Whether the background sound is a bowl, which is placed, rather than a noise or tone, which isn't.
-    private var bowl = false
+    /// The background sound, off when there's none: a bowl is placed, and a meditation's bowls
+    /// spread around, while a noise or tone isn't placed at all.
+    private var background = BackgroundSound.Kind.off
     private var head: HeadTracker?
 
     /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
@@ -98,7 +99,7 @@ final class SessionAudio {
                             startAt: startAt)
         // A silent sit has nothing to place, and a speaker can't place anything.
         if spatial && audible && SpatialSound.headphonesConnected(session.currentRoute) {
-            try placeAround(voice: cues, format: format, bowl: background.isOn && background.kind.isBowl)
+            try placeAround(voice: cues, format: format, background: background.isOn ? background.kind : .off)
             if followsHead, let environment {
                 let head = HeadTracker()
                 head.start(turning: environment)
@@ -185,7 +186,7 @@ final class SessionAudio {
 
     /// One node per part of the sit, each placed around the listener in an environment that
     /// renders them for headphones, with a little of a room's reverb for the bells.
-    private func placeAround(voice: CueVoice, format: AVAudioFormat, bowl: Bool) throws {
+    private func placeAround(voice: CueVoice, format: AVAudioFormat, background: BackgroundSound.Kind) throws {
         guard let stereo = AVAudioFormat(standardFormatWithSampleRate: format.sampleRate, channels: 2) else {
             throw CocoaError(.featureUnsupported)
         }
@@ -203,12 +204,12 @@ final class SessionAudio {
             let node = Self.makeStemNode(format: format, splitter: splitter, stem: stem)
             engine.attach(node)
             engine.connect(node, to: environment, format: format)
-            node.position = SpatialSound.position(stem, bowl: bowl)
+            node.position = SpatialSound.position(stem, background: background)
             node.reverbBlend = SpatialSound.reverbBlend(stem)
             return node
         }
         self.environment = environment
-        self.bowl = bowl
+        self.background = background
         renderForRoute()
     }
 
@@ -219,7 +220,7 @@ final class SessionAudio {
         let placed = SpatialSound.headphonesConnected()
         for (stem, node) in zip(SitStem.allCases, stemNodes) {
             node.renderingAlgorithm = .HRTFHQ
-            node.sourceMode = placed && SpatialSound.isPlaced(stem, bowl: bowl) ? .pointSource : .bypass
+            node.sourceMode = placed && SpatialSound.isPlaced(stem, background: background) ? .pointSource : .bypass
             node.reverbBlend = placed ? SpatialSound.reverbBlend(stem) : 0
         }
     }
@@ -329,7 +330,7 @@ final class CueVoice: @unchecked Sendable {
          minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
          reminder: [Float] = [], reminderLevel: Double = 0,
          breathClips: BreathClips = .none, tones: BreathTones = BreathTones(), breathHeard: Bool = true,
-         audible: Bool = true, startAt: Double = 0) {
+         audible: Bool = true, startAt: Double = 0, backgroundSeed: UInt64 = .random(in: .min ... .max)) {
         self.plan = plan
         self.breathHeard = breathHeard
         self.reminder = reminder
@@ -348,6 +349,7 @@ final class CueVoice: @unchecked Sendable {
         gainStep = 1 / (Self.fadeSeconds * clock.sampleRate)
         muteStep = 1 / (Self.muteFadeSeconds * clock.sampleRate)
         noise = background.isOn ? NoiseGenerator(kind: background.kind, sampleRate: clock.sampleRate,
+                                                 seed: backgroundSeed,
                                                  firstStrike: Self.noiseFadeSeconds + 0.5) : nil
         noiseAmplitude = background.amplitude
         noiseStep = 1 / (Self.noiseFadeSeconds * clock.sampleRate)
@@ -440,8 +442,10 @@ final class CueVoice: @unchecked Sendable {
     /// One frame of each part of the sit.
     struct Stems {
         var breath = 0.0, voice = 0.0, bells = 0.0, returns = 0.0, background = 0.0
+        /// A bowl meditation's bowls on the left and the right; its middle ones are in `background`.
+        var bowlsLeft = 0.0, bowlsRight = 0.0
 
-        var sum: Double { breath + voice + bells + returns + background }
+        var sum: Double { breath + voice + bells + returns + background + bowlsLeft + bowlsRight }
 
         subscript(stem: SitStem) -> Double {
             switch stem {
@@ -450,31 +454,37 @@ final class CueVoice: @unchecked Sendable {
             case .bells: bells
             case .returns: returns
             case .background: background
+            case .bowlsLeft: bowlsLeft
+            case .bowlsRight: bowlsRight
             }
         }
     }
 
     private func nextStems() -> Stems {
         let t = Double(frame) / sampleRate
+        let background = background(t)
         return Stems(breath: breath(t),
                      voice: focusCue(t) + spokenFocus(t) + spokenReminder(),
                      bells: minuteBell(t) + bell(t),
                      returns: chime(),
-                     background: background(t))
+                     background: background.center,
+                     bowlsLeft: background.left,
+                     bowlsRight: background.right)
     }
 
     /// The practice's noise or tone, from the very first moment of the sit. Its swell starts
     /// over after a pause, and past the bell it fades away under the bell, or plays on when the sit does.
     /// Set to stop partway, it fades away then, or a struck bowl is left to ring out, and stays silent.
-    private func background(_ t: Double) -> Double {
-        guard noise != nil else { return 0 }
+    /// Split by where its bowls sit: everything but a bowl meditation plays from the middle.
+    private func background(_ t: Double) -> BowlSpread {
+        guard noise != nil else { return BowlSpread() }
         // Paused, the output is already fading out; let the next resume swell in from silence.
         noiseLevel = gain < 1 && clock.paused.load(ordering: .relaxed) ? 0 : min(1, noiseLevel + noiseStep)
         let afterBell = max(0, t - plan.totalDuration)
         let tail = plan.continuesAfterBell ? 1 : max(0, 1 - afterBell / Self.noiseTailSeconds)
         var level = Self.ease(noiseLevel) * Self.ease(tail)
         if let stops = noiseStops, t >= stops {
-            guard t < noiseGone else { return 0 }
+            guard t < noiseGone else { return BowlSpread() }
             if noise!.ringOutSeconds != nil {
                 if !noiseFallingSilent {
                     noiseFallingSilent = true
@@ -484,8 +494,8 @@ final class CueVoice: @unchecked Sendable {
                 level *= Self.ease(max(0, 1 - (t - stops) / Self.noiseFadeAwaySeconds))
             }
         }
-        guard level > 0 else { return 0 }
-        return noiseAmplitude * level * noise!.next()
+        guard level > 0 else { return BowlSpread() }
+        return noise!.nextSpread() * (noiseAmplitude * level)
     }
 
     /// An S-curve, so fades start and end softly instead of at a sudden slope.

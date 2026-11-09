@@ -117,8 +117,10 @@ struct StruckBowl {
     }
 
     /// Where the mallet lands sets how the two halves of each mode share the energy, and so how
-    /// deeply that mode beats. A harder mallet is a shorter pulse.
+    /// deeply that mode beats. A harder mallet is a shorter pulse. A strike while the bowl is being
+    /// hushed calls the hush off: what's left is far too faint to matter, and the new ringing must last.
     mutating func strike(strength: Double, angle: Double, hardness: Double) {
+        hushLeft = 0
         setExcitation(strength: strength, angle: angle)
         pulseLength = max(1, Int(hardness * sampleRate))
         pulseLeft = pulseLength

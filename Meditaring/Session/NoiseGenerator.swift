@@ -16,6 +16,7 @@ struct NoiseGenerator {
     private var highs: Biquad
     private var struck: StruckBowls?
     private var sung: SungBowl?
+    private var meditation: BowlMeditation?
 
     /// `seed` picks the bowls' strikes and the sung bowl's drift: random by default, so no two sits
     /// play the same pattern. `firstStrike` is how many seconds in a struck bowl is first struck;
@@ -33,6 +34,9 @@ struct NoiseGenerator {
         case .bowlSmall: struck = bowls([.small], Self.smallBowlGain)
         case .bowlSet: struck = bowls(BowlShape.set, Self.bowlSetGain)
         case .bowlSung: sung = SungBowl(sampleRate: sampleRate, seed: seed)
+        case .bowlMeditation:
+            meditation = BowlMeditation(gain: Self.meditationGain, sampleRate: sampleRate, seed: seed,
+                                        firstStrike: firstStrike)
         default: break
         }
         lows = .lowShelf(frequency: 250, gainDB: 18, slope: 0.5, sampleRate: sampleRate)
@@ -42,11 +46,19 @@ struct NoiseGenerator {
 
     /// For struck bowls, how long they take to fall silent once no longer struck; nil for
     /// sounds that never stop by themselves and must be faded instead.
-    var ringOutSeconds: Double? { struck?.ringOutSeconds }
+    var ringOutSeconds: Double? { struck?.ringOutSeconds ?? meditation?.ringOutSeconds }
 
     /// Struck bowls are struck no more, and ring on until they fade.
     mutating func fallSilent() {
         struck?.fallSilent()
+        meditation?.fallSilent()
+    }
+
+    /// The next sample split by where its bowls sit, for a meditation placed around the listener.
+    /// Every other sound plays wholly from the center.
+    mutating func nextSpread() -> BowlSpread {
+        if kind == .bowlMeditation { return meditation!.next() }
+        return BowlSpread(center: next())
     }
 
     mutating func next() -> Double {
@@ -76,6 +88,8 @@ struct NoiseGenerator {
             return struck!.next()
         case .bowlSung:
             return sung!.next()
+        case .bowlMeditation:
+            return meditation!.next().sum
         case .tone60, .tone125, .tone250, .tone500, .tone1k, .tone2k, .tone4k, .tone8k:
             phase = (phase + (kind.frequency ?? 0) / sampleRate).truncatingRemainder(dividingBy: 1)
             return sin(2 * .pi * phase) * 1.414
@@ -96,6 +110,7 @@ struct NoiseGenerator {
     static let largeBowlGain = 7.668
     static let smallBowlGain = 9.331
     static let bowlSetGain = 3.704
+    static let meditationGain = 5.366
 }
 
 /// One second-order filter section, from Robert Bristow-Johnson's Audio EQ Cookbook.

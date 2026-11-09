@@ -6,16 +6,19 @@ struct BackgroundSound: Sendable, Equatable, RawRepresentable {
     enum Kind: String, CaseIterable, Identifiable, Sendable {
         case off
         case white, pink, brown, grey
-        case bowl, bowlLarge, bowlSmall, bowlSet, bowlSung
+        case bowl, bowlLarge, bowlSmall, bowlSet, bowlSung, bowlMeditation
         case tone60, tone125, tone250, tone500, tone1k, tone2k, tone4k, tone8k
 
         static let noises: [Kind] = [.white, .pink, .brown, .grey]
-        static let bowls: [Kind] = [.bowl, .bowlLarge, .bowlSmall, .bowlSet, .bowlSung]
+        static let bowls: [Kind] = [.bowl, .bowlLarge, .bowlSmall, .bowlSet, .bowlSung, .bowlMeditation]
         static let tones: [Kind] = [.tone60, .tone125, .tone250, .tone500, .tone1k, .tone2k, .tone4k, .tone8k]
 
         var id: String { rawValue }
 
         var isBowl: Bool { Self.bowls.contains(self) }
+
+        /// Whether its bowls sit in a half circle around the listener with headphones, rather than in one place.
+        var spreadsBowls: Bool { self == .bowlMeditation }
 
         /// The one bowl a lone bowl plays, nil for a set and everything else.
         var bowlShape: BowlShape? {
@@ -30,7 +33,7 @@ struct BackgroundSound: Sendable, Equatable, RawRepresentable {
         /// The pitch of a pure tone, nil for everything else.
         var frequency: Double? {
             switch self {
-            case .off, .white, .pink, .brown, .grey, .bowl, .bowlLarge, .bowlSmall, .bowlSet, .bowlSung: nil
+            case .off, .white, .pink, .brown, .grey, .bowl, .bowlLarge, .bowlSmall, .bowlSet, .bowlSung, .bowlMeditation: nil
             case .tone60: 60
             case .tone125: 125
             case .tone250: 250
@@ -54,6 +57,7 @@ struct BackgroundSound: Sendable, Equatable, RawRepresentable {
             case .bowlSmall: "Small bowl"
             case .bowlSet: "Three bowls"
             case .bowlSung: "Sung bowl"
+            case .bowlMeditation: "Bowl meditation"
             default:
                 frequency.map { $0 >= 1_000 ? "\(Int($0 / 1_000)) kHz" : "\(Int($0)) Hz" } ?? rawValue
             }
@@ -70,6 +74,8 @@ struct BackgroundSound: Sendable, Equatable, RawRepresentable {
             case .bowlSmall: "Brighter and quicker to fade, struck a little more often."
             case .bowlSet: "A low, a middle and a high bowl, struck in turn, never quite in rhythm."
             case .bowlSung: "Circled with a wooden stick, so it sings without a break."
+            case .bowlMeditation:
+                "Seven bowls, large to small, played freely for the whole sit: always in tune, never a loop, with room to fall silent."
             default: nil
             }
         }
@@ -78,13 +84,15 @@ struct BackgroundSound: Sendable, Equatable, RawRepresentable {
         /// highest ones lower still, since a pure high tone is piercing. A struck bowl is set by its
         /// strikes, which peak far above its average: about 16 times for a bowl alone, with its
         /// silences, and 8 for a set. They land near the closing bell's peak at full volume, never
-        /// far over it. A sung bowl is far steadier.
+        /// far over it. A meditation's peaks stand further above its average, as it has long silences,
+        /// so it's set to peak like the set. A sung bowl is far steadier.
         var level: Double {
             switch self {
             case .off: 0
             case .white, .pink, .brown, .grey: 0.18
             case .bowl, .bowlLarge, .bowlSmall: 0.016
             case .bowlSet: 0.03
+            case .bowlMeditation: 0.02
             case .bowlSung: 0.08
             case .tone4k, .tone8k: 0.06
             default: 0.1

@@ -193,8 +193,16 @@ Each practice's settings can add a sound under the whole sit: white, pink, brown
 noise, a singing bowl, or a pure tone from 60 Hz to 8 kHz, at a volume of your choosing. The
 bowls are a medium, a large and a small bowl, each struck softly and left to ring until it has
 faded to silence, so it can be followed all the way out, before it's struck again; a set of
-three struck in turn every few seconds, ringing over each other; and a bowl sung by circling its
-rim. The strikes and the hand's drift are random and different in every sit. Like everything else, they're
+three struck in turn every few seconds, ringing over each other; a bowl sung by circling its
+rim; and a **bowl meditation** that plays for the whole sit. The meditation has seven bowls (two
+large, three medium, two small), all on notes of one pentatonic scale over a root chosen for the sit,
+each a few cents off as real bowls are. It plays them in short phrases chosen at random: a large bowl
+left to ring far down, a few medium bowls moving mostly by step like a slow melody, soft small bowls
+over a lower one, sometimes answered by a softer echo, and now and then a rest where everything rings
+out to true silence. A few rules keep it from becoming a cacophony: two bowls a step apart are never
+both loud, no more than three are clearly heard at once, a bowl isn't struck again until it has faded
+well down, strikes are never closer than 3.5 s or on a pulse, and small bowls are kept soft. It opens on
+the largest bowl and spaces out after a quarter of an hour. The strikes and the hand's drift are random and different in every sit. Like everything else, they're
 synthesized, not recorded: each mode of the bowl rings as a pair of resonances a fraction of a
 hertz apart, which gives a real bowl its slow beating. **Listen** plays it
 there, so you can choose by ear. It starts with the sit and swells in over a few seconds, fades
@@ -450,7 +458,8 @@ sentence ("after I walk the dog", "when the kids are asleep"), and the note open
 With headphones on, a sit's sounds sit around you instead of inside your head: the breath just in
 front, the voice a little to its left, the bells ahead and to the right, low as if on the floor, a
 return close by on the left, and a singing bowl behind you, with a little of a room's reverb on the
-struck sounds. Noise and pure tones fill the space rather than coming from somewhere, so they stay
+struck sounds. A bowl meditation's bowls sit in a half circle around your back instead: the large
+ones right behind you, the others to the left and right, so a melody moves around you. Noise and pure tones fill the space rather than coming from somewhere, so they stay
 unplaced. **Settings → Fine-tuning → Place sounds around you** turns it off. The phone's speaker plays
 the sit as before, and a sit that began on the speaker stays as it was; headphones taken off or put
 on partway through switch between placed and unplaced.
@@ -505,7 +514,8 @@ Settings stay as they are. It asks first, and can't be undone.
 - `Session/SessionPlan.swift` describes the whole session as a pure function of elapsed time.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
 - `Session/NoiseGenerator.swift` synthesizes the background noises and tones, and
-  `Session/SingingBowl.swift` the bowls; `Session/SoundPreview.swift` plays one alone while it's
+  `Session/SingingBowl.swift` the bowls, with `Session/BowlMeditation.swift` playing seven of them
+  by its rules, split left, middle and right for headphones; `Session/SoundPreview.swift` plays one alone while it's
   being chosen, and rings a minute bell to try it.
 - `Model/MinuteBell.swift` lists the minute bells, and `Session/BellSynth.swift` renders each one
   from its modes with Accelerate (the singing bowl reuses `StruckBowl`).
