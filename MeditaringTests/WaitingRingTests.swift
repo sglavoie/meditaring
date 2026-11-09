@@ -67,7 +67,15 @@ struct WaitingRingTests {
 
     @Test func theLaunchSoundIsShort() {
         let wav = LaunchSound.ripple()
-        // 16-bit mono at 44.1 kHz, with its 44-byte header: under four seconds.
-        #expect(wav.count > 44 && Double(wav.count - 44) / 2 / 44_100 < 4)
+        // 16-bit mono at 44.1 kHz, with its 44-byte header: under six seconds.
+        #expect(wav.count > 44 && Double(wav.count - 44) / 2 / 44_100 < 6)
+    }
+
+    @Test func theLaunchSoundRingsOutToSilence() {
+        let wav = LaunchSound.ripple()
+        let samples = wav.dropFirst(44).withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
+        // Its last half second stays below -50 dBFS, so the end is never heard as a cut.
+        let peak = samples.suffix(22_050).map { abs(Int($0)) }.max() ?? 0
+        #expect(peak < 104)
     }
 }

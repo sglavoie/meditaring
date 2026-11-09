@@ -43,11 +43,19 @@ final class LaunchSound {
         try? AVAudioSession.sharedInstance().setActive(true)
         player.currentTime = 0
         player.play()
+        // The splash is gone before the ripple has rung out, and this object with it, so the player
+        // is held here until it has played to silence rather than being cut off mid-ring.
+        let ringOut = player.duration + 0.2
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(ringOut))
+            withExtendedLifetime(player) {}
+        }
     }
 
     /// The drop, then the ripple: a 16-bit mono WAV.
     nonisolated static func ripple(sampleRate: Double = 44_100) -> Data {
-        let seconds = 3.4
+        // Long enough for the low C to decay to about -50 dB on its own before the fade below.
+        let seconds = 5.6
         let count = Int(seconds * sampleRate)
         var samples = [Int16](repeating: 0, count: count)
         let tonic = ReturnChime.tonic
@@ -76,8 +84,10 @@ final class LaunchSound {
                                         + 0.22 * sin(phase * 2) * exp(-r * 2.1)
                                         + 0.05 * sin(phase * 4.01) * exp(-r * 4))
             }
-            // The last fifth of a second fades to nothing, so the end is never heard as a cut.
-            let tail = min(1, (seconds - t) / 0.2)
+            // The last stretch eases to nothing on a raised cosine, starting where the ring is already
+            // near silence, so the end is never heard as a cut.
+            let fade = 1.6
+            let tail = t < seconds - fade ? 1 : 0.5 * (1 + cos(.pi * (t - (seconds - fade)) / fade))
             let value = (0.22 * drop + 0.34 * ring) * tail
             samples[i] = Int16(max(-1, min(1, value)) * Double(Int16.max))
         }
