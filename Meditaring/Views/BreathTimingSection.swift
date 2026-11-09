@@ -1,0 +1,89 @@
+import SwiftUI
+
+/// A paced practice's counts, at the top of its settings: the cyclic sigh's two, or box breathing's
+/// four. Neither stops a choice, but each says when a timing works against calm.
+struct BreathTimingSection: View {
+    let mode: SessionMode
+    @AppStorage(BoxTiming.storageKey) private var box = BoxTiming()
+    @AppStorage(SighTiming.storageKey) private var sigh = SighTiming()
+
+    var body: some View {
+        switch mode {
+        case .cyclicSigh: sighSection
+        case .box: boxSection
+        case .natural, .bodyScan, .lovingKindness, .openAwareness: EmptyView()
+        }
+    }
+
+    private var sighSection: some View {
+        Section {
+            step("Breathe in", systemImage: "arrow.up", value: $sigh.inhale, range: SighTiming.inhaleRange)
+            step("Breathe out", systemImage: "arrow.down", value: $sigh.exhale, range: SighTiming.exhaleRange)
+            reset("Reset to \(SighTiming().inhale) in · \(SighTiming().exhale) out", disabled: sigh == SighTiming()) {
+                sigh = SighTiming()
+            }
+        } header: {
+            Text("Timing")
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("A \(SighTiming.topUp) s sip of air tops up each inhale. One breath takes \(sigh.cycle) seconds, about \(perMinute(sigh.cycle)) a minute.")
+                if sigh.exhaleIsShort {
+                    TimingNote("The sigh calms through its long exhale. It works best when out lasts longer than both inhales together.")
+                }
+            }
+        }
+    }
+
+    private var boxSection: some View {
+        Section {
+            step("Breathe in", systemImage: "arrow.up", value: $box.inhale, range: BoxTiming.breathRange)
+            step("Hold, full", systemImage: "pause", value: $box.holdIn, range: BoxTiming.holdRange)
+            step("Breathe out", systemImage: "arrow.down", value: $box.exhale, range: BoxTiming.breathRange)
+            step("Hold, empty", systemImage: "pause", value: $box.holdOut, range: BoxTiming.holdRange)
+            reset("Reset to 4 · 4 · 4 · 4", disabled: box == BoxTiming()) { box = BoxTiming() }
+        } header: {
+            Text("Timing")
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                let cycle = box.inhale + box.holdIn + box.exhale + box.holdOut
+                Text("One breath takes \(cycle) seconds. A hold set to 0 is skipped.")
+                if box.exhaleIsShort {
+                    TimingNote("Out is shorter than in. A longer exhale tends to calm; a shorter one tends to rouse.")
+                }
+                if box.holdIsLong {
+                    TimingNote("A hold longer than the breaths can leave you short of air. Shorten it if it feels like a strain.")
+                }
+            }
+        }
+    }
+
+    private func perMinute(_ cycle: Int) -> String {
+        (60 / Double(cycle)).formatted(.number.precision(.fractionLength(0...1)))
+    }
+
+    private func step(_ title: String, systemImage: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+        Stepper(value: value, in: range) {
+            LabeledContent {
+                Text("\(value.wrappedValue) s").monospacedDigit()
+            } label: {
+                Label(title, systemImage: systemImage)
+            }
+        }
+    }
+
+    private func reset(_ title: String, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .disabled(disabled)
+    }
+}
+
+/// A heads-up under a timing that may not do what the meditator wants. It never blocks the choice.
+struct TimingNote: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Label(text, systemImage: "info.circle")
+    }
+}

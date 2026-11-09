@@ -1,7 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// App-wide settings, opened from the tree of all practice.
+/// App-wide settings, opened from the gear on every page. Footers say only what the rows can't:
+/// each row already names what it holds and shows what it's set to.
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     /// Called once everything has been erased, after Settings closes.
@@ -44,8 +45,6 @@ struct SettingsView: View {
                     row("Sound & haptics", systemImage: "iphone.radiowaves.left.and.right",
                         value: SitCues(hapticsOnly: hapticsOnly, soundOnly: soundOnly).title) { SoundHapticsView() }
                     row("Reminder", systemImage: "bell", value: reminderValue) { ReminderView() }
-                } footer: {
-                    Text("Which practices you swipe between, the four lengths they all offer, how sits play and the return sound, and a gentle daily reminder.")
                 }
                 fineTuningSection
                 Section {
@@ -57,8 +56,6 @@ struct SettingsView: View {
                         })
                     }
                     row("About", systemImage: "info.circle", value: SiteLinks.version) { AboutView() }
-                } footer: {
-                    Text("Where your sits are kept, Apple Health, and starting over. Then support and the privacy policy.")
                 }
             }
             .navigationTitle("Settings")
@@ -110,7 +107,7 @@ struct SettingsView: View {
                 Label("Fine-tuning", systemImage: "slider.horizontal.3")
             }
         } footer: {
-            Text("Face down for silence, headphones, the breath tones, after the bell, the sit screen, how you feel, the app icon and the opening sound. Each is already set as most people like it.")
+            Text("Each is already set as most people like it.")
         }
     }
     private var planSection: some View {

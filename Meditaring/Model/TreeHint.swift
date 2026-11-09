@@ -29,7 +29,7 @@ enum TreeHint: String, CaseIterable, Sendable {
         switch self {
         case .tapRing: "Tap a ring to see the day it grew."
         case .replay: "Hold the tree to watch it grow again."
-        case .explore: "The magnifier, top right, takes you up close."
+        case .explore: "The tree's mark, top right, opens it up close."
         }
     }
 

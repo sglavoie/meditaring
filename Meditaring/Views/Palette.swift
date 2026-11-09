@@ -25,6 +25,21 @@ enum Palette {
     /// Behind a summary after dark: paper under a lamp, so the end of an evening sit doesn't
     /// come up in daylight glare.
     static let lamplight = Color(red: 0.15, green: 0.12, blue: 0.095)
+
+    // Each warm colour means one thing. Moss (`accent`) is what can be pressed. Gold is the sit
+    // happening now: the slide's fill as it begins, a return's ripple, the breath light, the ring
+    // growing on the summary and today's place set round the bark. A ring picked to look at is
+    // marked in ink instead (`pickInk` over `pickPaper`), like a pencil line on a specimen, so a
+    // ring tapped never reads as a ring just grown. The honey knob is the hand on the slide.
+
+    /// Gold on wood and paper, where the pale gold would vanish into pale ash.
+    static let now = Color(red: 0.96, green: 0.66, blue: 0.20)
+    /// The same gold at its palest, the mark's own, on the night and on moss.
+    static let nowPale = MarkColor.gold
+    /// The line round a ring picked to look at, and the label beside it.
+    static let pickInk = Color(red: 0.30, green: 0.20, blue: 0.13)
+    /// The light edge inside the ink, so the line reads on dark heartwood as on pale sapwood.
+    static let pickPaper = MarkColor.paper
 }
 
 /// A `Form` on the app's background, its rows on the app's surface.

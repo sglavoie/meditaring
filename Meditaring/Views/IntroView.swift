@@ -113,12 +113,8 @@ struct IntroView: View {
     }
 
     @ViewBuilder private var skip: some View {
-        let button = Button("Skip") { onFinish(false) }
-        if #available(iOS 26, *) {
-            button.buttonStyle(.glass)
-        } else {
-            button.buttonStyle(.bordered)
-        }
+        Button("Skip") { onFinish(false) }
+            .buttonStyle(.woodQuietSmall)
     }
 
     private var next: some View {
@@ -128,11 +124,9 @@ struct IntroView: View {
     private func wideButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.title3.weight(.medium))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.wood)
     }
 }
 
@@ -284,11 +278,9 @@ private struct IntroWelcome: View {
                     } else {
                         Button(action: lookAround) {
                             Text("Next")
-                                .font(.title3.weight(.medium))
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.wood)
                         Button("Skip", action: skip)
                             .foregroundStyle(.white.opacity(0.7))
                     }

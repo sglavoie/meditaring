@@ -179,7 +179,7 @@ struct ExploreView: View {
                     Rectangle().frame(width: 1, height: 14)
                     Rectangle().frame(width: 14, height: 1)
                 }
-                .foregroundStyle(Wood.glow.opacity(0.9))
+                .foregroundStyle(Palette.pickInk.opacity(0.9))
             }
             .overlay(Circle().strokeBorder(Wood.bark.opacity(0.7), lineWidth: 2))
             .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
@@ -266,8 +266,7 @@ struct ExploreView: View {
                 .labelStyle(TrailingIconLabel())
                 .disabled(!canStep(1))
         }
-        .buttonStyle(.bordered)
-        .font(.footnote.weight(.medium))
+        .buttonStyle(.woodQuietSmall)
     }
 
     /// "Ring 34 of 80, counting out from the pith."
@@ -310,9 +309,7 @@ struct ExploreView: View {
                           systemImage: playing == selected ? "speaker.wave.2.fill" : "music.note")
                         .contentTransition(.symbolEffect(.replace))
                 }
-                .font(.callout)
-                .buttonStyle(.bordered)
-                .tint(Wood.glow)
+                .buttonStyle(.woodQuietSmall)
                 .padding(.top, 4)
                 .accessibilityHint("Plays this sit's returns back as notes, a step higher each time, as its summary did.")
             }

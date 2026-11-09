@@ -60,17 +60,15 @@ struct YearRingView: View {
             Spacer(minLength: 20)
             VStack(spacing: 14) {
                 ShareLink(item: TreePosterFile(title: posterTitle, data: tree, shape: .all),
-                          preview: SharePreview(posterTitle, image: Image(systemName: "tree"))) {
+                          preview: SharePreview(posterTitle, image: PracticeMark.image(nil, side: 60))) {
                     Label("Keep a print", systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
+                .buttonStyle(.woodQuiet)
                 Button(action: onClose) {
                     Text("Carry on").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.wood)
             }
             .padding(.horizontal, 32)
             .padding(.bottom, 24)

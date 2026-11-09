@@ -27,14 +27,12 @@ struct PausedView: View {
                 Button(action: session.resume) {
                     Text("Resume").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.wood)
                 .accessibilityHint("Carries on the sit where it left off.")
                 Button(action: session.end) {
                     Text("End sit").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
+                .buttonStyle(.woodQuiet)
                 .accessibilityHint("Ends the sit and keeps what you sat.")
                 Text("Or press play on your headphones to resume. A sit paused for 30 minutes ends on its own and is kept.")
                     .font(.footnote)

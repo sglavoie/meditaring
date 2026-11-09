@@ -45,7 +45,7 @@ struct SlideToBegin: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.accent)
                 Capsule()
-                    .fill(MarkColor.gold.opacity(0.85))
+                    .fill(Palette.nowPale.opacity(0.85))
                     .frame(width: Self.knob + Self.inset * 2 + offset)
                 // The grain the gold fills, a faint line wherever the thumb feels a tick.
                 GrainLines(travel: travel, filled: Self.knob / 2 + Self.inset + offset)

@@ -47,12 +47,12 @@ practice as noticing, and the line is the only thing said in an otherwise quiet 
 
 ## Breath timing
 
-The cyclic sigh's page sets its two counts, the first inhale (2 to 6 s) and the long exhale (3 to
-15 s); a 1 s top-up always sits between them. Box breathing sets all four counts. Each sit keeps
-the timing it was sat with. Neither sheet stops a choice, but each gives a short note when a timing
+The cyclic sigh's settings set its two counts, at the top under **Timing**: the first inhale (2 to
+6 s) and the long exhale (3 to 15 s); a 1 s top-up always sits between them. Box breathing sets all
+four counts there. Each sit keeps the timing it was sat with. Neither stops a choice, but each gives a short note when a timing
 works against calm: an exhale that doesn't outlast the inhale, or a box hold longer than its
-breaths. When a paced sit ends at the bell, the summary suggests letting the breath find its own
-pace again. The guide for each practice ends with a short **Take care** section: what to do if
+breaths. When a paced sit ends at the bell with nothing more pressing to say, the summary suggests
+letting the breath find its own pace again. The guide for each practice ends with a short **Take care** section: what to do if
 you feel lightheaded, and that difficult feelings after a sit are worth talking about.
 
 ## Breath cue
@@ -143,7 +143,7 @@ Screen press. **End sit** is the only way to end a sit early, so ending always t
 
 Each pause is kept with the sit: where it began, how long it lasted and why. A pause under 5 s
 is treated as a slip and not kept. A sit paused for 30 minutes ends on its own and keeps what was
-sat. The summary and **Last sit** show the interruptions.
+sat. **Last sit** shows the interruptions, and the summary names them when nothing more pressing ended the sit.
 
 ## Sitting on after the bell
 
@@ -168,7 +168,7 @@ running ends on its own after 3 hours: the bell rings and the sit is kept.
 
 ## A bell each minute
 
-Each practice's settings (the wrench on its page) have a **Bell each minute** row that opens a page of its own, with a switch remembered per practice. With it on, a
+Each practice's settings (the line above its lengths) have a **Bell each minute** row that opens a page of its own, with a switch remembered per practice. With it on, a
 bell marks every whole minute from the first breath, to keep the rhythm or as a gentle
 reminder to carry on. Below the switch on that page, each practice chooses its own bell: a soft bell (the
 default), a chime, a tingsha, a temple bell, a gong or a struck singing bowl. Tapping one chooses
@@ -227,7 +227,7 @@ tapped. The current streak counts until a whole day goes by without a sit, whate
 ## The tree up close
 
 The tree breathes, barely: it swells and settles by less than one percent, about as slowly as a calm
-breath (not with Reduce Motion). Tapping a ring outlines its day in amber and a small label beside the
+breath (not with Reduce Motion). Tapping a ring outlines its day in ink, with a light edge inside so it shows on the heartwood too, and a small label beside the
 spot says what it holds: a sit's date, length and returns, or a whole day's sits added up when there
 were several; a month's or year's sits, returns and time; or how many days a break lasted. A tap that
 just misses a thin ring takes the nearest one, and the arrows either side of the label step to the day
@@ -247,7 +247,7 @@ on the page around it. The totals under the tree are set like the label beside a
 serif with old-style figures. A tree with half a year of heartwood
 shows a few fine seasoning checks, as a drying log does.
 
-**Explore this tree** (the magnifying glass at the top right of every tree) opens it up close. Pinch
+**Explore this tree** (in the tree's menu, its mark at the top right of every tree) opens it up close. Pinch
 or double-tap to zoom in, and drag to move about. Dragging across the whole tree, or holding still a
 moment once zoomed in, brings out a magnifier above the finger that picks out the ring beneath it, with
 a tick for each ring it crosses. Here every ring is its own pick, sit by sit, and **Further in** and
@@ -287,13 +287,37 @@ nothing to lose; they're just there to be found.
 **Found, then told once.** What the trees can do that nothing on screen says is told once each, in
 the line under the tree, a few seconds after it comes into view: after 2 sits "Tap a ring to see the
 day it grew.", after 5 "Hold the tree to watch it grow again." (not with Reduce Motion, which has no
-replay), and after 10 "The magnifier, top right, takes you up close." One a day at most, for seven
+replay), and after 10 "The tree's mark, top right, opens it up close." One a day at most, for seven
 seconds, with nothing to dismiss; a gesture already found is never told.
 
 **In the serif.** Every screen's title, and the headings of Settings and each practice's settings,
-are set in the serif, like the trees' names and the summary, so the whole app reads as one book.
+are set in the serif, like the trees' names and the summary, so the whole app reads as one book. The
+guides are set as pages to read rather than forms: the serif at a comfortable measure, each part under
+a small spaced heading, and a body scan's parts or loving-kindness's circle numbered in old-style figures.
+The buttons are the app's own, in the hand of the length pill: a moss capsule with its label in the
+serif for the way on (Done, Resume, Begin day), and a quiet linen one for the rest.
 
-**Share this tree** (the share button on the home screen) offers two pictures of the tree on screen.
+**One mark per practice.** Each practice is shown by its trunk's outline in its own wood, as the page
+dots draw it: beside its name on its page, on the chips under the tree of all practice, in the stats'
+practice menu, on the plan and in **Practices**. The Live Activity keeps a system symbol, since the
+widget extension doesn't draw the trunks.
+
+**One meaning per colour.** Moss is what can be pressed. Gold is the sit happening now: the slide's
+fill, a return's ripple, the breath light, the ring growing on the summary and today's place round the
+bark (amber on wood, where the mark's pale gold would vanish). A ring picked to look at is marked in
+ink instead, so a ring tapped never reads as a ring just grown. The honey knob is the hand on the slide.
+
+**Two buttons at the top.** The gear at the top left opens Settings from every tree. The tree's mark
+at the top right opens its menu: **Explore this tree**, **Last sit**, sharing, and how it works.
+
+**What a sit will be.** Above a practice's lengths, one line says what its sit will be once the eyes
+are closed: the breath's counts, the breath cue when it isn't the tones, what the voice says, the
+background sound and the minute bells ("In 4 + 1, out 8 · brown noise · soft bell each minute"). Only
+what a sit does is named, never what's off; a sit with nothing more says "Quiet until the bell", and
+with **Haptics only** on, only the counts and "silent, felt as taps". Tapping it opens the practice's
+settings, where each part of it is set.
+
+**Share this tree** (in the tree's menu) offers two pictures of the tree on screen.
 **Share as a print** makes the slice on warm paper, its name, the months it spans and what it holds,
 with the carved words cut into their rings, as a PNG for Photos, Messages or a printer. **Save as a
 wallpaper** makes a Lock Screen picture the size of the phone's screen: the slice alone, a little below
@@ -338,6 +362,16 @@ bubble, then a soft low C, with its fifth and octave, ripples out from it and wa
 spread, gone in about three seconds. It plays as an ambient sound, so it stays quiet with the phone on
 silent, and it isn't played over other audio, with **Haptics only**, or with Reduce Motion, where no
 drop falls. **Settings → Fine-tuning → Opening sound** turns it off.
+
+**One note under the summary.** Below the ring, the summary says at most one more thing, the one
+that matters most: what ended the sit on its own (an open sit's 3 hours, an hour past the bell, a
+30-minute pause), then that it was too short to keep, then its pauses, then letting the breath find
+its own pace after a paced sit, then, for a sit with no returns, that a tap marks each drift. The rest
+waits in **Last sit** and **Explore this tree**.
+
+**Begin from the tree of all practice.** With no plan under way, the tree of all practice offers the
+practice sat last (if it's still on) at the length its own page has chosen, one slide away. Its name
+above the slide goes to its page, to choose another length; swiping chooses another practice.
 
 **One key.** Every sound the app makes is in C: the closing bell rings C with its fifth, a return's
 chime is A and E (the other return sounds ring on A, E, D or G), and the returns' tunes are C major pentatonic from G4, so a tune played while the
@@ -415,7 +449,7 @@ practice to try and one line to bring to it: natural breath twice, the cyclic si
 natural breath with eyes closed throughout, loving-kindness, then the practice that suited best.
 Box breathing waits, since its holds are more to take on at first. Then each week runs a little
 longer, with any practice: 7, then 10, then 12 minutes. Today's day sits on the tree of all practice
-in place of "Swipe to a practice", and **Begin day N** starts it at its practice and length.
+in place of its usual Begin, and **Begin day N** starts it at its practice and length.
 
 It moves on by days sat, never by the calendar: any sit that grows a ring counts for its day,
 whatever its practice or length, more sits in a day count once, and a day off simply waits. A
@@ -489,7 +523,7 @@ metadata. The rating after a sit is saved when its summary closes, so it's final
 A sit ended before 20 s is not kept. A sit under a minute shows **Undo sit** on its summary,
 for one started by mistake. Shaking the phone, as in Notes, offers to undo the last sit kept
 since the app opened, whatever its length, and shaking again right after offers to redo it; it does nothing during a sit, and follows the Shake to
-Undo setting in Accessibility. **Last sit** on the home screen opens the latest sit, where you can
+Undo setting in Accessibility. **Last sit**, in the tree's menu, opens the latest sit, where you can
 correct how many times you came back, change the word carved in its ring, or delete it. Returns you add go in the middle of the
 widest gaps, so the marks stay spread around the ring.
 
@@ -644,3 +678,9 @@ The App Store checklist, with the privacy policy and support URLs, is in
 - A year's tune with real history (`MEDITARING_DEBUG_YEAR=1`).
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.
+- The line above the lengths: whether a long one (box breathing with a background sound and minute
+  bells) wraps cleanly onto two lines on the smallest phones.
+- The trunk marks as icons in menus and in the toolbar, at their small sizes, in light and dark.
+- A ring picked in ink with its light edge: whether it reads on dark heartwood and under the lamp.
+- The breath light in the gold of now, a little deeper than the peach it was: how it shows through
+  closed eyelids.

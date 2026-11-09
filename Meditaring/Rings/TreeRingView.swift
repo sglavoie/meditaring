@@ -19,7 +19,7 @@ struct TreeRingView: View, @MainActor Animatable {
     /// How brightly the newest ring still shows in gold after growing, 0...1. While it grows it's
     /// drawn in gold, so a three-minute ring stands out even on a tree of years; then it settles.
     var newRingGlow: Double = 0
-    /// The rings tapped to see what they hold, outlined together in gold: one ring, or a day of sits.
+    /// The rings tapped to see what they hold, outlined together in ink: one ring, or a day of sits.
     var selected: ClosedRange<Int>? = nil
     /// How far the tree is zoomed in and moved, while it's explored up close.
     var viewport = TreeViewport()
@@ -449,9 +449,12 @@ struct TreeRingView: View, @MainActor Animatable {
         let first = rings[selected.lowerBound], last = rings[selected.upperBound]
         // As fine up close as from afar, so a zoomed-in ring isn't buried under its outline.
         let line = max(1.5, min(2.5, (last.outer - first.inner) * scale * viewport.zoom * 0.3)) / viewport.zoom
+        // In ink with a light edge inside it, like a pencil line on a specimen: dark enough for
+        // pale sapwood, edged so it still shows on the heartwood, and never the gold of a ring growing.
         for (radius, seed) in [(first.inner, first.seed), (last.outer, last.seed)] where radius > RingLayout.pithRadius {
-            context.stroke(wobble.path(center: center, radius: radius * scale, seed: seed),
-                           with: .color(Wood.glow), lineWidth: line)
+            let path = wobble.path(center: center, radius: radius * scale, seed: seed)
+            context.stroke(path, with: .color(Palette.pickInk.opacity(0.9)), lineWidth: line * 1.3)
+            context.stroke(path, with: .color(Palette.pickPaper.opacity(0.85)), lineWidth: line * 0.45)
         }
     }
 
@@ -786,9 +789,9 @@ enum Wood {
     static let check = Color(red: 0.36, green: 0.23, blue: 0.13)
     /// The thin living layer under the bark.
     static let cambium = Color(red: 0.55, green: 0.40, blue: 0.27)
-    /// A ring growing, just grown or tapped: a bright amber, since the mark's own gold is the
-    /// very colour of pale ash and would vanish on it.
-    static let glow = Color(red: 0.96, green: 0.66, blue: 0.20)
+    /// A ring growing or just grown, and today's place round the bark: the gold of now, in its
+    /// amber, since the mark's own gold is the very colour of pale ash and would vanish on it.
+    static let glow = Palette.now
     /// A ring outside the highlighted group: still there, just quiet.
     static let faded = Color(red: 0.93, green: 0.90, blue: 0.86)
 

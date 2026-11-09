@@ -39,8 +39,6 @@ struct HomeView: View {
     @State private var guide: GuideTopic?
     @State private var showingSettings = false
     @State private var editingSit: Sit?
-    /// Whether a practice's breath timing is being set, from its page.
-    @State private var editingTiming = false
     /// The practice whose own settings are open, if any.
     @State private var practiceSettings: SessionMode?
     /// The tree whose stats are open, if any.
@@ -115,7 +113,7 @@ struct HomeView: View {
 
     /// Shaking offers to undo or redo only from the trees themselves, with nothing open over them.
     private var canOfferUndo: Bool {
-        !session.isPresented && guide == nil && !showingSettings && editingSit == nil && !editingTiming
+        !session.isPresented && guide == nil && !showingSettings && editingSit == nil
             && statsScope == nil && exploreScope == nil && practiceSettings == nil && !showingIntro && yearShown == nil
     }
 
@@ -145,7 +143,9 @@ struct HomeView: View {
         let onScreen = scope == self.scope.wrappedValue
         let neighbours = (left: index > 0 ? TrunkShape.of(pages[index - 1].mode) : nil,
                           right: index + 1 < pages.count ? TrunkShape.of(pages[index + 1].mode) : nil)
-        return TreePage(scope: scope, data: tree(scope), welcome: welcome, editingTiming: $editingTiming,
+        return TreePage(scope: scope, data: tree(scope), welcome: welcome,
+                        openSettings: { practiceSettings = $0 },
+                        quickStart: quickStart, goTo: { page = TreeScope.mode($0).storageKey },
                         mergeSince: onScreen ? mergeSince : nil,
                         mergeShown: { mergeSince = nil },
                         hint: onScreen ? hint : nil,
@@ -187,53 +187,16 @@ struct HomeView: View {
                     .ignoresSafeArea(edges: .bottom)
             }
             .navigationBarTitleDisplayMode(.inline)
+            // Two places only: Settings at the leading edge, whichever tree is on screen, and the
+            // tree's own menu at the trailing edge. A practice's settings open from the line above
+            // its lengths, which says what they're set to.
             .toolbar {
                 let scope = scope.wrappedValue
                 ToolbarItem(placement: .topBarLeading) {
-                    if let mode = scope.mode {
-                        Button("\(mode.title) settings", systemImage: "wrench.adjustable") { practiceSettings = mode }
-                            .accessibilityHint("Background sound and bells for this practice.")
-                    } else {
-                        Button("Settings", systemImage: "gearshape") { showingSettings = true }
-                    }
-                }
-                if let lastSit {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button("Last sit", systemImage: "clock.arrow.circlepath") { editingSit = lastSit }
-                            .accessibilityHint("Corrects the returns of your last sit, or deletes it.")
-                    }
-                }
-                if tree(scope).total.sits > 0 {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            ShareLink(item: TreePosterFile(title: scope.title, data: tree(scope), shape: .of(scope.mode)),
-                                      preview: SharePreview("\(scope.title), as a print", image: Image(systemName: "tree"))) {
-                                Label("Share as a print", systemImage: "photo.artframe")
-                            }
-                            ShareLink(item: TreeWallpaperFile(title: scope.title, data: tree(scope), shape: .of(scope.mode),
-                                                              dark: colorScheme == .dark),
-                                      preview: SharePreview("\(scope.title), as a wallpaper", image: Image(systemName: "lock.iphone"))) {
-                                Label("Save as a wallpaper", systemImage: "lock.iphone")
-                            }
-                        } label: {
-                            Label("Share this tree", systemImage: "square.and.arrow.up")
-                        }
-                        .accessibilityHint("Shares a print of this tree, or saves it as a Lock Screen wallpaper.")
-                    }
+                    Button("Settings", systemImage: "gearshape") { showingSettings = true }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("How \(scope.mode?.title.lowercased() ?? "it") works", systemImage: "questionmark.circle") {
-                        guide = GuideTopic(mode: scope.mode)
-                    }
-                }
-                if tree(scope).total.sits > 0 {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Explore this tree", systemImage: "plus.magnifyingglass") {
-                            exploreScope = scope
-                            hintDone(.explore, told: false)
-                        }
-                        .accessibilityHint("Opens the tree up close, to zoom in and go through it ring by ring.")
-                    }
+                    treeMenu(scope)
                 }
             }
             .sheet(item: $guide) { GuideView(mode: $0.mode) }
@@ -359,6 +322,66 @@ struct HomeView: View {
         }
     }
 
+    /// Everything a tree can do beyond being looked at: up close, the last sit, sharing, and how
+    /// it works. Its label is the tree's own mark, so the menu reads as "this tree".
+    private func treeMenu(_ scope: TreeScope) -> some View {
+        let hasSits = tree(scope).total.sits > 0
+        return Menu {
+            if hasSits {
+                Button("Explore this tree", systemImage: "plus.magnifyingglass") {
+                    exploreScope = scope
+                    hintDone(.explore, told: false)
+                }
+            }
+            if let lastSit {
+                Button("Last sit", systemImage: "clock.arrow.circlepath") { editingSit = lastSit }
+            }
+            if hasSits {
+                Section {
+                    ShareLink(item: TreePosterFile(title: scope.title, data: tree(scope), shape: .of(scope.mode)),
+                              preview: SharePreview("\(scope.title), as a print", image: PracticeMark.image(scope.mode, side: 60))) {
+                        Label("Share as a print", systemImage: "photo.artframe")
+                    }
+                    ShareLink(item: TreeWallpaperFile(title: scope.title, data: tree(scope), shape: .of(scope.mode),
+                                                      dark: colorScheme == .dark),
+                              preview: SharePreview("\(scope.title), as a wallpaper", image: Image(systemName: "lock.iphone"))) {
+                        Label("Save as a wallpaper", systemImage: "lock.iphone")
+                    }
+                }
+            }
+            Section {
+                Button("How \(scope.mode?.title.lowercased() ?? "it") works", systemImage: "questionmark.circle") {
+                    guide = GuideTopic(mode: scope.mode)
+                }
+            }
+        } label: {
+            PracticeMark(mode: scope.mode)
+                .frame(width: 22, height: 22)
+                .accessibilityLabel("This tree")
+        }
+        .accessibilityLabel("This tree")
+        .accessibilityHint("Explore it up close, open the last sit, share it, or see how it works.")
+    }
+
+    /// What the tree of all practice offers to begin when no plan is under way: the practice sat
+    /// last, if it's still on, at the length its own page has chosen.
+    private var quickStart: QuickStart {
+        let mode = lastSit.flatMap { practices.isEnabled($0.mode) ? $0.mode : nil }
+            ?? (practices.isEnabled(.default) ? .default : practices.enabled.first ?? .default)
+        return QuickStart(mode: mode, minutes: Self.savedMinutes(for: mode))
+    }
+
+    /// A practice's chosen length as its page keeps it; nil for an open sit.
+    private static func savedMinutes(for mode: SessionMode, defaults: UserDefaults = .standard) -> Int? {
+        let key = TreeScope.mode(mode).storageKey
+        let start = LengthChoice.migrating(minutes: defaults.object(forKey: "sessionMinutes.\(key)") as? Int)
+        let choice = LengthChoice(slot: defaults.object(forKey: LengthChoice.storageKey(key)) as? Int ?? start.slot)
+            .available(for: mode)
+        let lengths = defaults.string(forKey: SitLengths.storageKey).flatMap(SitLengths.init(rawValue:)) ?? SitLengths()
+        let custom = defaults.object(forKey: LengthChoice.customKey(key)) as? Int ?? start.custom
+        return choice.minutes(lengths: lengths, custom: custom)
+    }
+
     /// On the first look after an anniversary of the first sit, that year is told: once, and
     /// only within a month of it, with nothing else open and no sit under way.
     private func offerYear() {
@@ -407,18 +430,11 @@ struct HomeView: View {
         let mode = request.practice.flatMap(SessionMode.init(rawValue:)) ?? scope.wrappedValue.mode
             ?? lastSit?.mode ?? .default
         let key = TreeScope.mode(mode).storageKey
-        let defaults = UserDefaults.standard
-        let start = LengthChoice.migrating(minutes: defaults.object(forKey: "sessionMinutes.\(key)") as? Int)
-        let choice = LengthChoice(slot: defaults.object(forKey: LengthChoice.storageKey(key)) as? Int ?? start.slot)
-            .available(for: mode)
-        let lengths = defaults.string(forKey: SitLengths.storageKey).flatMap(SitLengths.init(rawValue:)) ?? SitLengths()
-        let custom = defaults.object(forKey: LengthChoice.customKey(key)) as? Int ?? start.custom
-        let minutes = request.minutes.map(SitLengths.clamped) ?? choice.minutes(lengths: lengths, custom: custom)
+        let minutes = request.minutes.map(SitLengths.clamped) ?? Self.savedMinutes(for: mode)
         // Nothing stays open over the sit, and its summary returns to that practice's tree.
         guide = nil
         showingSettings = false
         editingSit = nil
-        editingTiming = false
         statsScope = nil
         exploreScope = nil
         practiceSettings = nil
@@ -512,6 +528,12 @@ private struct SilentSwitchOffer {
     let start: (Bool) -> Void
 }
 
+/// The sit the tree of all practice offers when no plan is under way. Nil minutes is an open sit.
+struct QuickStart: Equatable {
+    let mode: SessionMode
+    let minutes: Int?
+}
+
 private struct GuideTopic: Identifiable {
     var mode: SessionMode?
     var id: String { mode?.rawValue ?? "all" }
@@ -556,7 +578,12 @@ private struct TreePage: View {
     @AppStorage private var customMinutes: Int
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
-    @Binding private var showingSettings: Bool
+    /// Opens a practice's own settings, from the line that says what its sit will be.
+    let openSettings: (SessionMode) -> Void
+    /// What the tree of all practice offers to begin when no plan is under way.
+    let quickStart: QuickStart
+    /// Turns to a practice's page.
+    let goTo: (SessionMode) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.woodSunset) private var sunset
     /// The group whose rings stand out; the others fade back.
@@ -585,7 +612,8 @@ private struct TreePage: View {
 
     static let mergeSeconds = 2.6
 
-    init(scope: TreeScope, data: TreeData, welcome: String?, editingTiming: Binding<Bool>,
+    init(scope: TreeScope, data: TreeData, welcome: String?, openSettings: @escaping (SessionMode) -> Void,
+         quickStart: QuickStart, goTo: @escaping (SessionMode) -> Void,
          mergeSince: Date?, mergeShown: @escaping () -> Void,
          hint: TreeHint? = nil, hintDone: @escaping (TreeHint, Bool) -> Void = { _, _ in },
          neighbours: (left: TrunkShape?, right: TrunkShape?), frames: TreeFrames, showStats: @escaping () -> Void,
@@ -602,7 +630,9 @@ private struct TreePage: View {
         self.showStats = showStats
         self.explore = explore
         self.welcome = welcome
-        _showingSettings = editingTiming
+        self.openSettings = openSettings
+        self.quickStart = quickStart
+        self.goTo = goTo
         self.begin = begin
         // Each mode remembers which length it picked, and its own custom length.
         // The first time, it starts from the length it kept before lengths could be set.
@@ -647,7 +677,7 @@ private struct TreePage: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            Label(scope.title, systemImage: scope.mode?.symbol ?? "tree")
+            Label(practice: scope.mode, title: scope.title)
                 .font(.title3.weight(.medium))
                 .fontDesign(.serif)
                 // Some symbols, like the wind's curl, rise above the label's frame, and the
@@ -844,7 +874,7 @@ private struct TreePage: View {
     private var controls: some View {
         if let mode = scope.mode {
             VStack(spacing: 20) {
-                settings(for: mode)
+                RecipeLine(mode: mode) { openSettings(mode) }
                 lengthPicker
                 SlideToBegin(title: "Begin") {
                     begin(mode, boxTiming, sighTiming, choice.minutes(lengths: lengths, custom: customMinutes))
@@ -855,10 +885,7 @@ private struct TreePage: View {
         } else if let plan {
             plan
         } else {
-            Text("Swipe to a practice to begin a sit.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .frame(minHeight: 96)
+            quickBegin
         }
     }
 
@@ -924,34 +951,29 @@ private struct TreePage: View {
         }
     }
 
-    /// A mode's own settings, shown above the length. Modes without any show nothing.
-    @ViewBuilder
-    private func settings(for mode: SessionMode) -> some View {
-        switch mode {
-        case .box:
+    /// The tree of all practice begins the practice sat last, at its own length: the sit most
+    /// likely wanted, one slide away. Its name leads to its page, to choose a length or another practice.
+    private var quickBegin: some View {
+        VStack(spacing: 20) {
             Button {
-                showingSettings = true
+                withAnimation(.easeInOut(duration: 0.35)) { goTo(quickStart.mode) }
             } label: {
-                Label("In \(boxTiming.inhale) · Hold \(boxTiming.holdIn) · Out \(boxTiming.exhale) · Hold \(boxTiming.holdOut) s",
-                      systemImage: "slider.horizontal.3")
-                    .monospacedDigit()
+                HStack(spacing: 6) {
+                    Label(practice: quickStart.mode)
+                    Text("· \(quickStart.minutes.map(SitLengths.label) ?? "open")")
+                        .monospacedDigit()
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
             }
-            .buttonStyle(.bordered)
-            .accessibilityHint("Changes how long each step of the breath lasts.")
-            .sheet(isPresented: $showingSettings) { BoxTimingView(timing: $boxTiming) }
-        case .cyclicSigh:
-            Button {
-                showingSettings = true
-            } label: {
-                Label("In \(sighTiming.inhale) + \(SighTiming.topUp) · Out \(sighTiming.exhale) s",
-                      systemImage: "slider.horizontal.3")
-                    .monospacedDigit()
+            .buttonStyle(.woodQuietSmall)
+            .accessibilityLabel("\(quickStart.mode.title), \(quickStart.minutes.map(SitLengths.label) ?? "open-ended")")
+            .accessibilityHint("Goes to its page, to choose another length. Swipe for another practice.")
+            SlideToBegin(title: "Begin") {
+                begin(quickStart.mode, boxTiming, sighTiming, quickStart.minutes)
             }
-            .buttonStyle(.bordered)
-            .accessibilityHint("Changes how long the inhale and the exhale last.")
-            .sheet(isPresented: $showingSettings) { SighTimingView(timing: $sighTiming) }
-        case .natural, .bodyScan, .lovingKindness, .openAwareness:
-            EmptyView()
+            .padding(.top, 20)
         }
     }
 
@@ -960,7 +982,7 @@ private struct TreePage: View {
         let chips = HStack(spacing: 8) {
             ForEach(groups, id: \.group) { stats in
                 if let group = stats.group {
-                    GroupChip(label: label(for: group), swatch: swatch(for: group),
+                    GroupChip(label: label(for: group), practice: practice(for: group),
                               isSelected: highlight == group) {
                         highlight(highlight == group ? nil : group)
                     }
@@ -994,9 +1016,9 @@ private struct TreePage: View {
         }
     }
 
-    /// On the global tree each chip carries its mode's wood, which doubles as the legend.
-    private func swatch(for group: String) -> Color? {
-        scope.mode == nil ? SessionMode(rawValue: group).map { Wood.swatch(for: $0) } : nil
+    /// On the global tree each chip carries its practice's mark, in its wood, which doubles as the legend.
+    private func practice(for group: String) -> SessionMode? {
+        scope.mode == nil ? SessionMode(rawValue: group) : nil
     }
 
     private var caption: String {
@@ -1045,10 +1067,10 @@ private struct RingCallout: View {
                         .fill(Palette.surface)
                         .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
                 }
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Wood.glow.opacity(0.7), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.pickInk.opacity(0.35), lineWidth: 1))
             Circle()
-                .strokeBorder(Wood.glow, lineWidth: 2)
-                .background(Circle().fill(Wood.glow.opacity(0.25)))
+                .strokeBorder(Palette.pickInk.opacity(0.9), lineWidth: 2)
+                .background(Circle().fill(Palette.pickPaper.opacity(0.85)))
                 .frame(width: 14, height: 14)
                 .allowsHitTesting(false)
         }
@@ -1109,18 +1131,16 @@ private struct Breathing: ViewModifier {
 
 private struct GroupChip: View {
     let label: String
-    let swatch: Color?
+    let practice: SessionMode?
     let isSelected: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if let swatch {
-                    Circle()
-                        .fill(swatch)
-                        .overlay(Circle().strokeBorder(Wood.latewood, lineWidth: 1))
-                        .frame(width: 12, height: 12)
+                if let practice {
+                    PracticeMark(mode: practice)
+                        .frame(width: 14, height: 14)
                 }
                 Text(label)
                     .monospacedDigit()

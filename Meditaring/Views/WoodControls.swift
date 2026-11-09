@@ -102,7 +102,7 @@ struct TrunkDots: View {
 }
 
 /// One trunk's outline, its lobes exaggerated so the shape still shows at the size of a dot.
-private struct TrunkGlyph: View {
+struct TrunkGlyph: View {
     let shape: TrunkShape
     let wood: Color
     let selected: Bool
@@ -124,4 +124,93 @@ private struct TrunkGlyph: View {
             }
         }
     }
+}
+
+/// A practice's sign wherever it's named: its trunk's outline in its own wood, as the page dots
+/// draw it. Nil is the tree of all practice. The app's own mark rather than a stock symbol, so a
+/// practice looks the same on its page, in a menu, in the stats and on the plan.
+struct PracticeMark: View {
+    let mode: SessionMode?
+
+    var body: some View {
+        TrunkGlyph(shape: .of(mode), wood: Wood.swatch(for: mode), selected: true)
+            .accessibilityHidden(true)
+    }
+
+    /// The mark as an image, for menus and pickers, which only take images as icons. Drawn once
+    /// per practice, size and scale, and kept in its own colours rather than tinted.
+    @MainActor
+    static func image(_ mode: SessionMode?, side: Double = 20) -> Image {
+        let scale = UIScreen.main.scale
+        let key = "\(mode?.rawValue ?? "all")-\(side)-\(scale)"
+        if let cached = cache[key] { return Image(uiImage: cached) }
+        let renderer = ImageRenderer(content: PracticeMark(mode: mode).frame(width: side, height: side))
+        renderer.scale = scale
+        guard let drawn = renderer.uiImage?.withRenderingMode(.alwaysOriginal) else { return Image(systemName: "circle") }
+        cache[key] = drawn
+        return Image(uiImage: drawn)
+    }
+
+    @MainActor private static var cache: [String: UIImage] = [:]
+}
+
+extension Label where Title == Text, Icon == PracticeMarkIcon {
+    /// A practice's name beside its mark.
+    init(practice mode: SessionMode?, title: String? = nil) {
+        self.init { Text(title ?? mode?.title ?? "All practice") } icon: { PracticeMarkIcon(mode: mode) }
+    }
+}
+
+/// The mark at the size of the text beside it, as a symbol would be.
+struct PracticeMarkIcon: View {
+    let mode: SessionMode?
+    @ScaledMetric(relativeTo: .body) private var side = 18.0
+
+    var body: some View {
+        PracticeMark(mode: mode).frame(width: side, height: side)
+    }
+}
+
+/// The app's two buttons, in the same hand as the length pill and the slide to begin: a capsule of
+/// moss with its label in the serif for the way on, and a quiet linen one for everything else.
+/// Moss is what can be pressed; gold is kept for the sit happening now.
+struct WoodButtonStyle: ButtonStyle {
+    enum Kind { case primary, quiet }
+    enum Size { case large, small }
+    var kind = Kind.primary
+    var size = Size.large
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let primary = kind == .primary
+        configuration.label
+            .font(size == .large ? .body.weight(primary ? .semibold : .medium) : .callout.weight(.medium))
+            .fontDesign(.serif)
+            .foregroundStyle(primary ? Palette.onAccent : Color.primary)
+            .padding(.horizontal, size == .large ? 22 : 14)
+            .padding(.vertical, size == .large ? 0 : 8)
+            .frame(minHeight: size == .large ? 50 : 36)
+            .background {
+                if primary {
+                    Capsule()
+                        .fill(Palette.accent)
+                        .shadow(color: Wood.bark.opacity(0.25), radius: 4, y: 2)
+                } else {
+                    Capsule().fill(Color(.secondarySystemFill))
+                }
+            }
+            .contentShape(Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.78 : 1) : 0.4)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == WoodButtonStyle {
+    /// The way on: Done, Resume, Begin day.
+    static var wood: WoodButtonStyle { WoodButtonStyle() }
+    /// Everything else: End sit, Skip, Keep a print.
+    static var woodQuiet: WoodButtonStyle { WoodButtonStyle(kind: .quiet) }
+    /// A small quiet capsule, for a line that opens something.
+    static var woodQuietSmall: WoodButtonStyle { WoodButtonStyle(kind: .quiet, size: .small) }
 }

@@ -70,7 +70,8 @@ enum BreathLight {
     static let defaultOn = true
     /// How bright the glow gets at the top of a breath.
     static let peak = 0.5
-    static let color = Color(red: 1, green: 0.68, blue: 0.36)
+    /// The gold of now, the one warm light a sit shows.
+    static let color = Palette.now
 
     /// How full the light is, 0...1, at a moment of the breath. A cyclic sigh's first inhale
     /// fills most of it and the top-up the rest.

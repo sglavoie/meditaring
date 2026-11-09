@@ -71,8 +71,7 @@ struct CheckInView: View {
             } label: {
                 Text("Skip and begin").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .buttonStyle(.woodQuiet)
             .accessibilityHint("Begins the sit without rating how you feel.")
         }
         .padding(.horizontal, 32)

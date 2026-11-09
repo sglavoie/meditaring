@@ -46,14 +46,16 @@ struct PlanCard: View {
         let mode = fixed ?? chosen ?? defaultChoice
         HStack(spacing: 6) {
             if fixed != nil {
-                Label(mode.title, systemImage: mode.symbol)
+                Label(practice: mode)
             } else {
                 Menu {
                     Picker("Practice", selection: Binding { mode } set: { chosen = $0 }) {
-                        ForEach(practices.enabled) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                        ForEach(practices.enabled) { mode in
+                            Label { Text(mode.title) } icon: { PracticeMark.image(mode) }.tag(mode)
+                        }
                     }
                 } label: {
-                    Label(mode.title, systemImage: mode.symbol)
+                    Label(practice: mode)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.caption)
                 }

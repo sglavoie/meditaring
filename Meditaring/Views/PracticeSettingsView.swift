@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One practice's own settings, opened from the wrench on its page. Each practice keeps its own.
+/// One practice's own settings, opened from the line above its lengths that says what its sit will
+/// be. Each practice keeps its own.
 struct PracticeSettingsView: View {
     let mode: SessionMode
     @Environment(\.dismiss) private var dismiss
@@ -41,6 +42,7 @@ struct PracticeSettingsView: View {
                 if hapticsOnly {
                     Section { silentSitsNotice }
                 }
+                BreathTimingSection(mode: mode)
                 if !mode.focuses.isEmpty || mode.allowingReminder != nil {
                     Section {
                         if !mode.focuses.isEmpty {
@@ -108,10 +110,6 @@ struct PracticeSettingsView: View {
                             Label("Background sound", systemImage: "waveform.path")
                         }
                     }
-                } footer: {
-                    Text("Noise, a singing bowl or a pure tone under the whole sit, at a volume of your choosing.")
-                }
-                Section {
                     NavigationLink {
                         MinuteBellView(mode: mode)
                     } label: {
@@ -122,9 +120,7 @@ struct PracticeSettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Bells")
-                } footer: {
-                    Text("A bell can mark every whole minute from the first breath.")
+                    Text("Sound")
                 }
             }
             .navigationTitle("\(mode.title) settings")

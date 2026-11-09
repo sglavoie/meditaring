@@ -55,7 +55,7 @@ final class SessionController {
     /// `@AppStorage` key for letting a sit fall silent while the phone lies face down. On unless turned off.
     static let faceDownSilencesKey = "faceDownSilences"
     /// `@AppStorage` key for a practice's bell each minute, kept per practice.
-    static func minuteBellKey(_ mode: SessionMode) -> String { "minuteBell.\(mode.rawValue)" }
+    nonisolated static func minuteBellKey(_ mode: SessionMode) -> String { "minuteBell.\(mode.rawValue)" }
     /// `@AppStorage` key for speaking each focus as it begins, kept per practice. On unless turned off.
     nonisolated static func speaksFocusesKey(_ mode: SessionMode) -> String { "speaksFocuses.\(mode.rawValue)" }
 

@@ -36,7 +36,7 @@ private struct RippleRing: View {
 
     var body: some View {
         Circle()
-            .stroke(MarkColor.gold.opacity(spread ? 0 : 0.4), lineWidth: spread ? 1 : 3)
+            .stroke(Palette.nowPale.opacity(spread ? 0 : 0.4), lineWidth: spread ? 1 : 3)
             .frame(width: 160, height: 160)
             // With Reduce Motion it fades where it is rather than spreading.
             .scaleEffect(reduceMotion ? 0.3 : (spread ? 1 : 0.08))
@@ -62,7 +62,7 @@ struct OpeningRipple: View {
             let side = max(proxy.size.width, proxy.size.height) * 1.2
             ZStack {
                 Circle()
-                    .stroke(MarkColor.gold.opacity(spread ? 0 : 0.35), lineWidth: spread ? 1 : 4)
+                    .stroke(Palette.nowPale.opacity(spread ? 0 : 0.35), lineWidth: spread ? 1 : 4)
                     .scaleEffect(spread ? 1 : 0.02)
                 Circle()
                     .stroke(MarkColor.mist.opacity(spread ? 0 : 0.18), lineWidth: 1.5)

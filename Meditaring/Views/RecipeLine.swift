@@ -1,0 +1,55 @@
+import SwiftUI
+
+/// The line above a practice's lengths that says what its sit will be, such as "In 4 + 1, out 8 ·
+/// brown noise · soft bell each minute". Every practice shows one, so every page reads the same
+/// way, and tapping it opens the practice's settings, where each part of it is set.
+struct RecipeLine: View {
+    let mode: SessionMode
+    let open: () -> Void
+    @AppStorage(BoxTiming.storageKey) private var box = BoxTiming()
+    @AppStorage(SighTiming.storageKey) private var sigh = SighTiming()
+    @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
+    @AppStorage private var breathSound: BreathSound
+    @AppStorage private var speaksFocuses: Bool
+    @AppStorage private var remindsToAllow: Bool
+    @AppStorage private var background: BackgroundSound
+    @AppStorage private var minuteBells: Bool
+    @AppStorage private var minuteBell: MinuteBell
+
+    init(mode: SessionMode, open: @escaping () -> Void) {
+        self.mode = mode
+        self.open = open
+        _breathSound = AppStorage(wrappedValue: .tones, BreathSound.storageKey(mode))
+        _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
+        _remindsToAllow = AppStorage(wrappedValue: true, SessionController.remindsToAllowKey(mode))
+        _background = AppStorage(wrappedValue: BackgroundSound(), BackgroundSound.storageKey(mode))
+        _minuteBells = AppStorage(wrappedValue: false, SessionController.minuteBellKey(mode))
+        _minuteBell = AppStorage(wrappedValue: MinuteBell.standard, MinuteBell.storageKey(mode))
+    }
+
+    private var recipe: SitRecipe {
+        SitRecipe(mode: mode, box: box, sigh: sigh, breathSound: breathSound, speaksFocuses: speaksFocuses,
+                  remindsToAllow: remindsToAllow, background: background, minuteBells: minuteBells,
+                  minuteBell: minuteBell, hapticsOnly: hapticsOnly)
+    }
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 6) {
+                Text(recipe.line)
+                    .monospacedDigit()
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .contentTransition(.opacity)
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .buttonStyle(.woodQuietSmall)
+        .animation(.easeInOut(duration: 0.25), value: recipe)
+        .accessibilityLabel("\(mode.title) settings")
+        .accessibilityValue(recipe.line)
+        .accessibilityHint("The timing, voice, background sound and bells for this practice.")
+    }
+}

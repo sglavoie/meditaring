@@ -9,7 +9,7 @@ struct PracticesView: View {
             Section {
                 ForEach(practices.ordered) { mode in
                     Toggle(isOn: binding(for: mode)) {
-                        Label(mode.title, systemImage: mode.symbol)
+                        Label(practice: mode)
                     }
                     .disabled(!practices.canDisable(mode))
                 }

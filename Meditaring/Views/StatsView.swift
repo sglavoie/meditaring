@@ -29,8 +29,11 @@ struct StatsView: View {
                     }
                     .pickerStyle(.segmented)
                     if stats.sits == 0 {
-                        ContentUnavailableView("No sits yet", systemImage: mode?.symbol ?? "tree",
-                                               description: Text(emptyMessage))
+                        ContentUnavailableView {
+                            Label { Text("No sits yet") } icon: { PracticeMark(mode: mode).frame(width: 44, height: 44) }
+                        } description: {
+                            Text(emptyMessage)
+                        }
                             .padding(.top, 40)
                     } else {
                         overview(stats)
@@ -65,9 +68,9 @@ struct StatsView: View {
     private var practiceMenu: some View {
         Menu {
             Picker("Practice", selection: $mode) {
-                Label("All practice", systemImage: "tree").tag(SessionMode?.none)
+                Label { Text("All practice") } icon: { PracticeMark.image(nil) }.tag(SessionMode?.none)
                 ForEach(practiceSet.ordered) { mode in
-                    Label(mode.title, systemImage: mode.symbol).tag(SessionMode?.some(mode))
+                    Label { Text(mode.title) } icon: { PracticeMark.image(mode) }.tag(SessionMode?.some(mode))
                 }
             }
         } label: {

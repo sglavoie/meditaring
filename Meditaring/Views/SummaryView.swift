@@ -154,50 +154,15 @@ struct SummaryView: View {
                     carve
                 }
             Group {
-            if summary.returns == 0 && summary.saved {
-                Text("Next time, a tap marks each drift you notice.")
-                    .font(.footnote)
-                    .foregroundStyle(.tertiary)
-            }
             if summary.asksMood {
                 mood
             }
-            if summary.completed && summary.mode.pattern() != nil && summary.extraMinutes * 60 < 1 {
-                Text("Let your breath find its own pace again.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            if let pauses = Format.pauses(summary.pauses) {
-                Text(pauses)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            if summary.endedAtOvertimeLimit {
-                Text("Sat \(Int(SessionPlan.overtimeLimit / 60)) minutes past the bell, so the sit ended on its own and was kept.")
+            if let note = summary.marginNote {
+                Text(note)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
-            }
-            if summary.endedAtOpenLimit {
-                Text("Sat \(Int(SessionPlan.openEndedLimit / 3600)) hours, so the bell rang and the sit ended on its own and was kept.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-            if summary.endedWhilePaused {
-                Text(summary.saved ? "Paused for 30 minutes, so the sit ended on its own and was kept."
-                                   : "Paused for 30 minutes, so the sit ended on its own.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-            if !summary.saved {
-                Text("Too short to keep, so no ring grew.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
             }
             }
             .opacity(revealed ? 1 : 0)
@@ -209,13 +174,13 @@ struct SummaryView: View {
             VStack(spacing: 16) {
                 if summary.canUndo {
                     Button("Undo sit", systemImage: "arrow.uturn.backward", action: onUndo)
+                        .buttonStyle(.woodQuietSmall)
                         .accessibilityHint("Removes this sit and its ring, for a sit started by mistake.")
                 }
                 Button(action: done) {
                     Text("Done").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.wood)
             }
             .padding(.horizontal, 32)
             .padding(.bottom, 24)
