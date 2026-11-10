@@ -456,12 +456,13 @@ struct HomeView: View {
         showsTapHint = false
     }
 
-    /// The introduction's first sit: a minute of the paced breath, on the tree of all practice,
-    /// so its ring is the first there.
+    /// The introduction's first sit: a minute of the natural breath, on the tree of all practice,
+    /// so its ring is the first there. Its voice reminder is left out: the welcome promised a quiet
+    /// minute with nothing more to follow, and a voice midway would be a new instruction.
     private func beginFirstSit() {
         page = TreeScope.all.storageKey
         beginSit(mode: IntroView.firstSitMode, box: boxTiming, sigh: sighTiming, minutes: IntroView.firstSitMinutes,
-                 asksMood: false)
+                 asksMood: false, remindsToAllow: false)
     }
 
     private func startPlan() {
@@ -471,8 +472,10 @@ struct HomeView: View {
     }
 
     /// Nil `minutes` begins an open-ended sit. `asksMood` false leaves out the rating either side,
-    /// for the introduction's first minute, which is only slide and sit.
-    private func beginSit(mode: SessionMode, box: BoxTiming, sigh: SighTiming, minutes: Int?, asksMood: Bool = true) {
+    /// for the introduction's first minute, which is only slide and sit. `remindsToAllow` false
+    /// leaves out the practice's voice reminder whatever its setting.
+    private func beginSit(mode: SessionMode, box: BoxTiming, sigh: SighTiming, minutes: Int?, asksMood: Bool = true,
+                          remindsToAllow: Bool = true) {
         guard !session.isPresented, !checkingSilentSwitch else { return }
         let defaults = UserDefaults.standard
         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
@@ -488,7 +491,7 @@ struct HomeView: View {
                               minuteBell: MinuteBell.saved(mode, defaults: defaults),
                               returnSound: ReturnSound.saved(defaults: defaults),
                               speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
-                              remindsToAllow: SessionController.remindsToAllow(mode, defaults: defaults),
+                              remindsToAllow: remindsToAllow && SessionController.remindsToAllow(mode, defaults: defaults),
                               voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
                               breathSound: BreathSound.saved(mode, defaults: defaults),
                               breathVolume: BreathSound.volume(mode, defaults: defaults),

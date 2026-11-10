@@ -67,9 +67,12 @@ struct FirstMinuteTests {
 
     // MARK: The first sit
 
-    @Test func theFirstSitIsAMinuteOfThePacedBreath() {
+    @Test func theFirstSitIsAMinuteOfTheNaturalBreath() {
         #expect(IntroView.firstSitMinutes == 1)
-        #expect(IntroView.firstSitMode.pattern() != nil)
+        // Nothing to follow, so the eyes can close as the welcome asks: no paced breath, no focuses.
+        #expect(IntroView.firstSitMode == .natural)
+        #expect(IntroView.firstSitMode.pattern() == nil)
+        #expect(IntroView.firstSitMode.focuses.isEmpty)
         // Long enough to keep, so it grows the tree's first ring.
         let plan = SessionPlan(minutes: IntroView.firstSitMinutes, pattern: IntroView.firstSitMode.pattern())
         #expect(plan.totalDuration - plan.leadIn >= Sit.minimumSeconds)

@@ -27,8 +27,9 @@ struct IntroView: View {
 
     /// The length of the first sit, in minutes.
     static let firstSitMinutes = 1
-    /// The practice the first sit paces: the one the app was built around, whose breath can be heard and seen.
-    static let firstSitMode = SessionMode.cyclicSigh
+    /// The practice of the first sit: the natural breath, which asks nothing to be learnt first, so
+    /// the eyes can close as soon as it begins. A paced breath would need its prompts read on screen.
+    static let firstSitMode = SessionMode.natural
 
     var body: some View {
         ZStack {
@@ -262,9 +263,16 @@ private struct IntroWelcome: View {
                 .opacity(shown ? 1 : 0)
                 Spacer(minLength: 0)
                 VStack(spacing: 12) {
-                    Text("Sound and gentle taps carry the breath, so you can close your eyes.")
-                    Text("If your mind wanders, tap anywhere and come back.")
-                    Text(begin == nil ? "A bell rings when the time is up." : "A bell rings when the minute is up.")
+                    if begin == nil {
+                        Text("Sound and gentle taps carry the breath, so you can close your eyes.")
+                        Text("If your mind wanders, tap anywhere and come back.")
+                        Text("A bell rings when the time is up.")
+                    } else {
+                        // Everything the first minute holds, said here: once the eyes close, nothing new comes.
+                        Text("Close your eyes and breathe as you normally do. There\u{2019}s nothing to follow.")
+                        Text("If your mind wanders, tap anywhere and come back.")
+                        Text("A bell rings when the minute is up. Open your eyes when you\u{2019}re ready.")
+                    }
                 }
                 .font(.callout)
                 .multilineTextAlignment(.center)
