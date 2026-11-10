@@ -94,8 +94,13 @@ struct SitRecipe: Equatable {
 }
 
 extension String {
-    /// "the feet" → "The feet", for a list or the start of a line.
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+    /// "the feet" → "The feet", for a list or the start of a line. An opening quote is looked past,
+    /// so a line that starts with a quoted reminder still starts with a capital: "“Let it be” midway".
+    var capitalizedFirst: String {
+        guard let first = firstIndex(where: \.isLetter) else { return self }
+        guard self[..<first].allSatisfy({ "\u{201C}\u{2018}\"'(".contains($0) }) else { return self }
+        return self[..<first] + self[first...].prefix(1).uppercased() + self[index(after: first)...]
+    }
 
     /// "Brown noise" as it reads mid-sentence: "brown noise". Leaves an acronym alone.
     var lowercasedFirst: String {

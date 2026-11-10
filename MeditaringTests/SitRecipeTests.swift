@@ -25,6 +25,13 @@ struct SitRecipeTests {
         #expect(SitRecipe(mode: .lovingKindness, speaksFocuses: false).line == "Tones, no voice")
     }
 
+    @Test func aLineStartsWithACapitalEvenAfterAnOpeningQuote() {
+        #expect("the feet".capitalizedFirst == "The feet")
+        #expect("\u{201C}let it be\u{201D} midway".capitalizedFirst == "\u{201C}Let it be\u{201D} midway")
+        #expect("in 3 + 1, out 6".capitalizedFirst == "In 3 + 1, out 6")
+        #expect("".capitalizedFirst == "")
+    }
+
     @Test func aBackgroundThatFadesSaysForHowLong() {
         let recipe = SitRecipe(mode: .bodyScan, background: BackgroundSound(kind: .bowlMeditation, fadeAfter: 5))
         #expect(recipe.line == "Each part named · bowl meditation for 5 min")
