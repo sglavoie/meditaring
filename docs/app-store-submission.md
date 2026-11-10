@@ -18,7 +18,8 @@ what is already done, and what is left. Apple's rules change: re-read the
 - **Before entering the URLs:** check that `meditaring@sglavoie.com` receives mail (the domain's
   mail is on iCloud+, under Custom Email Domain). Support URL rule 1.5 needs a working contact.
 - **A release build archives, signs and exports.** `just archive` makes `build/export/Meditaring.ipa`
-  and checks it's signed for production; `just upload` sends one to App Store Connect. Checked on
+  and checks it's signed for production; `just upload` sends one to App Store Connect, and
+  `just upload --bumped` raises the build number first and commits it once the upload succeeds. Checked on
   November 9, 2026: 1.0 (1), production push and CloudKit environments, App Group on both targets.
 - What's left: the App Store Connect record and paperwork, the CloudKit schema, screenshots, and the
   real-device checks.

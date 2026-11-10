@@ -101,9 +101,32 @@ screenshots-compose:
 archive: gen
     @{{just_executable()}} _release export
 
-# Archive a release build and upload it to App Store Connect (raise CURRENT_PROJECT_VERSION first)
-upload: gen
-    @{{just_executable()}} _release upload
+# Archive a release build and upload it to App Store Connect (--bumped raises the build first)
+[arg("bumped", long, value="true")]
+upload bumped="false":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Each upload needs a higher build. Without --bumped, CURRENT_PROJECT_VERSION is raised by hand;
+    # with it, it's raised by one here and committed once the upload has gone through.
+    if [[ "{{bumped}}" != true ]]; then
+        {{just_executable()}} gen
+        exec {{just_executable()}} _release upload
+    fi
+    # Only project.yml goes in the bump's commit, so it must hold nothing else uncommitted.
+    git diff --quiet HEAD -- project.yml || { echo "project.yml has uncommitted changes: commit or stash them first." >&2; exit 1; }
+    build=$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *"\([0-9]*\)"/\1/p' project.yml)
+    [[ -n "$build" ]] || { echo "No numeric CURRENT_PROJECT_VERSION in project.yml." >&2; exit 1; }
+    next=$((build + 1))
+    sed -i "s/^\( *CURRENT_PROJECT_VERSION: *\)\"$build\"/\1\"$next\"/" project.yml
+    # A failed upload leaves the build unused, so it's put back for the next try to reuse.
+    trap 'git checkout -q -- project.yml; echo "Upload failed: build put back to $build." >&2' ERR
+    echo "Build $build → $next"
+    # Generated after the bump, since the project takes its build number from project.yml.
+    {{just_executable()}} gen
+    {{just_executable()}} _release upload
+    trap - ERR
+    git commit -q -m "chore: bump build to $next" -- project.yml
+    echo "✓ Committed the bump to build $next."
 
 # Archives with automatic signing, then exports to `destination` ("export" or "upload"). Uses the
 # Apple Account signed in under Xcode › Settings › Accounts, as `just device` does.
