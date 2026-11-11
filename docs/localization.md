@@ -402,12 +402,45 @@ Done November 11, 2026:
 - Captured in French and Spanish on the iPhone 18 Pro (not the Duo). The captions fit in two
   lines; the French ring caption was shortened to stay at two.
 
-### ☐ Session 10: Website
+### ☑ Session 10: Website
 
 `website/public/fr/` and `/es/` for the home, privacy and support pages, `hreflang` links and a
 language switch in the footer, sitemap entries, and `scripts/check-website.sh` covering them.
 The privacy policy's meaning must match the English exactly. The App Store listing can then
 give each language its own privacy and support URL.
+
+Done November 11, 2026:
+
+- `fr/` and `es/` each have `index.html`, `privacy/index.html`, `support/index.html` and a
+  `404.html` (Cloudflare serves the nearest 404 page, so a missing `/fr/…` gets the French one).
+  The paths below the language are the English ones (`/fr/privacy/`), so each page's versions
+  are found by swapping the first folder, and the `#fragment` ids stay the same.
+- The privacy policies are translated sentence by sentence, nothing added or left out; the
+  effective date stays November 7, 2026. Apple's and Cloudflare's policies link to their French
+  and Spanish pages. One English wording has no app label behind it: "Share this tree" (the
+  tree's menu says *Share as a print* and *Save as a wallpaper*), so the translations say "when
+  you choose to share a tree".
+- Every app label quoted is the catalog's (*Réglages › Tes assises › Santé*, *Effacer toutes les
+  assises*; *Ajustes › Tus sesiones › Salud*, *Borrar todas las sesiones*…), and Apple's names
+  are iOS's (*Mouvements et forme*, *Movimiento y forma física*). The Siri example is the
+  shortcut's own phrase in each language (« Commencer une assise dans Meditaring », «Empezar
+  una sesión en Meditaring»), since *Start box breathing* has no natural French or Spanish form
+  with the practice inserted.
+- Every page, English included, has `hreflang` links (en, fr, es, x-default → English) and a
+  footer language switch to the same page in each language. `sitemap.xml` lists all nine pages
+  with their alternates.
+- `demo.js` speaks the page's language (`<html lang>`): the sit's cues, the return count, the
+  sample tree's practices, carved words, dates and ring descriptions.
+- On the home page the French and Spanish headline lines are longer than "Grow a ring.", so
+  there the headline is a little smaller and its lines may wrap (`style.css`).
+- `scripts/check-website.sh` now also fails when a page lacks a version in another language,
+  says the wrong `<html lang>`, has wrong or missing `hreflang` links or canonical, has no
+  footer switch (or doesn't mark its own language), is missing from the sitemap, or the
+  sitemap lists a page that doesn't exist; and when French text (including the title and
+  descriptions) lacks the U+202F before `: ; ? !` or inside « ». The site's fonts don't have
+  U+202F; browsers draw that space from a fallback font, which is fine for a space.
+- Not done: the app's Settings › About links still open the English pages
+  (`Meditaring/App/SiteLinks.swift`); they could follow the app's language.
 
 ### ☐ Session 11: Full check and release 1.1
 
@@ -431,3 +464,4 @@ give each language its own privacy and support URL.
 - November 11, 2026: Session 7 translated every catalog into Spanish, walked the app in Spanish on both simulators, and exported the reviewer's files.
 - November 11, 2026: Session 8 gave the voice a lines file and recordings folder per language, bundled as `<lang>--<set>--<line>`, with the synthesized voice speaking the app's language from the catalog until a language is recorded.
 - November 11, 2026: Session 9 wrote the App Store listing in English, French and Spanish with `just listing-check`, gave the screenshots a caption per language, and made `just screenshots` capture and caption each language into `build/app-store/<lang>`.
+- November 11, 2026: Session 10 put the website's home, privacy and support pages in French and Spanish, with `hreflang` links, a footer language switch, sitemap entries and `scripts/check-website.sh` checking all of it.

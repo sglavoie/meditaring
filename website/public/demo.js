@@ -2,6 +2,73 @@
 // sits whose rings you can pick, laid out as the app lays them out (Meditaring/Rings/RingLayout.swift).
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
+/* ---------- The words, in the page's language ---------- */
+
+// Each page says its language in <html lang>; the demos speak it, in the app's own words
+// (Meditaring/Localizable.xcstrings). French puts a narrow no-break space before : ; ? !
+const NNBSP = "\u202f";
+const en = {
+    locale: "en-US",
+    phases: ["In through the nose", "A little more", "Out slowly through the mouth"],
+    paused: "Paused",
+    pausedMeta: "Paused. The breath stands still. Tap to resume.",
+    invite: "Tap anywhere when you notice your mind has wandered.",
+    cameBack: (n) => ["You came back ", n === 1 ? "once" : `${n} times`, ". Each one is the practice, not a mistake."],
+    pause: "pause",
+    resume: "resume",
+    practices: ["Natural breath", "Cyclic sigh", "Box breathing", "Body scan", "Loving-kindness", "Open awareness"],
+    words: { 3: "restless", 9: "rain on the window", 17: "lighter after", 24: "the kettle, then quiet" },
+    resting: (sits, time, returns) => `${plural(sits, "sit", "sits")}, ${time} sat, ${returns} returns. Tap a ring.`,
+    rest: (days) => `A ${days}-day rest. Missed days leave a thin dormant line; nothing withers.`,
+    month: (name, sits, time, returns) => `${name}, in the heartwood: ${plural(sits, "sit", "sits")}, ${time}, ${plural(returns, "return", "returns")}.`,
+    sit: (date, evening, practice, minutes, returns) =>
+        `${date}, ${evening ? "evening" : "morning"}. ${practice}, ${minutes} min, came back ${returns === 1 ? "once" : `${returns} times`}.`,
+    knots: (numbers) => ` The ${numbers.map((n) => `${n}th`).join(" and ")} sit left a knot.`,
+};
+const fr = {
+    locale: "fr-FR",
+    phases: ["Inspire par le nez", "Un peu plus", "Expire lentement par la bouche"],
+    paused: "En pause",
+    pausedMeta: "En pause. Le souffle reste immobile. Touche pour reprendre.",
+    invite: "Touche n’importe où quand tu remarques que ton attention a dérivé.",
+    cameBack: (n) => ["Ton attention est revenue ", n === 1 ? "une fois" : `${n} fois`, ". Chaque retour est la pratique, pas une erreur."],
+    pause: "mets en pause",
+    resume: "reprends",
+    practices: ["Respiration naturelle", "Soupir cyclique", "Respiration carrée", "Scan corporel", "Bienveillance", "Présence ouverte"],
+    words: { 3: "agitation", 9: "la pluie sur la vitre", 17: "plus de légèreté après", 24: "la bouilloire, puis le calme" },
+    resting: (sits, time, returns) => `${plural(sits, "assise", "assises")}, ${time} de pratique, ${plural(returns, "retour", "retours")}. Touche un cerne.`,
+    rest: (days) => `Un repos de ${days} jours. Les jours sans assise laissent une fine ligne de repos${NNBSP}; rien ne dépérit.`,
+    month: (name, sits, time, returns) => `${name}, dans le bois de cœur${NNBSP}: ${plural(sits, "assise", "assises")}, ${time}, ${plural(returns, "retour", "retours")}.`,
+    sit: (date, evening, practice, minutes, returns) =>
+        `${date}, ${evening ? "soir" : "matin"}. ${practice}, ${minutes} min, ${plural(returns, "retour", "retours")}.`,
+    knots: (numbers) => numbers.length === 1
+        ? ` La ${numbers[0]}e assise a laissé un nœud.`
+        : ` Les ${numbers.map((n) => `${n}e`).join(" et ")} assises ont chacune laissé un nœud.`,
+};
+const es = {
+    locale: "es-ES",
+    phases: ["Inhala por la nariz", "Un poco más", "Exhala despacio por la boca"],
+    paused: "En pausa",
+    pausedMeta: "En pausa. La respiración se queda quieta. Toca para reanudar.",
+    invite: "Toca en cualquier sitio cuando notes que tu mente se ha ido.",
+    cameBack: (n) => ["Volviste ", n === 1 ? "una vez" : `${n} veces`, ". Cada una es la práctica, no un error."],
+    pause: "pausa",
+    resume: "reanuda",
+    practices: ["Respiración natural", "Suspiro cíclico", "Respiración cuadrada", "Escaneo corporal", "Bondad amorosa", "Conciencia abierta"],
+    words: { 3: "inquietud", 9: "lluvia en la ventana", 17: "más ligereza después", 24: "la tetera, luego silencio" },
+    resting: (sits, time, returns) => `${plural(sits, "sesión", "sesiones")}, ${time} de práctica, ${plural(returns, "regreso", "regresos")}. Toca un anillo.`,
+    rest: (days) => `Un descanso de ${days} días. Los días sin sesión dejan una fina línea de reposo; nada se marchita.`,
+    month: (name, sits, time, returns) => `${name}, en el corazón de la madera: ${plural(sits, "sesión", "sesiones")}, ${time}, ${plural(returns, "regreso", "regresos")}.`,
+    sit: (date, evening, practice, minutes, returns) =>
+        `${date}, ${evening ? "anochecer" : "mañana"}. ${practice}, ${minutes} min, ${plural(returns, "regreso", "regresos")}.`,
+    knots: (numbers) => numbers.length === 1
+        ? ` La ${numbers[0]}.ª sesión dejó un nudo.`
+        : ` Las sesiones ${numbers.map((n) => `${n}.ª`).join(" y ")} dejaron un nudo cada una.`,
+};
+const words = { en, fr, es }[document.documentElement.lang] ?? en;
+// Dates as the locale writes them, with the first letter up when one opens a sentence.
+const capitalized = (text) => text.charAt(0).toLocaleUpperCase(words.locale) + text.slice(1);
+
 /* ---------- The sit ---------- */
 
 function sit() {
@@ -16,9 +83,9 @@ function sit() {
 
     // A cyclic sigh: a nasal inhale, a 1 s top-up, then a long exhale, as the app's default timing.
     const phases = [
-        { seconds: 4, from: 0, to: 0.8, text: "In through the nose" },
-        { seconds: 1, from: 0.8, to: 1, text: "A little more" },
-        { seconds: 8, from: 1, to: 0, text: "Out slowly through the mouth" },
+        { seconds: 4, from: 0, to: 0.8, text: words.phases[0] },
+        { seconds: 1, from: 0.8, to: 1, text: words.phases[1] },
+        { seconds: 8, from: 1, to: 0, text: words.phases[2] },
     ];
     const cycle = phases.reduce((sum, p) => sum + p.seconds, 0);
     const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
@@ -46,17 +113,15 @@ function sit() {
 
     function describe() {
         if (paused) {
-            meta.textContent = "Paused. The breath stands still. Tap to resume.";
+            meta.textContent = words.pausedMeta;
             return;
         }
         if (returns === 0) {
-            meta.textContent = "Tap anywhere when you notice your mind has wandered.";
+            meta.textContent = words.invite;
             return;
         }
-        meta.replaceChildren(
-            "You came back ", Object.assign(document.createElement("strong"), { textContent: returns === 1 ? "once" : `${returns} times` }),
-            ". Each one is the practice, not a mistake.",
-        );
+        const [before, count, after] = words.cameBack(returns);
+        meta.replaceChildren(before, Object.assign(document.createElement("strong"), { textContent: count }), after);
     }
 
     function frame(now) {
@@ -88,8 +153,8 @@ function sit() {
 
     function setPaused(on) {
         paused = on;
-        prompt.textContent = on ? "Paused" : fullness(elapsed).phase.text;
-        pauseButton.textContent = on ? "resume" : "pause";
+        prompt.textContent = on ? words.paused : fullness(elapsed).phase.text;
+        pauseButton.textContent = on ? words.resume : words.pause;
         describe();
     }
 
@@ -130,8 +195,6 @@ function seeded(seed) {
 }
 
 const DAY = 86_400_000;
-const practices = ["Natural breath", "Cyclic sigh", "Box breathing", "Body scan", "Loving-kindness", "Open awareness"];
-const words = { 3: "restless", 9: "rain on the window", 17: "lighter after", 24: "the kettle, then quiet" };
 const milestones = new Set([10, 50, 100]);
 
 function sampleSits(today) {
@@ -149,7 +212,7 @@ function sampleSits(today) {
             sits.push({
                 at, minutes, number: count,
                 returns: Math.round(minutes * (0.2 + random() * 0.5)),
-                practice: practices[Math.floor(random() * practices.length)],
+                practice: words.practices[Math.floor(random() * words.practices.length)],
             });
         }
     }
@@ -183,7 +246,7 @@ function layout(sits, today) {
         const gap = previous && previous.at ? Math.round((startOfDay(s.at) - startOfDay(previous.lastAt || previous.at)) / DAY) - 1 : 0;
         if (gap >= 2 && previous.kind !== "month") rings.push({ kind: "rest", days: gap, at: null });
         const sameDay = previous && previous.kind === "sit" && startOfDay(previous.at).getTime() === startOfDay(s.at).getTime();
-        rings.push({ kind: "sit", ...s, word: words[rings.length] || "", knots: milestones.has(s.number) ? [s.number] : [], sameDay });
+        rings.push({ kind: "sit", ...s, word: words.words[rings.length] || "", knots: milestones.has(s.number) ? [s.number] : [], sameDay });
     }
     for (const r of rings) if (r.kind === "month") r.lastAt = r.at;
     // Widths: a sit by the square root of its length, a month by its time, a rest a hairline.
@@ -218,7 +281,7 @@ function tree() {
 
     const total = rings.reduce((sum, r) => sum + r.width, 0);
     const minutes = sits.reduce((sum, s) => sum + s.minutes, 0);
-    const resting = `${plural(sits.length, "sit", "sits")}, ${minutesText(minutes)} sat, ${sits.reduce((s, x) => s + x.returns, 0)} returns. Tap a ring.`;
+    const resting = words.resting(sits.length, minutesText(minutes), sits.reduce((s, x) => s + x.returns, 0));
 
     function radii(size) {
         const outer = size * 0.43, pith = size * 0.028;
@@ -345,18 +408,17 @@ function tree() {
         const ring = rings[selected];
         const parts = [];
         if (ring.kind === "rest") {
-            label.textContent = `A ${ring.days}-day rest. Missed days leave a thin dormant line; nothing withers.`;
+            label.textContent = words.rest(ring.days);
             return;
         }
         if (ring.kind === "month") {
-            const name = ring.at.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-            parts.push(`${name}, in the heartwood: ${plural(ring.sits, "sit", "sits")}, ${minutesText(ring.minutes)}, ${plural(ring.returns, "return", "returns")}.`);
+            const name = capitalized(ring.at.toLocaleDateString(words.locale, { month: "long", year: "numeric" }));
+            parts.push(words.month(name, ring.sits, minutesText(ring.minutes), ring.returns));
         } else {
-            const date = ring.at.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-            const evening = ring.at.getHours() >= 18 ? "evening" : "morning";
-            parts.push(`${date}, ${evening}. ${ring.practice}, ${ring.minutes} min, came back ${ring.returns === 1 ? "once" : `${ring.returns} times`}.`);
+            const date = capitalized(ring.at.toLocaleDateString(words.locale, { weekday: "long", month: "long", day: "numeric" }));
+            parts.push(words.sit(date, ring.at.getHours() >= 18, ring.practice, ring.minutes, ring.returns));
         }
-        if (ring.knots.length) parts.push(` The ${ring.knots.map((n) => `${n}th`).join(" and ")} sit left a knot.`);
+        if (ring.knots.length) parts.push(words.knots(ring.knots));
         label.replaceChildren(...parts);
         if (ring.word) label.append(" ", Object.assign(document.createElement("q"), { textContent: ring.word }));
     }

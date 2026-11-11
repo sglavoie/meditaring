@@ -1,6 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url><loc>https://meditaring.sglavoie.com/</loc></url>
-    <url><loc>https://meditaring.sglavoie.com/support/</loc></url>
-    <url><loc>https://meditaring.sglavoie.com/privacy/</loc></url>
+<!-- Every page in each language, with its versions in the others (the same hreflang links each page has). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://meditaring.sglavoie.com/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://meditaring.sglavoie.com/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://meditaring.sglavoie.com/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://meditaring.sglavoie.com/es/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://meditaring.sglavoie.com/"/>
+    </url>
+    <url>
+        <loc>https://meditaring.sglavoie.com/fr/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://meditaring.sglavoie.com/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://meditaring.sglavoie.com/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://meditaring.sglavoie.com/es/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://meditaring.sglavoie.com/"/>
+    </url>
+    <url>
+        <loc>https://meditaring.sglavoie.com/es/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://meditaring.sglavoie.com/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://meditaring.sglavoie.com/fr/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://meditaring.sglavoie.com/es/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://meditaring.sglavoie.com/"/>
+    </url>
+    <url>
+        <loc>https://meditaring.sglavoie.com/support/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://meditaring.sglavoie.com/support/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://meditaring.sglavoie.com/fr/support/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://meditaring.sglavoie.com/es/support/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://meditaring.sglavoie.com/support/"/>
+    </url>
+    <url>
+        <loc>https://meditaring.sglavoie.com/fr/support/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://meditaring.sglavoie.com/support/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://meditaring.sglavoie.com/fr/support/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://meditaring.sglavoie.com/es/support/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://meditaring.sglavoie.com/support/"/>
+    </url>
+    <url>
+        <loc>https://meditaring.sglavoie.com/es/support/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://meditaring.sglavoie.com/support/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://meditaring.sglavoie.com/fr/support/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://meditaring.sglavoie.com/es/support/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://meditaring.sglavoie.com/support/"/>
+    </url>
+    <url>
+        <loc>https://meditaring.sglavoie.com/privacy/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://meditaring.sglavoie.com/privacy/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://meditaring.sglavoie.com/fr/privacy/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://meditaring.sglavoie.com/es/privacy/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://meditaring.sglavoie.com/privacy/"/>
+    </url>
+    <url>
+        <loc>https://meditaring.sglavoie.com/fr/privacy/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://meditaring.sglavoie.com/privacy/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://meditaring.sglavoie.com/fr/privacy/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://meditaring.sglavoie.com/es/privacy/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://meditaring.sglavoie.com/privacy/"/>
+    </url>
+    <url>
+        <loc>https://meditaring.sglavoie.com/es/privacy/</loc>
+        <xhtml:link rel="alternate" hreflang="en" href="https://meditaring.sglavoie.com/privacy/"/>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://meditaring.sglavoie.com/fr/privacy/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://meditaring.sglavoie.com/es/privacy/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://meditaring.sglavoie.com/privacy/"/>
+    </url>
 </urlset>

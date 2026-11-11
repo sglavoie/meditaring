@@ -152,6 +152,10 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .hero h1 span { display: block; white-space: nowrap; }
 .hero h1 span:nth-child(2) { padding-left: 0.5em; }
 .hero h1 span:nth-child(3) { padding-left: 1em; }
+/* French and Spanish say it in longer words: a little smaller, and a line may wrap rather than
+   run under the sit. */
+.hero h1:not(:lang(en)) { font-size: clamp(2.5rem, 5.2vw, 4.6rem); }
+.hero h1:not(:lang(en)) span { white-space: normal; }
 .lede { font-size: 1.3rem; line-height: 1.5; color: var(--night-muted); max-width: 34ch; margin: 32px 0 0; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 32px; }
 .badge {
@@ -299,6 +303,9 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .site-footer a { color: var(--night-muted); }
 .site-footer a:hover { color: var(--night-ink); }
+/* Each page in the other languages, on a line of its own; the one you're reading isn't underlined. */
+.site-footer .languages { flex-basis: 100%; gap: 8px 18px; }
+.site-footer .languages [aria-current] { color: var(--night-ink); text-decoration: none; }
 
 @media (max-width: 860px) {
     .hero .wrap, .split { grid-template-columns: minmax(0, 1fr); }

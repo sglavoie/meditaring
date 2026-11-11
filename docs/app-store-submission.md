@@ -32,9 +32,15 @@ what is already done, and what is left. Apple's rules change: re-read the
 | Support URL | `https://meditaring.sglavoie.com/support/` | Yes; must lead to real contact information (1.5) |
 | Marketing URL | `https://meditaring.sglavoie.com/` | No |
 
+These are the English listing's. The French and Spanish listings take the same pages in their
+language: `https://meditaring.sglavoie.com/fr/privacy/`, `/fr/support/` and `/fr/`, and
+`https://meditaring.sglavoie.com/es/privacy/`, `/es/support/` and `/es/`. Every page has the
+other two languages, linked with `hreflang` and from the footer, and `scripts/check-website.sh`
+fails if one is missing.
+
 Guideline 2.1(a) rejects "empty websites and other temporary content", so deploy the site before
 entering these. Once the app is approved, replace "Coming soon to the App Store" (the hero badge and
-"Get Meditaring") with the App Store link, using Apple's official badge from the
+"Get Meditaring", in `fr/` and `es/` too) with the App Store link, using Apple's official badge from the
 [marketing resources](https://developer.apple.com/app-store/marketing/guidelines/). The repository
 is private, so unlike Launchgrid the site has no source-code links and support is by email.
 
