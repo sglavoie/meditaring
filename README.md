@@ -646,7 +646,7 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just build` | Compile for the simulator |
 | `just open` | Open the generated project in Xcode |
 | `just devices` | List paired iPhones and simulators |
-| `just voice` | Clean, trim, level and bundle each set of spoken focus names in `Design/Voice/raw` |
+| `just voice` | Clean, trim, level and bundle each language's sets of spoken focus names in `Design/Voice/raw/<lang>` |
 | `just website` | Serve the website (`website/`, meditaring.sglavoie.com) locally |
 | `just website-deploy` | Check and publish the website; a push to `main` that changes it does this too |
 | `just screenshots` | Capture and caption the App Store images into `build/app-store` (see `Design/AppStore/README.md`) |

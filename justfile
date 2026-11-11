@@ -249,35 +249,55 @@ icon:
     resvg -w 336 -h 336 Design/Logo/launch-drop.svg "$drop/LaunchDrop@2x.png"
     resvg -w 504 -h 504 Design/Logo/launch-drop.svg "$drop/LaunchDrop@3x.png"
 
-# Trim, level and bundle the spoken focus names: one folder per set in Design/Voice/raw, one file per line of lines.txt
+# Trim, level and bundle the spoken focus names: per language, one folder per set in Design/Voice/raw/<lang>, one file per line of lines/<lang>.txt
 voice:
     #!/usr/bin/env bash
     set -euo pipefail
+    lines=Design/Voice/lines
     raw=Design/Voice/raw
     out=Meditaring/Voice
     mkdir -p "$out"
     # Start clean, so a set or line removed from raw/ doesn't linger in the app.
     find "$out" -name '*.m4a' -delete
     shopt -s nullglob
-    sets=("$raw"/*/)
-    (( ${#sets[@]} )) || { echo "No sets in $raw. Put each set's recordings in its own folder, e.g. $raw/1/feet.wav." >&2; exit 1; }
-    for dir in "${sets[@]}"; do
-        set=$(basename "$dir")
-        [[ "$set" == *--* ]] && { echo "Set names can't contain '--': $set" >&2; exit 1; }
-        missing=()
-        made=0
-        while IFS=$'\t' read -r name words; do
-            [[ -z "$name" ]] && continue
-            src=$(find "$dir" -maxdepth 1 -name "$name.*" | head -n 1)
-            if [[ -z "$src" ]]; then missing+=("$name ($words)"); continue; fi
-            {{just_executable()}} _shape "$src" "$out/$set--$name.m4a" 8 8 -26
-            made=$((made + 1))
-        done < Design/Voice/lines.txt
-        echo "✓ set $set: $made lines"
-        if (( ${#missing[@]} )); then
-            printf '  missing (another set, or the synthesized voice, stands in):\n'
-            printf '    %s\n' "${missing[@]}"
+    # Every language reads the same clip IDs as English, so a recording always matches a line the app asks for.
+    ids=$(cut -f1 "$lines/en.txt" | sed '/^$/d' | sort)
+    for file in "$lines"/*.txt; do
+        lang=$(basename "$file" .txt)
+        [[ "$lang" == *--* ]] && { echo "Language names can't contain '--': $lang" >&2; exit 1; }
+        if [[ "$(cut -f1 "$file" | sed '/^$/d' | sort)" != "$ids" ]]; then
+            echo "$file doesn't list the same clip IDs as $lines/en.txt:" >&2
+            diff <(echo "$ids") <(cut -f1 "$file" | sed '/^$/d' | sort) >&2 || true
+            exit 1
         fi
+        sets=("$raw/$lang"/*/)
+        if (( ! ${#sets[@]} )); then
+            echo "✗ $lang: no recordings yet; the synthesized voice says all $(echo "$ids" | wc -l | tr -d ' ') lines"
+            continue
+        fi
+        for dir in "${sets[@]}"; do
+            set=$(basename "$dir")
+            [[ "$set" == *--* ]] && { echo "Set names can't contain '--': $lang/$set" >&2; exit 1; }
+            missing=()
+            made=0
+            while IFS=$'\t' read -r name words; do
+                [[ -z "$name" ]] && continue
+                src=$(find "$dir" -maxdepth 1 -name "$name.*" | head -n 1)
+                if [[ -z "$src" ]]; then missing+=("$name ($words)"); continue; fi
+                {{just_executable()}} _shape "$src" "$out/$lang--$set--$name.m4a" 8 8 -26
+                made=$((made + 1))
+            done < "$file"
+            echo "✓ $lang, set $set: $made lines"
+            if (( ${#missing[@]} )); then
+                printf '  missing (another set, or the synthesized voice, stands in):\n'
+                printf '    %s\n' "${missing[@]}"
+            fi
+        done
+    done
+    # A folder under raw/ with no lines file is a language the app can't ask for, or a set put one level too high.
+    for dir in "$raw"/*/; do
+        lang=$(basename "$dir")
+        [[ -f "$lines/$lang.txt" ]] || echo "⚠ $raw/$lang skipped: no $lines/$lang.txt. Sets go in a language's folder, e.g. $raw/en/1/feet.wav." >&2
     done
 
 # Trim, level and bundle the breathing sounds: one folder per set in Design/Breath/raw, takes named for their seconds: inhale-3, exhale-6, exhale-6-2, top-up

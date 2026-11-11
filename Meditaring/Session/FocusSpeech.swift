@@ -84,19 +84,37 @@ final class FocusSpeech {
         try? session.setActive(true)
     }
 
-    /// The clearest English voice installed: the meditator's own English (en-GB, en-AU…) when a
-    /// voice speaks it, then the best quality (premium, enhanced, default), then American English.
-    static let voice: AVSpeechSynthesisVoice? = {
-        let preferred = Locale.preferredLanguages.first { $0.hasPrefix("en") } ?? "en-US"
-        let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") }
+    /// The clearest voice installed in the app's language: the meditator's own variety of it
+    /// (en-GB, fr-CA, es-MX…) when a voice speaks it, then the best quality (premium, enhanced,
+    /// default), then the language's usual one. Worked out once: iOS relaunches the app when its
+    /// language changes.
+    static let voice: AVSpeechSynthesisVoice? = voice(for: VoiceSets.appLanguage,
+                                                      preferredLanguages: Locale.preferredLanguages,
+                                                      among: AVSpeechSynthesisVoice.speechVoices())
+
+    /// The usual variety of each language the app speaks, when the meditator's own has no voice.
+    nonisolated static func standardVariety(of language: String) -> String {
+        switch language {
+        case "fr": "fr-FR"
+        case "es": "es-ES"
+        default: "en-US"
+        }
+    }
+
+    nonisolated static func voice(for language: String, preferredLanguages: [String],
+                                  among voices: [AVSpeechSynthesisVoice]) -> AVSpeechSynthesisVoice? {
+        let standard = standardVariety(of: language)
+        let preferred = preferredLanguages.first { $0.hasPrefix(language) }
+            .map { String($0.prefix(while: { $0 != "@" })) } ?? standard
+        let speaking = voices.filter { $0.language.hasPrefix(language) }
         func rank(_ voice: AVSpeechSynthesisVoice) -> (Int, Int, Int) {
             let quality = switch voice.quality {
             case .premium: 2
             case .enhanced: 1
             default: 0
             }
-            return (voice.language == preferred ? 1 : 0, quality, voice.language == "en-US" ? 1 : 0)
+            return (voice.language == preferred ? 1 : 0, quality, voice.language == standard ? 1 : 0)
         }
-        return english.max { rank($0) < rank($1) } ?? AVSpeechSynthesisVoice(language: preferred)
-    }()
+        return speaking.max { rank($0) < rank($1) } ?? AVSpeechSynthesisVoice(language: preferred)
+    }
 }

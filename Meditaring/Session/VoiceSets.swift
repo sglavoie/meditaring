@@ -1,7 +1,9 @@
 import Foundation
 
-/// The recorded sets of focus names in the app, each a full reading of the lines by one voice in
-/// one sitting. Bundled as "<set>--<line>.m4a" (`just voice` names them), since the bundle has no folders.
+/// The recorded sets of focus names in the app's language, each a full reading of the lines by one
+/// voice in one sitting. Bundled as "<lang>--<set>--<line>.m4a" (`just voice` names them), since
+/// the bundle has no folders; only the app's language is read, and a language with no recordings
+/// leaves every line to the synthesized voice (`FocusSpeech`).
 ///
 /// Each sit reads from one set, so its voice stays consistent, and the next sit of that practice
 /// reads from another, so the same words don't always sound the same.
@@ -11,29 +13,38 @@ struct VoiceSets: Sendable, Equatable {
 
     static let separator = "--"
 
+    /// The language the app shows, and so the one its voice speaks: "en", "fr" or "es". iOS
+    /// relaunches the app when it changes.
+    static var appLanguage: String {
+        Bundle.main.preferredLocalizations.first.map { String($0.prefix { $0 != "-" && $0 != "_" }) } ?? "en"
+    }
+
     init(lines: [String: Set<String>]) {
         self.lines = lines
     }
 
-    /// Every set bundled with the app.
-    init(bundle: Bundle = .main) {
+    /// Every set bundled with the app in `language`.
+    init(bundle: Bundle = .main, language: String = VoiceSets.appLanguage) {
         var lines: [String: Set<String>] = [:]
         for url in bundle.urls(forResourcesWithExtension: FocusClips.fileExtension, subdirectory: nil) ?? [] {
-            if let (set, line) = Self.parse(url.deletingPathExtension().lastPathComponent) {
-                lines[set, default: []].insert(line)
+            if let clip = Self.parse(url.deletingPathExtension().lastPathComponent), clip.language == language {
+                lines[clip.set, default: []].insert(clip.line)
             }
         }
         self.lines = lines
     }
 
-    /// Nil for a breath recording (`BreathSets`), which shares the bundle and the naming.
-    static func parse(_ name: String) -> (set: String, line: String)? {
-        guard !name.hasPrefix(BreathSets.prefix), let range = name.range(of: separator) else { return nil }
-        let set = String(name[..<range.lowerBound]), line = String(name[range.upperBound...])
-        return set.isEmpty || line.isEmpty ? nil : (set, line)
+    /// Nil for a breath recording (`BreathSets`), which shares the bundle and the separator.
+    static func parse(_ name: String) -> (language: String, set: String, line: String)? {
+        guard !name.hasPrefix(BreathSets.prefix) else { return nil }
+        let parts = name.components(separatedBy: separator)
+        guard parts.count == 3, !parts.contains(where: \.isEmpty) else { return nil }
+        return (parts[0], parts[1], parts[2])
     }
 
-    static func resourceName(set: String, line: String) -> String { set + separator + line }
+    static func resourceName(language: String, set: String, line: String) -> String {
+        [language, set, line].joined(separator: separator)
+    }
 
     /// The set a sit reads from, and the set each of its lines comes from (nil where no set has it).
     struct Choice: Sendable, Equatable {
@@ -59,9 +70,11 @@ struct VoiceSets: Sendable, Equatable {
         return Choice(set: set, sources: sources)
     }
 
-    /// The recording of one line from one set.
-    static func url(set: String, line: String, bundle: Bundle = .main) -> URL? {
-        bundle.url(forResource: resourceName(set: set, line: line), withExtension: FocusClips.fileExtension)
+    /// The recording of one line from one set in `language`.
+    static func url(set: String, line: String, language: String = VoiceSets.appLanguage,
+                    bundle: Bundle = .main) -> URL? {
+        bundle.url(forResource: resourceName(language: language, set: set, line: line),
+                   withExtension: FocusClips.fileExtension)
     }
 
     /// `UserDefaults` key for the set a practice last read from, so the next sit picks another.

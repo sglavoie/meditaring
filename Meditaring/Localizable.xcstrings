@@ -13643,6 +13643,40 @@
         }
       }
     },
+    "all beings" : {
+      "comment" : "Said by the voice as Loving-kindness's last person begins, everyone: just the name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "todos los seres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tous les êtres"
+          }
+        }
+      }
+    },
+    "belly and lower back" : {
+      "comment" : "Said by the voice as Body scan's part 5 of 10 begins: just its name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el vientre y la zona lumbar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le ventre et le bas du dos"
+          }
+        }
+      }
+    },
     "body scan" : {
       "comment" : "The Body scan practice, named mid-sentence: 'Your 10th sit of body scan'",
       "localizations" : {
@@ -13745,6 +13779,23 @@
         }
       }
     },
+    "chest and upper back" : {
+      "comment" : "Said by the voice as Body scan's part 6 of 10 begins: just its name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el pecho y la parte alta de la espalda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la poitrine et le haut du dos"
+          }
+        }
+      }
+    },
     "chime" : {
       "comment" : "The Chime minute bell, named mid-sentence in the line above a practice's lengths: 'chime each minute'",
       "localizations" : {
@@ -13809,6 +13860,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "chaque personne nommée"
+          }
+        }
+      }
+    },
+    "face and head" : {
+      "comment" : "Said by the voice as Body scan's part 9 of 10 begins: just its name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la cara y la cabeza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le visage et la tête"
           }
         }
       }
@@ -13983,6 +14051,23 @@
         }
       }
     },
+    "feet" : {
+      "comment" : "Said by the voice as Body scan's part 1 of 10 begins: just its name. The same words as the line recorded for it (Design/Voice/lines) and as those quoted in settings",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "los pies"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "les pieds"
+          }
+        }
+      }
+    },
     "gong" : {
       "comment" : "The Gong minute bell, named mid-sentence in the line above a practice's lengths: 'gong each minute'",
       "localizations" : {
@@ -14030,6 +14115,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "h"
+          }
+        }
+      }
+    },
+    "hands and arms" : {
+      "comment" : "Said by the voice as Body scan's part 7 of 10 begins: just its name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "las manos y los brazos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "les mains et les bras"
+          }
+        }
+      }
+    },
+    "hips and pelvis" : {
+      "comment" : "Said by the voice as Body scan's part 4 of 10 begins: just its name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "las caderas y la pelvis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "les hanches et le bassin"
           }
         }
       }
@@ -14199,6 +14318,23 @@
         }
       }
     },
+    "knees and thighs" : {
+      "comment" : "Said by the voice as Body scan's part 3 of 10 begins: just its name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "las rodillas y los muslos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "les genoux et les cuisses"
+          }
+        }
+      }
+    },
     "large bowl" : {
       "comment" : "The Large bowl background sound, named mid-sentence in the line above a practice's lengths: 'large bowl for 5 min'",
       "localizations" : {
@@ -14216,6 +14352,23 @@
         }
       }
     },
+    "let it be" : {
+      "comment" : "Said by the voice once, halfway through a sit of Natural breath or Open awareness: let whatever is there be there. The same words as the line recorded for it (Design/Voice/lines) and as those quoted in settings",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "déjalo ser"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "laisse être"
+          }
+        }
+      }
+    },
     "loving-kindness" : {
       "comment" : "The Loving-kindness practice, named mid-sentence: 'Your 10th sit of loving-kindness'",
       "localizations" : {
@@ -14229,6 +14382,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bienveillance"
+          }
+        }
+      }
+    },
+    "lower legs" : {
+      "comment" : "Said by the voice as Body scan's part 2 of 10 begins: just its name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la parte baja de las piernas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le bas des jambes"
           }
         }
       }
@@ -14487,6 +14657,23 @@
         }
       }
     },
+    "shoulders and neck" : {
+      "comment" : "Said by the voice as Body scan's part 8 of 10 begins: just its name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "los hombros y el cuello"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "les épaules et la nuque"
+          }
+        }
+      }
+    },
     "silent, felt as taps" : {
       "comment" : "Recipe line above a practice's lengths, after a ' · ': a sit with haptics only",
       "localizations" : {
@@ -14602,6 +14789,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cloche douce"
+          }
+        }
+      }
+    },
+    "someone difficult" : {
+      "comment" : "Said by the voice as Loving-kindness's person 4 of 5 begins: just the name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alguien difícil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quelqu’un de difficile"
+          }
+        }
+      }
+    },
+    "someone you barely know" : {
+      "comment" : "Said by the voice as Loving-kindness's person 3 of 5 begins: just the name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alguien a quien apenas conoces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quelqu’un que tu connais à peine"
+          }
+        }
+      }
+    },
+    "someone you love" : {
+      "comment" : "Said by the voice as Loving-kindness's person 2 of 5 begins: just the name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alguien a quien quieres"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quelqu’un que tu aimes"
           }
         }
       }
@@ -14928,6 +15166,23 @@
         }
       }
     },
+    "whole body" : {
+      "comment" : "Said by the voice as Body scan's last part begins, resting with the whole body: just its name, as recorded (Design/Voice/lines)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "todo el cuerpo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tout le corps"
+          }
+        }
+      }
+    },
     "wish all beings well" : {
       "comment" : "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 5 of 5",
       "localizations" : {
@@ -15025,6 +15280,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tes mots"
+          }
+        }
+      }
+    },
+    "yourself" : {
+      "comment" : "Said by the voice as Loving-kindness's person 1 of 5 begins, the meditator: just the name. The same words as the line recorded for it (Design/Voice/lines) and as those quoted in settings",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toi-même"
           }
         }
       }

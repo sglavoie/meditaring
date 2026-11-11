@@ -58,11 +58,44 @@ struct FocusClipsTests {
 struct VoiceSetsTests {
     let sets = VoiceSets(lines: ["1": ["feet", "lower-legs"], "2": ["feet", "lower-legs"], "3": ["feet"]])
 
-    @Test func readsSetAndLineFromTheFileName() {
-        #expect(VoiceSets.parse("calm--lower-legs")! == ("calm", "lower-legs"))
+    @Test func readsLanguageSetAndLineFromTheFileName() {
+        #expect(VoiceSets.parse("fr--calm--lower-legs")! == ("fr", "calm", "lower-legs"))
+        #expect(VoiceSets.parse("calm--lower-legs") == nil)
         #expect(VoiceSets.parse("lower-legs") == nil)
-        #expect(VoiceSets.parse("--feet") == nil)
-        #expect(VoiceSets.resourceName(set: "2", line: "feet") == "2--feet")
+        #expect(VoiceSets.parse("en----feet") == nil)
+        #expect(VoiceSets.parse("--1--feet") == nil)
+        #expect(VoiceSets.resourceName(language: "es", set: "2", line: "feet") == "es--2--feet")
+    }
+
+    /// A folder of empty clips standing in for the app's bundle.
+    private func bundle(with names: [String]) throws -> Bundle {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for name in names {
+            try Data().write(to: folder.appendingPathComponent(name + "." + FocusClips.fileExtension))
+        }
+        return try #require(Bundle(url: folder))
+    }
+
+    @Test func readsOnlyTheAppLanguagesClips() throws {
+        let bundle = try bundle(with: ["en--1--feet", "en--2--feet", "fr--a--feet", "fr--a--lower-legs",
+                                       "breath-1--inhale-3"])
+        #expect(VoiceSets(bundle: bundle, language: "fr").lines == ["a": ["feet", "lower-legs"]])
+        #expect(VoiceSets(bundle: bundle, language: "en").lines == ["1": ["feet"], "2": ["feet"]])
+        #expect(VoiceSets(bundle: bundle, language: "es").lines.isEmpty)
+        #expect(VoiceSets.url(set: "a", line: "feet", language: "fr", bundle: bundle) != nil)
+        #expect(VoiceSets.url(set: "a", line: "feet", language: "es", bundle: bundle) == nil)
+    }
+
+    @Test func aLanguageWithoutRecordingsLeavesEveryLineToTheSynthesizedVoice() throws {
+        var random = SystemRandomNumberGenerator()
+        let bundle = try bundle(with: ["en--1--feet"])
+        let choice = VoiceSets(bundle: bundle, language: "fr").choose(for: ["feet"], avoiding: nil, using: &random)
+        #expect(choice == VoiceSets.Choice(set: nil, sources: [nil]))
+    }
+
+    @Test func theTestsRunInEnglish() {
+        #expect(VoiceSets.appLanguage == "en")
     }
 
     @Test func picksASetCoveringTheMostLinesAndNotTheLastOne() {
@@ -96,9 +129,34 @@ struct VoiceSetsTests {
         #expect(choice == VoiceSets.Choice(set: nil, sources: [nil]))
     }
 
-    @Test func theAppBundlesAtLeastOneCompleteSet() {
-        let bundled = VoiceSets(bundle: .main)
+    @Test func theAppBundlesAtLeastOneCompleteEnglishSet() {
+        let bundled = VoiceSets(bundle: .main, language: "en")
         let needed = Set(SessionMode.allCases.flatMap(\.focusClipNames))
         #expect(bundled.lines.values.contains { needed.isSubset(of: $0) })
+    }
+}
+
+struct FocusSpeechVoiceTests {
+    @Test func speaksTheAppsLanguage() {
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+        for language in ["en", "fr", "es"] where voices.contains(where: { $0.language.hasPrefix(language) }) {
+            let voice = FocusSpeech.voice(for: language, preferredLanguages: ["en-US"], among: voices)
+            #expect(voice?.language.hasPrefix(language) == true)
+        }
+    }
+
+    @Test func prefersTheMeditatorsOwnVarietyOfTheLanguage() {
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+        guard let canadian = voices.first(where: { $0.language == "fr-CA" }) else { return }
+        let voice = FocusSpeech.voice(for: "fr", preferredLanguages: ["en-US", "fr-CA"], among: voices)
+        #expect(voice?.language == canadian.language)
+    }
+
+    @Test func fallsBackToTheLanguagesUsualVariety() {
+        #expect(FocusSpeech.standardVariety(of: "fr") == "fr-FR")
+        #expect(FocusSpeech.standardVariety(of: "es") == "es-ES")
+        #expect(FocusSpeech.standardVariety(of: "en") == "en-US")
+        let voice = FocusSpeech.voice(for: "es", preferredLanguages: ["en-US"], among: [])
+        #expect(voice == nil || voice?.language.hasPrefix("es") == true)
     }
 }

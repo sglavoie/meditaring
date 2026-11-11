@@ -16,7 +16,7 @@ struct BreathSetsTests {
         #expect(BreathSets.parse("1--feet") == nil)
         // The spoken focus names leave the breaths alone.
         #expect(VoiceSets.parse("breath-1--inhale") == nil)
-        #expect(VoiceSets.parse("1--feet")! == ("1", "feet"))
+        #expect(VoiceSets.parse("en--1--feet")! == ("en", "1", "feet"))
     }
 
     let sets = BreathSets(takes: [

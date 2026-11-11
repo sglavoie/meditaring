@@ -174,13 +174,46 @@ struct NewPracticeTests {
         #expect(SessionMode.box.allowingReminderClipName == nil)
     }
 
-    @Test func linesFileHasEveryLineTheVoiceCanSay() throws {
+    /// Each language's `Design/Voice/lines/<lang>.txt`, as clip ID and words.
+    private func voiceLines(_ language: String) throws -> [(id: String, words: String)] {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../Design/Voice/lines.txt")
-        let names = Set(try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
-            .compactMap { $0.split(separator: "\t").first.map(String.init) })
-        let needed = SessionMode.allCases.flatMap { $0.focusClipNames + [$0.allowingReminderClipName].compactMap { $0 } }
-        #expect(Set(needed).isSubset(of: names))
+            .appendingPathComponent("../Design/Voice/lines/\(language).txt")
+        return try String(contentsOf: url, encoding: .utf8).split(separator: "\n").compactMap { line in
+            let parts = line.split(separator: "\t", maxSplits: 1).map(String.init)
+            return parts.count == 2 ? (parts[0], parts[1]) : nil
+        }
+    }
+
+    @Test func linesFileHasEveryLineTheVoiceCanSayAndTheWordsItSays() throws {
+        let lines = Dictionary(uniqueKeysWithValues: try voiceLines("en").map { ($0.id, $0.words) })
+        for mode in SessionMode.allCases {
+            for (name, words) in zip(mode.focusClipNames, mode.spokenFocuses) {
+                #expect(lines[name] == words)
+            }
+            if let name = mode.allowingReminderClipName {
+                #expect(lines[name] == mode.allowingReminder)
+            }
+        }
+    }
+
+    /// Recorded and synthesized, a language says the same words: its lines file and the catalog agree.
+    @Test(arguments: ["fr", "es"])
+    func everyLanguageRecordsTheSameLinesAsTheCatalogSays(_ language: String) throws {
+        let english = try voiceLines("en")
+        let lines = try voiceLines(language)
+        #expect(lines.map(\.id) == english.map(\.id))
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let catalog = try #require(Bundle(path: path))
+        for (line, original) in zip(lines, english) {
+            let said = catalog.localizedString(forKey: original.words, value: nil, table: nil)
+            #expect(said == line.words, "\(line.id)")
+        }
+    }
+
+    @Test func clipNamesStayEnglishWhateverTheLanguage() {
+        #expect(SessionMode.openAwareness.focusClipNames == ["open-awareness"])
+        #expect(SessionMode.lovingKindness.focusClipNames.first == "yourself")
+        #expect(SessionMode.natural.allowingReminderClipName == "let-it-be")
     }
 }
 

@@ -99,8 +99,8 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     }
 
     /// What attention rests on, in order, in English. The sit is shared equally between them, and
-    /// a soft cue marks the start of each. Empty for the breath practices. These words are what the
-    /// voice says and name its clips, so they stay English here; the sit screen shows
+    /// a soft cue marks the start of each. Empty for the breath practices. These words name the voice's
+    /// clips, so they stay English here; the voice says `spokenFocuses`, the sit screen shows
     /// `focusPrompts`, and the guide `listedFocuses`.
     var focuses: [String] {
         switch self {
@@ -169,30 +169,61 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     }
 
     /// The recorded clip for each spoken focus, by file name without extension: "lower-legs".
-    /// Each is a line in `Design/Voice/lines.txt`, which is what gets recorded.
-    var focusClipNames: [String] { spokenFocuses.map(Self.clipName) }
+    /// These are stable IDs, made from the English words whatever the app's language: each is a
+    /// line in every `Design/Voice/lines/<lang>.txt`, which holds what that language says for it.
+    var focusClipNames: [String] { englishSpokenFocuses.map(Self.clipName) }
 
     static func clipName(_ words: String) -> String {
         words.lowercased().replacingOccurrences(of: " ", with: "-")
     }
 
+    /// The spoken focuses in English, which name the clips.
+    private var englishSpokenFocuses: [String] {
+        switch self {
+        case .openAwareness: ["open awareness"]
+        default: focuses.map { $0.hasPrefix("the ") ? String($0.dropFirst(4)) : $0 }
+        }
+    }
+
     /// The few words a quiet voice can say once, halfway through, inviting the meditator to let
-    /// whatever is there be there. Only for the practices with no cues after they begin; nil for the rest.
+    /// whatever is there be there, in the app's language. Only for the practices with no cues
+    /// after they begin; nil for the rest.
     var allowingReminder: String? {
         switch self {
-        case .natural, .openAwareness: "let it be"
+        case .natural, .openAwareness: String(localized: "let it be", comment: "Said by the voice once, halfway through a sit of Natural breath or Open awareness: let whatever is there be there. The same words as the line recorded for it (Design/Voice/lines) and as those quoted in settings")
         case .cyclicSigh, .box, .bodyScan, .lovingKindness: nil
         }
     }
 
-    /// The recorded clip for `allowingReminder`, a line in `Design/Voice/lines.txt` like the focuses.
-    var allowingReminderClipName: String? { allowingReminder.map(Self.clipName) }
+    /// The recorded clip for `allowingReminder`, a line in `Design/Voice/lines` like the focuses.
+    var allowingReminderClipName: String? { allowingReminder == nil ? nil : "let-it-be" }
 
-    /// What the voice says as each focus begins: just its name, as plainly as it can be said.
+    /// What the voice says as each focus begins, in the app's language: just its name, as plainly
+    /// as it can be said. The synthesized voice reads these; a recording says the same words.
     var spokenFocuses: [String] {
         switch self {
-        case .openAwareness: ["open awareness"]
-        default: focuses.map { $0.hasPrefix("the ") ? String($0.dropFirst(4)) : $0 }
+        case .natural, .cyclicSigh, .box: []
+        case .bodyScan: [
+            String(localized: "feet", comment: "Said by the voice as Body scan's part 1 of 10 begins: just its name. The same words as the line recorded for it (Design/Voice/lines) and as those quoted in settings"),
+            String(localized: "lower legs", comment: "Said by the voice as Body scan's part 2 of 10 begins: just its name, as recorded (Design/Voice/lines)"),
+            String(localized: "knees and thighs", comment: "Said by the voice as Body scan's part 3 of 10 begins: just its name, as recorded (Design/Voice/lines)"),
+            String(localized: "hips and pelvis", comment: "Said by the voice as Body scan's part 4 of 10 begins: just its name, as recorded (Design/Voice/lines)"),
+            String(localized: "belly and lower back", comment: "Said by the voice as Body scan's part 5 of 10 begins: just its name, as recorded (Design/Voice/lines)"),
+            String(localized: "chest and upper back", comment: "Said by the voice as Body scan's part 6 of 10 begins: just its name, as recorded (Design/Voice/lines)"),
+            String(localized: "hands and arms", comment: "Said by the voice as Body scan's part 7 of 10 begins: just its name, as recorded (Design/Voice/lines)"),
+            String(localized: "shoulders and neck", comment: "Said by the voice as Body scan's part 8 of 10 begins: just its name, as recorded (Design/Voice/lines)"),
+            String(localized: "face and head", comment: "Said by the voice as Body scan's part 9 of 10 begins: just its name, as recorded (Design/Voice/lines)"),
+            String(localized: "whole body", comment: "Said by the voice as Body scan's last part begins, resting with the whole body: just its name, as recorded (Design/Voice/lines)"),
+        ]
+        case .lovingKindness: [
+            String(localized: "yourself", comment: "Said by the voice as Loving-kindness's person 1 of 5 begins, the meditator: just the name. The same words as the line recorded for it (Design/Voice/lines) and as those quoted in settings"),
+            String(localized: "someone you love", comment: "Said by the voice as Loving-kindness's person 2 of 5 begins: just the name, as recorded (Design/Voice/lines)"),
+            String(localized: "someone you barely know", comment: "Said by the voice as Loving-kindness's person 3 of 5 begins: just the name, as recorded (Design/Voice/lines)"),
+            String(localized: "someone difficult", comment: "Said by the voice as Loving-kindness's person 4 of 5 begins: just the name, as recorded (Design/Voice/lines)"),
+            String(localized: "all beings", comment: "Said by the voice as Loving-kindness's last person begins, everyone: just the name, as recorded (Design/Voice/lines)"),
+        ]
+        // The practice's own name, said once as the sit begins; it shares that entry ("open awareness").
+        case .openAwareness: [String(localized: "open awareness", comment: "The Open awareness practice, named mid-sentence: 'Your 10th sit of open awareness'")]
         }
     }
 }

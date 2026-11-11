@@ -1,0 +1,17 @@
+feet	les pieds
+lower-legs	le bas des jambes
+knees-and-thighs	les genoux et les cuisses
+hips-and-pelvis	les hanches et le bassin
+belly-and-lower-back	le ventre et le bas du dos
+chest-and-upper-back	la poitrine et le haut du dos
+hands-and-arms	les mains et les bras
+shoulders-and-neck	les épaules et la nuque
+face-and-head	le visage et la tête
+whole-body	tout le corps
+yourself	toi-même
+someone-you-love	quelqu’un que tu aimes
+someone-you-barely-know	quelqu’un que tu connais à peine
+someone-difficult	quelqu’un de difficile
+all-beings	tous les êtres
+open-awareness	présence ouverte
+let-it-be	laisse être

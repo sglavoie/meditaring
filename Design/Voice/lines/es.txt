@@ -1,0 +1,17 @@
+feet	los pies
+lower-legs	la parte baja de las piernas
+knees-and-thighs	las rodillas y los muslos
+hips-and-pelvis	las caderas y la pelvis
+belly-and-lower-back	el vientre y la zona lumbar
+chest-and-upper-back	el pecho y la parte alta de la espalda
+hands-and-arms	las manos y los brazos
+shoulders-and-neck	los hombros y el cuello
+face-and-head	la cara y la cabeza
+whole-body	todo el cuerpo
+yourself	ti
+someone-you-love	alguien a quien quieres
+someone-you-barely-know	alguien a quien apenas conoces
+someone-difficult	alguien difícil
+all-beings	todos los seres
+open-awareness	conciencia abierta
+let-it-be	déjalo ser

@@ -75,7 +75,7 @@ In French and Spanish a bare noun sounds clipped, so **the voice keeps the artic
 (*les pieds*, *los pies*). The clip names stay the English ones (`lower-legs`), whatever the
 language: they are file names, not words the meditator sees.
 
-| English (`lines.txt`) | French | Spanish |
+| English (`Design/Voice/lines/en.txt`) | French (`fr.txt`) | Spanish (`es.txt`) |
 |---|---|---|
 | feet | les pieds | los pies |
 | lower legs | le bas des jambes | la parte baja de las piernas · alt. *las pantorrillas* |

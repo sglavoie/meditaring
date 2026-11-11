@@ -331,7 +331,7 @@ Done November 11, 2026:
   screens as in French were checked through the catalog only.
 - Review files: `just l10n-review es` → `build/l10n-review/es.csv` and `es.xcloc`.
 
-### ☐ Session 8: Voice in each language
+### ☑ Session 8: Voice in each language
 
 - `Design/Voice/lines/<lang>.txt` (from `lines.txt`): the same clip IDs (the current English
   file names, kept as stable IDs), with the words to say in that language. Check whether
@@ -345,6 +345,27 @@ Done November 11, 2026:
 
 **Done when** French and Spanish sits speak with the synthesized voice and switch to recordings
 as soon as `just voice` bundles them. Recording happens outside sessions, at the developer's pace.
+
+Done November 11, 2026:
+
+- `Design/Voice/lines/en.txt` (was `lines.txt`), `fr.txt` and `es.txt` list the same 17 clip IDs
+  with each language's words, as in `docs/localization-style.md` (*les pieds*, *toi-même*,
+  *présence ouverte*, *laisse être*; *los pies*, *ti*, *conciencia abierta*, *déjalo ser*).
+  "Whatever arises" is only on the sit screen: open awareness says its own name, so no line was
+  added.
+- The five English sets moved to `Design/Voice/raw/en/1…5`; `raw/fr/` and `raw/es/` wait, empty.
+  `just voice` writes `Meditaring/Voice/<lang>--<set>--<line>.m4a`, says which languages have no
+  recordings yet, stops when a language's IDs differ from English, and warns about a folder in
+  `raw/` that isn't a language.
+- `VoiceSets` reads only the app's language (`Bundle.main.preferredLocalizations`), so a French or
+  Spanish sit, with no recordings, leaves every line to the synthesized voice and picks up a set
+  as soon as one is bundled. `FocusSpeech.voice` picks a voice in that language (the meditator's
+  own variety first, then quality, then fr-FR / es-ES / en-US).
+- `SessionMode.spokenFocuses` and `allowingReminder` are catalog entries now, keyed by the
+  English words; the clip IDs come from the English words, whatever the language. A test checks
+  that each `lines/<lang>.txt` says what the catalog says.
+- Not heard on a device or simulator in French or Spanish: the tests cover the choice of clips
+  and voice, and the synthesized voice itself is iOS's.
 
 ### ☐ Session 9: App Store listing and screenshots
 
@@ -382,3 +403,4 @@ give each language its own privacy and support URL.
 - November 11, 2026: Session 5 added `just l10n-pseudo`, localized the last English literals in views, and fixed the text the double-length pseudo-language cut on the iPhone 18 Pro and the iPhone Duo.
 - November 11, 2026: Session 6 translated every catalog into French, walked the app in French on both simulators, and added `just l10n-review` for the reviewer's export.
 - November 11, 2026: Session 7 translated every catalog into Spanish, walked the app in Spanish on both simulators, and exported the reviewer's files.
+- November 11, 2026: Session 8 gave the voice a lines file and recordings folder per language, bundled as `<lang>--<set>--<line>`, with the synthesized voice speaking the app's language from the catalog until a language is recorded.
