@@ -162,3 +162,4 @@ give each language its own privacy and support URL.
 ## Log
 
 - November 11, 2026: plan written and decisions taken.
+- November 11, 2026: Session 1 drafted `docs/localization-style.md` (glossary and tone); left unticked until the developer and reviewers agree every term.
