@@ -93,8 +93,14 @@ Done November 11, 2026. How it came out:
 - The test action runs in `en`, region `US`.
 - `just l10n-check [fr|es]` lists, per catalog, the strings missing, `new` or `needs_review`, and
   fails while there are any. It skips stale strings, ones marked "Don't translate", and keys with
-  nothing to translate once their values are taken out (`%@ · %@`, the empty key). Mark keys
-  like those "Don't translate" in Session 6 rather than translating them.
+  nothing to translate once their values are taken out (`%@ · %@`, the empty key); those are
+  marked "Don't translate" in the catalog. Quotation marks count as text: `“%@”` is translated.
+- `just l10n-review <lang>` writes `build/l10n-review/<lang>.csv` (one row per string, plural
+  form or Siri phrase, with its comment and an empty Note column) and Xcode's `<lang>.xcloc`
+  for the reviewer. The export also writes the bundle names into both `InfoPlist.xcstrings`,
+  so the recipe puts every catalog back afterwards.
+- `just l10n-pseudo fr` (or `es`) captures the same scenes as the pseudo-languages in a real
+  translation, into `build/l10n-pseudo/<lang>/`; a run with no argument leaves the languages out.
 
 What's persisted, and whether it holds text in the language it was written in:
 
@@ -261,12 +267,41 @@ Done November 11, 2026. How it came out:
   lines; real French or Spanish, about a third longer than English, leaves it more. The view literals SwiftUI extracts (about 330) still have no comments; Session 6
   can add them where a translator needs context.
 
-### ☐ Session 6: French
+### ☑ Session 6: French
 
 Translate all three catalogs into French, following the style guide, plurals included. `just
 l10n-check` passes for `fr`. Walk every screen in French on the simulator. Export a review file
 (`xcodebuild -exportLocalizations` or the catalogs) for the reviewer; apply their notes in a later
 session or this one.
+
+Done November 11, 2026:
+
+- Every string of the app's three catalogs (Localizable, InfoPlist, AppShortcuts) and the
+  widgets' Localizable is in French by the draft glossary (*assise*, *cerne*, *bois de cœur*,
+  *ligne de repos*, *retour*), *tu* throughout, sentence case, narrow no-break spaces before
+  `: ; ?` and inside « », curly apostrophes. Plurals have `one` (0 and 1 in French) and `other`.
+  Entries are `translated`, not `needs_review`: the native-speaker review comes next, from the
+  export.
+- Wordings chosen where the English structure doesn't carry over: ring names are *Un cerne d’un
+  matin de novembre* (elided *d’avril*, *d’août*, *d’octobre*); the heartwood line is *Tout
+  octobre s’est déposé dans le bois de cœur* (the month stays lowercase); returns are *Ton
+  attention est revenue 4 fois* (no participle agreeing with the meditator); the year's most-sat
+  practice is *Pratique principale : respiration naturelle*; the mood average is *En général
+  neutre avant, agréable après*; a practice's guide in the tree menu is *Comment ça marche :
+  scan corporel*; streaks are *D’affilée, actuel · record*. Words that would agree with the
+  meditator (*assis*, *prêt*, *détendu*, *revenu*) are rephrased, and *encore*/*de nouveau*
+  avoided.
+- Apple's French names: *Réglages*, *Santé*, *Minutes de pleine conscience*, *État d’esprit*,
+  *Confidentialité et sécurité*, *Mouvements et forme*, *écran verrouillé*. The modes are *Son et
+  vibrations*, *Son seul*, *Vibrations seules*.
+- Walked in French with `just l10n-pseudo fr` on the iPhone 18 Pro and the iPhone Duo's outer
+  display (16 scenes each). Nothing English was left; three labels that wrapped were shortened
+  (*Vers le cœur*/*Vers l’écorce*, the streak tile) and the cyclic sigh's counts reworded
+  (*inspir 3 + 1 · expir 6 s*). The year of rings' tree keeps its room on the Duo in French.
+  Screens the debug hooks don't reach (reminder, sound and haptics, why you sit, your sits,
+  about, background sound, bells, fine-tuning, widgets) were checked through the catalog, not
+  on screen.
+- Review files: `just l10n-review fr` → `build/l10n-review/fr.csv` and `fr.xcloc`.
 
 ### ☐ Session 7: Spanish
 
@@ -321,3 +356,4 @@ give each language its own privacy and support URL.
 - November 11, 2026: Session 3 took the grammar out of code: plural entries for counts, whole sentences for ring names, milestones and the recipe line, and numbers that follow the locale.
 - November 11, 2026: Session 4 made the model's strings, and the strings views build in code, catalog entries with comments, with no code changing the case of translated text.
 - November 11, 2026: Session 5 added `just l10n-pseudo`, localized the last English literals in views, and fixed the text the double-length pseudo-language cut on the iPhone 18 Pro and the iPhone Duo.
+- November 11, 2026: Session 6 translated every catalog into French, walked the app in French on both simulators, and added `just l10n-review` for the reviewer's export.

@@ -12,7 +12,8 @@ Exits 1 if any language has one, so a release can't ship half translated.
 
 Skipped: strings marked "Don't translate" (shouldTranslate false), stale ones (gone from the code),
 and keys with nothing to translate once their values (%@, %lld, ${name}) are taken out, such as
-"%@ · %@". Plural and device variations count as one string, at their least finished state.
+"%@ · %@" (mark those "Don't translate"). Quotation marks count as something to translate: "“%@”"
+becomes "« %@ »" in French. Plural and device variations count as one string, at their least finished state.
 Standard library only.
 """
 import json
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG_DIRS = ["Meditaring", "Widgets", "Shared"]
 # Worst first: a string is as unfinished as its least finished variation.
 ORDER = ["missing", "new", "needs_review", "translated"]
+QUOTES = "“”‘’«»"
 PLACEHOLDER = re.compile(r"%(\d+\$)?[-+ #0]*\d*(\.\d+)?(ll|l|h|hh|z|t|j|q)?[@dDuUxXoOfeEgGcCsSaAp%]|\$\{[^}]*\}")
 
 
@@ -58,7 +60,7 @@ def status(entry: dict, language: str) -> str:
 def to_translate(key: str, entry: dict) -> bool:
     if entry.get("shouldTranslate") is False or entry.get("extractionState") == "stale":
         return False
-    return any(c.isalpha() for c in PLACEHOLDER.sub("", key))
+    return any(c.isalpha() or c in QUOTES for c in PLACEHOLDER.sub("", key))
 
 
 def main() -> int:

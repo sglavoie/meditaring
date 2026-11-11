@@ -15,6 +15,18 @@
               "Start ${practice} in ${applicationName}"
             ]
           }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Commencer une assise dans ${applicationName}",
+              "Lancer une assise dans ${applicationName}",
+              "Méditer avec ${applicationName}",
+              "Commencer ${practice} dans ${applicationName}",
+              "Lancer ${practice} dans ${applicationName}"
+            ]
+          }
         }
       }
     }

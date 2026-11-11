@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Meditaring doesn't read anything from Apple Health. It only saves your sits as Mindful Minutes and your ratings as State of Mind, when you turn these on in Settings."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meditaring ne lit rien dans Santé. L’app enregistre seulement tes assises en Minutes de pleine conscience et tes notes en État d’esprit, quand tu les actives dans Réglages."
+          }
         }
       }
     },
@@ -22,6 +28,12 @@
             "state" : "translated",
             "value" : "Meditaring saves each sit as Mindful Minutes and, if you rate how you feel, each rating as a State of Mind, when you turn these on in Settings."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meditaring enregistre chaque assise en Minutes de pleine conscience et, si tu notes ton ressenti, chaque note en État d’esprit, quand tu les actives dans Réglages."
+          }
         }
       }
     },
@@ -33,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meditaring follows your head through AirPods, when you turn this on in Settings, so a sit's sounds stay where they are in the room as you turn."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meditaring suit les mouvements de ta tête avec les AirPods, quand tu l’actives dans Réglages, pour que les sons d’une assise restent à leur place dans la pièce quand tu tournes la tête."
           }
         }
       }

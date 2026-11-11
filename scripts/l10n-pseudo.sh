@@ -7,6 +7,7 @@
 #   scripts/l10n-pseudo.sh double          every catalog string twice over: any line left single is English
 #   scripts/l10n-pseudo.sh rtl duo         right to left (layout only; no right-to-left language is planned)
 #   scripts/l10n-pseudo.sh double iphone key,stats   only those scenes
+#   scripts/l10n-pseudo.sh fr              a real translation, in French (or es), to walk its screens
 #
 # The Duo is captured folded, on its outer display, as `just screenshots` does.
 set -euo pipefail
@@ -20,13 +21,17 @@ derived=build-shots
 bundle=com.sglavoie.meditaring.pseudo
 app=$derived/Build/Products/Debug-iphonesimulator/Meditaring.app
 
-# name|app|launch arguments. The double-length app is a copy with its strings doubled by
+# name|app|language|launch arguments. The double-length app is a copy with its strings doubled by
 # scripts/l10n-pseudo-strings.py, as iOS's -NSDoubleLocalizedStrings garbles every plural.
+# The real languages are left out of a run with no argument; name one to capture it.
 double_app=$out/Meditaring.app
 pseudos=(
-    "double|$double_app|"
-    "rtl|$app|-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES"
+    "double|$double_app|en|"
+    "rtl|$app|en|-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES"
+    "fr|$app|fr|-AppleLocale fr_FR"
+    "es|$app|es|-AppleLocale es_ES"
 )
+real_languages=" fr es "
 devices=(
     "iphone|iPhone-18-Pro|LCD"
     "duo|iPhone-Duo|LCD"
@@ -96,10 +101,14 @@ capture() {
     xcrun simctl spawn "$udid" defaults write $bundle yearsCelebrated -int 99
     xcrun simctl spawn "$udid" defaults write $bundle treeHintsSeen -string "tapRing,replay,explore"
 
-    local entry pkey papp pargs id wait vars_raw extra
+    local entry pkey papp plang pargs id wait vars_raw extra
     for entry in "${pseudos[@]}"; do
-        IFS='|' read -r pkey papp pargs <<< "$entry"
-        [[ -z "$only_pseudo" || "$pkey" == "$only_pseudo" ]] || continue
+        IFS='|' read -r pkey papp plang pargs <<< "$entry"
+        if [[ -z "$only_pseudo" ]]; then
+            [[ "$real_languages" != *" $pkey "* ]] || continue
+        else
+            [[ "$pkey" == "$only_pseudo" ]] || continue
+        fi
         # Over the seeded install, so its sample sits stay.
         xcrun simctl install "$udid" "$papp"
         echo "▸ $pkey on $key ($type)"
@@ -116,7 +125,7 @@ capture() {
             echo "  $id (${wait}s)"
             xcrun simctl terminate "$udid" $bundle 2>/dev/null || true
             # shellcheck disable=SC2086 # the pseudo-language's arguments are split on purpose
-            env "${vars[@]}" xcrun simctl launch "$udid" $bundle -AppleLanguages "(en)" $pargs >/dev/null
+            env "${vars[@]}" xcrun simctl launch "$udid" $bundle -AppleLanguages "($plang)" $pargs >/dev/null
             sleep "$wait"
             xcrun simctl io "$udid" screenshot --display="$display" "$out/$pkey/$key/$id.png" >/dev/null 2>&1
             xcrun simctl terminate "$udid" $bundle 2>/dev/null || true

@@ -120,7 +120,20 @@ l10n-sync: build
 l10n-check language="":
     scripts/l10n-check.py {{language}}
 
-# Screenshot the app in a pseudo-language into build/l10n-pseudo (pseudo: double or rtl; device: iphone or duo; scenes: e.g. home,plan)
+# Export a language's translations for its reviewer into build/l10n-review: a spreadsheet (<language>.csv) and Xcode's .xcloc
+l10n-review language: gen
+    #!/usr/bin/env bash
+    set -euo pipefail
+    scripts/l10n-review.py {{language}}
+    # The export also writes the bundle names into both InfoPlist.xcstrings (they stay out, see
+    # docs/localization.md), so every catalog is put back as it was once it's done.
+    saved=$(mktemp -d)
+    trap 'for f in "$saved"/*; do cp "$f" "$(basename "$f" | tr "@" "/")"; done; rm -rf "$saved"' EXIT
+    for f in Meditaring/*.xcstrings Widgets/*.xcstrings; do cp "$f" "$saved/${f//\//@}"; done
+    xcodebuild -exportLocalizations -project {{project}} -localizationPath {{derived}}/l10n-review -exportLanguage {{language}} -quiet
+    echo "✓ {{derived}}/l10n-review/{{language}}.xcloc"
+
+# Screenshot the app in a pseudo-language or a translation into build/l10n-pseudo (pseudo: double or rtl, or fr or es; device: iphone or duo; scenes: e.g. home,plan)
 l10n-pseudo pseudo="" device="" scenes="":
     scripts/l10n-pseudo.sh {{pseudo}} {{device}} {{scenes}}
 

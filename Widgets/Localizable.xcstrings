@@ -2,76 +2,248 @@
   "sourceLanguage" : "en",
   "strings" : {
     "A seedling" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une jeune pousse"
+          }
+        }
+      }
     },
     "Begin a ${practice} sit of ${minutes} minutes" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer ${practice} pendant ${minutes} minutes"
+          }
+        }
+      }
     },
     "Begin a Sit" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer une assise"
+          }
+        }
+      }
     },
     "Body scan" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan corporel"
+          }
+        }
+      }
     },
     "Box breathing" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respiration carrée"
+          }
+        }
+      }
     },
     "Cyclic sigh" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soupir cyclique"
+          }
+        }
+      }
     },
     "Every sit grows a ring." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque assise fait pousser un cerne."
+          }
+        }
+      }
     },
     "Last sat %@" : {
-      "comment" : "Widgets, under the tree: the day of the week of the last sit, within the past week, e.g. 'Last sat Tuesday'"
+      "comment" : "Widgets, under the tree: the day of the week of the last sit, within the past week, e.g. 'Last sat Tuesday'",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière assise %@"
+          }
+        }
+      }
     },
     "Last sat yesterday" : {
-      "comment" : "Widgets, under the tree: the last sit was yesterday"
+      "comment" : "Widgets, under the tree: the last sit was yesterday",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière assise hier"
+          }
+        }
+      }
     },
     "Leave empty for that practice's chosen length." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisse vide pour la durée choisie de cette pratique."
+          }
+        }
+      }
     },
     "Leave empty for the practice on screen, or the one sat last." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisse vide pour la pratique à l’écran, ou la dernière méditée."
+          }
+        }
+      }
     },
     "Loving-kindness" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienveillance"
+          }
+        }
+      }
     },
     "Minutes" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
+          }
+        }
+      }
     },
     "Natural breath" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respiration naturelle"
+          }
+        }
+      }
     },
     "No bell" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans cloche"
+          }
+        }
+      }
     },
     "Open awareness" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Présence ouverte"
+          }
+        }
+      }
     },
     "Opens Meditaring and begins a sit with the practice sat last." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Meditaring et commence une assise avec la dernière pratique méditée."
+          }
+        }
+      }
     },
     "Opens Meditaring and begins a sit." : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Meditaring et commence une assise."
+          }
+        }
+      }
     },
     "Past the bell" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après la cloche"
+          }
+        }
+      }
     },
     "Paused" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause"
+          }
+        }
+      }
     },
     "Practice" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratique"
+          }
+        }
+      }
     },
     "Sat today" : {
-      "comment" : "Widgets, under the tree: a sit was kept today"
+      "comment" : "Widgets, under the tree: a sit was kept today",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assise faite aujourd’hui"
+          }
+        }
+      }
     },
     "Your first ring will grow here." : {
-      "comment" : "Lock Screen widget, under 'Your tree': no sit kept yet"
+      "comment" : "Lock Screen widget, under 'Your tree': no sit kept yet",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton premier cerne poussera ici."
+          }
+        }
+      }
     },
     "Your tree" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton arbre"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
