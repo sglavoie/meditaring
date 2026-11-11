@@ -9,6 +9,8 @@ struct MoodScale: View {
         VStack(spacing: 10) {
             Text(selection?.title ?? " ")
                 .font(.subheadline.weight(.medium))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
             HStack(spacing: 0) {
                 ForEach(Mood.allCases) { mood in
@@ -27,11 +29,15 @@ struct MoodScale: View {
                     .accessibilityAddTraits(selection == mood ? .isSelected : [])
                 }
             }
-            HStack {
+            // Each end wraps under its own side once translated, rather than cutting into the other.
+            HStack(alignment: .top) {
                 Text("Very unpleasant")
-                Spacer()
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 16)
                 Text("Very pleasant")
+                    .multilineTextAlignment(.trailing)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .font(.caption)
             .foregroundStyle(.secondary)
             .accessibilityHidden(true)

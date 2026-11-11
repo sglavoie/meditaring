@@ -357,11 +357,15 @@ struct SummaryView: View {
         VStack(spacing: 8) {
             Text("How do you feel now?")
                 .font(.headline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             MoodScale(selection: summary.moodAfter, onSelect: onRate)
             if let before = summary.moodBefore {
                 Text("Before: \(before.titleInSentence)", comment: "Summary, under the mood scale: how the meditator felt before the sit, as named mid-sentence")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, 32)

@@ -114,7 +114,7 @@ struct PracticeSettingsView: View {
                         MinuteBellView(mode: mode)
                     } label: {
                         LabeledContent {
-                            Text(minuteBells ? minuteBell.title : "Off")
+                            Text(minuteBells ? minuteBell.title : String(localized: "Off", comment: "A setting's value or choice: turned off, or none chosen"))
                         } label: {
                             Label("Bell each minute", systemImage: "bell")
                         }
@@ -123,8 +123,7 @@ struct PracticeSettingsView: View {
                     Text("Sound")
                 }
             }
-            .navigationTitle("\(mode.title) settings")
-            .navigationBarTitleDisplayMode(.inline)
+            .wrappingInlineTitle(String(localized: "\(mode.title) settings", comment: "A practice's settings sheet: its title, 'Box breathing settings'"))
             .toolbar { Button("Done") { dismiss() } }
         }
         .onDisappear {

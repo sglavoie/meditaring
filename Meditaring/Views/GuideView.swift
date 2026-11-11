@@ -13,6 +13,8 @@ struct GuideView: View {
     @AppStorage(StartingPlan.startedKey) private var planStarted = 0.0
     @AppStorage("homePage") private var homePage = SessionMode.default.rawValue
     @State private var showingIntro = false
+    /// Whether the title has scrolled up out of the page, so the bar shows it.
+    @State private var titleInBar = false
 
     /// Where a return goes back to, which depends on what the practice rests on.
     private var returnTo: String {
@@ -31,10 +33,21 @@ struct GuideView: View {
              : "In this practice's settings, the tones can give way to taps alone, so the breath is felt rather than heard.")
     }
 
+    private var title: String {
+        mode?.title ?? String(localized: "How it works", comment: "Guide: its title on the tree of all practice, and the tree menu's button that opens it there")
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 36) {
+                // The large title, set in the page so a long one wraps; the bar takes it up once
+                // it has scrolled away, as a large title does.
+                Text(title)
+                    .font(Font(Typography.serif(.largeTitle, weight: .regular)))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, -20)
                 switch mode {
                 case .natural:
                     GuideSection("The breath") {
@@ -155,8 +168,22 @@ struct GuideView: View {
                     if startsPlan { dismiss() }
                 }
             }
-            .navigationTitle(mode?.title ?? String(localized: "How it works", comment: "Guide: its title on the tree of all practice, and the tree menu's button that opens it there"))
-            .toolbar { Button("Done") { dismiss() } }
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 44 } action: { _, past in
+                withAnimation(.easeInOut(duration: 0.2)) { titleInBar = past }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title)
+                        .font(Font(Typography.serif(.headline, weight: .semibold)))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .opacity(titleInBar ? 1 : 0)
+                        .accessibilityHidden(!titleInBar)
+                }
+                ToolbarItem { Button("Done") { dismiss() } }
+            }
         }
     }
 }

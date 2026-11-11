@@ -32,8 +32,7 @@ struct TreeKeyView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Palette.background.ignoresSafeArea())
-            .navigationTitle("Reading the wood")
-            .navigationBarTitleDisplayMode(.inline)
+            .wrappingInlineTitle(String(localized: "Reading the wood", comment: "The key to the wood: its title, and the tree menu's button that opens it"))
             .toolbar { Button("Done") { dismiss() } }
         }
     }

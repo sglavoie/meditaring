@@ -97,3 +97,23 @@ enum Typography {
         return UIFont(descriptor: base.withDesign(.serif) ?? base, size: 0)
     }
 }
+
+extension View {
+    /// An inline title that may run long once translated, "Box breathing settings": it wraps to a
+    /// second line instead of being cut off. Still the screen's navigation title for VoiceOver.
+    func wrappingInlineTitle(_ title: String) -> some View {
+        navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title)
+                        .font(Font(Typography.serif(.headline, weight: .semibold)))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
+    }
+}

@@ -71,14 +71,18 @@ struct SlideToBegin: View {
                     .frame(width: knob + Self.inset * 2 + offset)
                 // The grain the gold fills, a faint line wherever the thumb feels a tick.
                 GrainLines(travel: travel, filled: knob / 2 + Self.inset + offset)
-                Text(prompt)
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(Palette.onAccent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .opacity(1 - Double(progress) * 1.6)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, knob + Self.inset * 2)
+                // Centred on the track while it fits; a longer prompt, once translated, takes the
+                // room after the knob too, then a second line, then smaller type.
+                ViewThatFits(in: .horizontal) {
+                    promptText.padding(.horizontal, knob + Self.inset * 2)
+                    promptText
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+                        .padding(.leading, knob + Self.inset * 2)
+                        .padding(.trailing, Self.inset * 4)
+                }
+                .opacity(1 - Double(progress) * 1.6)
+                .frame(maxWidth: .infinity)
                 Circle()
                     .fill(Palette.slideKnob)
                     .overlay {
@@ -103,6 +107,14 @@ struct SlideToBegin: View {
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { action() }
+    }
+
+    private var promptText: some View {
+        Text(prompt)
+            .font(.title3.weight(.medium))
+            .foregroundStyle(Palette.onAccent)
+            .multilineTextAlignment(.center)
+            .lineLimit(1)
     }
 
     private func drag(travel: CGFloat) -> some Gesture {

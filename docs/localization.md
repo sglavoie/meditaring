@@ -208,7 +208,7 @@ Done November 11, 2026. How it came out:
   identifiers (raw values, keys, file and asset names), URLs, logs and preconditions, and the "Hz"
   and "kHz" symbols. Shortcuts' phrases and the intent's names were already localizable.
 
-### ☐ Session 5: Views, system surfaces and layout
+### ☑ Session 5: Views, system surfaces and layout
 
 - Views: `Text(someString)`, `Label`, `navigationTitle`, alerts, `accessibilityLabel`/`Hint`,
   `GuideView`'s long text (keep its paragraphs as whole entries).
@@ -221,6 +221,45 @@ Done November 11, 2026. How it came out:
   overflow, mostly on home, summary, the plan card and the slide to begin.
 
 **Done when** the pseudo-language shows no English left and no cut text on either screen.
+
+Done November 11, 2026. How it came out:
+
+- `just l10n-pseudo [double|rtl] [iphone|duo] [scenes]` screenshots 16 scenes (home, a practice's
+  page, the plan card, a ring picked, the sit, the summary, the tree up close, a year of rings,
+  settings, a practice's settings, both guides, the last sit, the key, stats, the introduction)
+  into `build/l10n-pseudo/`, on the screenshot simulators, headless. A new `open=…` step in
+  `MEDITARING_DEBUG_TREE` opens the sheets.
+- The double-length pseudo-language is made by `scripts/l10n-pseudo-strings.py`, which doubles
+  every catalog string in a copy of the built app ("Last sat %@" reads "Last sat %@ Last sat")
+  and signs it again. iOS's own `-NSDoubleLocalizedStrings` doubles the plural formats as well
+  and garbles every count ("#@value@ %#@value@"), so it can't be used here. A line that stays
+  single is English the catalogs miss. Right to left uses the system's launch arguments.
+- English found: "open" and "own" under the length picker, "open"/"open-ended" beside the
+  practice on the tree of all practice, and "Off" for a reminder day and the minute bell. Each
+  was a literal in a `cond ? "…" : someString`, which makes a plain `String` SwiftUI shows as
+  is. They're entries now.
+- Cut text fixed: the plan card's heading and practice line (the length drops beneath the
+  practice when they don't fit), the slide to begin (a long prompt uses the room past the knob,
+  then two lines, then smaller type), the quick-begin line on the tree of all practice, the
+  mood scale's ends and "How do you feel now?", a year of rings' lines, the length picker's
+  units, and the stats' periods (a menu when the segments would cut). Inline sheet titles that
+  could run long (a practice's settings, the last sit, the key, stats, the tree up close) wrap
+  to two lines (`wrappingInlineTitle`); the guide sets its large title in the page so it wraps,
+  and the bar shows it once it scrolls away. Chevrons that point along the reading direction
+  are `chevron.forward`/`backward`, so they turn round right to left.
+- Widgets, the Control Center control, the Live Activity, `StartSitIntent` and the Siri phrases
+  were already localizable (`LocalizedStringKey`/`LocalizedStringResource` and
+  `AppShortcuts.xcstrings`, which keeps the `${applicationName}` token). The Live Activity's
+  practice name is the practice's localized title.
+- Reminders and the widgets' totals follow a language change without new code: changing the
+  app's language restarts it, and at launch `Reminders.reschedule()` rewrites every pending
+  reminder and `TreeSnapshot` (empty at launch) writes the widgets' words again. Until the app
+  is opened in the new language, both keep the old one.
+- Checked on the iPhone 18 Pro and the iPhone Duo (folded, its outer display; simctl can't
+  unfold it). On the Duo's outer display the home tree may now shrink to 72 pt (was 120) so the
+  plan's card and a long line fit, and a year of rings' tree gives up all its room to doubled
+  lines; real French or Spanish, about a third longer than English, leaves it more. The view literals SwiftUI extracts (about 330) still have no comments; Session 6
+  can add them where a translator needs context.
 
 ### ☐ Session 6: French
 
@@ -281,3 +320,4 @@ give each language its own privacy and support URL.
 - November 11, 2026: Session 2 added the String Catalogs, `just l10n-sync` and `just l10n-check`, pinned the tests to English, and wrote down what persisted data holds display text.
 - November 11, 2026: Session 3 took the grammar out of code: plural entries for counts, whole sentences for ring names, milestones and the recipe line, and numbers that follow the locale.
 - November 11, 2026: Session 4 made the model's strings, and the strings views build in code, catalog entries with comments, with no code changing the case of translated text.
+- November 11, 2026: Session 5 added `just l10n-pseudo`, localized the last English literals in views, and fixed the text the double-length pseudo-language cut on the iPhone 18 Pro and the iPhone Duo.

@@ -36,6 +36,7 @@ struct YearRingView: View {
                     .foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .opacity(titled ? 1 : 0)
             .offset(y: titled ? 0 : 8)
             TreeRingView(rings: tree.rings, replayClock: replayClock, shape: .all, lifelike: true)
@@ -50,6 +51,8 @@ struct YearRingView: View {
                     Text(line)
                         .font(index == 0 ? .oldStyle(.title3) : .oldStyle(.body))
                         .foregroundStyle(index == 0 ? .primary : .secondary)
+                        // A longer line, once translated, wraps; the tree above gives up the room.
+                        .fixedSize(horizontal: false, vertical: true)
                         .opacity(index < shownLines ? 1 : 0)
                         .offset(y: index < shownLines ? 0 : 6)
                 }

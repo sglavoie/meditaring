@@ -43,7 +43,7 @@ struct RecipeLine: View {
                     // Wraps onto its second line rather than truncating when the page is short of height.
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }

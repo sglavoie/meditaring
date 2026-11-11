@@ -120,6 +120,10 @@ l10n-sync: build
 l10n-check language="":
     scripts/l10n-check.py {{language}}
 
+# Screenshot the app in a pseudo-language into build/l10n-pseudo (pseudo: double or rtl; device: iphone or duo; scenes: e.g. home,plan)
+l10n-pseudo pseudo="" device="" scenes="":
+    scripts/l10n-pseudo.sh {{pseudo}} {{device}} {{scenes}}
+
 # Capture and caption the App Store images into build/app-store (device: iphone or duo; scene: an id from Design/AppStore/scenes.json)
 screenshots device="" scene="":
     scripts/app-store-capture.sh {{device}} {{scene}}

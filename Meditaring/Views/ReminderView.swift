@@ -119,7 +119,7 @@ struct ReminderView: View {
             }
         } label: {
             LabeledContent(name) {
-                Text(day.isOn ? DailyReminder.time(day.minutes).formatted(date: .omitted, time: .shortened) : "Off")
+                Text(day.isOn ? DailyReminder.time(day.minutes).formatted(date: .omitted, time: .shortened) : String(localized: "Off", comment: "A setting's value or choice: turned off, or none chosen"))
             }
         }
     }

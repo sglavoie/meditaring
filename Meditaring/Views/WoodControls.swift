@@ -71,7 +71,9 @@ struct LengthPicker: View {
         HStack(spacing: 0) {
             ForEach(options, id: \.self) { option in
                 let selected = option == slot
-                let parts = option == LengthChoice.openSlot ? (number: "∞", unit: "open") : Self.parts(minutes(option))
+                let parts = option == LengthChoice.openSlot
+                    ? (number: "∞", unit: String(localized: "open", comment: "A sit with no bell, as its length: under ∞ in a practice's length picker (shown in capitals), and beside the practice on the tree of all practice ('Box breathing · open')"))
+                    : Self.parts(minutes(option))
                 Button {
                     withAnimation(Motion.place) { slot = option }
                 } label: {
@@ -80,10 +82,15 @@ struct LengthPicker: View {
                             .font(.title3.weight(selected ? .semibold : .regular))
                             .fontDesign(.serif)
                             .monospacedDigit()
-                        Text(option == SitLengths.count ? "own" : parts.unit)
+                        Text(option == SitLengths.count
+                             ? String(localized: "own", comment: "A practice's length picker: under the number, the meditator's own length; shown in capitals")
+                             : parts.unit)
                             .font(.caption2.weight(.medium))
                             .textCase(.uppercase)
                             .tracking(0.6)
+                            .lineLimit(1)
+                            // A longer word, once translated, shrinks to fit its slot rather than being cut.
+                            .minimumScaleFactor(0.6)
                             .opacity(0.75)
                     }
                     // Room either side, so the row folds into the menu before its numbers crowd.

@@ -43,8 +43,7 @@ struct ExploreView: View {
                 details
             }
             .background(Palette.background.ignoresSafeArea())
-            .navigationTitle(scope.title)
-            .navigationBarTitleDisplayMode(.inline)
+            .wrappingInlineTitle(scope.title)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if !viewport.isIdentity {
@@ -254,7 +253,7 @@ struct ExploreView: View {
 
     private var stepper: some View {
         HStack {
-            Button("Further in", systemImage: "chevron.left") { step(-1) }
+            Button("Further in", systemImage: "chevron.backward") { step(-1) }
                 .disabled(!canStep(-1))
             Spacer()
             Text(position)
@@ -262,7 +261,7 @@ struct ExploreView: View {
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText())
             Spacer()
-            Button("Further out", systemImage: "chevron.right") { step(1) }
+            Button("Further out", systemImage: "chevron.forward") { step(1) }
                 .labelStyle(TrailingIconLabel())
                 .disabled(!canStep(1))
         }

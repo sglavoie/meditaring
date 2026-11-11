@@ -21,6 +21,7 @@ struct PlanCard: View {
                     .textCase(.uppercase)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 if done {
                     doneText(step)
                 } else {
@@ -45,25 +46,18 @@ struct PlanCard: View {
     private func open(_ step: StartingPlan.Step) -> some View {
         let fixed = step.mode(among: practices)
         let mode = fixed ?? chosen ?? defaultChoice
-        HStack(spacing: 6) {
-            if fixed != nil {
-                Label(practice: mode)
-            } else {
-                Menu {
-                    Picker("Practice", selection: Binding { mode } set: { chosen = $0 }) {
-                        ForEach(practices.enabled) { mode in
-                            Label { Text(mode.title) } icon: { PracticeMark.image(mode) }.tag(mode)
-                        }
-                    }
-                } label: {
-                    Label(practice: mode)
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption)
-                }
-                .accessibilityHint("Chooses the practice for today's sit.")
+        // The length goes beneath the practice when a longer name leaves no room beside it.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                practiceChoice(fixed: fixed, mode: mode)
+                Text("· \(SitLengths.label(step.minutes))")
+                    .monospacedDigit()
             }
-            Text("· \(SitLengths.label(step.minutes))")
-                .monospacedDigit()
+            VStack(alignment: .leading, spacing: 4) {
+                practiceChoice(fixed: fixed, mode: mode)
+                Text(SitLengths.label(step.minutes))
+                    .monospacedDigit()
+            }
         }
         .font(.headline)
         Text(step.note)
@@ -72,6 +66,27 @@ struct PlanCard: View {
             .fixedSize(horizontal: false, vertical: true)
         SlideToBegin(planDay: step.number) { begin(mode, step.minutes) }
             .padding(.top, 6)
+    }
+
+    /// Today's practice, or a menu of them on a day that leaves the choice open.
+    @ViewBuilder
+    private func practiceChoice(fixed: SessionMode?, mode: SessionMode) -> some View {
+        if fixed != nil {
+            Label(practice: mode)
+        } else {
+            Menu {
+                Picker("Practice", selection: Binding { mode } set: { chosen = $0 }) {
+                    ForEach(practices.enabled) { mode in
+                        Label { Text(mode.title) } icon: { PracticeMark.image(mode) }.tag(mode)
+                    }
+                }
+            } label: {
+                Label(practice: mode)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption)
+            }
+            .accessibilityHint("Chooses the practice for today's sit.")
+        }
     }
 
     @ViewBuilder

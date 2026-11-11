@@ -6,7 +6,8 @@ import WidgetKit
 /// here keeps them exactly the tree the app shows.
 @MainActor
 enum TreeSnapshot {
-    /// What was handed over last, so an unchanged tree isn't drawn and reloaded again.
+    /// What was handed over last, so an unchanged tree isn't drawn and reloaded again. Empty at
+    /// each launch, so the widgets' words are written again in the language the app starts in.
     private static var last: (rings: [TreeRing], summary: TreeSummary)?
 
     static func save(tree: TreeData?, lastSitAt: Date?) {

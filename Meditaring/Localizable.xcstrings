@@ -56,7 +56,7 @@
       "comment" : "The paused screen: how long the sit has lasted, e.g. '4 min sat so far'"
     },
     "%@ settings" : {
-
+      "comment" : "A practice's settings sheet: its title, 'Box breathing settings'"
     },
     "%@ to %@" : {
       "comment" : "Home, a year's anniversary: the months it spans, 'March 2025 to March 2026'",
@@ -1677,7 +1677,7 @@
       "comment" : "Widgets, under the tree: the last sit was yesterday"
     },
     "Last sit" : {
-
+      "comment" : "The last sit's sheet, to correct or delete it: its title, and the tree menu's button that opens it"
     },
     "Leave empty for that practice's chosen length." : {
 
@@ -2072,7 +2072,7 @@
 
     },
     "Reading the wood" : {
-
+      "comment" : "The key to the wood: its title, and the tree menu's button that opens it"
     },
     "Redo" : {
       "comment" : "Shake to undo: the alert's button that brings back the sit just undone"
@@ -3062,8 +3062,17 @@
     "no change" : {
       "comment" : "Stats: an average mood change that rounds to zero steps"
     },
+    "open" : {
+      "comment" : "A sit with no bell, as its length: under ∞ in a practice's length picker (shown in capitals), and beside the practice on the tree of all practice ('Box breathing · open')"
+    },
     "open awareness" : {
       "comment" : "The Open awareness practice, named mid-sentence: 'Your 10th sit of open awareness'"
+    },
+    "open-ended" : {
+      "comment" : "VoiceOver, home, the tree of all practice: the length of the sit it begins, when it has no bell"
+    },
+    "own" : {
+      "comment" : "A practice's length picker: under the number, the meditator's own length; shown in capitals"
     },
     "pink noise" : {
       "comment" : "The Pink noise background sound, named mid-sentence in the line above a practice's lengths: 'pink noise for 5 min'"

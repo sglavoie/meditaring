@@ -92,8 +92,7 @@ struct LastSitView: View {
                     Text("For a sit started by mistake. It and its ring are removed, and so is anything it saved to Apple Health.")
                 }
             }
-            .navigationTitle("Last sit")
-            .navigationBarTitleDisplayMode(.inline)
+            .wrappingInlineTitle(String(localized: "Last sit", comment: "The last sit's sheet, to correct or delete it: its title, and the tree menu's button that opens it"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

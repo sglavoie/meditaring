@@ -19,15 +19,23 @@ struct StatsView: View {
         SitStats(records: sits.map(\.record), period: period, mode: mode)
     }
 
+    private var periodPicker: some View {
+        Picker("Period", selection: $period) {
+            ForEach(StatsPeriod.allCases) { Text($0.title).tag($0) }
+        }
+    }
+
     var body: some View {
         let stats = stats
         NavigationStack {
             ScrollView {
                 VStack(spacing: 28) {
-                    Picker("Period", selection: $period) {
-                        ForEach(StatsPeriod.allCases) { Text($0.title).tag($0) }
+                    // Segments while their names fit; a menu once translated names would be cut.
+                    ViewThatFits(in: .horizontal) {
+                        periodPicker.pickerStyle(.segmented)
+                        periodPicker.pickerStyle(.menu)
                     }
-                    .pickerStyle(.segmented)
+                    .frame(maxWidth: .infinity)
                     if stats.sits == 0 {
                         ContentUnavailableView {
                             Label { Text("No sits yet") } icon: { PracticeMark(mode: mode).frame(width: 44, height: 44) }
@@ -48,8 +56,7 @@ struct StatsView: View {
                 .padding(.bottom, 32)
             }
             .background(Palette.background.ignoresSafeArea())
-            .navigationTitle(mode?.title ?? String(localized: "All practice", comment: "The tree of every practice together, as a title or a choice"))
-            .navigationBarTitleDisplayMode(.inline)
+            .wrappingInlineTitle(mode?.title ?? String(localized: "All practice", comment: "The tree of every practice together, as a title or a choice"))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { practiceMenu }
                 ToolbarItem(placement: .confirmationAction) {

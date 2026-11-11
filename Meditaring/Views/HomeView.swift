@@ -170,6 +170,23 @@ struct HomeView: View {
         TreeSnapshot.save(tree: forest[.all], lastSitAt: lastSit?.startedAt)
     }
 
+    #if DEBUG
+    /// MEDITARING_DEBUG_TREE's `open=…`: a sheet over the page on screen, for checking its layout.
+    private func debugOpen(_ name: String) {
+        let mode = scope.wrappedValue.mode
+        switch name {
+        case "settings": showingSettings = true
+        case "guide": guide = GuideTopic(mode: mode)
+        case "practice": practiceSettings = mode ?? .default
+        case "sit": editingSit = lastSit
+        case "key": showingKey = true
+        case "stats": statsScope = scope.wrappedValue
+        case "intro": showingIntro = true
+        default: break
+        }
+    }
+    #endif
+
     var body: some View {
         let pages = TreeScope.pages(for: practices)
         NavigationStack {
@@ -223,6 +240,8 @@ struct HomeView: View {
             .shakeToUndoSit(session: session) { canOfferUndo }
             // The reminder leaves out a day already sat, so it follows the latest sit kept,
             // here or synced from another phone, and tops up its days whenever the app opens.
+            // Each rescheduling rewrites every pending reminder, so a change of language (which
+            // restarts the app) puts them in the new language from that first launch.
             .onChange(of: lastSit?.startedAt, initial: true) { _, start in
                 Reminders.lastSitAt = start
                 Reminders.reschedule()
@@ -252,7 +271,7 @@ struct HomeView: View {
                 beginRequestedSit()
             }
             #if DEBUG
-            .task { await DebugTree.run { page = $0 } }
+            .task { await DebugTree.run(page: { page = $0 }, open: debugOpen) }
             #endif
             .alert("Your iPhone is on silent", isPresented: Binding { silentSwitchOffer != nil } set: {
                 if !$0 { silentSwitchOffer = nil }
@@ -626,6 +645,9 @@ private struct TreePage: View {
     static let mergeSeconds = 2.6
     /// The least height the tree keeps at the largest text sizes.
     static let smallestTree = 120.0
+    /// The same on a short page, such as the iPhone Duo's outer display, where the plan's card and
+    /// a longer translated line need the room.
+    static let smallestCompactTree = 72.0
     /// Below this page height the rows close up (`compact`). An iPhone 18 Pro's page is about 760.
     static let compactHeight = 680.0
 
@@ -707,7 +729,7 @@ private struct TreePage: View {
             // The tree gives up its room first as the text grows, down to a size still worth looking at.
             tree
                 .padding(.horizontal, 24)
-                .frame(minHeight: Self.smallestTree)
+                .frame(minHeight: compact ? Self.smallestCompactTree : Self.smallestTree)
             if showsGroups {
                 groupChips
             }
@@ -986,19 +1008,33 @@ private struct TreePage: View {
             Button {
                 withAnimation(Motion.change) { goTo(quickStart.mode) }
             } label: {
-                HStack(spacing: 6) {
-                    Label(practice: quickStart.mode)
-                    Text("· \(quickStart.minutes.map(SitLengths.label) ?? "open")")
-                        .monospacedDigit()
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+                let length = quickStart.minutes.map(SitLengths.label)
+                    ?? String(localized: "open", comment: "A sit with no bell, as its length: under ∞ in a practice's length picker (shown in capitals), and beside the practice on the tree of all practice ('Box breathing · open')")
+                let chevron = Image(systemName: "chevron.forward")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                // The length goes beneath the practice when a longer name leaves no room beside it.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) {
+                        Label(practice: quickStart.mode)
+                        Text("· \(length)")
+                            .monospacedDigit()
+                        chevron
+                    }
+                    .lineLimit(1)
+                    HStack(spacing: 8) {
+                        VStack(spacing: 2) {
+                            Label(practice: quickStart.mode)
+                            Text(length)
+                                .monospacedDigit()
+                        }
+                        .multilineTextAlignment(.center)
+                        chevron
+                    }
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
             }
             .buttonStyle(.woodQuietSmall)
-            .accessibilityLabel("\(quickStart.mode.title), \(quickStart.minutes.map(SitLengths.label) ?? "open-ended")")
+            .accessibilityLabel("\(quickStart.mode.title), \(quickStart.minutes.map(SitLengths.label) ?? String(localized: "open-ended", comment: "VoiceOver, home, the tree of all practice: the length of the sit it begins, when it has no bell"))")
             .accessibilityHint("Goes to its page, to choose another length. Swipe for another practice.")
             SlideToBegin {
                 begin(quickStart.mode, boxTiming, sighTiming, quickStart.minutes)
@@ -1093,12 +1129,12 @@ private struct RingCallout: View {
     var body: some View {
         CalloutPlacement(point: point) {
             HStack(spacing: 2) {
-                arrow("Further in", systemImage: "chevron.left", action: older)
+                arrow("Further in", systemImage: "chevron.backward", action: older)
                 Text(text)
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .fixedSize()
-                arrow("Further out", systemImage: "chevron.right", action: newer)
+                arrow("Further out", systemImage: "chevron.forward", action: newer)
             }
                 .padding(.horizontal, 2)
                 .padding(.vertical, 4)
@@ -1219,7 +1255,8 @@ private struct GroupChip: View {
 #if DEBUG
 /// Drives the trees without a finger on the glass, for checking their animations from a script:
 /// MEDITARING_DEBUG_TREE="2:select=0,4:replay,9:highlight=box,12:page=box" (seconds after launch;
-/// `select` counts rings in from the outside; `explore`, then `zoom=6` and `loupe`, look up close).
+/// `select` counts rings in from the outside; `explore`, then `zoom=6` and `loupe`, look up close;
+/// `open=settings` opens settings, guide, practice, sit, key, stats or intro).
 enum DebugTree {
     enum Step {
         case select(Int), replay, highlight(String?), page(String)
@@ -1230,7 +1267,7 @@ enum DebugTree {
     static let step = Notification.Name("debugTreeStep")
 
     @MainActor
-    static func run(page: (String) -> Void) async {
+    static func run(page: (String) -> Void, open: (String) -> Void) async {
         guard let script = ProcessInfo.processInfo.environment["MEDITARING_DEBUG_TREE"] else { return }
         var clock = 0.0
         for item in script.split(separator: ",") {
@@ -1248,6 +1285,7 @@ enum DebugTree {
             case "explore": NotificationCenter.default.post(name: step, object: Step.explore)
             case "zoom": NotificationCenter.default.post(name: step, object: Step.zoom(Double(arg ?? "4") ?? 4))
             case "loupe": NotificationCenter.default.post(name: step, object: Step.loupe)
+            case "open": open(arg ?? "")
             default: break
             }
         }
