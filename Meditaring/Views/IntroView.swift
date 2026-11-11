@@ -215,7 +215,7 @@ private struct TryAReturn: View {
         switch returns {
         case 0: return "Try it: tap here with one finger."
         case 1: return "That's a return. Feel the two taps? A sit gives the same ones, with a soft chime."
-        default: return "\(Format.count(returns, "return")). Now try two fingers."
+        default: return "\(Format.count(returns, .return)). Now try two fingers."
         }
     }
 

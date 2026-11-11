@@ -150,13 +150,13 @@ struct DailyReminder: Equatable, Sendable {
     }
 
     /// The meditator's words, tidied to open a sentence: trimmed, without closing punctuation,
-    /// and with a capital first letter. The rest is kept as typed, so names keep their capitals.
+    /// and with a capital first letter, as the meditator's language writes it. The rest is kept as
+    /// typed, so names keep their capitals.
     static func cue(fromRoutine routine: String) -> String? {
         var words = routine.trimmingCharacters(in: .whitespacesAndNewlines)
         while let last = words.last, last.isPunctuation || last.isWhitespace { words.removeLast() }
         words = String(words.prefix(customRoutineLimit)).trimmingCharacters(in: .whitespaces)
-        guard let first = words.first else { return nil }
-        return first.uppercased() + words.dropFirst()
+        return words.isEmpty ? nil : words.capitalizedFirst
     }
 
     static let title = "A moment to sit"

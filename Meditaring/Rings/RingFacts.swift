@@ -32,7 +32,7 @@ struct RingFacts: Equatable {
         }
         switch (ring.kind, ring.span) {
         case (.dormant, .sit):
-            title = "A break of \(Format.count(ring.restDays, "day"))"
+            title = "A break of \(Format.count(ring.restDays, .day))"
             facts = [Fact(name: "From", value: start.formatted(style(.dateTime.weekday(.wide).day().month(.wide))))]
         case (.dormant, .month):
             title = "\(start.formatted(style(.dateTime.month(.wide).year()))), a quiet month"
@@ -57,7 +57,7 @@ struct RingFacts: Equatable {
             facts.append(Fact(name: "Returns", value: Format.number(ring.returns)))
             if ring.returns > 0, ring.minutes >= 1 {
                 facts.append(Fact(name: "Returns a minute", value: (Double(ring.returns) / ring.minutes)
-                    .formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "en_US")))))
+                    .formatted(.number.precision(.fractionLength(1)))))
             }
             if let sit {
                 if let pauses = Format.pauses(sit.pauses) { facts.append(Fact(name: "Pauses", value: pauses)) }

@@ -116,7 +116,7 @@ struct YearOfRings: Equatable, Sendable {
 
     /// The lines that come in one by one beneath the tree.
     var lines: [String] {
-        var lines = ["\(Format.count(sits, "sit")) on \(Format.count(days, "day"))",
+        var lines = ["\(Format.count(sits, .sit)) on \(Format.count(days, .day))",
                      Format.practiceTime(minutes: minutes)]
         switch returns {
         case 0: break

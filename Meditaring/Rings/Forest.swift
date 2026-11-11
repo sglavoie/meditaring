@@ -29,7 +29,7 @@ extension TreeScope {
         return switch mode {
         case nil: Milestones.mark(grown.map { $0.ringSource(group: $0.mode.rawValue) })
         case let mode?: Milestones.mark(grown.filter { $0.mode == mode }
-            .map { $0.ringSource(group: mode.storedTiming($0.timing)) }, practice: mode.title.lowercased())
+            .map { $0.ringSource(group: mode.storedTiming($0.timing)) }, practice: mode.titleInSentence)
         }
     }
 }
@@ -70,19 +70,19 @@ extension TreeRing {
         guard let start else { return "" }
         switch (kind, span) {
         case (.dormant, .sit):
-            return "\(Format.count(restDays, "day")) of rest. Nothing is taken away."
+            return "\(Format.count(restDays, .day)) of rest. Nothing is taken away."
         case (.dormant, .month):
             return "\(start.formatted(.dateTime.month(.wide).year())): a quiet month."
         case (.dormant, .year):
             return "\(start.formatted(.dateTime.year())): a quiet year."
         case (.growth, .sit):
             let when = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
-            return [when, Format.sitLength(seconds: minutes * 60), Format.count(returns, "return")]
+            return [when, Format.sitLength(seconds: minutes * 60), Format.count(returns, .return)]
                 .joined(separator: " · ") + knotLines + noteLine
         case (.growth, .month), (.growth, .year):
             let period = span == .month
                 ? start.formatted(.dateTime.month(.wide).year()) : start.formatted(.dateTime.year())
-            return "\(period) · \(Format.count(sits, "sit")) · \(Format.count(returns, "return"))\n"
+            return "\(period) · \(Format.count(sits, .sit)) · \(Format.count(returns, .return))\n"
                 + Format.practiceTime(minutes: minutes) + knotLines
         }
     }

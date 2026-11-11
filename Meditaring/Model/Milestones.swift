@@ -21,7 +21,11 @@ enum Milestones {
             let count = index + 1
             var lines: [String] = []
             if isMilestone(count: count) {
-                lines.append(practice.map { "Your \(ordinal(count)) sit of \($0)" } ?? "Your \(ordinal(count)) sit")
+                let nth = ordinal(count)
+                lines.append(practice.map {
+                    String(localized: "Your \(nth) sit of \($0)",
+                           comment: "A knot in a practice's own tree: the sit count reached, as an ordinal ('10th'), and the practice as named mid-sentence ('body scan')")
+                } ?? String(localized: "Your \(nth) sit", comment: "A knot in the tree: the sit count reached, as an ordinal ('100th')"))
             }
             var passed = 0
             while let anniversary = calendar.date(byAdding: .year, value: years, to: firstDay), source.date >= anniversary {
@@ -29,22 +33,36 @@ enum Milestones {
                 years += 1
             }
             if passed > 0 {
-                lines.append(passed == 1 ? "A year since your first ring" : "\(spelled(passed).capitalized) years since your first ring")
+                lines.append(Self.yearsSinceFirst(passed))
             }
             source.milestone = lines.isEmpty ? nil : lines.joined(separator: ". ")
             return source
         }
     }
 
-    static func spelled(_ n: Int) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .spellOut
-        return formatter.string(from: NSNumber(value: n)) ?? "\(n)"
+    /// The line for the first sit `years` after the first ring. The first ten read in words, each
+    /// a whole sentence, as a number spelled at the start of one would need a capital the
+    /// formatter doesn't give; later ones read in digits.
+    static func yearsSinceFirst(_ years: Int) -> String {
+        switch years {
+        case 1: String(localized: "A year since your first ring", comment: "A knot in the tree: the first sit a year after the first ring")
+        case 2: String(localized: "Two years since your first ring", comment: "A knot in the tree: the first sit 2 years after the first ring")
+        case 3: String(localized: "Three years since your first ring", comment: "A knot in the tree: the first sit 3 years after the first ring")
+        case 4: String(localized: "Four years since your first ring", comment: "A knot in the tree: the first sit 4 years after the first ring")
+        case 5: String(localized: "Five years since your first ring", comment: "A knot in the tree: the first sit 5 years after the first ring")
+        case 6: String(localized: "Six years since your first ring", comment: "A knot in the tree: the first sit 6 years after the first ring")
+        case 7: String(localized: "Seven years since your first ring", comment: "A knot in the tree: the first sit 7 years after the first ring")
+        case 8: String(localized: "Eight years since your first ring", comment: "A knot in the tree: the first sit 8 years after the first ring")
+        case 9: String(localized: "Nine years since your first ring", comment: "A knot in the tree: the first sit 9 years after the first ring")
+        case 10: String(localized: "Ten years since your first ring", comment: "A knot in the tree: the first sit 10 years after the first ring")
+        default: String(localized: "\(years) years since your first ring", comment: "A knot in the tree: the first sit 11 or more years after the first ring")
+        }
     }
 
+    /// "100th", in the meditator's language.
     static func ordinal(_ n: Int) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .ordinal
-        return formatter.string(from: NSNumber(value: n)) ?? "\(n)th"
+        return formatter.string(from: NSNumber(value: n)) ?? Format.number(n)
     }
 }

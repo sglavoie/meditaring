@@ -76,7 +76,7 @@ struct GuideView: View {
                         Text("The \(SessionMode.bodyScan.focuses.count) parts share the sit equally, so a longer sit gives each more time.")
                     }
                     GuideSection("The parts, in order") {
-                        OrderedList(items: SessionMode.bodyScan.focuses.map(\.capitalizedFirst))
+                        OrderedList(items: SessionMode.bodyScan.listedFocuses)
                     }
                 case .lovingKindness:
                     GuideSection("The wishes") {
@@ -84,7 +84,7 @@ struct GuideView: View {
                         Text("Warm feelings don't have to come. Offering the wish is the practice, whatever you feel.")
                     }
                     GuideSection("The circle, in order") {
-                        OrderedList(items: SessionMode.lovingKindness.focuses.map(\.capitalizedFirst))
+                        OrderedList(items: SessionMode.lovingKindness.listedFocuses)
                     }
                     GuideSection("Cues") {
                         Text("A soft tone and two gentle taps mark each move to the next person, and a quiet voice names who comes next. Each gets an equal share of the sit. The voice can be turned off in this practice's settings.")

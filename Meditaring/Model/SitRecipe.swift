@@ -33,60 +33,109 @@ struct SitRecipe: Equatable {
             hapticsOnly: defaults.bool(forKey: SitCues.hapticsOnlyKey))
     }
 
+    /// One part of the line, said two ways: as it opens the line and as it reads after a " · ".
+    /// Both are whole entries in the catalog, so no letter is ever changed to fit.
+    struct Part: Equatable {
+        var opening: String
+        var inLine: String
+    }
+
+    /// The parts of the line as they read after the first, in the order a sit meets them.
+    var parts: [String] { pieces.map(\.inLine) }
+
     /// The parts of the line, in the order a sit meets them.
-    var parts: [String] {
-        var parts: [String] = []
-        if let timing { parts.append(timing) }
+    private var pieces: [Part] {
+        var pieces: [Part] = []
+        if let timing { pieces.append(timing) }
         if hapticsOnly {
-            parts.append("silent, felt as taps")
-            return parts
+            pieces.append(Part(
+                opening: String(localized: "Silent, felt as taps", comment: "Recipe line above a practice's lengths, at its start: a sit with haptics only"),
+                inLine: String(localized: "silent, felt as taps", comment: "Recipe line above a practice's lengths, after a ' · ': a sit with haptics only")))
+            return pieces
         }
         if mode.pattern() != nil {
             switch breathSound {
             case .tones: break
-            case .human: parts.append("a human breath")
-            case .haptics: parts.append("breath felt as taps")
+            case .human: pieces.append(Part(
+                opening: String(localized: "A human breath", comment: "Recipe line above a practice's lengths, at its start: the paced breath is a recorded human breath"),
+                inLine: String(localized: "a human breath", comment: "Recipe line above a practice's lengths, after a ' · ': the paced breath is a recorded human breath")))
+            case .haptics: pieces.append(Part(
+                opening: String(localized: "Breath felt as taps", comment: "Recipe line above a practice's lengths, at its start: the paced breath is felt as haptic taps"),
+                inLine: String(localized: "breath felt as taps", comment: "Recipe line above a practice's lengths, after a ' · ': the paced breath is felt as haptic taps")))
             }
         }
         if !mode.focuses.isEmpty {
+            let noVoice = Part(
+                opening: String(localized: "Tones, no voice", comment: "Recipe line above a practice's lengths, at its start: focuses marked by tones, not named by the voice"),
+                inLine: String(localized: "tones, no voice", comment: "Recipe line above a practice's lengths, after a ' · ': focuses marked by tones, not named by the voice"))
             switch mode {
-            case .bodyScan: parts.append(speaksFocuses ? "each part named" : "tones, no voice")
-            case .lovingKindness: parts.append(speaksFocuses ? "each person named" : "tones, no voice")
-            default: if speaksFocuses { parts.append("voice at the start") }
+            case .bodyScan: pieces.append(speaksFocuses ? Part(
+                opening: String(localized: "Each part named", comment: "Recipe line above the Body scan's lengths, at its start: the voice names each body part"),
+                inLine: String(localized: "each part named", comment: "Recipe line above the Body scan's lengths, after a ' · ': the voice names each body part")) : noVoice)
+            case .lovingKindness: pieces.append(speaksFocuses ? Part(
+                opening: String(localized: "Each person named", comment: "Recipe line above Loving-kindness's lengths, at its start: the voice names each person"),
+                inLine: String(localized: "each person named", comment: "Recipe line above Loving-kindness's lengths, after a ' · ': the voice names each person")) : noVoice)
+            default: if speaksFocuses { pieces.append(Part(
+                opening: String(localized: "Voice at the start", comment: "Recipe line above a practice's lengths, at its start: the voice speaks once as the sit begins"),
+                inLine: String(localized: "voice at the start", comment: "Recipe line above a practice's lengths, after a ' · ': the voice speaks once as the sit begins"))) }
             }
         }
-        if remindsToAllow, let words = mode.allowingReminder {
-            parts.append("\u{201C}\(words)\u{201D} midway")
+        // The words quoted are `SessionMode.allowingReminder`'s, the voice's line: keep them in step.
+        if remindsToAllow, mode.allowingReminder != nil {
+            pieces.append(Part(
+                opening: String(localized: "\u{201C}Let it be\u{201D} midway", comment: "Recipe line above a practice's lengths, at its start: the voice says 'let it be' halfway through; quote the voice's own line"),
+                inLine: String(localized: "\u{201C}let it be\u{201D} midway", comment: "Recipe line above a practice's lengths, after a ' · ': the voice says 'let it be' halfway through; quote the voice's own line")))
         }
         if background.isOn {
-            let name = background.kind.title.lowercasedFirst
-            parts.append(background.fadeAfter.map { "\(name) for \($0) min" } ?? name)
+            let kind = background.kind
+            pieces.append(background.fadeAfter.map { minutes in
+                Part(opening: String(localized: "\(kind.title) for \(minutes) min", comment: "Recipe line above a practice's lengths: a background sound that fades after some minutes; the sound's name comes capitalized at the line's start ('Brown noise') and as it reads mid-sentence after a ' · ' ('brown noise')"),
+                     inLine: String(localized: "\(kind.titleInSentence) for \(minutes) min", comment: "Recipe line above a practice's lengths: a background sound that fades after some minutes; the sound's name comes capitalized at the line's start ('Brown noise') and as it reads mid-sentence after a ' · ' ('brown noise')"))
+            } ?? Part(opening: kind.title, inLine: kind.titleInSentence))
         }
         if minuteBells {
-            parts.append("\(minuteBell.title.lowercasedFirst) each minute")
+            pieces.append(Part(
+                opening: String(localized: "\(minuteBell.title) each minute", comment: "Recipe line above a practice's lengths: the bell rung every minute; its name comes capitalized at the line's start ('Soft bell') and as it reads mid-sentence after a ' · ' ('soft bell')"),
+                inLine: String(localized: "\(minuteBell.titleInSentence) each minute", comment: "Recipe line above a practice's lengths: the bell rung every minute; its name comes capitalized at the line's start ('Soft bell') and as it reads mid-sentence after a ' · ' ('soft bell')")))
         }
-        return parts
+        return pieces
     }
 
     /// The whole line, like "In 4 + 1, out 8 · brown noise · soft bell each minute". A sit with
     /// nothing set beyond its own cues says it plainly: quiet, then the bell.
     var line: String {
-        let parts = parts
-        guard !parts.isEmpty else { return "Quiet until the bell" }
-        return parts.joined(separator: " · ").capitalizedFirst
+        let pieces = pieces
+        guard let first = pieces.first else {
+            return String(localized: "Quiet until the bell", comment: "Recipe line above a practice's lengths, when a sit has nothing beyond its own cues")
+        }
+        return ([first.opening] + pieces.dropFirst().map(\.inLine)).joined(separator: " · ")
     }
 
     /// The paced breath's counts in seconds; a box hold set to 0 is skipped, as the sit skips it.
-    private var timing: String? {
+    /// Every arrangement is its own sentence, so a language orders and words them as it likes.
+    private var timing: Part? {
         switch mode {
         case .cyclicSigh:
-            return "in \(sigh.inhale) + \(SighTiming.topUp), out \(sigh.exhale)"
+            let (inhale, topUp, exhale) = (sigh.inhale, SighTiming.topUp, sigh.exhale)
+            return Part(
+                opening: String(localized: "In \(inhale) + \(topUp), out \(exhale)", comment: "Recipe line above the Cyclic sigh's lengths, at its start: seconds in, the top-up sip, seconds out"),
+                inLine: String(localized: "in \(inhale) + \(topUp), out \(exhale)", comment: "Recipe line above the Cyclic sigh's lengths, after a ' · ': seconds in, the top-up sip, seconds out"))
         case .box:
-            var steps = ["in \(box.inhale)"]
-            if box.holdIn > 0 { steps.append("hold \(box.holdIn)") }
-            steps.append("out \(box.exhale)")
-            if box.holdOut > 0 { steps.append("hold \(box.holdOut)") }
-            return steps.joined(separator: ", ")
+            let (inhale, holdIn, exhale, holdOut) = (box.inhale, box.holdIn, box.exhale, box.holdOut)
+            return switch (holdIn > 0, holdOut > 0) {
+            case (true, true): Part(
+                opening: String(localized: "In \(inhale), hold \(holdIn), out \(exhale), hold \(holdOut)", comment: "Recipe line above Box breathing's lengths, at its start: seconds in, held, out, held"),
+                inLine: String(localized: "in \(inhale), hold \(holdIn), out \(exhale), hold \(holdOut)", comment: "Recipe line above Box breathing's lengths, after a ' · ': seconds in, held, out, held"))
+            case (true, false): Part(
+                opening: String(localized: "In \(inhale), hold \(holdIn), out \(exhale)", comment: "Recipe line above Box breathing's lengths, at its start: seconds in, held, out (no hold after)"),
+                inLine: String(localized: "in \(inhale), hold \(holdIn), out \(exhale)", comment: "Recipe line above Box breathing's lengths, after a ' · ': seconds in, held, out (no hold after)"))
+            case (false, true): Part(
+                opening: String(localized: "In \(inhale), out \(exhale), hold \(holdOut)", comment: "Recipe line above Box breathing's lengths, at its start: seconds in, out, held (no hold after the inhale)"),
+                inLine: String(localized: "in \(inhale), out \(exhale), hold \(holdOut)", comment: "Recipe line above Box breathing's lengths, after a ' · ': seconds in, out, held (no hold after the inhale)"))
+            case (false, false): Part(
+                opening: String(localized: "In \(inhale), out \(exhale)", comment: "Recipe line above Box breathing's lengths, at its start: seconds in, out (no holds)"),
+                inLine: String(localized: "in \(inhale), out \(exhale)", comment: "Recipe line above Box breathing's lengths, after a ' · ': seconds in, out (no holds)"))
+            }
         case .natural, .bodyScan, .lovingKindness, .openAwareness:
             return nil
         }
@@ -94,17 +143,12 @@ struct SitRecipe: Equatable {
 }
 
 extension String {
-    /// "the feet" → "The feet", for a list or the start of a line. An opening quote is looked past,
-    /// so a line that starts with a quoted reminder still starts with a capital: "“Let it be” midway".
+    /// "after I walk the dog" → "After I walk the dog": the meditator's own words, to open a
+    /// sentence. An opening quote is looked past: "“coffee” first" → "“Coffee” first". Never for
+    /// translated text, which the catalog already gives in the case it's shown in.
     var capitalizedFirst: String {
         guard let first = firstIndex(where: \.isLetter) else { return self }
         guard self[..<first].allSatisfy({ "\u{201C}\u{2018}\"'(".contains($0) }) else { return self }
-        return self[..<first] + self[first...].prefix(1).uppercased() + self[index(after: first)...]
-    }
-
-    /// "Brown noise" as it reads mid-sentence: "brown noise". Leaves an acronym alone.
-    var lowercasedFirst: String {
-        guard let first, !(dropFirst().first?.isUppercase ?? false) else { return self }
-        return first.lowercased() + dropFirst()
+        return self[..<first] + self[first...].prefix(1).uppercased(with: .current) + self[index(after: first)...]
     }
 }

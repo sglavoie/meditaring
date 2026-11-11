@@ -1072,7 +1072,7 @@ private struct TreePage: View {
 
     /// Counts on one line, the time they add up to on the next: "1,757 sits · 3,906 returns".
     private static func describe(_ stats: RingStats) -> String {
-        "\(Format.count(stats.sits, "sit")) · \(Format.count(stats.returns, "return"))\n"
+        "\(Format.count(stats.sits, .sit)) · \(Format.count(stats.returns, .return))\n"
             + Format.practiceTime(minutes: stats.minutes)
     }
 }

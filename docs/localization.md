@@ -119,7 +119,7 @@ What's persisted, and whether it holds text in the language it was written in:
 - `Why` export (`WhyJournal.text`): built when shared, never stored. Its dates already follow the
   locale; its title and file name ("Why I meditate") are English constants for Session 4.
 
-### ☐ Session 3: Grammar out of code
+### ☑ Session 3: Grammar out of code
 
 Rewrite every place that builds English from pieces as whole localizable sentences with plural
 variants: `Format` (count, practiceTime, pauses, sitLength), `DayLight`'s article, `Milestones`'
@@ -130,6 +130,42 @@ appears.
 
 **Done when** English output is identical (the tests pass unchanged) and no code changes letter
 case on translated text or adds English endings.
+
+Done November 11, 2026. How it came out:
+
+- Counts: `Format.count(n, .sit)` picks one plural entry per thing counted (`%lld sits`,
+  `%lld returns`, `%lld days`, the practice-time units, and the tree's `recent sits`, `older
+  months`, `earlier years`). English has its `one`/`other` forms in the catalog; French and
+  Spanish fill theirs in Session 6/7. The tests' `Format.count(1, "sit")` still reads, as a
+  literal names a `Format.Counted`.
+- Practice time lists its units with the locale's narrow list style: commas throughout in
+  English and French ("16 hours, 40 minutes"), "y" before the last part in Spanish.
+  `sitLength` (`%lld sec`), `pauses` and "under a minute" are whole entries.
+- Numbers follow the locale everywhere: the `en_US` pins in `Format`, `Mood.change` and
+  `RingFacts` are gone. `Mood.change` has four whole entries (`+%@ step`, `+%@ steps`, `−…`).
+- Ring names ("A November evening ring") are 48 entries, one per month and part of the day, as
+  the article and word order change with the month and the language. `DayLight.Part` names the
+  parts of the day.
+- Milestones: the ordinal comes from the locale's ordinal formatter ("10th") into `Your %@ sit`
+  and `Your %@ sit of %@`, with the practice named by its new `SessionMode.titleInSentence`
+  rather than a lowercased title. Anniversaries two to ten years on are whole sentences ("Three
+  years since your first ring"); `.spellOut` gives no capital at the start of a sentence, so
+  from eleven they read in digits (`%lld years since your first ring`), where English said
+  "Eleven" before.
+- The recipe line: each part is two whole entries, one to open the line and one to follow a
+  " · " ("Brown noise for 5 min" / "brown noise for 5 min"), with mid-sentence names in the new
+  `titleInSentence` of `BackgroundSound.Kind` and `MinuteBell`. `lowercasedFirst` is gone. Box
+  breathing has one sentence per arrangement of its holds. The quoted "let it be" is written
+  into the recipe's entries; it must stay in step with `SessionMode.allowingReminder`.
+- The guide lists focuses from `SessionMode.listedFocuses` ("The feet"), not by capitalizing.
+- `capitalizedFirst` is kept for the meditator's own words only (the custom reminder routine),
+  and capitalizes as the device's language does.
+- Left for Sessions 4 and 5: sentences around these values still built from pieces in the
+  model and views (`YearOfRings`, `RingFacts` "A break of %@", `Forest`'s captions, the stats
+  lines, `TreeRingView`'s accessibility label, "Your first %@ ring", the reminder bodies), and
+  the other `.title.lowercased()` calls (`SummaryView`, `HomeView`, `StatsView`, `YearOfRings`,
+  `PlanCard`, `BreathTonesSection`, `SlideToBegin`), which can use `titleInSentence`-style
+  entries.
 
 ### ☐ Session 4: Model strings
 
@@ -212,3 +248,4 @@ give each language its own privacy and support URL.
 - November 11, 2026: plan written and decisions taken.
 - November 11, 2026: Session 1 drafted `docs/localization-style.md` (glossary and tone); left unticked until the developer and reviewers agree every term.
 - November 11, 2026: Session 2 added the String Catalogs, `just l10n-sync` and `just l10n-check`, pinned the tests to English, and wrote down what persisted data holds display text.
+- November 11, 2026: Session 3 took the grammar out of code: plural entries for counts, whole sentences for ring names, milestones and the recipe line, and numbers that follow the locale.

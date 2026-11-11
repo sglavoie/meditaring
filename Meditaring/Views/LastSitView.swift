@@ -68,7 +68,7 @@ struct LastSitView: View {
                 }
                 Section {
                     Stepper(value: $returns, in: 0...maxReturns) {
-                        Text(Format.count(returns, "return")).monospacedDigit()
+                        Text(Format.count(returns, .return)).monospacedDigit()
                     }
                 } header: {
                     Text("Times you came back").fontDesign(.serif)

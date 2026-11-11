@@ -271,7 +271,7 @@ struct ExploreView: View {
 
     /// "Ring 34 of 80, counting out from the pith."
     private var position: String {
-        guard let selected else { return Format.count(data.rings.count, "ring") }
+        guard let selected else { return Format.count(data.rings.count, .ring) }
         return "Ring \(Format.number(selected + 1)) of \(Format.number(data.rings.count))"
     }
 

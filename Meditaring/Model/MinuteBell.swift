@@ -27,6 +27,18 @@ enum MinuteBell: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// The bell's name as it reads mid-sentence, "soft bell each minute".
+    var titleInSentence: String {
+        switch self {
+        case .softBell: String(localized: "soft bell", comment: "The Soft bell minute bell, named mid-sentence in the line above a practice's lengths: 'soft bell each minute'")
+        case .chime: String(localized: "chime", comment: "The Chime minute bell, named mid-sentence in the line above a practice's lengths: 'chime each minute'")
+        case .tingsha: String(localized: "tingsha", comment: "The Tingsha minute bell, named mid-sentence in the line above a practice's lengths: 'tingsha each minute'")
+        case .templeBell: String(localized: "temple bell", comment: "The Temple bell minute bell, named mid-sentence in the line above a practice's lengths: 'temple bell each minute'")
+        case .gong: String(localized: "gong", comment: "The Gong minute bell, named mid-sentence in the line above a practice's lengths: 'gong each minute'")
+        case .bowl: String(localized: "singing bowl", comment: "A singing bowl, named mid-sentence in the line above a practice's lengths, as the background sound ('singing bowl for 5 min') or the minute bell ('singing bowl each minute')")
+        }
+    }
+
     var detail: String {
         switch self {
         case .softBell: "Low and gentle, gone in a few seconds."

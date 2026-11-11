@@ -14,7 +14,7 @@ enum TreeSnapshot {
         let summary = TreeSummary(
             sits: tree.total.sits,
             practiceTime: Format.practiceTime(minutes: tree.total.minutes),
-            counts: "\(Format.count(tree.total.sits, "sit")) · \(Format.count(tree.total.returns, "return"))",
+            counts: "\(Format.count(tree.total.sits, .sit)) · \(Format.count(tree.total.returns, .return))",
             lastSitAt: lastSitAt)
         if let last, last.rings == tree.rings, last.summary == summary { return }
         let renderer = ImageRenderer(content: TreeRingView(rings: tree.rings).frame(width: 320, height: 320))

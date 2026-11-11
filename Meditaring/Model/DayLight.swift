@@ -54,19 +54,78 @@ enum DayLight {
 
     /// The part of the day a sit began in, as a ring is named for it.
     static func partOfDay(_ date: Date, calendar: Calendar = .current) -> String {
-        switch hour(of: date, calendar: calendar) {
-        case ..<5: "night"
-        case ..<12: "morning"
-        case ..<17: "afternoon"
-        case ..<21: "evening"
-        default: "night"
+        Part(hour: hour(of: date, calendar: calendar)).rawValue
+    }
+
+    /// The parts of the day: night until 5, morning until noon, afternoon until 5 pm, evening until 9.
+    enum Part: String {
+        case morning, afternoon, evening, night
+
+        init(hour: Double) {
+            self = switch hour {
+            case ..<5: .night
+            case ..<12: .morning
+            case ..<17: .afternoon
+            case ..<21: .evening
+            default: .night
+            }
         }
     }
 
-    /// "A November evening ring": the month and the part of the day the sit began in.
+    /// "A November evening ring": the month and the part of the day the sit began in. Each name is
+    /// a whole entry in the catalog, as the article and the word order change with the month and
+    /// the language, so `locale` goes unused: the catalog names the month.
     static func ringName(_ date: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
-        let month = date.formatted(Date.FormatStyle(locale: locale, calendar: calendar).month(.wide))
-        let article = month.first.map { "AEIOU".contains($0.uppercased()) } == true ? "An" : "A"
-        return "\(article) \(month) \(partOfDay(date, calendar: calendar)) ring"
+        switch (calendar.component(.month, from: date), Part(hour: hour(of: date, calendar: calendar))) {
+        case (1, .morning): String(localized: "A January morning ring", comment: "A sit's summary title: a ring named for the month (January) and part of the day (morning) the sit began in")
+        case (1, .afternoon): String(localized: "A January afternoon ring", comment: "A sit's summary title: a ring named for the month (January) and part of the day (afternoon) the sit began in")
+        case (1, .evening): String(localized: "A January evening ring", comment: "A sit's summary title: a ring named for the month (January) and part of the day (evening) the sit began in")
+        case (1, .night): String(localized: "A January night ring", comment: "A sit's summary title: a ring named for the month (January) and part of the day (night) the sit began in")
+        case (2, .morning): String(localized: "A February morning ring", comment: "A sit's summary title: a ring named for the month (February) and part of the day (morning) the sit began in")
+        case (2, .afternoon): String(localized: "A February afternoon ring", comment: "A sit's summary title: a ring named for the month (February) and part of the day (afternoon) the sit began in")
+        case (2, .evening): String(localized: "A February evening ring", comment: "A sit's summary title: a ring named for the month (February) and part of the day (evening) the sit began in")
+        case (2, .night): String(localized: "A February night ring", comment: "A sit's summary title: a ring named for the month (February) and part of the day (night) the sit began in")
+        case (3, .morning): String(localized: "A March morning ring", comment: "A sit's summary title: a ring named for the month (March) and part of the day (morning) the sit began in")
+        case (3, .afternoon): String(localized: "A March afternoon ring", comment: "A sit's summary title: a ring named for the month (March) and part of the day (afternoon) the sit began in")
+        case (3, .evening): String(localized: "A March evening ring", comment: "A sit's summary title: a ring named for the month (March) and part of the day (evening) the sit began in")
+        case (3, .night): String(localized: "A March night ring", comment: "A sit's summary title: a ring named for the month (March) and part of the day (night) the sit began in")
+        case (4, .morning): String(localized: "An April morning ring", comment: "A sit's summary title: a ring named for the month (April) and part of the day (morning) the sit began in")
+        case (4, .afternoon): String(localized: "An April afternoon ring", comment: "A sit's summary title: a ring named for the month (April) and part of the day (afternoon) the sit began in")
+        case (4, .evening): String(localized: "An April evening ring", comment: "A sit's summary title: a ring named for the month (April) and part of the day (evening) the sit began in")
+        case (4, .night): String(localized: "An April night ring", comment: "A sit's summary title: a ring named for the month (April) and part of the day (night) the sit began in")
+        case (5, .morning): String(localized: "A May morning ring", comment: "A sit's summary title: a ring named for the month (May) and part of the day (morning) the sit began in")
+        case (5, .afternoon): String(localized: "A May afternoon ring", comment: "A sit's summary title: a ring named for the month (May) and part of the day (afternoon) the sit began in")
+        case (5, .evening): String(localized: "A May evening ring", comment: "A sit's summary title: a ring named for the month (May) and part of the day (evening) the sit began in")
+        case (5, .night): String(localized: "A May night ring", comment: "A sit's summary title: a ring named for the month (May) and part of the day (night) the sit began in")
+        case (6, .morning): String(localized: "A June morning ring", comment: "A sit's summary title: a ring named for the month (June) and part of the day (morning) the sit began in")
+        case (6, .afternoon): String(localized: "A June afternoon ring", comment: "A sit's summary title: a ring named for the month (June) and part of the day (afternoon) the sit began in")
+        case (6, .evening): String(localized: "A June evening ring", comment: "A sit's summary title: a ring named for the month (June) and part of the day (evening) the sit began in")
+        case (6, .night): String(localized: "A June night ring", comment: "A sit's summary title: a ring named for the month (June) and part of the day (night) the sit began in")
+        case (7, .morning): String(localized: "A July morning ring", comment: "A sit's summary title: a ring named for the month (July) and part of the day (morning) the sit began in")
+        case (7, .afternoon): String(localized: "A July afternoon ring", comment: "A sit's summary title: a ring named for the month (July) and part of the day (afternoon) the sit began in")
+        case (7, .evening): String(localized: "A July evening ring", comment: "A sit's summary title: a ring named for the month (July) and part of the day (evening) the sit began in")
+        case (7, .night): String(localized: "A July night ring", comment: "A sit's summary title: a ring named for the month (July) and part of the day (night) the sit began in")
+        case (8, .morning): String(localized: "An August morning ring", comment: "A sit's summary title: a ring named for the month (August) and part of the day (morning) the sit began in")
+        case (8, .afternoon): String(localized: "An August afternoon ring", comment: "A sit's summary title: a ring named for the month (August) and part of the day (afternoon) the sit began in")
+        case (8, .evening): String(localized: "An August evening ring", comment: "A sit's summary title: a ring named for the month (August) and part of the day (evening) the sit began in")
+        case (8, .night): String(localized: "An August night ring", comment: "A sit's summary title: a ring named for the month (August) and part of the day (night) the sit began in")
+        case (9, .morning): String(localized: "A September morning ring", comment: "A sit's summary title: a ring named for the month (September) and part of the day (morning) the sit began in")
+        case (9, .afternoon): String(localized: "A September afternoon ring", comment: "A sit's summary title: a ring named for the month (September) and part of the day (afternoon) the sit began in")
+        case (9, .evening): String(localized: "A September evening ring", comment: "A sit's summary title: a ring named for the month (September) and part of the day (evening) the sit began in")
+        case (9, .night): String(localized: "A September night ring", comment: "A sit's summary title: a ring named for the month (September) and part of the day (night) the sit began in")
+        case (10, .morning): String(localized: "An October morning ring", comment: "A sit's summary title: a ring named for the month (October) and part of the day (morning) the sit began in")
+        case (10, .afternoon): String(localized: "An October afternoon ring", comment: "A sit's summary title: a ring named for the month (October) and part of the day (afternoon) the sit began in")
+        case (10, .evening): String(localized: "An October evening ring", comment: "A sit's summary title: a ring named for the month (October) and part of the day (evening) the sit began in")
+        case (10, .night): String(localized: "An October night ring", comment: "A sit's summary title: a ring named for the month (October) and part of the day (night) the sit began in")
+        case (11, .morning): String(localized: "A November morning ring", comment: "A sit's summary title: a ring named for the month (November) and part of the day (morning) the sit began in")
+        case (11, .afternoon): String(localized: "A November afternoon ring", comment: "A sit's summary title: a ring named for the month (November) and part of the day (afternoon) the sit began in")
+        case (11, .evening): String(localized: "A November evening ring", comment: "A sit's summary title: a ring named for the month (November) and part of the day (evening) the sit began in")
+        case (11, .night): String(localized: "A November night ring", comment: "A sit's summary title: a ring named for the month (November) and part of the day (night) the sit began in")
+        case (12, .morning): String(localized: "A December morning ring", comment: "A sit's summary title: a ring named for the month (December) and part of the day (morning) the sit began in")
+        case (12, .afternoon): String(localized: "A December afternoon ring", comment: "A sit's summary title: a ring named for the month (December) and part of the day (afternoon) the sit began in")
+        case (12, .evening): String(localized: "A December evening ring", comment: "A sit's summary title: a ring named for the month (December) and part of the day (evening) the sit began in")
+        case (12, .night): String(localized: "A December night ring", comment: "A sit's summary title: a ring named for the month (December) and part of the day (night) the sit began in")
+        default: String(localized: "A new ring", comment: "A sit's summary title, should its month be out of range")
+        }
     }
 }

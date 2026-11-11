@@ -63,6 +63,24 @@ struct BackgroundSound: Sendable, Equatable, RawRepresentable {
             }
         }
 
+        /// The sound's name as it reads mid-sentence, "brown noise for 5 min"; a tone's pitch
+        /// ("500 Hz") reads the same anywhere.
+        var titleInSentence: String {
+            switch self {
+            case .white: String(localized: "white noise", comment: "The White noise background sound, named mid-sentence in the line above a practice's lengths: 'white noise for 5 min'")
+            case .pink: String(localized: "pink noise", comment: "The Pink noise background sound, named mid-sentence in the line above a practice's lengths: 'pink noise for 5 min'")
+            case .brown: String(localized: "brown noise", comment: "The Brown noise background sound, named mid-sentence in the line above a practice's lengths: 'brown noise for 5 min'")
+            case .grey: String(localized: "grey noise", comment: "The Grey noise background sound, named mid-sentence in the line above a practice's lengths: 'grey noise for 5 min'")
+            case .bowl: String(localized: "singing bowl", comment: "A singing bowl, named mid-sentence in the line above a practice's lengths, as the background sound ('singing bowl for 5 min') or the minute bell ('singing bowl each minute')")
+            case .bowlLarge: String(localized: "large bowl", comment: "The Large bowl background sound, named mid-sentence in the line above a practice's lengths: 'large bowl for 5 min'")
+            case .bowlSmall: String(localized: "small bowl", comment: "The Small bowl background sound, named mid-sentence in the line above a practice's lengths: 'small bowl for 5 min'")
+            case .bowlSet: String(localized: "three bowls", comment: "The Three bowls background sound, named mid-sentence in the line above a practice's lengths: 'three bowls for 5 min'")
+            case .bowlSung: String(localized: "sung bowl", comment: "The Sung bowl background sound, named mid-sentence in the line above a practice's lengths: 'sung bowl for 5 min'")
+            case .bowlMeditation: String(localized: "bowl meditation", comment: "The Bowl meditation background sound, named mid-sentence in the line above a practice's lengths: 'bowl meditation for 5 min'")
+            default: title
+            }
+        }
+
         var detail: String? {
             switch self {
             case .white: "Even across every pitch, like a fan or static."

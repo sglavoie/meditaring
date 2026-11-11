@@ -65,8 +65,8 @@ enum RingSelection {
         var style = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.abbreviated)
         style.timeZone = calendar.timeZone
         let minutes = held.reduce(0) { $0 + $1.minutes }
-        let line = [start.formatted(style), Format.count(held.count, "sit"), Format.sitLength(seconds: minutes * 60),
-                    Format.count(held.reduce(0) { $0 + $1.returns }, "return")].joined(separator: " · ")
+        let line = [start.formatted(style), Format.count(held.count, .sit), Format.sitLength(seconds: minutes * 60),
+                    Format.count(held.reduce(0) { $0 + $1.returns }, .return)].joined(separator: " · ")
         let knots = held.flatMap(\.knots).map { "\n\($0.title)." }.joined()
         let notes = held.map(\.note).filter { !$0.isEmpty }.map { "\n\u{201C}\($0)\u{201D}" }.joined()
         return line + knots + notes

@@ -556,12 +556,12 @@ struct TreeRingView: View, @MainActor Animatable {
         let recent = growth.filter { $0.span == .sit }.count
         let months = growth.filter { $0.span == .month }.count
         let years = growth.filter { $0.span == .year }.count
-        var parts = [Format.count(recent, "recent sit")]
-        if months > 0 { parts.append(Format.count(months, "older month")) }
-        if years > 0 { parts.append(Format.count(years, "earlier year")) }
+        var parts = [Format.count(recent, .recentSit)]
+        if months > 0 { parts.append(Format.count(months, .olderMonth)) }
+        if years > 0 { parts.append(Format.count(years, .earlierYear)) }
         let lit = highlight.map { group in growth.filter { $0.segments.contains { $0.group == group } }.count }
         return "A tree of " + parts.joined(separator: ", ")
-            + (lit.map { ". \(Format.count($0, "ring")) highlighted." } ?? ".")
+            + (lit.map { ". \(Format.count($0, .ring)) highlighted." } ?? ".")
     }
 }
 

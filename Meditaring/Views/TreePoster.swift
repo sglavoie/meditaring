@@ -56,7 +56,7 @@ struct TreePoster: View {
     private var totals: String {
         let total = data.total
         guard total.sits > 0 else { return "A seedling, its first ring still to grow." }
-        return "\(Format.count(total.sits, "sit")) · \(Format.count(total.returns, "return"))\n"
+        return "\(Format.count(total.sits, .sit)) · \(Format.count(total.returns, .return))\n"
             + Format.practiceTime(minutes: total.minutes)
     }
 

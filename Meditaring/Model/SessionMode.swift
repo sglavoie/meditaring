@@ -31,6 +31,19 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         }
     }
 
+    /// The practice's name as it reads mid-sentence, "your 10th sit of body scan": its own entry,
+    /// since letter case is the language's to decide, not the code's.
+    var titleInSentence: String {
+        switch self {
+        case .natural: String(localized: "natural breath", comment: "The Natural breath practice, named mid-sentence: 'Your 10th sit of natural breath'")
+        case .cyclicSigh: String(localized: "cyclic sigh", comment: "The Cyclic sigh practice, named mid-sentence: 'Your 10th sit of cyclic sigh'")
+        case .box: String(localized: "box breathing", comment: "The Box breathing practice, named mid-sentence: 'Your 10th sit of box breathing'")
+        case .bodyScan: String(localized: "body scan", comment: "The Body scan practice, named mid-sentence: 'Your 10th sit of body scan'")
+        case .lovingKindness: String(localized: "loving-kindness", comment: "The Loving-kindness practice, named mid-sentence: 'Your 10th sit of loving-kindness'")
+        case .openAwareness: String(localized: "open awareness", comment: "The Open awareness practice, named mid-sentence: 'Your 10th sit of open awareness'")
+        }
+    }
+
     var symbol: String {
         switch self {
         case .natural: "wind"
@@ -96,6 +109,33 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         case .lovingKindness: ["yourself", "someone you love", "someone you barely know",
                                "someone difficult", "all beings"]
         case .openAwareness: ["whatever arises"]
+        }
+    }
+
+    /// The focuses as the guide lists them, each starting a line: "The feet".
+    var listedFocuses: [String] {
+        switch self {
+        case .natural, .cyclicSigh, .box: []
+        case .bodyScan: [
+            String(localized: "The feet", comment: "Guide, Body scan, 'The parts, in order': 1st part"),
+            String(localized: "The lower legs", comment: "Guide, Body scan, 'The parts, in order': 2nd part"),
+            String(localized: "The knees and thighs", comment: "Guide, Body scan, 'The parts, in order': 3rd part"),
+            String(localized: "The hips and pelvis", comment: "Guide, Body scan, 'The parts, in order': 4th part"),
+            String(localized: "The belly and lower back", comment: "Guide, Body scan, 'The parts, in order': 5th part"),
+            String(localized: "The chest and upper back", comment: "Guide, Body scan, 'The parts, in order': 6th part"),
+            String(localized: "The hands and arms", comment: "Guide, Body scan, 'The parts, in order': 7th part"),
+            String(localized: "The shoulders and neck", comment: "Guide, Body scan, 'The parts, in order': 8th part"),
+            String(localized: "The face and head", comment: "Guide, Body scan, 'The parts, in order': 9th part"),
+            String(localized: "The whole body", comment: "Guide, Body scan, 'The parts, in order': last, resting with the whole body"),
+        ]
+        case .lovingKindness: [
+            String(localized: "Yourself", comment: "Guide, Loving-kindness, 'The circle, in order': 1st person, the meditator"),
+            String(localized: "Someone you love", comment: "Guide, Loving-kindness, 'The circle, in order': 2nd person"),
+            String(localized: "Someone you barely know", comment: "Guide, Loving-kindness, 'The circle, in order': 3rd person"),
+            String(localized: "Someone difficult", comment: "Guide, Loving-kindness, 'The circle, in order': 4th person"),
+            String(localized: "All beings", comment: "Guide, Loving-kindness, 'The circle, in order': last, everyone"),
+        ]
+        case .openAwareness: [String(localized: "Whatever arises", comment: "Guide, Open awareness: the one focus")]
         }
     }
 

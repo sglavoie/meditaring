@@ -4,6 +4,20 @@
     "" : {
 
     },
+    "%@ each minute" : {
+      "comment" : "Recipe line above a practice's lengths: the bell rung every minute; its name comes capitalized at the line's start ('Soft bell') and as it reads mid-sentence after a ' · ' ('soft bell')"
+    },
+    "%@ for %lld min" : {
+      "comment" : "Recipe line above a practice's lengths: a background sound that fades after some minutes; the sound's name comes capitalized at the line's start ('Brown noise') and as it reads mid-sentence after a ' · ' ('brown noise')",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ for %2$lld min"
+          }
+        }
+      }
+    },
     "%@ settings" : {
 
     },
@@ -65,8 +79,319 @@
         }
       }
     },
+    "%lld breaths" : {
+      "comment" : "A count of paced breaths in a sit's summary details",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld breath"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld breaths"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days" : {
+      "comment" : "A count of days: a dormant line's length, days in a stats period, the longest streak, a year's days sat",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld earlier years" : {
+      "comment" : "Tree accessibility label: the rings that each hold an earlier year",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld earlier year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld earlier years"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld hours" : {
+      "comment" : "Practice time, its hours part: '16 hours, 40 minutes'",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "comment" : "Practice time, its minutes part: '16 hours, 40 minutes'",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld months" : {
+      "comment" : "Practice time, its months part (a month is 30 days, 10 hours)",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld older months" : {
+      "comment" : "Tree accessibility label: the rings that each hold an older month",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld older month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld older months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld recent sits" : {
+      "comment" : "Tree accessibility label: the rings that are single recent sits, as in 'A tree of 3 recent sits, 2 older months'",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld recent sit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld recent sits"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld returns" : {
+      "comment" : "A count of returns to the breath: home, stats, a sit's summary and last sit, the intro",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld return"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld returns"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld rings" : {
+      "comment" : "A count of rings: Explore's caption, the tree's accessibility label",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ring"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld s" : {
 
+    },
+    "%lld sec" : {
+      "comment" : "A length under a minute, in seconds: a sit, a pause, time after the bell"
+    },
+    "%lld sits" : {
+      "comment" : "A count of sits: home, stats, the tree's poster and widgets, a ring's facts",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sits"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld weeks" : {
+      "comment" : "Practice time, its weeks part: '1 week, 1 day'",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld years" : {
+      "comment" : "Practice time, its years part: '2 years, 1 month, 1 hour'",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 11 or more years after the first ring"
+    },
+    "+%@ step" : {
+      "comment" : "Stats: an average mood change of one step up, as in '+1 step'"
+    },
+    "+%@ steps" : {
+      "comment" : "Stats: an average mood change up, with a decimal: '+1.5 steps'"
     },
     "A %lld s sip of air tops up each inhale. One breath takes %lld seconds, about %@ a minute." : {
       "localizations" : {
@@ -77,6 +402,114 @@
           }
         }
       }
+    },
+    "A December afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (December) and part of the day (afternoon) the sit began in"
+    },
+    "A December evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (December) and part of the day (evening) the sit began in"
+    },
+    "A December morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (December) and part of the day (morning) the sit began in"
+    },
+    "A December night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (December) and part of the day (night) the sit began in"
+    },
+    "A February afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (February) and part of the day (afternoon) the sit began in"
+    },
+    "A February evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (February) and part of the day (evening) the sit began in"
+    },
+    "A February morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (February) and part of the day (morning) the sit began in"
+    },
+    "A February night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (February) and part of the day (night) the sit began in"
+    },
+    "A January afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (January) and part of the day (afternoon) the sit began in"
+    },
+    "A January evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (January) and part of the day (evening) the sit began in"
+    },
+    "A January morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (January) and part of the day (morning) the sit began in"
+    },
+    "A January night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (January) and part of the day (night) the sit began in"
+    },
+    "A July afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (July) and part of the day (afternoon) the sit began in"
+    },
+    "A July evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (July) and part of the day (evening) the sit began in"
+    },
+    "A July morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (July) and part of the day (morning) the sit began in"
+    },
+    "A July night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (July) and part of the day (night) the sit began in"
+    },
+    "A June afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (June) and part of the day (afternoon) the sit began in"
+    },
+    "A June evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (June) and part of the day (evening) the sit began in"
+    },
+    "A June morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (June) and part of the day (morning) the sit began in"
+    },
+    "A June night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (June) and part of the day (night) the sit began in"
+    },
+    "A March afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (March) and part of the day (afternoon) the sit began in"
+    },
+    "A March evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (March) and part of the day (evening) the sit began in"
+    },
+    "A March morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (March) and part of the day (morning) the sit began in"
+    },
+    "A March night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (March) and part of the day (night) the sit began in"
+    },
+    "A May afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (May) and part of the day (afternoon) the sit began in"
+    },
+    "A May evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (May) and part of the day (evening) the sit began in"
+    },
+    "A May morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (May) and part of the day (morning) the sit began in"
+    },
+    "A May night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (May) and part of the day (night) the sit began in"
+    },
+    "A November afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (November) and part of the day (afternoon) the sit began in"
+    },
+    "A November evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (November) and part of the day (evening) the sit began in"
+    },
+    "A November morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (November) and part of the day (morning) the sit began in"
+    },
+    "A November night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (November) and part of the day (night) the sit began in"
+    },
+    "A September afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (September) and part of the day (afternoon) the sit began in"
+    },
+    "A September evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (September) and part of the day (evening) the sit began in"
+    },
+    "A September morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (September) and part of the day (morning) the sit began in"
+    },
+    "A September night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (September) and part of the day (night) the sit began in"
     },
     "A bell rings when the minute is up. Open your eyes when you’re ready." : {
 
@@ -93,8 +526,14 @@
     "A few quiet minutes, with your eyes closed." : {
 
     },
+    "A human breath" : {
+      "comment" : "Recipe line above a practice's lengths, at its start: the paced breath is a recorded human breath"
+    },
     "A made-up tree of all practice, two and a half years old" : {
 
+    },
+    "A new ring" : {
+      "comment" : "A sit's summary title, should its month be out of range"
     },
     "A quiet sit, with no returns marked." : {
 
@@ -120,6 +559,9 @@
     "A word or a line" : {
 
     },
+    "A year since your first ring" : {
+      "comment" : "A knot in the tree: the first sit a year after the first ring"
+    },
     "About" : {
 
     },
@@ -132,8 +574,47 @@
     "After four weeks, sits settle into the darker heartwood at the centre: a ring for each month of this year and last, and a ring for each year before. Their returns show as speckles. Old practice is gathered up, never lost." : {
 
     },
+    "All beings" : {
+      "comment" : "Guide, Loving-kindness, 'The circle, in order': last, everyone"
+    },
     "All practice" : {
 
+    },
+    "An April afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (April) and part of the day (afternoon) the sit began in"
+    },
+    "An April evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (April) and part of the day (evening) the sit began in"
+    },
+    "An April morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (April) and part of the day (morning) the sit began in"
+    },
+    "An April night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (April) and part of the day (night) the sit began in"
+    },
+    "An August afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (August) and part of the day (afternoon) the sit began in"
+    },
+    "An August evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (August) and part of the day (evening) the sit began in"
+    },
+    "An August morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (August) and part of the day (morning) the sit began in"
+    },
+    "An August night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (August) and part of the day (night) the sit began in"
+    },
+    "An October afternoon ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (October) and part of the day (afternoon) the sit began in"
+    },
+    "An October evening ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (October) and part of the day (evening) the sit began in"
+    },
+    "An October morning ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (October) and part of the day (morning) the sit began in"
+    },
+    "An October night ring" : {
+      "comment" : "A sit's summary title: a ring named for the month (October) and part of the day (night) the sit began in"
     },
     "App icon" : {
 
@@ -191,6 +672,9 @@
     },
     "Breath cue" : {
 
+    },
+    "Breath felt as taps" : {
+      "comment" : "Recipe line above a practice's lengths, at its start: the paced breath is felt as haptic taps"
     },
     "Breath light" : {
 
@@ -319,6 +803,12 @@
     "Each is already set as most people like it." : {
 
     },
+    "Each part named" : {
+      "comment" : "Recipe line above the Body scan's lengths, at its start: the voice names each body part"
+    },
+    "Each person named" : {
+      "comment" : "Recipe line above Loving-kindness's lengths, at its start: the voice names each person"
+    },
     "Each practice is its own wood, so the tree of all practice shows which one grew each ring. A month of mixed practice is split into a slice per practice. Breaks leave a thin dark line there; a practice's own tree skips them, since nobody does every practice every day." : {
 
     },
@@ -330,6 +820,9 @@
     },
     "Earlier" : {
 
+    },
+    "Eight years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 8 years after the first ring"
     },
     "End sit" : {
 
@@ -388,6 +881,9 @@
     "Five minutes a day for the first week, with a different practice to try each day. Then a little longer each week: %@ minutes, with any practice. It moves on with the days you sit, not the calendar, so a day off simply waits. Today's sit is on the tree of all practice, ready to begin." : {
 
     },
+    "Five years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 5 years after the first ring"
+    },
     "Fix the count if a tap was missed or landed by accident. Returns you add are spread through the sit." : {
 
     },
@@ -402,6 +898,9 @@
     },
     "Four weeks of sitting, and the plan is complete. From here, sit with any practice, for as long as feels right." : {
 
+    },
+    "Four years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 4 years after the first ring"
     },
     "Further in" : {
 
@@ -474,6 +973,61 @@
     },
     "If your mind wanders, tap anywhere and come back." : {
 
+    },
+    "In %lld + %lld, out %lld" : {
+      "comment" : "Recipe line above the Cyclic sigh's lengths, at its start: seconds in, the top-up sip, seconds out",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In %1$lld + %2$lld, out %3$lld"
+          }
+        }
+      }
+    },
+    "In %lld, hold %lld, out %lld" : {
+      "comment" : "Recipe line above Box breathing's lengths, at its start: seconds in, held, out (no hold after)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In %1$lld, hold %2$lld, out %3$lld"
+          }
+        }
+      }
+    },
+    "In %lld, hold %lld, out %lld, hold %lld" : {
+      "comment" : "Recipe line above Box breathing's lengths, at its start: seconds in, held, out, held",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In %1$lld, hold %2$lld, out %3$lld, hold %4$lld"
+          }
+        }
+      }
+    },
+    "In %lld, out %lld" : {
+      "comment" : "Recipe line above Box breathing's lengths, at its start: seconds in, out (no holds)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In %1$lld, out %2$lld"
+          }
+        }
+      }
+    },
+    "In %lld, out %lld, hold %lld" : {
+      "comment" : "Recipe line above Box breathing's lengths, at its start: seconds in, out, held (no hold after the inhale)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In %1$lld, out %2$lld, hold %3$lld"
+          }
+        }
+      }
     },
     "In this practice's settings, the tones can give way to a person breathing calmly in time with you, with quiet holds, or to taps alone, so the breath is felt rather than heard." : {
 
@@ -578,6 +1132,9 @@
     "Next" : {
 
     },
+    "Nine years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 9 years after the first ring"
+    },
     "No bell. Sit as long as you like, then tap with two fingers and End sit." : {
 
     },
@@ -629,6 +1186,20 @@
     "Paused" : {
 
     },
+    "Paused %lld times for %@ in all" : {
+      "comment" : "A sit's pauses (always 2 or more), in its facts and on the last sit; the second value is their total length like '12 minutes'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paused %1$lld times for %2$@ in all"
+          }
+        }
+      }
+    },
+    "Paused once for %@" : {
+      "comment" : "A sit's one pause, in its facts and on the last sit; the value is a length like '40 sec' or '2 minutes'"
+    },
     "Period" : {
 
     },
@@ -670,6 +1241,9 @@
     },
     "Privacy Policy" : {
 
+    },
+    "Quiet until the bell" : {
+      "comment" : "Recipe line above a practice's lengths, when a sit has nothing beyond its own cues"
     },
     "Rate how you feel" : {
 
@@ -745,6 +1319,9 @@
     "Settings" : {
 
     },
+    "Seven years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 7 years after the first ring"
+    },
     "Share as a print" : {
 
     },
@@ -772,6 +1349,9 @@
     "Shows the numbers for one practice, or for all of them." : {
 
     },
+    "Silent, felt as taps" : {
+      "comment" : "Recipe line above a practice's lengths, at its start: a sit with haptics only"
+    },
     "Silently offer good wishes to one person at a time, in a widening circle. You might use: may you be safe, may you be well, may you be at ease. Your own words are fine if others feel truer." : {
 
     },
@@ -793,11 +1373,23 @@
     "Sitting quietly sometimes stirs up difficult feelings. If they stay with you after a sit, take a break from practice and talk to someone you trust or a health professional." : {
 
     },
+    "Six years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 6 years after the first ring"
+    },
     "Skip" : {
 
     },
     "Skip and begin" : {
 
+    },
+    "Someone difficult" : {
+      "comment" : "Guide, Loving-kindness, 'The circle, in order': 4th person"
+    },
+    "Someone you barely know" : {
+      "comment" : "Guide, Loving-kindness, 'The circle, in order': 3rd person"
+    },
+    "Someone you love" : {
+      "comment" : "Guide, Loving-kindness, 'The circle, in order': 2nd person"
     },
     "Something went wrong" : {
 
@@ -871,6 +1463,9 @@
     "Tapping one begins the sit. You'll be asked again after it." : {
 
     },
+    "Ten years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 10 years after the first ring"
+    },
     "That sit grew the first ring on your tree. Each sit grows another, and each return leaves a small mark on it. Every practice has its own tree, and one tree holds them all." : {
 
     },
@@ -886,11 +1481,35 @@
     "The bell still rings, then the sit carries on unpaced for as long as you like: the cues stop and you breathe naturally. After a cyclic sigh or box breathing, this is a good way to sit longer than the breathwork itself. Taps still mark returns. To end it, tap with two fingers, then End sit. The extra time is counted in the sit and grows its ring. A sit carries on for up to %lld minutes past the bell, then ends on its own and is kept." : {
 
     },
+    "The belly and lower back" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': 5th part"
+    },
+    "The chest and upper back" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': 6th part"
+    },
+    "The face and head" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': 9th part"
+    },
+    "The feet" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': 1st part"
+    },
     "The first %lld min" : {
 
     },
+    "The hands and arms" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': 7th part"
+    },
+    "The hips and pelvis" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': 4th part"
+    },
     "The icon changes with the seasons where you are: a green night in spring, a warm one in summer, the ring turned amber in autumn and frosted in winter. iOS says so each time it changes." : {
 
+    },
+    "The knees and thighs" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': 3rd part"
+    },
+    "The lower legs" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': 2nd part"
     },
     "The plan moves on with the days you sit, not the calendar, so a day off simply waits for you." : {
 
@@ -911,11 +1530,17 @@
     "The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return." : {
 
     },
+    "The shoulders and neck" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': 8th part"
+    },
     "The sit is over. Rest here as long as you like." : {
 
     },
     "The timing, voice, background sound and bells for this practice." : {
 
+    },
+    "The whole body" : {
+      "comment" : "Guide, Body scan, 'The parts, in order': last, resting with the whole body"
     },
     "The whole sit" : {
 
@@ -928,6 +1553,9 @@
     },
     "This tree" : {
 
+    },
+    "Three years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 3 years after the first ring"
     },
     "Time" : {
 
@@ -944,8 +1572,14 @@
     "Tones" : {
 
     },
+    "Tones, no voice" : {
+      "comment" : "Recipe line above a practice's lengths, at its start: focuses marked by tones, not named by the voice"
+    },
     "Touch and hold a practice, then drag it to change the order of the pages. A practice that's off has no page to swipe to. Its sits stay in the tree of all practice, and its own tree comes back when you turn it on again. One practice always stays on." : {
 
+    },
+    "Two years since your first ring" : {
+      "comment" : "A knot in the tree: the first sit 2 years after the first ring"
     },
     "Undo sit" : {
 
@@ -958,6 +1592,9 @@
     },
     "Voice" : {
 
+    },
+    "Voice at the start" : {
+      "comment" : "Recipe line above a practice's lengths, at its start: the voice speaks once as the sit begins"
     },
     "Voice volume" : {
 
@@ -976,6 +1613,9 @@
     },
     "What you wrote before, newest first. Swipe one to delete it." : {
 
+    },
+    "Whatever arises" : {
+      "comment" : "Guide, Open awareness: the one focus"
     },
     "Whatever comes with it, an itch, a worry, restlessness, can be there too. You don't have to fix it or push it away." : {
 
@@ -1011,6 +1651,20 @@
     "You can open your eyes, pause or end a sit at any time." : {
 
     },
+    "Your %@ sit" : {
+      "comment" : "A knot in the tree: the sit count reached, as an ordinal ('100th')"
+    },
+    "Your %@ sit of %@" : {
+      "comment" : "A knot in a practice's own tree: the sit count reached, as an ordinal ('10th'), and the practice as named mid-sentence ('body scan')",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your %1$@ sit of %2$@"
+          }
+        }
+      }
+    },
     "Your box is %lld s in, %lld s hold, %lld s out, %lld s hold. Change it from the line above the lengths, which opens this practice's settings. A hold set to 0 is skipped." : {
       "localizations" : {
         "en" : {
@@ -1036,20 +1690,168 @@
     "Your starting plan is under way on the tree of all practice." : {
 
     },
+    "Yourself" : {
+      "comment" : "Guide, Loving-kindness, 'The circle, in order': 1st person, the meditator"
+    },
     "Zoom out" : {
 
+    },
+    "a human breath" : {
+      "comment" : "Recipe line above a practice's lengths, after a ' · ': the paced breath is a recorded human breath"
     },
     "after I walk the dog" : {
 
     },
+    "body scan" : {
+      "comment" : "The Body scan practice, named mid-sentence: 'Your 10th sit of body scan'"
+    },
+    "bowl meditation" : {
+      "comment" : "The Bowl meditation background sound, named mid-sentence in the line above a practice's lengths: 'bowl meditation for 5 min'"
+    },
+    "box breathing" : {
+      "comment" : "The Box breathing practice, named mid-sentence: 'Your 10th sit of box breathing'"
+    },
+    "breath felt as taps" : {
+      "comment" : "Recipe line above a practice's lengths, after a ' · ': the paced breath is felt as haptic taps"
+    },
+    "brown noise" : {
+      "comment" : "The Brown noise background sound, named mid-sentence in the line above a practice's lengths: 'brown noise for 5 min'"
+    },
+    "chime" : {
+      "comment" : "The Chime minute bell, named mid-sentence in the line above a practice's lengths: 'chime each minute'"
+    },
+    "cyclic sigh" : {
+      "comment" : "The Cyclic sigh practice, named mid-sentence: 'Your 10th sit of cyclic sigh'"
+    },
+    "each part named" : {
+      "comment" : "Recipe line above the Body scan's lengths, after a ' · ': the voice names each body part"
+    },
+    "each person named" : {
+      "comment" : "Recipe line above Loving-kindness's lengths, after a ' · ': the voice names each person"
+    },
+    "gong" : {
+      "comment" : "The Gong minute bell, named mid-sentence in the line above a practice's lengths: 'gong each minute'"
+    },
+    "grey noise" : {
+      "comment" : "The Grey noise background sound, named mid-sentence in the line above a practice's lengths: 'grey noise for 5 min'"
+    },
     "iCloud" : {
 
+    },
+    "in %lld + %lld, out %lld" : {
+      "comment" : "Recipe line above the Cyclic sigh's lengths, after a ' · ': seconds in, the top-up sip, seconds out",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "in %1$lld + %2$lld, out %3$lld"
+          }
+        }
+      }
+    },
+    "in %lld, hold %lld, out %lld" : {
+      "comment" : "Recipe line above Box breathing's lengths, after a ' · ': seconds in, held, out (no hold after)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "in %1$lld, hold %2$lld, out %3$lld"
+          }
+        }
+      }
+    },
+    "in %lld, hold %lld, out %lld, hold %lld" : {
+      "comment" : "Recipe line above Box breathing's lengths, after a ' · ': seconds in, held, out, held",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "in %1$lld, hold %2$lld, out %3$lld, hold %4$lld"
+          }
+        }
+      }
+    },
+    "in %lld, out %lld" : {
+      "comment" : "Recipe line above Box breathing's lengths, after a ' · ': seconds in, out (no holds)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "in %1$lld, out %2$lld"
+          }
+        }
+      }
+    },
+    "in %lld, out %lld, hold %lld" : {
+      "comment" : "Recipe line above Box breathing's lengths, after a ' · ': seconds in, out, held (no hold after the inhale)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "in %1$lld, out %2$lld, hold %3$lld"
+          }
+        }
+      }
+    },
+    "large bowl" : {
+      "comment" : "The Large bowl background sound, named mid-sentence in the line above a practice's lengths: 'large bowl for 5 min'"
+    },
+    "loving-kindness" : {
+      "comment" : "The Loving-kindness practice, named mid-sentence: 'Your 10th sit of loving-kindness'"
+    },
+    "natural breath" : {
+      "comment" : "The Natural breath practice, named mid-sentence: 'Your 10th sit of natural breath'"
+    },
+    "no change" : {
+      "comment" : "Stats: an average mood change that rounds to zero steps"
+    },
+    "open awareness" : {
+      "comment" : "The Open awareness practice, named mid-sentence: 'Your 10th sit of open awareness'"
+    },
+    "pink noise" : {
+      "comment" : "The Pink noise background sound, named mid-sentence in the line above a practice's lengths: 'pink noise for 5 min'"
     },
     "rest here as long as you like" : {
 
     },
+    "silent, felt as taps" : {
+      "comment" : "Recipe line above a practice's lengths, after a ' · ': a sit with haptics only"
+    },
+    "singing bowl" : {
+      "comment" : "A singing bowl, named mid-sentence in the line above a practice's lengths, as the background sound ('singing bowl for 5 min') or the minute bell ('singing bowl each minute')"
+    },
+    "small bowl" : {
+      "comment" : "The Small bowl background sound, named mid-sentence in the line above a practice's lengths: 'small bowl for 5 min'"
+    },
+    "soft bell" : {
+      "comment" : "The Soft bell minute bell, named mid-sentence in the line above a practice's lengths: 'soft bell each minute'"
+    },
+    "sung bowl" : {
+      "comment" : "The Sung bowl background sound, named mid-sentence in the line above a practice's lengths: 'sung bowl for 5 min'"
+    },
+    "temple bell" : {
+      "comment" : "The Temple bell minute bell, named mid-sentence in the line above a practice's lengths: 'temple bell each minute'"
+    },
+    "three bowls" : {
+      "comment" : "The Three bowls background sound, named mid-sentence in the line above a practice's lengths: 'three bowls for 5 min'"
+    },
+    "tingsha" : {
+      "comment" : "The Tingsha minute bell, named mid-sentence in the line above a practice's lengths: 'tingsha each minute'"
+    },
     "to meet my days a little more gently" : {
 
+    },
+    "tones, no voice" : {
+      "comment" : "Recipe line above a practice's lengths, after a ' · ': focuses marked by tones, not named by the voice"
+    },
+    "under a minute" : {
+      "comment" : "Practice time of less than a minute, where a total such as '16 hours, 40 minutes' would go"
+    },
+    "voice at the start" : {
+      "comment" : "Recipe line above a practice's lengths, after a ' · ': the voice speaks once as the sit begins"
+    },
+    "white noise" : {
+      "comment" : "The White noise background sound, named mid-sentence in the line above a practice's lengths: 'white noise for 5 min'"
     },
     "your words" : {
 
@@ -1059,6 +1861,18 @@
     },
     "“%@”" : {
 
+    },
+    "“Let it be” midway" : {
+      "comment" : "Recipe line above a practice's lengths, at its start: the voice says 'let it be' halfway through; quote the voice's own line"
+    },
+    "“let it be” midway" : {
+      "comment" : "Recipe line above a practice's lengths, after a ' · ': the voice says 'let it be' halfway through; quote the voice's own line"
+    },
+    "−%@ step" : {
+      "comment" : "Stats: an average mood change of one step down, as in '−1 step'"
+    },
+    "−%@ steps" : {
+      "comment" : "Stats: an average mood change down, with a decimal: '−0.3 steps'"
     }
   },
   "version" : "1.0"

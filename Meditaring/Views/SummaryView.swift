@@ -373,7 +373,7 @@ struct SummaryView: View {
             parts.append("\(Format.sitLength(seconds: summary.extraMinutes * 60)) extra")
         }
         if let breaths = summary.breaths {
-            parts.append(Format.count(breaths, "breath"))
+            parts.append(Format.count(breaths, .breath))
         }
         return parts.joined(separator: " · ")
     }

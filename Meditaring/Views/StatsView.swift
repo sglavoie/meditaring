@@ -88,9 +88,9 @@ struct StatsView: View {
                 .fontDesign(.serif)
                 .contentTransition(.numericText())
                 .multilineTextAlignment(.center)
-            Text("Sat on \(Format.number(stats.daysSat)) of \(Format.count(stats.daysInPeriod, "day"))")
+            Text("Sat on \(Format.number(stats.daysSat)) of \(Format.count(stats.daysInPeriod, .day))")
                 .font(.title3)
-            Text("\(Format.count(stats.sits, "sit")) · \(Format.count(stats.returns, "return"))")
+            Text("\(Format.count(stats.sits, .sit)) · \(Format.count(stats.returns, .return))")
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
@@ -111,7 +111,7 @@ struct StatsView: View {
                     StatTile(title: "Pauses", value: Format.number(stats.pauses))
                 }
                 StatTile(title: "Streak, now · longest",
-                         value: "\(Format.number(stats.currentStreak)) · \(Format.count(stats.longestStreak, "day"))")
+                         value: "\(Format.number(stats.currentStreak)) · \(Format.count(stats.longestStreak, .day))")
             }
             Text("Returns aren't a score. They count the moments you noticed a drift, and more or fewer is neither better nor worse.")
                 .font(.footnote)
@@ -144,7 +144,7 @@ struct StatsView: View {
                             Circle().fill(Wood.swatch(for: share.mode)).frame(width: 10, height: 10)
                             Text(share.mode.title)
                             Spacer()
-                            Text("\(Mood.change(share.mood.averageChange)) · \(Format.count(share.mood.sits, "sit"))")
+                            Text("\(Mood.change(share.mood.averageChange)) · \(Format.count(share.mood.sits, .sit))")
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()
                         }
@@ -163,7 +163,7 @@ struct StatsView: View {
         let before = Mood.nearest(mood.averageBefore).title.lowercased()
         let after = Mood.nearest(mood.averageAfter).title.lowercased()
         let feeling = before == after ? "Around \(before) before and after" : "From around \(before) to \(after)"
-        return "\(feeling), over \(Format.count(mood.sits, "sit")) rated before and after"
+        return "\(feeling), over \(Format.count(mood.sits, .sit)) rated before and after"
     }
 
     // MARK: Chart
@@ -237,7 +237,7 @@ struct StatsView: View {
                 ForEach(stats.byMode) { share in
                     ShareRow(label: share.mode.title, swatch: Wood.swatch(for: share.mode),
                              fraction: stats.minutes > 0 ? share.minutes / stats.minutes : 0,
-                             detail: "\(Format.count(share.sits, "sit")) · \(Format.practiceTime(minutes: share.minutes))")
+                             detail: "\(Format.count(share.sits, .sit)) · \(Format.practiceTime(minutes: share.minutes))")
                 }
             }
         }
@@ -250,7 +250,7 @@ struct StatsView: View {
                     let count = stats.byDayPart[part] ?? 0
                     ShareRow(label: part.title, swatch: nil,
                              fraction: Double(count) / Double(stats.sits),
-                             detail: Format.count(count, "sit"))
+                             detail: Format.count(count, .sit))
                 }
             }
         }

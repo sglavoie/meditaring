@@ -48,9 +48,15 @@ enum Mood: Int, CaseIterable, Identifiable, Sendable {
     /// A change between ratings, in steps: "+1.5 steps", "−0.3 steps", "no change".
     static func change(_ steps: Double) -> String {
         let rounded = (steps * 10).rounded() / 10
-        guard rounded != 0 else { return "no change" }
-        let number = abs(rounded).formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "en_US")))
-        return "\(rounded > 0 ? "+" : "−")\(number) \(abs(rounded) == 1 ? "step" : "steps")"
+        guard rounded != 0 else { return String(localized: "no change", comment: "Stats: an average mood change that rounds to zero steps") }
+        let number = abs(rounded).formatted(.number.precision(.fractionLength(0...1)))
+        let one = abs(rounded) == 1
+        return switch (rounded > 0, one) {
+        case (true, true): String(localized: "+\(number) step", comment: "Stats: an average mood change of one step up, as in '+1 step'")
+        case (true, false): String(localized: "+\(number) steps", comment: "Stats: an average mood change up, with a decimal: '+1.5 steps'")
+        case (false, true): String(localized: "−\(number) step", comment: "Stats: an average mood change of one step down, as in '−1 step'")
+        case (false, false): String(localized: "−\(number) steps", comment: "Stats: an average mood change down, with a decimal: '−0.3 steps'")
+        }
     }
 }
 
