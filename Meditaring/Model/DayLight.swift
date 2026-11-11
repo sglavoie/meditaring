@@ -72,11 +72,26 @@ enum DayLight {
         }
     }
 
+    /// Calendars whose months are the Gregorian ones, January to December, whatever they count
+    /// the years from.
+    static let gregorianMonths: Set<Calendar.Identifier> = [.gregorian, .iso8601, .buddhist, .japanese, .republicOfChina]
+
     /// "A November evening ring": the month and the part of the day the sit began in. Each name is
     /// a whole entry in the catalog, as the article and the word order change with the month and
-    /// the language, so `locale` goes unused: the catalog names the month.
+    /// the language: the catalog names a Gregorian month. Other calendars' months (Kislev, Jumada II)
+    /// are named by `locale`, in a sentence that needs no article before them.
     static func ringName(_ date: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
-        switch (calendar.component(.month, from: date), Part(hour: hour(of: date, calendar: calendar))) {
+        let part = Part(hour: hour(of: date, calendar: calendar))
+        guard gregorianMonths.contains(calendar.identifier) else {
+            let month = date.formatted(Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).month(.wide))
+            return switch part {
+            case .morning: String(localized: "A morning ring in \(month)", comment: "A sit's summary title, in a calendar other than the Gregorian: a ring named for the part of the day (morning) and the month (e.g. Kislev, Jumada II) the sit began in")
+            case .afternoon: String(localized: "An afternoon ring in \(month)", comment: "A sit's summary title, in a calendar other than the Gregorian: a ring named for the part of the day (afternoon) and the month (e.g. Kislev, Jumada II) the sit began in")
+            case .evening: String(localized: "An evening ring in \(month)", comment: "A sit's summary title, in a calendar other than the Gregorian: a ring named for the part of the day (evening) and the month (e.g. Kislev, Jumada II) the sit began in")
+            case .night: String(localized: "A night ring in \(month)", comment: "A sit's summary title, in a calendar other than the Gregorian: a ring named for the part of the day (night) and the month (e.g. Kislev, Jumada II) the sit began in")
+            }
+        }
+        return switch (calendar.component(.month, from: date), part) {
         case (1, .morning): String(localized: "A January morning ring", comment: "A sit's summary title: a ring named for the month (January) and part of the day (morning) the sit began in")
         case (1, .afternoon): String(localized: "A January afternoon ring", comment: "A sit's summary title: a ring named for the month (January) and part of the day (afternoon) the sit began in")
         case (1, .evening): String(localized: "A January evening ring", comment: "A sit's summary title: a ring named for the month (January) and part of the day (evening) the sit began in")

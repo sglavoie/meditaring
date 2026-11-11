@@ -2692,6 +2692,23 @@
         }
       }
     },
+    "A morning ring in %@" : {
+      "comment" : "A sit's summary title, in a calendar other than the Gregorian: a ring named for the part of the day (morning) and the month (e.g. Kislev, Jumada II) the sit began in",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un anillo de una mañana de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cerne d’un matin en %@"
+          }
+        }
+      }
+    },
     "A new ring" : {
       "comment" : "A sit's summary title, should its month be out of range",
       "localizations" : {
@@ -2739,6 +2756,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un nouveau cerne commence aujourd’hui."
+          }
+        }
+      }
+    },
+    "A night ring in %@" : {
+      "comment" : "A sit's summary title, in a calendar other than the Gregorian: a ring named for the part of the day (night) and the month (e.g. Kislev, Jumada II) the sit began in",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un anillo de una noche de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cerne d’une nuit en %@"
           }
         }
       }
@@ -3670,6 +3704,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un cerne d’une nuit d’octobre"
+          }
+        }
+      }
+    },
+    "An afternoon ring in %@" : {
+      "comment" : "A sit's summary title, in a calendar other than the Gregorian: a ring named for the part of the day (afternoon) and the month (e.g. Kislev, Jumada II) the sit began in",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un anillo de una tarde de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cerne d’un après-midi en %@"
+          }
+        }
+      }
+    },
+    "An evening ring in %@" : {
+      "comment" : "A sit's summary title, in a calendar other than the Gregorian: a ring named for the part of the day (evening) and the month (e.g. Kislev, Jumada II) the sit began in",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un anillo de un anochecer de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cerne d’un soir en %@"
           }
         }
       }

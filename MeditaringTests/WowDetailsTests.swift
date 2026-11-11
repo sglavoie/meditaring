@@ -45,6 +45,19 @@ struct WowDetailsTests {
         #expect(DayLight.ringName(date(1, 2, hour: 23), calendar: calendar, locale: locale) == "A January night ring")
     }
 
+    @Test func ringsAreNamedForTheMonthOfTheirOwnCalendar() {
+        let locale = Locale(identifier: "en_US")
+        let noon = ISO8601DateFormatter().date(from: "2026-11-11T12:00:00Z")!
+        for (id, month) in [(Calendar.Identifier.hebrew, "Kislev"), (.islamic, "Jumada II")] {
+            var other = Calendar(identifier: id)
+            other.timeZone = TimeZone(secondsFromGMT: 0)!
+            #expect(DayLight.ringName(noon, calendar: other, locale: locale) == "An afternoon ring in \(month)")
+        }
+        var japanese = Calendar(identifier: .japanese)
+        japanese.timeZone = TimeZone(secondsFromGMT: 0)!
+        #expect(DayLight.ringName(noon, calendar: japanese, locale: locale) == "A November afternoon ring")
+    }
+
     // MARK: Carved words
 
     @Test func aCarvedWordIsOneTrimmedShortLine() {
