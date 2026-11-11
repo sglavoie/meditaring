@@ -1,9 +1,9 @@
 {
-  "_comment": "The App Store screenshots, in store order. `just screenshots` captures each scene on every device, then captions it. `env` goes to the app at launch (the MEDITARING_DEBUG_* hooks, Debug builds only; see the README's Build section); `wait` is the seconds before the capture; `appearance` is the simulator's light or dark mode; `backdrop` is the caption's background, paper or night. `hero` scenes also go into the header and search results images.",
+  "_comment": "The App Store screenshots, in store order. `just screenshots` captures each scene on every device in every language, then captions it. `caption` holds the line in each language (en, fr, es); each needs all three. `env` goes to the app at launch (the MEDITARING_DEBUG_* hooks, Debug builds only; see the README's Build section); `wait` is the seconds before the capture; `appearance` is the simulator's light or dark mode; `backdrop` is the caption's background, paper or night. `hero` scenes also go into the header and search results images.",
   "scenes": [
     {
       "id": "tree",
-      "caption": "Every sit grows a ring",
+      "caption": { "en": "Every sit grows a ring", "fr": "Chaque assise fait pousser un cerne", "es": "Cada sesión hace crecer un anillo" },
       "appearance": "light",
       "backdrop": "paper",
       "hero": true,
@@ -12,7 +12,7 @@
     },
     {
       "id": "sit",
-      "caption": "Sound and taps carry the breath",
+      "caption": { "en": "Sound and taps carry the breath", "fr": "Le son et les vibrations portent le souffle", "es": "El sonido y las vibraciones guían la respiración" },
       "appearance": "light",
       "backdrop": "night",
       "hero": true,
@@ -21,7 +21,7 @@
     },
     {
       "id": "summary",
-      "caption": "Each return is the practice",
+      "caption": { "en": "Each return is the practice", "fr": "Chaque retour, c’est la pratique", "es": "Cada regreso es la práctica" },
       "appearance": "light",
       "backdrop": "paper",
       "hero": true,
@@ -34,7 +34,7 @@
     },
     {
       "id": "ring",
-      "caption": "Tap a ring to see the day it grew",
+      "caption": { "en": "Tap a ring to see the day it grew", "fr": "Touche un cerne pour retrouver son jour", "es": "Toca un anillo para ver el día en que creció" },
       "appearance": "light",
       "backdrop": "paper",
       "wait": 8,
@@ -42,7 +42,7 @@
     },
     {
       "id": "practices",
-      "caption": "Six practices, all eyes-free",
+      "caption": { "en": "Six practices, all eyes-free", "fr": "Six pratiques, toutes les yeux fermés", "es": "Seis prácticas, todas con los ojos cerrados" },
       "appearance": "light",
       "backdrop": "paper",
       "wait": 9,
@@ -50,7 +50,7 @@
     },
     {
       "id": "closer",
-      "caption": "Years of sitting, in the wood",
+      "caption": { "en": "Years of sitting, in the wood", "fr": "Des années d’assises, dans le bois", "es": "Años de práctica, en la madera" },
       "appearance": "light",
       "backdrop": "paper",
       "wait": 12,
@@ -58,7 +58,7 @@
     },
     {
       "id": "evening",
-      "caption": "Lamplight for evening sits",
+      "caption": { "en": "Lamplight for evening sits", "fr": "Une lueur de lampe pour les assises du soir", "es": "Luz de lámpara para las sesiones de noche" },
       "appearance": "dark",
       "backdrop": "night",
       "wait": 9,

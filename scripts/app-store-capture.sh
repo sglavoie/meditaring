@@ -1,24 +1,40 @@
 #!/usr/bin/env bash
 # Captures the App Store screenshots listed in Design/AppStore/scenes.json, on simulators of their
-# own, booted headless (Simulator.app never opens), into build/app-store/raw/<device>/<scene>.png.
-# `just screenshots` runs this, then scripts/app-store-compose.py.
+# own, booted headless (Simulator.app never opens), into build/app-store/raw/<lang>/<device>/<scene>.png.
+# The app is launched in each language (-AppleLanguages, -AppleLocale); the simulator's own
+# language is left alone. `just screenshots` runs this, then scripts/app-store-compose.py.
 #
-#   scripts/app-store-capture.sh                  every device, every scene
-#   scripts/app-store-capture.sh iphone           one device: iphone or duo
-#   scripts/app-store-capture.sh iphone summary   one scene on one device
+#   scripts/app-store-capture.sh                     every language, every device, every scene
+#   scripts/app-store-capture.sh fr                  one language: en, fr or es
+#   scripts/app-store-capture.sh fr iphone           one language on one device: iphone or duo
+#   scripts/app-store-capture.sh fr iphone summary   one scene
+#   scripts/app-store-capture.sh "" iphone           every language on one device
 #
 # The app is a Debug build with its own bundle ID, no iCloud and seven years of sample sits, so the
 # MEDITARING_DEBUG_* hooks can stage each scene and nothing reaches a real store.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-only_device=${1:-}
-only_scene=${2:-}
+only_lang=${1:-}
+only_device=${2:-}
+only_scene=${3:-}
 scenes=Design/AppStore/scenes.json
 out=build/app-store/raw
 derived=build-shots
 bundle=com.sglavoie.meditaring.shots
 app=$derived/Build/Products/Debug-iphonesimulator/Meditaring.app
+
+# language|locale, one for each listing in Design/AppStore/listing.
+languages=(
+    "en|en_US"
+    "fr|fr_FR"
+    "es|es_ES"
+)
+langs=()
+for entry in "${languages[@]}"; do
+    [[ -z "$only_lang" || "${entry%%|*}" == "$only_lang" ]] && langs+=("$entry")
+done
+(( ${#langs[@]} )) || { echo "No language named '$only_lang': en, fr or es." >&2; exit 1; }
 
 # name|device type|display to capture. The Duo is captured folded, on its outer display (LCD):
 # simctl can't unfold it, so its inner display (LCD-1, 2007×2853) stays black.
@@ -75,24 +91,29 @@ capture_device() {
     xcrun simctl spawn "$udid" defaults write $bundle yearsCelebrated -int 99
     xcrun simctl spawn "$udid" defaults write $bundle treeHintsSeen -string "tapRing,replay,explore"
 
-    mkdir -p "$out/$key"
-    local count i id wait appearance
+    local count i id wait appearance lang locale entry
     count=$(jq '.scenes | length' "$scenes")
-    for ((i = 0; i < count; i++)); do
-        id=$(jq -r ".scenes[$i].id" "$scenes")
-        [[ -z "$only_scene" || "$id" == "$only_scene" ]] || continue
-        wait=$(jq -r ".scenes[$i].wait" "$scenes")
-        appearance=$(jq -r ".scenes[$i].appearance // \"light\"" "$scenes")
-        local vars=()
-        while IFS= read -r line; do vars+=("SIMCTL_CHILD_$line"); done \
-            < <(jq -r ".scenes[$i].env // {} | to_entries[] | \"\(.key)=\(.value)\"" "$scenes")
-        echo "  $id (${wait}s)"
-        xcrun simctl ui "$udid" appearance "$appearance"
-        xcrun simctl terminate "$udid" $bundle 2>/dev/null || true
-        env ${vars[@]+"${vars[@]}"} xcrun simctl launch "$udid" $bundle >/dev/null
-        sleep "$wait"
-        xcrun simctl io "$udid" screenshot --display="$display" "$out/$key/$id.png" >/dev/null 2>&1
-        xcrun simctl terminate "$udid" $bundle 2>/dev/null || true
+    for entry in "${langs[@]}"; do
+        IFS='|' read -r lang locale <<< "$entry"
+        echo "  $lang"
+        mkdir -p "$out/$lang/$key"
+        for ((i = 0; i < count; i++)); do
+            id=$(jq -r ".scenes[$i].id" "$scenes")
+            [[ -z "$only_scene" || "$id" == "$only_scene" ]] || continue
+            wait=$(jq -r ".scenes[$i].wait" "$scenes")
+            appearance=$(jq -r ".scenes[$i].appearance // \"light\"" "$scenes")
+            local vars=()
+            while IFS= read -r line; do vars+=("SIMCTL_CHILD_$line"); done \
+                < <(jq -r ".scenes[$i].env // {} | to_entries[] | \"\(.key)=\(.value)\"" "$scenes")
+            echo "    $id (${wait}s)"
+            xcrun simctl ui "$udid" appearance "$appearance"
+            xcrun simctl terminate "$udid" $bundle 2>/dev/null || true
+            env ${vars[@]+"${vars[@]}"} xcrun simctl launch "$udid" $bundle \
+                -AppleLanguages "($lang)" -AppleLocale "$locale" >/dev/null
+            sleep "$wait"
+            xcrun simctl io "$udid" screenshot --display="$display" "$out/$lang/$key/$id.png" >/dev/null 2>&1
+            xcrun simctl terminate "$udid" $bundle 2>/dev/null || true
+        done
     done
 }
 

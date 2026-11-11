@@ -649,8 +649,9 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just voice` | Clean, trim, level and bundle each language's sets of spoken focus names in `Design/Voice/raw/<lang>` |
 | `just website` | Serve the website (`website/`, meditaring.sglavoie.com) locally |
 | `just website-deploy` | Check and publish the website; a push to `main` that changes it does this too |
-| `just screenshots` | Capture and caption the App Store images into `build/app-store` (see `Design/AppStore/README.md`) |
-| `just screenshots-compose` | Re-caption the last captures, after editing captions, without the simulators |
+| `just screenshots [lang] [device] [scene]` | Capture and caption the App Store images into `build/app-store/<lang>`, in English, French and Spanish or the one language named (see `Design/AppStore/README.md`) |
+| `just screenshots-compose [lang]` | Re-caption the last captures, after editing captions, without the simulators |
+| `just listing-check [lang]` | Check the App Store listings in `Design/AppStore/listing` against App Store Connect's limits |
 | `just clean` | Remove build output and the generated project |
 
 `just device-dev` and `just sim-dev` install **Meditaring Dev** beside the real app, with its own

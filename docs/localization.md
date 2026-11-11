@@ -367,7 +367,7 @@ Done November 11, 2026:
 - Not heard on a device or simulator in French or Spanish: the tests cover the choice of clips
   and voice, and the synthesized voice itself is iOS's.
 
-### ☐ Session 9: App Store listing and screenshots
+### ☑ Session 9: App Store listing and screenshots
 
 - `Design/AppStore/listing/<lang>.md`: name, subtitle, promotional text, description, keywords,
   what's new, in en/fr/es, written to App Store Connect's character limits (keywords are written
@@ -375,6 +375,32 @@ Done November 11, 2026:
 - `scenes.json` gets captions per language; `just screenshots` and `screenshots-compose` take a
   language and launch the simulator in it (`-AppleLanguages`, `-AppleLocale`), writing
   `build/app-store/<lang>/…`. Check that the caption fonts have every accented character.
+
+Done November 11, 2026:
+
+- `Design/AppStore/listing/en.md`, `fr.md` and `es.md` hold each field to paste, under a heading
+  with its limit. The English text moved there from `docs/app-store-submission.md`, unchanged
+  except for an "In English, French and Spanish" line and the 1.1 what's new. French and Spanish
+  are written in the glossary's words, *tu*/*tú*, with Apple's names (*Santé*, *Minutes de pleine
+  conscience*, *État d’esprit*; *Salud*, *Minutos de atención plena*, *Estado de ánimo*). The
+  subtitles are *Médite les yeux fermés* and *Medita con los ojos cerrados*. Keywords are chosen
+  per language, with no word from the name or subtitle and none twice.
+- `just listing-check [lang]` (`scripts/app-store-listing.py`) checks every field against its
+  limit, keeps the keywords within 100 bytes as well as characters, and checks French narrow
+  no-break spaces. A repeated keyword is a warning: the English keywords have "breathing" twice
+  (*breathing*, *box breathing*), as in 1.0; left for the developer.
+- `scenes.json` captions are `{ "en", "fr", "es" }`. `just screenshots [lang] [device] [scene]`
+  launches each scene with `-AppleLanguages (<lang>) -AppleLocale <lang>_<REGION>` (en_US, fr_FR,
+  es_ES) and writes `build/app-store/raw/<lang>/` and `build/app-store/<lang>/`; with no language
+  it does all three. `just screenshots-compose [lang]` re-captions every captured language, and
+  takes the header and search images' name and subtitle from the listing. The argument order
+  changed: one scene is now `just screenshots fr iphone summary`.
+- The caption fonts have every French and Spanish letter, « » and ¿ ¡ (Latin-1, Œ œ, curly
+  quotes), but not the narrow no-break space. `screenshots-compose` now reads each font's
+  character map and stops if any language's caption, name or subtitle has a character a font
+  lacks; French captions avoid `: ; ? !`.
+- Captured in French and Spanish on the iPhone 18 Pro (not the Duo). The captions fit in two
+  lines; the French ring caption was shortened to stay at two.
 
 ### ☐ Session 10: Website
 
@@ -404,3 +430,4 @@ give each language its own privacy and support URL.
 - November 11, 2026: Session 6 translated every catalog into French, walked the app in French on both simulators, and added `just l10n-review` for the reviewer's export.
 - November 11, 2026: Session 7 translated every catalog into Spanish, walked the app in Spanish on both simulators, and exported the reviewer's files.
 - November 11, 2026: Session 8 gave the voice a lines file and recordings folder per language, bundled as `<lang>--<set>--<line>`, with the synthesized voice speaking the app's language from the catalog until a language is recorded.
+- November 11, 2026: Session 9 wrote the App Store listing in English, French and Spanish with `just listing-check`, gave the screenshots a caption per language, and made `just screenshots` capture and caption each language into `build/app-store/<lang>`.

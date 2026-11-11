@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Turns the raw captures from scripts/app-store-capture.sh into App Store images:
+"""Turns the raw captures from scripts/app-store-capture.sh into App Store images, per language:
 
-  build/app-store/<device>/NN-<scene>.png   each screenshot under its caption, at the device's size
-  build/app-store/header.png                product page header, 3840×1646 (21:9)
-  build/app-store/search.png                search results, 3840×2560 (3:2)
+  build/app-store/<lang>/<device>/NN-<scene>.png   each screenshot under its caption, at the device's size
+  build/app-store/<lang>/header.png                product page header, 3840×1646 (21:9)
+  build/app-store/<lang>/search.png                search results, 3840×2560 (3:2)
 
-Captions and order come from Design/AppStore/scenes.json; `hero` scenes make the header and
-search images. Everything is drawn as SVG and rendered by resvg in the website's own fonts
-(Design/AppStore/fonts), then flattened: App Store Connect refuses images with an alpha channel.
-Standard library only.
+  scripts/app-store-compose.py          every language captured in build/app-store/raw/<lang>
+  scripts/app-store-compose.py fr       one language
+
+Captions and order come from Design/AppStore/scenes.json, the name and subtitle from the listing
+in Design/AppStore/listing/<lang>.md; `hero` scenes make the header and search images. Before
+drawing, every character of the text is looked up in the fonts, so a letter a font lacks stops
+the run rather than going missing from the image. Everything is drawn as SVG and rendered by resvg in the
+website's own fonts (Design/AppStore/fonts), then flattened: App Store Connect refuses images
+with an alpha channel. Standard library only.
 """
 import html
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -34,8 +40,58 @@ UI = "Atkinson Hyperlegible Next"
 # Newsreader's average advance is close to half its size; enough to wrap a caption by.
 CHAR_EM = 0.47
 
-NAME = "Meditaring"
-SUBTITLE = "Meditate with your eyes closed"
+# The listing's fields, read by scripts/app-store-listing.py.
+_spec = importlib.util.spec_from_file_location("listing", ROOT / "scripts/app-store-listing.py")
+listing = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(listing)
+
+
+def characters(font):
+    """Every character `font` (a TrueType file) has a glyph for, from its Unicode cmap."""
+    data = font.read_bytes()
+    u16 = lambda at: int.from_bytes(data[at:at + 2], "big")
+    u32 = lambda at: int.from_bytes(data[at:at + 4], "big")
+    tables = {data[12 + 16 * i:16 + 16 * i].decode("latin-1"): u32(20 + 16 * i) for i in range(u16(4))}
+    cmap = tables["cmap"]
+    found = set()
+    for i in range(u16(cmap + 2)):
+        platform, encoding, offset = u16(cmap + 4 + 8 * i), u16(cmap + 6 + 8 * i), u32(cmap + 8 + 8 * i)
+        if (platform, encoding) not in ((0, 3), (0, 4), (3, 1), (3, 10)):
+            continue
+        at = cmap + offset
+        if u16(at) == 4:
+            segments = u16(at + 6) // 2
+            ends, starts = at + 14, at + 16 + 2 * segments
+            deltas, ranges = starts + 2 * segments, starts + 4 * segments
+            for k in range(segments):
+                end, start = u16(ends + 2 * k), u16(starts + 2 * k)
+                delta, range_offset = u16(deltas + 2 * k), u16(ranges + 2 * k)
+                for c in range(start, min(end, 0xFFFE) + 1):
+                    if range_offset == 0:
+                        glyph = (c + delta) & 0xFFFF
+                    else:
+                        glyph = u16(ranges + 2 * k + range_offset + 2 * (c - start))
+                        glyph = (glyph + delta) & 0xFFFF if glyph else 0
+                    if glyph:
+                        found.add(chr(c))
+        elif u16(at) == 12:
+            for k in range(u32(at + 12)):
+                start, end, glyph = u32(at + 16 + 12 * k), u32(at + 20 + 12 * k), u32(at + 24 + 12 * k)
+                found.update(chr(c) for c in range(start, end + 1) if glyph + c - start)
+    return found
+
+
+def check_fonts(texts):
+    """Exits if a font used for these texts lacks a character in them. `texts` is (font file, text)."""
+    missing = {}
+    cache = {}
+    for font, text in texts:
+        have = cache.setdefault(font, characters(FONTS / font))
+        for c in set(text) - have - {"\n"}:
+            missing.setdefault(font, set()).add(c)
+    if missing:
+        sys.exit("Characters the caption fonts don't have:\n" + "\n".join(
+            f"  {font}: " + " ".join(f"{c} (U+{ord(c):04X})" for c in sorted(chars)) for font, chars in missing.items()))
 
 
 def wrap(text, size, width):
@@ -105,7 +161,7 @@ def png_size(path):
 def render(svg, width, height, dest):
     """Renders `svg` at width×height into `dest`, with no alpha channel."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    source = OUT / "svg" / (dest.stem + ".svg")
+    source = OUT / "svg" / dest.relative_to(OUT).with_suffix(".svg")
     source.parent.mkdir(parents=True, exist_ok=True)
     source.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
                       f'viewBox="0 0 {width} {height}">{svg}\n</svg>\n')
@@ -122,7 +178,7 @@ def render(svg, width, height, dest):
         jpeg.unlink()
 
 
-def screenshot(scene, raw, dest):
+def screenshot(scene, caption, raw, dest):
     """The capture under its caption, on a canvas of the capture's own size."""
     width, height = png_size(raw)
     background, ink = BACKDROPS[scene.get("backdrop", "paper")]
@@ -132,7 +188,7 @@ def screenshot(scene, raw, dest):
     scale = 0.84
     w, h = width * scale, height * scale
     size = height * 0.034
-    lines = wrap(scene["caption"], size, width * 0.84)
+    lines = wrap(caption, size, width * 0.84)
     block = size * 1.18 * (len(lines) - 1)
     first = (top - block) / 2 + size * 0.36
     svg = (f'<rect width="100%" height="100%" fill="{background}"/>'
@@ -141,7 +197,7 @@ def screenshot(scene, raw, dest):
     render(svg, width, height, dest)
 
 
-def header(heroes, dest):
+def header(heroes, name, subtitle, dest):
     """21:9: the name and subtitle on the left, the hero screens in a row on the right."""
     width, height = 3840, 1646
     margin = 240
@@ -151,8 +207,8 @@ def header(heroes, dest):
     gap = 90
     x = width - margin - sum(pw) - gap * (len(pw) - 1)
     svg = f'<rect width="100%" height="100%" fill="{PAPER}"/>'
-    sub_lines = wrap(SUBTITLE, 92, x - margin - 120)
-    svg += text_block([NAME], margin, 700, 230, INK, anchor="start")
+    sub_lines = wrap(subtitle, 92, x - margin - 120)
+    svg += text_block([name], margin, 700, 230, INK, anchor="start")
     svg += text_block(sub_lines, margin, 860, 92, MUTED, anchor="start")
     svg += f'<rect x="{margin}" y="{860 + 92 * 1.18 * (len(sub_lines) - 1) + 90}" width="160" height="8" rx="4" fill="{GOLD}"/>'
     for i, ((raw, _), w) in enumerate(zip(shots, pw)):
@@ -161,7 +217,7 @@ def header(heroes, dest):
     render(svg, width, height, dest)
 
 
-def search(heroes, dest):
+def search(heroes, subtitle, dest):
     """3:2: the subtitle over the hero screens, which run off the bottom edge."""
     width, height = 3840, 2560
     ph = 2150
@@ -170,36 +226,64 @@ def search(heroes, dest):
     gap = 150
     x = (width - sum(pw) - gap * (len(pw) - 1)) / 2
     svg = f'<rect width="100%" height="100%" fill="{PAPER}"/>'
-    svg += text_block([SUBTITLE], width / 2, 330, 150, INK)
+    svg += text_block(wrap(subtitle, 150, width - 480), width / 2, 330, 150, INK)
     for i, ((raw, _), w) in enumerate(zip(shots, pw)):
         svg += phone(raw, x, 520, w, ph, uid=f"s{i}")
         x += w + gap
     render(svg, width, height, dest)
 
 
-def main():
-    if not shutil.which("resvg"):
-        sys.exit("resvg is needed: brew install resvg")
-    scenes = json.loads(SCENES.read_text())["scenes"]
+def compose(lang, scenes):
+    """Every image for one language, from build/app-store/raw/<lang>; the paths made."""
+    raw_dir, out = RAW / lang, OUT / lang
+    fields = listing.read(lang)
+    name, subtitle = fields["Name"][0], fields["Subtitle"][0]
     made = []
-    for device in sorted(p for p in RAW.iterdir() if p.is_dir()) if RAW.exists() else []:
-        target = OUT / device.name
+    for device in sorted(p for p in raw_dir.iterdir() if p.is_dir()):
+        target = out / device.name
         if target.exists():
             shutil.rmtree(target)
         for n, scene in enumerate(scenes, 1):
             raw = device / f"{scene['id']}.png"
             if raw.exists():
                 dest = target / f"{n:02d}-{scene['id']}.png"
-                screenshot(scene, raw, dest)
+                screenshot(scene, scene["caption"][lang], raw, dest)
                 made.append(dest)
     # The header and search images use the iPhone's captures, the closest to what most people hold.
-    heroes = [RAW / "iphone" / f"{s['id']}.png" for s in scenes if s.get("hero")]
+    heroes = [raw_dir / "iphone" / f"{s['id']}.png" for s in scenes if s.get("hero")]
     if heroes and all(p.exists() for p in heroes):
-        header(heroes, OUT / "header.png")
-        search(heroes, OUT / "search.png")
-        made += [OUT / "header.png", OUT / "search.png"]
+        header(heroes, name, subtitle, out / "header.png")
+        search(heroes, subtitle, out / "search.png")
+        made += [out / "header.png", out / "search.png"]
+    return made
+
+
+def main():
+    if not shutil.which("resvg"):
+        sys.exit("resvg is needed: brew install resvg")
+    scenes = json.loads(SCENES.read_text())["scenes"]
+    captured = sorted(p.name for p in RAW.iterdir() if p.is_dir()) if RAW.exists() else []
+    langs = sys.argv[1:] or [lang for lang in captured if lang in listing.languages()]
+    for lang in langs:
+        if lang not in listing.languages():
+            sys.exit(f"No language '{lang}': " + ", ".join(listing.languages()))
+    # Every language's text is checked in every caption font, captured or not, so neither a caption
+    # edit nor a change of font can hide a missing accent.
+    texts = []
+    for lang in listing.languages():
+        fields = listing.read(lang)
+        texts += [fields["Name"][0], fields["Subtitle"][0]]
+        for scene in scenes:
+            if lang not in scene["caption"]:
+                sys.exit(f"Scene '{scene['id']}' has no '{lang}' caption in {SCENES.relative_to(ROOT)}")
+            texts.append(scene["caption"][lang])
+    check_fonts([(font.name, text) for font in sorted(FONTS.glob("*.ttf")) for text in texts])
+    made = []
+    for lang in langs:
+        if (RAW / lang).is_dir():
+            made += compose(lang, scenes)
     if not made:
-        sys.exit("No captures in build/app-store/raw: run scripts/app-store-capture.sh first.")
+        sys.exit("No captures in build/app-store/raw/<lang>: run scripts/app-store-capture.sh first.")
     for path in made:
         w, h = png_size(path)
         print(f"✓ {path.relative_to(ROOT)}  {w}×{h}")

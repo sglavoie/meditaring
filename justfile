@@ -137,14 +137,18 @@ l10n-review language: gen
 l10n-pseudo pseudo="" device="" scenes="":
     scripts/l10n-pseudo.sh {{pseudo}} {{device}} {{scenes}}
 
-# Capture and caption the App Store images into build/app-store (device: iphone or duo; scene: an id from Design/AppStore/scenes.json)
-screenshots device="" scene="":
-    scripts/app-store-capture.sh {{device}} {{scene}}
-    scripts/app-store-compose.py
+# Capture and caption the App Store images into build/app-store/<lang> (lang: en, fr or es, empty for all; device: iphone or duo; scene: an id from Design/AppStore/scenes.json)
+screenshots lang="" device="" scene="":
+    scripts/app-store-capture.sh "{{lang}}" "{{device}}" "{{scene}}"
+    scripts/app-store-compose.py {{lang}}
 
-# Re-caption the last captures after editing captions in Design/AppStore/scenes.json, without the simulators
-screenshots-compose:
-    scripts/app-store-compose.py
+# Re-caption the last captures after editing captions in Design/AppStore/scenes.json, without the simulators (lang: en, fr or es; every language captured if empty)
+screenshots-compose lang="":
+    scripts/app-store-compose.py {{lang}}
+
+# Check the App Store listings in Design/AppStore/listing against App Store Connect's limits (lang: en, fr or es; all if empty)
+listing-check lang="":
+    scripts/app-store-listing.py {{lang}}
 
 # Archive a release build and export it for App Store Connect into build/export, without uploading it
 archive: gen

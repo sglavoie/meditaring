@@ -1,15 +1,18 @@
 # App Store images
 
-`just screenshots` makes every image the App Store asks for, in about three minutes a device:
+`just screenshots` makes every image the App Store asks for, in English, French and Spanish, in
+about three minutes a device and language. `just screenshots fr` makes one language's.
 
-| Output (in `build/app-store/`) | Size | App Store Connect |
+| Output (in `build/app-store/<lang>/`) | Size | App Store Connect |
 | --- | --- | --- |
 | `iphone/NN-<scene>.png` | 1206×2622 | iPhone with Dynamic Island (medium display), required |
 | `duo/NN-<scene>.png` | 1398×2034 | iPhone Duo, outer display; optional until April 2027 |
 | `header.png` | 3840×1646 (21:9) | Product page header, optional |
 | `search.png` | 3840×2560 (3:2) | Search results, optional |
 
-Drag them in by number: the order is the order in `scenes.json`.
+Drag each language's into that language's listing, by number: the order is the order in
+`scenes.json`. The listing's text is in `listing/<lang>.md` (`just listing-check` checks it
+against App Store Connect's limits).
 
 ## How it works
 
@@ -17,18 +20,25 @@ Drag them in by number: the order is the order in `scenes.json`.
    years of sample sits, installs it on simulators kept for this ("Meditaring Shots iPhone 18 Pro",
    "Meditaring Shots iPhone Duo", created on first use), and stages each scene in `scenes.json`
    with the app's `MEDITARING_DEBUG_*` hooks (README, Build). The simulators boot headless, so
-   Simulator.app never opens, with a 9:41 status bar, and shut down when it's done. Raw captures
-   land in `build/app-store/raw/`.
+   Simulator.app never opens, with a 9:41 status bar, and shut down when it's done. Each scene is
+   launched in each language with `-AppleLanguages` and `-AppleLocale` (en_US, fr_FR, es_ES), so
+   the simulator itself stays in English. Raw captures land in `build/app-store/raw/<lang>/`.
 2. `scripts/app-store-compose.py` puts each capture in a phone under its caption, on paper or night,
-   and builds the header and search images from the `hero` scenes. It draws SVG and renders it with
-   `resvg` in the website's fonts (`fonts/`), then removes the alpha channel, which App Store
-   Connect refuses.
+   and builds the header and search images from the `hero` scenes, with the name and subtitle
+   from `listing/<lang>.md`. It first looks up every character of every language's captions,
+   name and subtitle in each font in `fonts/`, and stops if one is missing, rather than
+   leave a letter out of the image. It draws SVG and renders it with `resvg` in the website's fonts,
+   then removes the alpha channel, which App Store Connect refuses.
 
 ## Changing them
 
-- **A caption:** edit `scenes.json`, then `just screenshots-compose` (seconds, no simulators).
-  Captions wrap onto even lines by themselves; `\n` forces a break.
-- **One scene:** `just screenshots iphone summary` captures that scene on that device only.
+- **A caption:** edit `scenes.json` (every scene has a caption in `en`, `fr` and `es`), then
+  `just screenshots-compose` (seconds, no simulators; `just screenshots-compose fr` for one
+  language). Captions wrap onto even lines by themselves; `\n` forces a break.
+- **One scene:** `just screenshots fr iphone summary` captures that scene on that device in that
+  language only; `just screenshots "" iphone summary` in every language.
+- **A language:** add it to `languages` in `scripts/app-store-capture.sh`, a caption for it to
+  every scene, and a `listing/<lang>.md`.
 - **A new scene:** add it to `scenes.json`. `wait` must cover the launch ripple (about 4 s) and
   whatever the hooks do; a summary needs its sit's whole length plus the ring's growth (80 s for a
   one-minute sit).
@@ -42,4 +52,7 @@ Drag them in by number: the order is the order in `scenes.json`.
 - **The sit scene** is caught mid-breath, so the breath light's glow varies a little between runs.
 - **Fonts:** `fonts/` holds the website's Newsreader and Atkinson Hyperlegible Next converted to
   TTF for `resvg` (Latin subsets, SIL Open Font License 1.1, as in `website/public/fonts`).
-  Newsreader's family name is "Newsreader 16pt".
+  Newsreader's family name is "Newsreader 16pt". They cover Latin-1, Œ œ, curly quotes, ‹ › and
+  the dashes, which is every French and Spanish letter, ¿ ¡ and « », but not the narrow no-break
+  space (U+202F) French puts before `: ; ? !`: a caption with one of those would fail the font
+  check, so write French captions without them, or use a plain no-break space (U+00A0).

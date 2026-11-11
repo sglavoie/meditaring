@@ -99,16 +99,15 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 | --- | --- |
 | Price | Free; no Paid Apps agreement needed |
 | Category | Health & Fitness; Lifestyle as secondary |
-| Name and subtitle | 30 characters each. Name "Meditaring"; subtitle "Meditate with your eyes closed" (exactly 30). The subtitle is indexed for search, but "meditate" may not match "meditation", so keep "meditation" in the keywords |
-| Keywords | 100 characters: meditation,mindfulness,breathing,breathwork,cyclic sigh,box breathing,body scan,timer,calm,zen,focus (exactly 100; no spaces after commas) |
-| Screenshots | **`just screenshots`** makes every image into `build/app-store`; see `Design/AppStore/README.md`. Required: iPhone with Dynamic Island, medium display (1206×2622, from the iPhone 18 Pro simulator), up to 10. Optional: iPhone Duo (outer display 1398×2034; inner 2007×2853, which `simctl` can't capture), required from April 2027 for apps built with the iOS 27.1 SDK; the larger iPhones get scaled copies. Header (3840×1646) and search results (3840×2560) images are optional and only shown on iOS 27. Lead with the tree: a sit's dark screen says little on its own |
+| Name, subtitle, keywords, promotional text, description, what's new | **`Design/AppStore/listing/<lang>.md`**, one file per language (en, fr, es), each field with its limit; `just listing-check` checks them. Add French and Spanish as localizations in App Store Connect and paste each language's text into its own |
+| Screenshots | **`just screenshots`** makes every image, per language, into `build/app-store/<lang>`; see `Design/AppStore/README.md`. Required: iPhone with Dynamic Island, medium display (1206×2622, from the iPhone 18 Pro simulator), up to 10. Optional: iPhone Duo (outer display 1398×2034; inner 2007×2853, which `simctl` can't capture), required from April 2027 for apps built with the iOS 27.1 SDK; the larger iPhones get scaled copies. Header (3840×1646) and search results (3840×2560) images are optional and only shown on iOS 27. Lead with the tree: a sit's dark screen says little on its own |
 | App Privacy | Data Not Collected. Sits go to the person's own private CloudKit database, which the developer can't read, and to HealthKit on the device; neither reaches the developer. If review disagrees, declare Health & Fitness and User Content as collected, linked to the user, not used for tracking, for App Functionality only |
 | Age rating | Answer the questionnaire; every answer is "none" or "no" (no user-generated content shared with others, no web access, no messaging, no ads). Apple's 2025 questionnaire also asks about medical or wellness topics: meditation without treatment claims is "none" there; it should come out 4+ |
 | EU trader status | Required to be available in the EU (Digital Services Act). A free hobby app may qualify as non-trader; otherwise the address, phone and email given to Apple are shown on the EU product page |
 | Review contact | Name, email and phone in international format; not public |
 | Copyright | 2026 Sébastien Lavoie |
 | App Accessibility | See below |
-| AI disclosure | Not required by the guidelines. To match the website, end the description with the paragraph below |
+| AI disclosure | Not required by the guidelines. To match the website, the description in each `Design/AppStore/listing/<lang>.md` ends with a paragraph saying most of the app was written with AI |
 
 ### App Accessibility
 
@@ -169,51 +168,4 @@ The accessibility website link is optional. A short accessibility section on the
 
 ### Promotional text and description
 
-Plain text: App Store Connect shows no Markdown. No medical claims: avoid "reduces stress",
-"treats anxiety", "improves sleep".
-
-Promotional text (170 max):
-
-```
-Meditate with your eyes closed. Sound and gentle taps carry the breath, a tap marks each return, and every sit grows a ring on your tree.
-```
-
-Description:
-
-```
-Meditaring is an eyes-free meditation companion. Sound and gentle taps carry each breath, so your eyes can stay closed and the screen can stay dark. When you notice your mind has wandered, tap anywhere to mark a return. Noticing is the practice: a return is a success, never a mistake.
-
-Every sit grows a ring on your tree. Wide rings for long sits, thin ones for short. After four weeks, rings settle into the heartwood. Missed days leave only a thin dormant line: the tree never withers.
-
-SIX PRACTICES
-• Natural breath
-• Cyclic sigh: a nasal inhale, a short top-up, then a long exhale
-• Box breathing, at counts you choose
-• Body scan, guided part by part by a soft voice
-• Loving-kindness
-• Open awareness
-
-EYES-FREE
-• Tones and haptics pace the breath, or haptics alone
-• Sit for a set time, or open-ended until you choose to end
-• Tap anywhere to mark a return, or press your AirPods or the Lock Screen control
-• Lay the phone face down to sit in silence
-• Two-finger tap to pause
-• A bell each minute, background noise, tones or singing bowls, all synthesized on your iPhone
-
-GENTLE BY DESIGN
-• A four-week starting plan that moves on with the days you sit
-• One line on why you sit, in your own words, that comes back now and then
-• Carve a word in a ring
-• A daily reminder that never scolds
-
-AROUND YOUR IPHONE
-• With headphones, sounds placed around you, held still as you turn your head with AirPods
-• Widgets, a Live Activity, Control Center and Siri
-• Works with Apple Health: save sits as Mindful Minutes and ratings as State of Mind, if you choose
-• Sits kept in your own private iCloud
-
-No account, no ads, no tracking, no purchases. Meditaring is not a medical device and makes no medical claims.
-
-Most of Meditaring was written with AI (Claude, by Anthropic). The app contains no AI features.
-```
+In `Design/AppStore/listing/<lang>.md`, with the rest of each language's listing.
