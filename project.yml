@@ -26,6 +26,8 @@ targets:
   Meditaring:
     type: application
     platform: iOS
+    # Its String Catalogs come in with the sources: Meditaring/Localizable.xcstrings,
+    # Meditaring/InfoPlist.xcstrings (purpose strings) and Meditaring/AppShortcuts.xcstrings (Siri phrases).
     sources: [Meditaring, Shared]
     dependencies:
       - target: MeditaringWidgets
@@ -88,6 +90,8 @@ targets:
   MeditaringWidgets:
     type: app-extension
     platform: iOS
+    # Its String Catalogs come in with the sources: Widgets/Localizable.xcstrings and
+    # Widgets/InfoPlist.xcstrings (empty: the display name isn't translated).
     sources: [Widgets, Shared]
     info:
       path: Widgets/Info.plist
