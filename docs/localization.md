@@ -452,6 +452,20 @@ Done November 11, 2026:
 - `MARKETING_VERSION` 1.1, upload, enter the listings and screenshots, submit.
 - Update `README.md` (a Languages section) and `docs/app-store-submission.md`.
 
+Done November 11, 2026, in the repository; left unticked until 1.1 is submitted:
+
+- `just l10n-check` passes for French and Spanish and `just test` passes.
+- `MARKETING_VERSION` is 1.1 in `project.yml`. The build number stays 2: `just upload --bumped`
+  raises it.
+- `README.md` has a Languages section (what's translated, how the language is chosen, where the
+  catalogs, voice lines, listing and site live, and the `l10n` recipes).
+- `docs/app-store-submission.md` has "Releasing 1.1 (French and Spanish)": the developer's steps
+  in order, from the native speakers' review and deploying the site to the per-language
+  walkthrough, TestFlight, and entering each language's listing, URLs and screenshots.
+- The developer's: the walkthrough in each language (simulator or Parallels VM, never the
+  MacBook), native speakers on TestFlight, the upload, the listings and screenshots in App Store
+  Connect, and submitting. Session 1's glossary is still waiting on the reviewers too.
+
 ## Log
 
 - November 11, 2026: plan written and decisions taken.
@@ -465,3 +479,4 @@ Done November 11, 2026:
 - November 11, 2026: Session 8 gave the voice a lines file and recordings folder per language, bundled as `<lang>--<set>--<line>`, with the synthesized voice speaking the app's language from the catalog until a language is recorded.
 - November 11, 2026: Session 9 wrote the App Store listing in English, French and Spanish with `just listing-check`, gave the screenshots a caption per language, and made `just screenshots` capture and caption each language into `build/app-store/<lang>`.
 - November 11, 2026: Session 10 put the website's home, privacy and support pages in French and Spanish, with `hreflang` links, a footer language switch, sitemap entries and `scripts/check-website.sh` checking all of it.
+- November 11, 2026: Session 11 set the version to 1.1, added the README's Languages section and the release steps for 1.1 to `docs/app-store-submission.md`; the walkthrough, TestFlight and submission are the developer's.

@@ -1,6 +1,6 @@
 # App Store submission
 
-**Written November 7, 2026; brought up to date November 9, 2026.** What Apple asks for before Meditaring can be accepted on the App Store,
+**Written November 7, 2026; brought up to date November 11, 2026, for 1.1 in French and Spanish.** What Apple asks for before Meditaring can be accepted on the App Store,
 what is already done, and what is left. Apple's rules change: re-read the
 [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) and the
 [App Privacy details](https://developer.apple.com/app-store/app-privacy-details/) before submitting.
@@ -23,6 +23,9 @@ what is already done, and what is left. Apple's rules change: re-read the
   November 9, 2026: 1.0 (1), production push and CloudKit environments, App Group on both targets.
 - What's left: the App Store Connect record and paperwork, the CloudKit schema, screenshots, and the
   real-device checks.
+- **1.1 adds French and Spanish.** `MARKETING_VERSION` is 1.1 in `project.yml`; the listing,
+  screenshots and website exist in all three languages. What's left for it is in
+  [Releasing 1.1](#releasing-11-french-and-spanish).
 
 ## URLs for App Store Connect
 
@@ -69,6 +72,42 @@ is private, so unlike Launchgrid the site has no source-code links and support i
 5. Pick the build on the version page, add the review notes, and **Add for Review**. Choose a manual
    release, so approval doesn't publish it before the website's badge is ready.
 
+## Releasing 1.1 (French and Spanish)
+
+Ready in the repository on November 11, 2026: every catalog translated (`just l10n-check`
+passes), the tests pass, `MARKETING_VERSION` is 1.1, and each language has its listing
+(`Design/AppStore/listing/<lang>.md`, `just listing-check`), screenshots (`just screenshots`
+into `build/app-store/<lang>`) and website pages (`website/public/fr/`, `/es/`). The rest is the
+developer's, in this order:
+
+1. **Native speakers review the text.** `just l10n-review fr` and `just l10n-review es` export
+   each language for its reviewer; send them the listing files and the website's `fr/` and `es/`
+   pages (both privacy policies especially) too. Apply their changes, then `just l10n-check`,
+   `just listing-check` and `scripts/check-website.sh` again.
+2. **Deploy the website** (push `website/` to `main`, or `just website-deploy`) and check that
+   `/fr/`, `/fr/privacy/`, `/fr/support/` and the `/es/` ones answer 200, so the localized URLs
+   exist before they're entered.
+3. **Walk through each language** on the simulator, or a Parallels VM if it could steal focus
+   (never the MacBook): with the simulator's or app's language set to French, then Spanish, check
+   first launch and the introduction, every practice with its voice, the summary, stats, the tree
+   up close, reminders, widgets, the Live Activity, the Siri and Shortcuts phrases, the Apple
+   Health prompts, and changing the language in **Settings › Apps › Meditaring › Language**
+   while the app is running.
+4. **`just upload --bumped`**, then give the TestFlight build to the native speakers (external
+   testing needs a short beta review the first time). Fix what they find and upload again.
+5. **App Store Connect › the app › + Version › 1.1.** Add **French** and **Spanish** under
+   Localizable Information (the language menu at the top of the version page). For each language,
+   paste its name, subtitle, keywords, promotional text, description and what's new from its
+   `listing/<lang>.md`, enter its privacy policy URL (App Privacy, with that language chosen) and its support
+   and marketing URLs (the version page), and upload its screenshots from `build/app-store/<lang>`.
+   French takes `https://meditaring.sglavoie.com/fr/privacy/`, `/fr/support/` and `/fr/`;
+   Spanish the `/es/` ones. A language left without screenshots shows the English ones.
+6. Pick the build, keep the review notes (English is fine for App Review), and **Add for Review**
+   with a manual release.
+
+Not done in the app: Settings › About still opens the English support and privacy pages
+(`Meditaring/App/SiteLinks.swift`); they could follow the app's language in a later version.
+
 ## Before uploading a release build
 
 - **CloudKit schema:** deploy the development schema to production in the CloudKit Console (see the
@@ -79,7 +118,7 @@ is private, so unlike Launchgrid the site has no source-code links and support i
   before deploying.
 - **Push environment:** `Meditaring.entitlements` says `aps-environment: development`; exporting
   re-signs it as `production`. `just archive` checks this and fails if it doesn't.
-- **Versions:** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (1.0, build 1),
+- **Versions:** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (1.1, build 2; 1.0 went up as build 2),
   read by both targets' Info.plist. Each upload needs a higher build number; a new version number
   can start again at 1. (Until November 9 the Info.plist hardcoded 1.0 (1), so raising the build in
   `project.yml` did nothing.)
