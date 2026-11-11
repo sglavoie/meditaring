@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Required for the HealthKit entitlement; iOS never shows it, since Meditaring reads nothing from Apple Health.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meditaring doesn't read anything from Apple Health. It only saves your sits as Mindful Minutes and your ratings as State of Mind, when you turn these on in Settings."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Shown when Meditaring first asks to save Mindful Minutes and State of Mind to Apple Health.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meditaring saves each sit as Mindful Minutes and, if you rate how you feel, each rating as a State of Mind, when you turn these on in Settings."
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription" : {
+      "comment" : "Shown when Meditaring first asks for motion data, to follow the head through AirPods.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meditaring follows your head through AirPods, when you turn this on in Settings, so a sit's sounds stay where they are in the room as you turn."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

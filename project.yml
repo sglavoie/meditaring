@@ -3,9 +3,17 @@ options:
   bundleIdPrefix: com.sglavoie
   deploymentTarget:
     iOS: "18.0"
+  # English is the source: its text is each string's key in the String Catalogs (.xcstrings).
+  developmentLanguage: en
+  # XcodeGen only lists the languages it finds translations for, so `just gen` adds these to the
+  # project itself, for the catalogs to offer French and Spanish before they hold any.
+  knownRegions: [en, fr, es, Base]
 settings:
   base:
     SWIFT_VERSION: "6.0"
+    # Each build adds the text SwiftUI and the Info.plist show to the String Catalogs.
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
     # The version people see on the App Store, and the build number, which every upload must raise.
     # Both reach the app and the widgets through their Info.plist, which must match.
     MARKETING_VERSION: "1.0"
@@ -44,6 +52,8 @@ targets:
         UIBackgroundModes: [audio, remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # The purpose strings iOS shows come from Meditaring/InfoPlist.xcstrings, which translates them;
+        # these English values must match its English ones, and only stand in without it.
         NSMotionUsageDescription: Meditaring follows your head through AirPods, when you turn this on in Settings, so a sit's sounds stay where they are in the room as you turn.
         # Required by App Store Connect for any app with the HealthKit entitlement, though Meditaring
         # asks to read nothing (`read: []`), so iOS never shows it.
@@ -115,3 +125,6 @@ schemes:
         MeditaringTests: [test]
     test:
       targets: [MeditaringTests]
+      # The tests assert the English text, so they run in English whatever the simulator's language.
+      language: en
+      region: US

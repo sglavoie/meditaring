@@ -25,7 +25,16 @@ default:
 
 # Regenerate the Xcode project from project.yml
 gen:
+    #!/usr/bin/env bash
+    set -euo pipefail
     xcodegen generate --quiet
+    # XcodeGen lists only the languages its catalogs already translate; add project.yml's knownRegions.
+    pbx={{project}}/project.pbxproj
+    found=$(perl -0ne 'print $1 if /knownRegions = \((.*?)\);/s' "$pbx" | tr -d ' \t\n' | tr ',' ' ')
+    wanted=$(sed -n 's/^ *knownRegions: *\[\(.*\)\]/\1/p' project.yml | tr ',' ' ')
+    [[ -n "$wanted" ]] || { echo "No knownRegions: [..] line in project.yml." >&2; exit 1; }
+    regions=$(printf '%s\n' $found $wanted | LC_ALL=C sort -u | awk '{printf "\t\t\t\t%s,\n", $0}')
+    REGIONS="$regions" perl -0pi -e 's/knownRegions = \(.*?\);/knownRegions = (\n$ENV{REGIONS}\n\t\t\t);/s' "$pbx"
 
 # Compile for the simulator
 build: gen
@@ -87,6 +96,29 @@ sim-dev days="2555": gen
     xcrun simctl uninstall "$udid" {{dev_bundle_id}} 2>/dev/null || true
     xcrun simctl install "$udid" {{dev_derived}}/Build/Products/Debug-iphonesimulator/Meditaring.app
     xcrun simctl launch "$udid" {{dev_bundle_id}}
+
+# Build, then add the strings the code shows to the String Catalogs (as building in Xcode does)
+l10n-sync: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    objects={{derived}}/Build/Intermediates.noindex/Meditaring.build/Debug-iphonesimulator
+    # InfoPlist.xcstrings is left out: its strings are written by hand, as no build finds them.
+    sync() {
+        local target=$1; shift
+        local data=()
+        while IFS= read -r f; do data+=("$f"); done < <(find "$objects/$target.build" -name '*.stringsdata')
+        (( ${#data[@]} )) || { echo "No strings found for $target: did the build run?" >&2; exit 1; }
+        xcrun xcstringstool sync "$@" --stringsdata "${data[@]}"
+    }
+    sync Meditaring Meditaring/Localizable.xcstrings Meditaring/AppShortcuts.xcstrings
+    sync MeditaringWidgets Widgets/Localizable.xcstrings
+    for catalog in Meditaring/*.xcstrings Widgets/*.xcstrings; do
+        echo "✓ $catalog: $(python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["strings"]))' "$catalog") strings"
+    done
+
+# List the strings still to translate, per language (or only `language`, e.g. fr); fails if any
+l10n-check language="":
+    scripts/l10n-check.py {{language}}
 
 # Capture and caption the App Store images into build/app-store (device: iphone or duo; scene: an id from Design/AppStore/scenes.json)
 screenshots device="" scene="":

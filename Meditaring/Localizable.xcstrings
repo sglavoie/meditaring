@@ -1,0 +1,1065 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%@ settings" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "%@, as a print" : {
+
+    },
+    "%@, as a wallpaper" : {
+
+    },
+    "%@, in hertz" : {
+
+    },
+    "%@, on a made-up tree" : {
+
+    },
+    "%@, up close" : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld %2$@"
+          }
+        }
+      }
+    },
+    "%lld s" : {
+
+    },
+    "A %lld s sip of air tops up each inhale. One breath takes %lld seconds, about %@ a minute." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A %1$lld s sip of air tops up each inhale. One breath takes %2$lld seconds, about %3$@ a minute."
+          }
+        }
+      }
+    },
+    "A bell rings when the minute is up. Open your eyes when you’re ready." : {
+
+    },
+    "A bell rings when the time is up." : {
+
+    },
+    "A day without a sit takes nothing away. The tree never withers." : {
+
+    },
+    "A few minutes of sighing is enough. Over the last minute or so the tones grow softer and fade away before the bell, so the breath can go back to its own pace; let it." : {
+
+    },
+    "A few quiet minutes, with your eyes closed." : {
+
+    },
+    "A made-up tree of all practice, two and a half years old" : {
+
+    },
+    "A quiet sit, with no returns marked." : {
+
+    },
+    "A short walk through a sit, where you can try a return, and the starting plan: five minutes a day for the first week, then a little longer each week." : {
+
+    },
+    "A soft tone and a quiet “open awareness” open the sit once you've settled, and the bell closes it. There are no other cues, unless you ask for a soft “let it be” halfway through. Both are in this practice's settings." : {
+
+    },
+    "A soft tone and two gentle taps mark each move to the next person, and a quiet voice names who comes next. Each gets an equal share of the sit. The voice can be turned off in this practice's settings." : {
+
+    },
+    "A soft tone and two gentle taps mark each move, and a quiet voice names the next part: “feet”, “lower legs”, and so on. The tone rises a little each time, so you can tell where you are even with the voice turned off in this practice's settings." : {
+
+    },
+    "A soft voice names each %@ as it begins, so you can keep your eyes closed." : {
+
+    },
+    "A word for this ring" : {
+
+    },
+    "A word or a line" : {
+
+    },
+    "About" : {
+
+    },
+    "After" : {
+
+    },
+    "After %@ of sitting" : {
+
+    },
+    "After four weeks, sits settle into the darker heartwood at the centre: a ring for each month of this year and last, and a ring for each year before. Their returns show as speckles. Old practice is gathered up, never lost." : {
+
+    },
+    "All practice" : {
+
+    },
+    "App icon" : {
+
+    },
+    "Apple Health" : {
+
+    },
+    "As the app opens, the drop is heard landing in still water and a soft low C ripples out from it. It stays quiet with the phone on silent, over other audio, and with Haptics only." : {
+
+    },
+    "At each part, simply feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change, discomfort included: let each part be as it is." : {
+
+    },
+    "Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell." : {
+
+    },
+    "Background sound" : {
+
+    },
+    "Background sound volume" : {
+
+    },
+    "Before" : {
+
+    },
+    "Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped." : {
+
+    },
+    "Before: %@" : {
+
+    },
+    "Begin a ${practice} sit of ${minutes} minutes" : {
+
+    },
+    "Begin a Sit" : {
+
+    },
+    "Begin with five minutes a day for a week, with a different practice to try each day. Then a little longer each week: seven minutes, then ten, then twelve." : {
+
+    },
+    "Begins the sit without rating how you feel." : {
+
+    },
+    "Bell each minute" : {
+
+    },
+    "Bells" : {
+
+    },
+    "Body scan" : {
+
+    },
+    "Box breathing" : {
+
+    },
+    "Breath cue" : {
+
+    },
+    "Breath light" : {
+
+    },
+    "Breath tones" : {
+
+    },
+    "Breathe in through the nose (rising tone)." : {
+
+    },
+    "Breathe out slowly (falling tone)." : {
+
+    },
+    "Breathe out slowly through the mouth, longer than the inhale (falling tone)." : {
+
+    },
+    "Breathing volume" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Carries on the sit where it left off." : {
+
+    },
+    "Carry on" : {
+
+    },
+    "Carve a word" : {
+
+    },
+    "Carve a word into this ring, kept with it on the tree." : {
+
+    },
+    "Carve a word into this ring, or undo the sit." : {
+
+    },
+    "Carved in the ring" : {
+
+    },
+    "Change the word" : {
+
+    },
+    "Changes the word carved into this ring." : {
+
+    },
+    "Chooses a vibration with no sound and plays it." : {
+
+    },
+    "Chooses no background sound." : {
+
+    },
+    "Chooses the practice for today's sit." : {
+
+    },
+    "Chooses this background sound and plays it." : {
+
+    },
+    "Chooses this bell and plays it." : {
+
+    },
+    "Chooses this breath cue and plays one breath." : {
+
+    },
+    "Chooses this breath cue and taps one breath." : {
+
+    },
+    "Chooses this return sound and plays it." : {
+
+    },
+    "Close the plan" : {
+
+    },
+    "Close your eyes and breathe as you normally do. There’s nothing to follow." : {
+
+    },
+    "Couldn't erase your sits" : {
+
+    },
+    "Cyclic sigh" : {
+
+    },
+    "Daily reminder" : {
+
+    },
+    "Date" : {
+
+    },
+    "Days" : {
+
+    },
+    "Delete sit" : {
+
+    },
+    "Delete this sit?" : {
+
+    },
+    "Dim text during a sit" : {
+
+    },
+    "Dimmed text brightness" : {
+
+    },
+    "Don't control the breath. Let it be fast or slow, deep or shallow, and simply feel it: the air at the nostrils, or the rise and fall of the belly." : {
+
+    },
+    "Done" : {
+
+    },
+    "Double-tap to see your ring." : {
+
+    },
+    "Each breath takes %lld seconds: %lld in, %lld more in, %lld out. Change it from the line above the lengths, which opens this practice's settings. A sit rounds up to a whole breath, so it never ends partway through an exhale." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Each breath takes %1$lld seconds: %2$lld in, %3$lld more in, %4$lld out. Change it from the line above the lengths, which opens this practice's settings. A sit rounds up to a whole breath, so it never ends partway through an exhale."
+          }
+        }
+      }
+    },
+    "Each day its own" : {
+
+    },
+    "Each is already set as most people like it." : {
+
+    },
+    "Each practice is its own wood, so the tree of all practice shows which one grew each ring. A month of mixed practice is split into a slice per practice. Breaks leave a thin dark line there; a practice's own tree skips them, since nobody does every practice every day." : {
+
+    },
+    "Each recent sit adds a ring to the pale outer wood. Longer sits make wider rings, and each return leaves a small mark." : {
+
+    },
+    "Each sit grows a ring on a tree, and each return leaves a small mark on it. Every practice has its own tree, and one tree holds them all." : {
+
+    },
+    "Earlier" : {
+
+    },
+    "End sit" : {
+
+    },
+    "Ends the sit and keeps what you sat." : {
+
+    },
+    "Erase all sits?" : {
+
+    },
+    "Erase all sits…" : {
+
+    },
+    "Erase sits" : {
+
+    },
+    "Erase sits and why you sit" : {
+
+    },
+    "Erases every sit and its ring, its stats and the starting plan, to begin again from nothing. Settings stay as they are." : {
+
+    },
+    "Every day" : {
+
+    },
+    "Every line you've written, oldest first, each under its date, as a plain text file to save in Files, keep in Notes or send to yourself." : {
+
+    },
+    "Every practice grows its own tree, and every sit also grows this one, which holds them all. Swipe to see each practice and begin a sit from it." : {
+
+    },
+    "Every practice offers these four lengths. Each practice also has a custom length of its own, set on its page just before you begin." : {
+
+    },
+    "Every tree begins with one." : {
+
+    },
+    "Explore it up close, open the last sit, share it, read the key to its wood, or see how it works." : {
+
+    },
+    "Explore this tree" : {
+
+    },
+    "Export your words" : {
+
+    },
+    "Face down" : {
+
+    },
+    "Face down for silence" : {
+
+    },
+    "Fine-tuning" : {
+
+    },
+    "Five minutes a day for the first week, with a different practice to try each day. Then a little longer each week: %@ minutes, with any practice. It moves on with the days you sit, not the calendar, so a day off simply waits. Today's sit is on the tree of all practice, ready to begin." : {
+
+    },
+    "Fix the count if a tap was missed or landed by accident. Returns you add are spread through the sit." : {
+
+    },
+    "Follow the seasons" : {
+
+    },
+    "For a sit started by mistake. It and its ring are removed, and so is anything it saved to Apple Health." : {
+
+    },
+    "For someone difficult, start with a person who is only mildly so, not the hardest person in your life." : {
+
+    },
+    "Four weeks of sitting, and the plan is complete. From here, sit with any practice, for as long as feels right." : {
+
+    },
+    "Further in" : {
+
+    },
+    "Further out" : {
+
+    },
+    "Goes to its page, to choose another length. Swipe for another practice." : {
+
+    },
+    "Haptics Only" : {
+
+    },
+    "Haptics only is on in Settings, so sits are silent: no voice, background sound or bells. You can still listen to them here. Taps stand in for the bells." : {
+
+    },
+    "Headphones" : {
+
+    },
+    "Hear its returns" : {
+
+    },
+    "Hear the voice" : {
+
+    },
+    "Highlights these rings and shows their totals." : {
+
+    },
+    "Hold with full lungs, relaxed, not straining (soft high hum)." : {
+
+    },
+    "How %@ works" : {
+
+    },
+    "How do you feel now?" : {
+
+    },
+    "How do you feel right now?" : {
+
+    },
+    "How you feel" : {
+
+    },
+    "How you felt" : {
+
+    },
+    "Hz" : {
+
+    },
+    "I'll find my own way" : {
+
+    },
+    "If a hold feels like a struggle, shorten it. The breath should stay easy." : {
+
+    },
+    "If a part of the body hurts or is hard to stay with, you can move on early, or rest with the breath or the whole body instead." : {
+
+    },
+    "If it feels too open, rest with the breath for a few moments, then widen again." : {
+
+    },
+    "If someone brings up strong pain, return to someone easier, or to yourself, until the next tone." : {
+
+    },
+    "If you feel lightheaded, dizzy or tingly, stop following the cues and breathe normally until it passes." : {
+
+    },
+    "If you're pregnant, or have a heart, lung or anxiety condition, keep holds short or set them to 0." : {
+
+    },
+    "If your mind wanders, tap anywhere and come back." : {
+
+    },
+    "In this practice's settings, the tones can give way to a person breathing calmly in time with you, with quiet holds, or to taps alone, so the breath is felt rather than heard." : {
+
+    },
+    "In this practice's settings, the tones can give way to taps alone, so the breath is felt rather than heard." : {
+
+    },
+    "Including %@ after the bell" : {
+
+    },
+    "Interruptions" : {
+
+    },
+    "It comes on the sit screen as the sit settles in: on your first sit after you write it, then every few days, never twice in a day. It fades after the first %lld seconds." : {
+
+    },
+    "Its ring is removed from your tree. This can't be undone." : {
+
+    },
+    "Keep a print" : {
+
+    },
+    "Keep it" : {
+
+    },
+    "Keep sitting after the bell" : {
+
+    },
+    "Keep them still as you turn" : {
+
+    },
+    "Last sit" : {
+
+    },
+    "Leave empty for that practice's chosen length." : {
+
+    },
+    "Leave empty for the practice on screen, or the one sat last." : {
+
+    },
+    "Leave the plan" : {
+
+    },
+    "Length" : {
+
+    },
+    "Length %lld" : {
+
+    },
+    "Lets a sit go silent while the phone lies face down, with two soft taps to say so, and haptics carry it on, even when it plays sound only. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room." : {
+
+    },
+    "Lets the sound fall silent partway through, so the rest of the sit is quiet." : {
+
+    },
+    "Let’s begin with a minute together." : {
+
+    },
+    "Linked to" : {
+
+    },
+    "Listen" : {
+
+    },
+    "Look around first" : {
+
+    },
+    "Loving-kindness" : {
+
+    },
+    "MEDITARING" : {
+
+    },
+    "Mark a return" : {
+
+    },
+    "Meditaring %@. Questions and bug reports are welcome on the support page." : {
+
+    },
+    "Meditation in progress. %@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Meditation in progress. %1$@%2$@"
+          }
+        }
+      }
+    },
+    "Mindful Minutes" : {
+
+    },
+    "Minutes" : {
+
+    },
+    "More" : {
+
+    },
+    "Natural breath" : {
+
+    },
+    "Next" : {
+
+    },
+    "No bell. Sit as long as you like, then tap with two fingers and End sit." : {
+
+    },
+    "No sits yet" : {
+
+    },
+    "Noise" : {
+
+    },
+    "Nothing was erased. Try again in a moment." : {
+
+    },
+    "Noticing is the skill being trained, so every return is a success, not a mistake." : {
+
+    },
+    "OK" : {
+
+    },
+    "Once, halfway through the sit, a soft voice reminds you to let whatever is there be there." : {
+
+    },
+    "One breath takes %lld seconds. A hold set to 0 is skipped." : {
+
+    },
+    "One line on why you meditate, in your own words, shown now and then as a sit begins. Each one you write is kept, and can be exported." : {
+
+    },
+    "Open awareness" : {
+
+    },
+    "Opening" : {
+
+    },
+    "Opening sound" : {
+
+    },
+    "Opens Meditaring and begins a sit." : {
+
+    },
+    "Or press play on your headphones to resume. A sit paused for 30 minutes ends on its own and is kept." : {
+
+    },
+    "Over the last minute or so the cues grow softer and fade away before the bell, so the breath can go back to its own pace; let it." : {
+
+    },
+    "Pause" : {
+
+    },
+    "Paused" : {
+
+    },
+    "Period" : {
+
+    },
+    "Pick up the phone or tap to see your ring" : {
+
+    },
+    "Place sounds around you" : {
+
+    },
+    "Play Sound" : {
+
+    },
+    "Play sounds during sits" : {
+
+    },
+    "Playing" : {
+
+    },
+    "Playing its returns" : {
+
+    },
+    "Plays for" : {
+
+    },
+    "Plays this sit's returns back as notes, a step higher each time, as its summary did." : {
+
+    },
+    "Practice" : {
+
+    },
+    "Practice area. %@" : {
+
+    },
+    "Practices" : {
+
+    },
+    "Preview of the sit screen" : {
+
+    },
+    "Privacy Policy" : {
+
+    },
+    "Rate how you feel" : {
+
+    },
+    "Ratings as State of Mind" : {
+
+    },
+    "Reading the wood" : {
+
+    },
+    "Remind me" : {
+
+    },
+    "Reminder" : {
+
+    },
+    "Replay its growth" : {
+
+    },
+    "Reset order" : {
+
+    },
+    "Reset to %@ min" : {
+
+    },
+    "Reset to %@ → %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reset to %1$@ → %2$@"
+          }
+        }
+      }
+    },
+    "Rest with empty lungs (soft low hum)." : {
+
+    },
+    "Resume" : {
+
+    },
+    "Return sound" : {
+
+    },
+    "Returns aren't a score. They count the moments you noticed a drift, and more or fewer is neither better nor worse." : {
+
+    },
+    "Rings a bell at every minute of the sit, or taps gently when sits are silent." : {
+
+    },
+    "STARTING PLAN" : {
+
+    },
+    "Sat on %@ of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sat on %1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "Save" : {
+
+    },
+    "Save as a wallpaper" : {
+
+    },
+    "Say “%@” midway" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Share as a print" : {
+
+    },
+    "Show it before a sit" : {
+
+    },
+    "Show tap hint" : {
+
+    },
+    "Show the introduction" : {
+
+    },
+    "Shown when you tap this sit's ring on the tree, for as long as it stays in the sapwood." : {
+
+    },
+    "Shows every ring again." : {
+
+    },
+    "Shows it on the tree." : {
+
+    },
+    "Shows the numbers behind this tree." : {
+
+    },
+    "Shows the numbers for one practice, or for all of them." : {
+
+    },
+    "Silently offer good wishes to one person at a time, in a widening circle. You might use: may you be safe, may you be well, may you be at ease. Your own words are fine if others feel truer." : {
+
+    },
+    "Singing bowls" : {
+
+    },
+    "Sit lengths" : {
+
+    },
+    "Sit screen" : {
+
+    },
+    "Sit with haptics only? The phone taps the breath, each return, and the end of the sit; keep it unlocked. Or play the sound as usual: it plays even on silent." : {
+
+    },
+    "Sits play" : {
+
+    },
+    "Sitting quietly sometimes stirs up difficult feelings. If they stay with you after a sit, take a break from practice and talk to someone you trust or a health professional." : {
+
+    },
+    "Skip" : {
+
+    },
+    "Skip and begin" : {
+
+    },
+    "Something went wrong" : {
+
+    },
+    "Sound" : {
+
+    },
+    "Sound & haptics" : {
+
+    },
+    "Sound and gentle taps carry the breath, so you can close your eyes." : {
+
+    },
+    "Sound and haptics plays each sit aloud and taps the breath under it. Sound only leaves those taps out, and the ones for pausing and carrying on, so nothing is felt but a Vibration return. Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit." : {
+
+    },
+    "Speak at the start" : {
+
+    },
+    "Speak each %@" : {
+
+    },
+    "Start over" : {
+
+    },
+    "Start the starting plan" : {
+
+    },
+    "Started" : {
+
+    },
+    "Starting plan" : {
+
+    },
+    "Stop listening" : {
+
+    },
+    "Stops playing this sound." : {
+
+    },
+    "Support" : {
+
+    },
+    "Swipe up or down to go through it a day at a time. Double-tap for the numbers behind it." : {
+
+    },
+    "Swipe up or down to go through it ring by ring." : {
+
+    },
+    "Take a second, shorter sip of air to fill up (brief high tone)." : {
+
+    },
+    "Tap a practice under the tree of all practice, or a timing under a practice's own tree, to bring those rings forward and see their totals. Tap it again to see every ring." : {
+
+    },
+    "Tap a ring to see what it holds. Drag across the tree for a magnifier, or hold once you've zoomed in. Pinch or double-tap to zoom." : {
+
+    },
+    "Tap anywhere when you notice you've drifted\nTwo-finger tap to pause" : {
+
+    },
+    "Tap when you notice your mind has wandered. Tap with two fingers to pause." : {
+
+    },
+    "Tap with two fingers to pause a sit." : {
+
+    },
+    "Tap with two fingers to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. A call, Siri or disconnected headphones pause it too, and each pause is kept with the sit." : {
+
+    },
+    "Tapping one begins the sit. You'll be asked again after it." : {
+
+    },
+    "That sit grew the first ring on your tree. Each sit grows another, and each return leaves a small mark on it. Every practice has its own tree, and one tree holds them all." : {
+
+    },
+    "That's expected. When you notice, let whatever you find be there for a moment, then tap anywhere on the screen and come back. That tap is a return, and every return is a success: noticing is the skill being trained." : {
+
+    },
+    "The %lld parts share the sit equally, so a longer sit gives each more time." : {
+
+    },
+    "The average change from before a sit to after it, in steps of the seven from very unpleasant to very pleasant. Only sits rated both times count, and a handful says little: the average settles as they add up." : {
+
+    },
+    "The bell still rings, then the sit carries on unpaced for as long as you like: the cues stop and you breathe naturally. After a cyclic sigh or box breathing, this is a good way to sit longer than the breathwork itself. Taps still mark returns. To end it, tap with two fingers, then End sit. The extra time is counted in the sit and grows its ring. A sit carries on for up to %lld minutes past the bell, then ends on its own and is kept." : {
+
+    },
+    "The first %lld min" : {
+
+    },
+    "The icon changes with the seasons where you are: a green night in spring, a warm one in summer, the ring turned amber in autumn and frosted in winter. iOS says so each time it changes." : {
+
+    },
+    "The plan moves on with the days you sit, not the calendar, so a day off simply waits for you." : {
+
+    },
+    "The preview shows the screen as it looks for most of a sit. The text starts bright for the first %lld seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") goes on its own after %lld sits; turn it back on here if you'd like it.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The preview shows the screen as it looks for most of a sit. The text starts bright for the first %1$lld seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") goes on its own after %2$lld sits; turn it back on here if you'd like it.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down."
+          }
+        }
+      }
+    },
+    "The same goes for whatever you feel while you sit, pleasant or not. It doesn't have to change for the sit to go well." : {
+
+    },
+    "The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return." : {
+
+    },
+    "The sit is over. Rest here as long as you like." : {
+
+    },
+    "The timing, voice, background sound and bells for this practice." : {
+
+    },
+    "The whole sit" : {
+
+    },
+    "There are no cues to follow. The sit is quiet, and a bell rings when the time is up. If you like, a soft voice can say “let it be” once, halfway through; turn it on in this practice's settings." : {
+
+    },
+    "There's no anchor. Let sounds, sensations, thoughts and feelings come and go, noticing each one without holding on or pushing it away." : {
+
+    },
+    "This tree" : {
+
+    },
+    "Time" : {
+
+    },
+    "Times you came back" : {
+
+    },
+    "Timing" : {
+
+    },
+    "Today is sat. A ring has grown." : {
+
+    },
+    "Tones" : {
+
+    },
+    "Touch and hold a practice, then drag it to change the order of the pages. A practice that's off has no page to swipe to. Its sits stay in the tree of all practice, and its own tree comes back when you turn it on again. One practice always stays on." : {
+
+    },
+    "Undo sit" : {
+
+    },
+    "Very pleasant" : {
+
+    },
+    "Very unpleasant" : {
+
+    },
+    "Voice" : {
+
+    },
+    "Voice volume" : {
+
+    },
+    "Volume" : {
+
+    },
+    "Warm feelings don't have to come. Offering the wish is the practice, whatever you feel." : {
+
+    },
+    "Welcome" : {
+
+    },
+    "What you hear each time you tap to come back, in every practice." : {
+
+    },
+    "What you wrote before, newest first. Swipe one to delete it." : {
+
+    },
+    "Whatever comes with it, an itch, a worry, restlessness, can be there too. You don't have to fix it or push it away." : {
+
+    },
+    "When time is up" : {
+
+    },
+    "Why you sit" : {
+
+    },
+    "With headphones, a sit's sounds sit around you instead of inside your head: the breath just in front, the voice beside it, the bells ahead and to the right, a return close by on the left, and a singing bowl behind you. The phone's speaker plays the sit as before.%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "With headphones, a sit's sounds sit around you instead of inside your head: the breath just in front, the voice beside it, the bells ahead and to the right, a return close by on the left, and a singing bowl behind you. The phone's speaker plays the sit as before.%1$@%2$@"
+          }
+        }
+      }
+    },
+    "Write it anew" : {
+
+    },
+    "Written %@" : {
+
+    },
+    "You came back %@ times. Each one is the practice." : {
+
+    },
+    "You came back once. That moment of noticing is the practice." : {
+
+    },
+    "You can open your eyes, pause or end a sit at any time." : {
+
+    },
+    "Your box is %lld s in, %lld s hold, %lld s out, %lld s hold. Change it from the line above the lengths, which opens this practice's settings. A hold set to 0 is skipped." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your box is %1$lld s in, %2$lld s hold, %3$lld s out, %4$lld s hold. Change it from the line above the lengths, which opens this practice's settings. A hold set to 0 is skipped."
+          }
+        }
+      }
+    },
+    "Your iPhone is on silent" : {
+
+    },
+    "Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then tap anywhere on the screen and return %@. You'll hear a soft chime, or feel a tap if the sit is silent." : {
+
+    },
+    "Your routine" : {
+
+    },
+    "Your sits" : {
+
+    },
+    "Your starting plan is under way on the tree of all practice." : {
+
+    },
+    "Zoom out" : {
+
+    },
+    "after I walk the dog" : {
+
+    },
+    "iCloud" : {
+
+    },
+    "rest here as long as you like" : {
+
+    },
+    "to meet my days a little more gently" : {
+
+    },
+    "your words" : {
+
+    },
+    "· %@" : {
+
+    },
+    "“%@”" : {
+
+    }
+  },
+  "version" : "1.0"
+}

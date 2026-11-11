@@ -1,0 +1,23 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Begin a sit in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Begin a sit in ${applicationName}",
+              "Start a sit in ${applicationName}",
+              "Meditate with ${applicationName}",
+              "Begin ${practice} in ${applicationName}",
+              "Start ${practice} in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

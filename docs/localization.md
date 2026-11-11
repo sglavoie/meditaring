@@ -54,7 +54,7 @@ no medical claims (`Design/PRINCIPLES.md`). Give alternatives where the choice i
 **Done when** the developer and the reviewers have agreed every term. Sessions 2–5 can go ahead
 while the review happens.
 
-### ☐ Session 2: Plumbing
+### ☑ Session 2: Plumbing
 
 - `project.yml`: `developmentLanguage: en`, `knownRegions: [en, fr, es, Base]`; add
   `Localizable.xcstrings` and `InfoPlist.xcstrings` to both the app and the widgets, and
@@ -70,6 +70,54 @@ while the review happens.
 
 **Done when** the app builds, the tests pass, and the catalogs hold the strings SwiftUI found by
 itself.
+
+Done November 11, 2026. How it came out:
+
+- Catalogs: `Meditaring/Localizable.xcstrings`, `Meditaring/InfoPlist.xcstrings` and
+  `Meditaring/AppShortcuts.xcstrings` for the app; `Widgets/Localizable.xcstrings` and
+  `Widgets/InfoPlist.xcstrings` for the widgets. The strings in `Shared/` are compiled into both
+  targets, so they land in both `Localizable` catalogs and are translated in each.
+- Building in Xcode adds new strings to the catalogs; `xcodebuild` doesn't. `just l10n-sync`
+  builds and does the same from the command line (`xcstringstool sync`), and marks strings gone
+  from the code as stale. The first sync found 325 strings for the app (one of them the five Siri
+  phrases, as a set) and 21 for the widgets; the plain `String`s Sessions 3–5 convert aren't
+  among them yet.
+- XcodeGen ignores `knownRegions` and only lists the languages a catalog already translates, so
+  `just gen` writes project.yml's `knownRegions` into the project itself.
+- `InfoPlist.xcstrings` holds the three purpose strings, written by hand (no build extracts
+  them; `just l10n-sync` leaves that catalog alone). project.yml keeps the same English as the
+  fallback; change both together. The display name stays out of the catalogs: it's "Meditaring"
+  in every language, and a translated `CFBundleDisplayName` would also rename the dev variant,
+  which `MEDITARING_DISPLAY_NAME` calls "Meditaring Dev". The widgets' `InfoPlist.xcstrings` is
+  empty for the same reason.
+- The test action runs in `en`, region `US`.
+- `just l10n-check [fr|es]` lists, per catalog, the strings missing, `new` or `needs_review`, and
+  fails while there are any. It skips stale strings, ones marked "Don't translate", and keys with
+  nothing to translate once their values are taken out (`%@ · %@`, the empty key). Mark keys
+  like those "Don't translate" in Session 6 rather than translating them.
+
+What's persisted, and whether it holds text in the language it was written in:
+
+- SwiftData, synced through CloudKit (`Sit`, `WhyEntry`): raw values only (`modeRawValue`,
+  `timing`, `pauseCauses`, moods as numbers), plus the meditator's own words (`note`,
+  `WhyEntry.text`), which aren't translated. Nothing to change.
+- App Group, `TreeSummary` (`Shared/AppGroup.swift`): `practiceTime` ("4 h 10 min of practice")
+  and `counts` ("22 sits · 61 returns") are stored as finished English sentences, written by
+  `TreeSnapshot.save` when home lays out the forest. After a language change the widgets keep the
+  old language until the app next opens. Session 5: either store the numbers and let the widget
+  word them, or rewrite the summary when the app starts. `lastSatLine` is worded by the widget
+  at display time, so it follows the language once localized.
+- App Group, `PendingSit`: a practice's raw value and minutes. Nothing to change.
+- `UserDefaults` settings: raw values and numbers, plus `reminder.customRoutine`, the
+  meditator's own words. Nothing to change.
+- Live Activity (`SitActivityAttributes.practice`): the practice's name, in the language the sit
+  began in. It lasts one sit, so that's fine.
+- Reminder notifications: iOS keeps their title and body as written when scheduled. They're
+  rescheduled whenever the app becomes active, so they catch up on the first open after a
+  language change (Session 5 checks this).
+- Apple Health: the samples' only metadata is the sit's start as a number. Nothing to change.
+- `Why` export (`WhyJournal.text`): built when shared, never stored. Its dates already follow the
+  locale; its title and file name ("Why I meditate") are English constants for Session 4.
 
 ### ☐ Session 3: Grammar out of code
 
@@ -163,3 +211,4 @@ give each language its own privacy and support URL.
 
 - November 11, 2026: plan written and decisions taken.
 - November 11, 2026: Session 1 drafted `docs/localization-style.md` (glossary and tone); left unticked until the developer and reviewers agree every term.
+- November 11, 2026: Session 2 added the String Catalogs, `just l10n-sync` and `just l10n-check`, pinned the tests to English, and wrote down what persisted data holds display text.

@@ -1,0 +1,69 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A seedling" : {
+
+    },
+    "Begin a ${practice} sit of ${minutes} minutes" : {
+
+    },
+    "Begin a Sit" : {
+
+    },
+    "Body scan" : {
+
+    },
+    "Box breathing" : {
+
+    },
+    "Cyclic sigh" : {
+
+    },
+    "Every sit grows a ring." : {
+
+    },
+    "Leave empty for that practice's chosen length." : {
+
+    },
+    "Leave empty for the practice on screen, or the one sat last." : {
+
+    },
+    "Loving-kindness" : {
+
+    },
+    "Minutes" : {
+
+    },
+    "Natural breath" : {
+
+    },
+    "No bell" : {
+
+    },
+    "Open awareness" : {
+
+    },
+    "Opens Meditaring and begins a sit with the practice sat last." : {
+
+    },
+    "Opens Meditaring and begins a sit." : {
+
+    },
+    "Past the bell" : {
+
+    },
+    "Paused" : {
+
+    },
+    "Practice" : {
+
+    },
+    "Your first ring will grow here." : {
+
+    },
+    "Your tree" : {
+
+    }
+  },
+  "version" : "1.0"
+}
