@@ -552,7 +552,9 @@ struct TreeRingView: View, @MainActor Animatable {
 
     private var accessibilityText: String {
         let growth = rings.filter { $0.kind == .growth }
-        if growth.isEmpty { return "A seedling. Your first ring will grow here." }
+        if growth.isEmpty {
+            return String(localized: "A seedling. Your first ring will grow here.", comment: "VoiceOver, the tree: a tree with no ring yet")
+        }
         let recent = growth.filter { $0.span == .sit }.count
         let months = growth.filter { $0.span == .month }.count
         let years = growth.filter { $0.span == .year }.count
@@ -560,8 +562,12 @@ struct TreeRingView: View, @MainActor Animatable {
         if months > 0 { parts.append(Format.count(months, .olderMonth)) }
         if years > 0 { parts.append(Format.count(years, .earlierYear)) }
         let lit = highlight.map { group in growth.filter { $0.segments.contains { $0.group == group } }.count }
-        return "A tree of " + parts.joined(separator: ", ")
-            + (lit.map { ". \(Format.count($0, .ring)) highlighted." } ?? ".")
+        let rings = parts.formatted(.list(type: .and, width: .narrow))
+        guard let lit else {
+            return String(localized: "A tree of \(rings).", comment: "VoiceOver, the tree: its rings, e.g. 'A tree of 12 recent sits, 3 older months'")
+        }
+        return String(localized: "A tree of \(rings). \(Format.count(lit, .ring)) highlighted.",
+                      comment: "VoiceOver, the tree: its rings, then how many a chosen practice lit, e.g. 'A tree of 12 recent sits, 3 older months. 4 rings highlighted.'")
     }
 }
 

@@ -16,9 +16,9 @@ enum PauseCause: String, Sendable, Equatable, CaseIterable {
 
     var title: String {
         switch self {
-        case .you: "You paused"
-        case .interruption: "A call or Siri"
-        case .headphones: "Headphones disconnected"
+        case .you: String(localized: "You paused", comment: "Last sit and Explore, a sit's pauses: what paused it")
+        case .interruption: String(localized: "A call or Siri", comment: "Last sit and Explore, a sit's pauses: what paused it")
+        case .headphones: String(localized: "Headphones disconnected", comment: "Last sit and Explore, a sit's pauses: what paused it")
         }
     }
 }

@@ -107,30 +107,60 @@ struct YearOfRings: Equatable, Sendable {
         totals.sorted { $0.value != $1.value ? $0.value > $1.value : name($0.key) < name($1.key) }.first?.key
     }
 
-    /// "One year of rings", "Two years of rings".
+    /// "One year of rings", "Two years of rings": spelled out to ten, each a whole entry, and in
+    /// digits after.
     var title: String {
-        let words = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
-        let count = number <= words.count ? words[number - 1] : Format.number(number)
-        return "\(count) \(number == 1 ? "year" : "years") of rings"
+        switch number {
+        case 1: String(localized: "One year of rings", comment: "Home, a year's anniversary: the title over the tree, 1 year after the first sit")
+        case 2: String(localized: "Two years of rings", comment: "Home, a year's anniversary: the title over the tree, 2 years after the first sit")
+        case 3: String(localized: "Three years of rings", comment: "Home, a year's anniversary: the title over the tree, 3 years after the first sit")
+        case 4: String(localized: "Four years of rings", comment: "Home, a year's anniversary: the title over the tree, 4 years after the first sit")
+        case 5: String(localized: "Five years of rings", comment: "Home, a year's anniversary: the title over the tree, 5 years after the first sit")
+        case 6: String(localized: "Six years of rings", comment: "Home, a year's anniversary: the title over the tree, 6 years after the first sit")
+        case 7: String(localized: "Seven years of rings", comment: "Home, a year's anniversary: the title over the tree, 7 years after the first sit")
+        case 8: String(localized: "Eight years of rings", comment: "Home, a year's anniversary: the title over the tree, 8 years after the first sit")
+        case 9: String(localized: "Nine years of rings", comment: "Home, a year's anniversary: the title over the tree, 9 years after the first sit")
+        case 10: String(localized: "Ten years of rings", comment: "Home, a year's anniversary: the title over the tree, 10 years after the first sit")
+        default: String(localized: "\(number) years of rings", comment: "Home, a year's anniversary: the title over the tree, more than ten years after the first sit")
+        }
     }
 
     /// The lines that come in one by one beneath the tree.
     var lines: [String] {
-        var lines = ["\(Format.count(sits, .sit)) on \(Format.count(days, .day))",
+        var lines = [String(localized: "\(Format.count(sits, .sit)) on \(Format.count(days, .day))",
+                            comment: "Home, a year's anniversary: one of the lines that come in beneath the tree: the year's sits and the days they were on, e.g. '4 sits on 3 days'"),
                      Format.practiceTime(minutes: minutes)]
         switch returns {
         case 0: break
-        case 1: lines.append("You came back once")
-        default: lines.append("You came back \(Format.number(returns)) times")
+        case 1: lines.append(String(localized: "You came back once", comment: "Home, a year's anniversary: one of the lines that come in beneath the tree: the year held one return"))
+        default: lines.append(String(localized: "You came back \(returns) times", comment: "Home, a year's anniversary: one of the lines that come in beneath the tree: the year's returns, more than one"))
         }
-        if let favourite, let partOfDay {
-            lines.append("Most of all \(favourite.title.lowercased()), most often in the \(partOfDay)")
-        } else if let partOfDay {
-            lines.append("Most often in the \(partOfDay)")
+        if let partOfDay = partOfDay.flatMap(DayLight.Part.init(rawValue:)) {
+            lines.append(favourite.map { Self.mostOf($0, partOfDay) } ?? Self.mostOften(partOfDay))
         }
         if longestMinutes >= 1 {
-            lines.append("The longest sit, \(Format.sitLength(seconds: longestMinutes * 60))")
+            lines.append(String(localized: "The longest sit, \(Format.sitLength(seconds: longestMinutes * 60))",
+                                comment: "Home, a year's anniversary: one of the lines that come in beneath the tree: the year's longest sit, e.g. 'The longest sit, 25 min'"))
         }
         return lines
+    }
+
+    private static func mostOften(_ part: DayLight.Part) -> String {
+        switch part {
+        case .morning: String(localized: "Most often in the morning", comment: "Home, a year's anniversary: one of the lines beneath the tree, the part of the day most sits began in")
+        case .afternoon: String(localized: "Most often in the afternoon", comment: "Home, a year's anniversary: one of the lines beneath the tree, the part of the day most sits began in")
+        case .evening: String(localized: "Most often in the evening", comment: "Home, a year's anniversary: one of the lines beneath the tree, the part of the day most sits began in")
+        case .night: String(localized: "Most often in the night", comment: "Home, a year's anniversary: one of the lines beneath the tree, the part of the day most sits began in")
+        }
+    }
+
+    private static func mostOf(_ mode: SessionMode, _ part: DayLight.Part) -> String {
+        let practice = mode.titleInSentence
+        return switch part {
+        case .morning: String(localized: "Most of all \(practice), most often in the morning", comment: "Home, a year's anniversary: one of the lines beneath the tree, the practice sat longest (as named mid-sentence, 'cyclic sigh') and the part of the day most sits began in")
+        case .afternoon: String(localized: "Most of all \(practice), most often in the afternoon", comment: "Home, a year's anniversary: one of the lines beneath the tree, the practice sat longest (as named mid-sentence, 'cyclic sigh') and the part of the day most sits began in")
+        case .evening: String(localized: "Most of all \(practice), most often in the evening", comment: "Home, a year's anniversary: one of the lines beneath the tree, the practice sat longest (as named mid-sentence, 'cyclic sigh') and the part of the day most sits began in")
+        case .night: String(localized: "Most of all \(practice), most often in the night", comment: "Home, a year's anniversary: one of the lines beneath the tree, the practice sat longest (as named mid-sentence, 'cyclic sigh') and the part of the day most sits began in")
+        }
     }
 }

@@ -22,7 +22,7 @@ struct SpecimenTree {
     let features: [Feature]
 
     /// The word carved into one of the specimen's recent sits.
-    static let carvedWord = "rain on the window"
+    static var carvedWord: String { String(localized: "rain on the window", comment: "The tree's key: the word carved into one of the made-up tree's sits, as a meditator might write it") }
 
     init(now: Date = .now, calendar: Calendar = .current) {
         let sources = Self.sources(now: now, calendar: calendar)
@@ -69,32 +69,32 @@ struct SpecimenTree {
         let year = last { $0.kind == .growth && $0.span == .year }
         let knot = last { !$0.knots.isEmpty }
         return [
-            Feature(id: .sit, title: "A sit",
-                    text: "Each sit grows a ring in the pale outer wood. A longer sit grows a wider ring.",
+            Feature(id: .sit, title: String(localized: "A sit", comment: "The tree's key, a part of the wood's name: a sit's ring"),
+                    text: String(localized: "Each sit grows a ring in the pale outer wood. A longer sit grows a wider ring.", comment: "The tree's key, what this part of the wood means"),
                     ring: sit, zoom: 4),
-            Feature(id: .returns, title: "Returns",
-                    text: "Each small mark is a return: a moment you noticed you had drifted, and came back. More or fewer is neither better nor worse.",
+            Feature(id: .returns, title: String(localized: "Returns", comment: "Explore and the tree's key: the returns in a ring, each a small mark, as a detail's name or a part of the wood"),
+                    text: String(localized: "Each small mark is a return: a moment you noticed you had drifted, and came back. More or fewer is neither better nor worse.", comment: "The tree's key, what this part of the wood means"),
                     ring: returns, fraction: returns.flatMap { rings[$0].marks.first } ?? 0.12, zoom: 4),
-            Feature(id: .carved, title: "A carved word",
-                    text: "A word or a line kept with a sit, cut into its ring along the wood.",
+            Feature(id: .carved, title: String(localized: "A carved word", comment: "The tree's key, a part of the wood's name: a word cut into a ring"),
+                    text: String(localized: "A word or a line kept with a sit, cut into its ring along the wood.", comment: "The tree's key, what this part of the wood means"),
                     ring: carved, fraction: 0, zoom: 4),
-            Feature(id: .gap, title: "A break",
-                    text: "Two or more days without a sit leave a thin dark line, on the tree of all practice. It takes nothing away.",
+            Feature(id: .gap, title: String(localized: "A break", comment: "The tree's key, a part of the wood's name: the thin dark line of days without a sit"),
+                    text: String(localized: "Two or more days without a sit leave a thin dark line, on the tree of all practice. It takes nothing away.", comment: "The tree's key, what this part of the wood means"),
                     ring: gap, zoom: 4),
-            Feature(id: .month, title: "A month",
-                    text: "After four weeks, sits settle into the darker heartwood: a ring for each month of this year and last. Their returns show as speckles.",
+            Feature(id: .month, title: String(localized: "A month", comment: "The tree's key, a part of the wood's name: a month's ring in the heartwood"),
+                    text: String(localized: "After four weeks, sits settle into the darker heartwood: a ring for each month of this year and last. Their returns show as speckles.", comment: "The tree's key, what this part of the wood means"),
                     ring: month, zoom: 1.8),
-            Feature(id: .quietMonth, title: "A quiet month",
-                    text: "A month without a sit is a thin line in the heartwood, nothing more.",
+            Feature(id: .quietMonth, title: String(localized: "A quiet month", comment: "The tree's key, a part of the wood's name: a month without a sit"),
+                    text: String(localized: "A month without a sit is a thin line in the heartwood, nothing more.", comment: "The tree's key, what this part of the wood means"),
                     ring: quietMonth, zoom: 1.8),
-            Feature(id: .year, title: "A year",
-                    text: "Before last year, a ring for each year. Old practice is gathered up, never lost.",
+            Feature(id: .year, title: String(localized: "A year", comment: "The tree's key, a part of the wood's name: a year's ring"),
+                    text: String(localized: "Before last year, a ring for each year. Old practice is gathered up, never lost.", comment: "The tree's key, what this part of the wood means"),
                     ring: year, zoom: 1.4),
-            Feature(id: .knot, title: "A knot",
-                    text: "A milestone, such as the 100th sit or the first after a year of sitting, leaves a knot that stays for good.",
+            Feature(id: .knot, title: String(localized: "A knot", comment: "The tree's key, a part of the wood's name: a milestone's knot"),
+                    text: String(localized: "A milestone, such as the 100th sit or the first after a year of sitting, leaves a knot that stays for good.", comment: "The tree's key, what this part of the wood means"),
                     ring: knot, fraction: knot.flatMap { rings[$0].knots.last?.fraction } ?? 0.12, zoom: 3),
-            Feature(id: .woods, title: "Wood and seasons",
-                    text: "Each practice grows its own wood, so the tree of all practice shows which one grew each ring. Wood from summer is paler, wood from towards winter darker."),
+            Feature(id: .woods, title: String(localized: "Wood and seasons", comment: "The tree's key, a part of the wood's name: the colours of the wood"),
+                    text: String(localized: "Each practice grows its own wood, so the tree of all practice shows which one grew each ring. Wood from summer is paler, wood from towards winter darker.", comment: "The tree's key, what this part of the wood means")),
         ].filter { $0.id == .woods || $0.ring != nil }
     }
 }

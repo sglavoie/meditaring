@@ -17,13 +17,13 @@ enum ReminderAnchor: String, CaseIterable, Identifiable, Sendable {
     /// How the picker names it.
     var title: String {
         switch self {
-        case .none: "Nothing"
-        case .wakingUp: "Waking up"
-        case .coffee: "Morning coffee"
-        case .lunch: "Lunch"
-        case .gettingHome: "Getting home"
-        case .bed: "Going to bed"
-        case .custom: "Something else…"
+        case .none: String(localized: "Nothing", comment: "Settings, Reminder, 'Linked to' picker: no everyday moment")
+        case .wakingUp: String(localized: "Waking up", comment: "Settings, Reminder, 'Linked to' picker")
+        case .coffee: String(localized: "Morning coffee", comment: "Settings, Reminder, 'Linked to' picker")
+        case .lunch: String(localized: "Lunch", comment: "Settings, Reminder, 'Linked to' picker")
+        case .gettingHome: String(localized: "Getting home", comment: "Settings, Reminder, 'Linked to' picker")
+        case .bed: String(localized: "Going to bed", comment: "Settings, Reminder, 'Linked to' picker")
+        case .custom: String(localized: "Something else…", comment: "Settings, Reminder, 'Linked to' picker: the meditator writes their own routine")
         }
     }
 
@@ -32,11 +32,11 @@ enum ReminderAnchor: String, CaseIterable, Identifiable, Sendable {
     var cue: String? {
         switch self {
         case .none, .custom: nil
-        case .wakingUp: "As your day begins"
-        case .coffee: "With your coffee done"
-        case .lunch: "After lunch"
-        case .gettingHome: "Now that you're home"
-        case .bed: "Before bed"
+        case .wakingUp: String(localized: "As your day begins", comment: "Reminder notification: opens the line for a reminder linked to waking up, before a comma")
+        case .coffee: String(localized: "With your coffee done", comment: "Reminder notification: opens the line for a reminder linked to morning coffee, before a comma")
+        case .lunch: String(localized: "After lunch", comment: "Reminder notification: opens the line for a reminder linked to lunch, before a comma")
+        case .gettingHome: String(localized: "Now that you're home", comment: "Reminder notification: opens the line for a reminder linked to getting home, before a comma")
+        case .bed: String(localized: "Before bed", comment: "Reminder notification: opens the line for a reminder linked to going to bed, before a comma")
         }
     }
 
@@ -159,23 +159,23 @@ struct DailyReminder: Equatable, Sendable {
         return words.isEmpty ? nil : words.capitalizedFirst
     }
 
-    static let title = "A moment to sit"
+    static var title: String { String(localized: "A moment to sit", comment: "Reminder notification title") }
 
     /// One of a few gentle lines, chosen by `day` so the wording changes from one day to the next.
     func body(day: Int) -> String {
         let lines: [String]
         if let cue {
             lines = [
-                "\(cue), a few quiet minutes are here if you'd like them.",
-                "\(cue), maybe a short sit? Even a few breaths count.",
-                "\(cue), your tree is here whenever you're ready.",
+                String(localized: "\(cue), a few quiet minutes are here if you'd like them.", comment: "Reminder notification text, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"),
+                String(localized: "\(cue), maybe a short sit? Even a few breaths count.", comment: "Reminder notification text, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"),
+                String(localized: "\(cue), your tree is here whenever you're ready.", comment: "Reminder notification text, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"),
             ]
         } else {
             lines = [
-                "A few quiet minutes are here, whenever you're ready.",
-                "If today has room for a sit, your tree is here.",
-                "One slow breath out. A sit is here if you'd like one.",
-                "Even a few minutes is a sit. Begin whenever suits you.",
+                String(localized: "A few quiet minutes are here, whenever you're ready.", comment: "Reminder notification text, when not linked to a routine"),
+                String(localized: "If today has room for a sit, your tree is here.", comment: "Reminder notification text, when not linked to a routine"),
+                String(localized: "One slow breath out. A sit is here if you'd like one.", comment: "Reminder notification text, when not linked to a routine"),
+                String(localized: "Even a few minutes is a sit. Begin whenever suits you.", comment: "Reminder notification text, when not linked to a routine"),
             ]
         }
         let index = ((day % lines.count) + lines.count) % lines.count
@@ -195,13 +195,13 @@ struct DailyReminder: Equatable, Sendable {
     var returnLines: [String] {
         if let cue {
             [
-                "\(cue), a new ring starts today.",
-                "\(cue), today is a fresh start. Your tree is here.",
+                String(localized: "\(cue), a new ring starts today.", comment: "Reminder notification text after several days without a sit, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"),
+                String(localized: "\(cue), today is a fresh start. Your tree is here.", comment: "Reminder notification text after several days without a sit, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"),
             ]
         } else {
             [
-                "A new ring starts today, whenever you're ready.",
-                "Today is a fresh start. Your tree is here.",
+                String(localized: "A new ring starts today, whenever you're ready.", comment: "Reminder notification text after several days without a sit, when not linked to a routine"),
+                String(localized: "Today is a fresh start. Your tree is here.", comment: "Home greeting, and reminder text, after several days without a sit"),
             ]
         }
     }

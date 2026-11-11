@@ -47,14 +47,14 @@ struct PracticeSettingsView: View {
                     Section {
                         if !mode.focuses.isEmpty {
                             Toggle(isOn: $speaksFocuses) {
-                                Label(mode == .openAwareness ? "Speak at the start" : "Speak each \(focusNoun)",
-                                      systemImage: "waveform")
+                                Label(speakLabel, systemImage: "waveform")
                             }
-                            .accessibilityHint("A soft voice names each \(focusNoun) as it begins, so you can keep your eyes closed.")
+                            .accessibilityHint(speakHint)
                         }
-                        if let words = mode.allowingReminder {
+                        // The words quoted are `SessionMode.allowingReminder`'s, the voice's line: keep them in step.
+                        if mode.allowingReminder != nil {
                             Toggle(isOn: $remindsToAllow) {
-                                Label("Say \u{201C}\(words)\u{201D} midway", systemImage: "leaf")
+                                Label("Say \u{201C}let it be\u{201D} midway", systemImage: "leaf")
                             }
                             .accessibilityHint("Once, halfway through the sit, a soft voice reminds you to let whatever is there be there.")
                         }
@@ -161,15 +161,15 @@ struct PracticeSettingsView: View {
     private var breathFooter: String {
         switch breathSound {
         case .tones:
-            return "Tap one to hear a breath with your counts, or feel one with Haptics. The tones' sound and pitches are set for both paced practices in Settings, on the tree of all practice."
+            return String(localized: "Tap one to hear a breath with your counts, or feel one with Haptics. The tones' sound and pitches are set for both paced practices in Settings, on the tree of all practice.", comment: "Practice settings, Breath cue: the footer, with Tones chosen; 'Haptics' names a choice above")
         case .haptics:
-            return "The breath makes no sound. A tap marks the start of each step, firmest for breathing in, softest for a hold, so you can follow it without listening. Bells, returns, the voice and the background sound play as set. The taps come even when sits play sound only. Haptics need the screen on, so keep the phone unlocked. Tap Haptics to feel one breath."
+            return String(localized: "The breath makes no sound. A tap marks the start of each step, firmest for breathing in, softest for a hold, so you can follow it without listening. Bells, returns, the voice and the background sound play as set. The taps come even when sits play sound only. Haptics need the screen on, so keep the phone unlocked. Tap Haptics to feel one breath.", comment: "Practice settings, Breath cue: the footer, with Haptics chosen")
         case .human:
             break
         }
-        var text = "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one."
+        var text = String(localized: "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one.", comment: "Practice settings, Breath cue: the footer, with Human breath chosen")
         if BreathSets.bundled.usable.count > 1 {
-            text += " Each sit breathes with a different recording than the last."
+            text += " " + String(localized: "Each sit breathes with a different recording than the last.", comment: "Practice settings, Breath cue: the footer, with Human breath chosen, when there are several recordings; follows the footer's other sentences")
         }
         return text
     }
@@ -214,28 +214,41 @@ struct PracticeSettingsView: View {
         }
     }
 
-    /// What one step of the practice is called, for the voice setting.
-    private var focusNoun: String {
+    /// The voice setting's switch, named for what one step of the practice is.
+    private var speakLabel: String {
         switch mode {
-        case .bodyScan: "part of the body"
-        case .lovingKindness: "person"
-        default: "step"
+        case .bodyScan: String(localized: "Speak each part of the body", comment: "Practice settings, Voice: the switch for naming each part, in Body scan")
+        case .lovingKindness: String(localized: "Speak each person", comment: "Practice settings, Voice: the switch for naming each person, in Loving-kindness")
+        default: String(localized: "Speak at the start", comment: "Practice settings, Voice: the switch for saying the practice's name as it begins, in Open awareness")
+        }
+    }
+
+    private var speakHint: String {
+        switch mode {
+        case .bodyScan: String(localized: "A soft voice names each part of the body as it begins, so you can keep your eyes closed.", comment: "VoiceOver, Practice settings, Voice: what the switch does, in Body scan")
+        case .lovingKindness: String(localized: "A soft voice names each person as it begins, so you can keep your eyes closed.", comment: "VoiceOver, Practice settings, Voice: what the switch does, in Loving-kindness")
+        default: String(localized: "A soft voice names each step as it begins, so you can keep your eyes closed.", comment: "VoiceOver, Practice settings, Voice: what the switch does, in Open awareness")
         }
     }
 
     private var voiceFooter: String {
         var parts: [String] = []
-        if mode == .openAwareness {
-            parts.append("A soft voice says \u{201C}open awareness\u{201D} as the sit begins, after the opening tone.")
-        } else if !mode.focuses.isEmpty {
-            parts.append("A soft voice names each \(focusNoun) just after its tone, such as \u{201C}\(mode.spokenFocuses[0])\u{201D}. Off, the tone and taps alone mark each move.")
+        // The words quoted are the voice's own (`SessionMode.spokenFocuses`, `allowingReminder`): keep them in step.
+        switch mode {
+        case .openAwareness:
+            parts.append(String(localized: "A soft voice says \u{201C}open awareness\u{201D} as the sit begins, after the opening tone.", comment: "Practice settings, Voice: the footer, in Open awareness; the quoted words are what the voice says"))
+        case .bodyScan:
+            parts.append(String(localized: "A soft voice names each part of the body just after its tone, such as \u{201C}feet\u{201D}. Off, the tone and taps alone mark each move.", comment: "Practice settings, Voice: the footer, in Body scan; the quoted word is what the voice says for the first part"))
+        case .lovingKindness:
+            parts.append(String(localized: "A soft voice names each person just after its tone, such as \u{201C}yourself\u{201D}. Off, the tone and taps alone mark each move.", comment: "Practice settings, Voice: the footer, in Loving-kindness; the quoted word is what the voice says for the first person"))
+        case .natural, .cyclicSigh, .box: break
         }
-        if let words = mode.allowingReminder {
-            parts.append("Midway, it can say \u{201C}\(words)\u{201D} once, with no tone: a reminder to let whatever is there be there, a thought, an ache, restlessness, without fixing it. Off, nothing more is said until the bell.")
+        if mode.allowingReminder != nil {
+            parts.append(String(localized: "Midway, it can say \u{201C}let it be\u{201D} once, with no tone: a reminder to let whatever is there be there, a thought, an ache, restlessness, without fixing it. Off, nothing more is said until the bell.", comment: "Practice settings, Voice: the footer, the switch for the reminder midway; the quoted words are what the voice says"))
         }
         var text = parts.joined(separator: " ")
         if VoiceSets().lines.count > 1 {
-            text += " Each sit uses a different recording than the last."
+            text += " " + String(localized: "Each sit uses a different recording than the last.", comment: "Practice settings, Voice: the footer, when there are several recordings of the voice; follows the footer's other sentences")
         }
         return text
     }

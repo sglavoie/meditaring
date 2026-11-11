@@ -29,16 +29,17 @@ struct LengthPicker: View {
 
     private func spokenOption(_ option: Int) -> String {
         option < SitLengths.count ? Self.spoken(minutes(option))
-            : option == SitLengths.count ? "Your own length, \(Self.spoken(minutes(option)))"
-            : "Open-ended, no bell"
+            : option == SitLengths.count
+                ? String(localized: "Your own length, \(Self.spoken(minutes(option)))", comment: "VoiceOver, a practice's length picker: the meditator's own length, e.g. 'Your own length, 25 minutes'")
+            : String(localized: "Open-ended, no bell", comment: "VoiceOver, a practice's length picker: a sit with no set length")
     }
 
     /// "10 min", "Own · 25 min", "Open".
     private func written(_ option: Int) -> String {
-        guard option != LengthChoice.openSlot else { return "Open, no bell" }
+        guard option != LengthChoice.openSlot else { return String(localized: "Open, no bell", comment: "A practice's length picker: a sit with no set length") }
         let parts = Self.parts(minutes(option))
-        let length = "\(parts.number) \(parts.unit)"
-        return option == SitLengths.count ? "Your own · \(length)" : length
+        let length = String(localized: "\(parts.number) \(parts.unit)", comment: "A practice's length picker: a length, its number then its unit, '25 min', '1:30 h'")
+        return option == SitLengths.count ? String(localized: "Your own · \(length)", comment: "A practice's length picker: the meditator's own length, e.g. 'Your own · 25 min'") : length
     }
 
     /// The lengths folded into one capsule of the practice's wood, naming the one chosen.
@@ -111,8 +112,9 @@ struct LengthPicker: View {
     /// "10" over "min", "2" over "h", "1:30" over "h".
     nonisolated static func parts(_ minutes: Int) -> (number: String, unit: String) {
         let (h, m) = minutes.quotientAndRemainder(dividingBy: 60)
-        if h == 0 { return ("\(m)", "min") }
-        return m == 0 ? ("\(h)", "h") : ("\(h):\(String(format: "%02d", m))", "h")
+        if h == 0 { return ("\(m)", String(localized: "min", comment: "The unit after a number of minutes, '30 min': a length's picker and the custom length's dial")) }
+        let hours = String(localized: "h", comment: "The unit after a number of hours, '2 h': a length's picker and the custom length's dial")
+        return m == 0 ? ("\(h)", hours) : ("\(h):\(String(format: "%02d", m))", hours)
     }
 
     private static func spoken(_ minutes: Int) -> String {
@@ -208,7 +210,7 @@ struct PracticeMark: View {
 extension Label where Title == Text, Icon == PracticeMarkIcon {
     /// A practice's name beside its mark.
     init(practice mode: SessionMode?, title: String? = nil) {
-        self.init { Text(title ?? mode?.title ?? "All practice") } icon: { PracticeMarkIcon(mode: mode) }
+        self.init { Text(title ?? mode?.title ?? String(localized: "All practice", comment: "The tree of every practice together, as a title or a choice")) } icon: { PracticeMarkIcon(mode: mode) }
     }
 }
 

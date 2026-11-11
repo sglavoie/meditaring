@@ -79,7 +79,8 @@ struct IntroView: View {
     }
 
     private var rings: some View {
-        IntroPage(symbol: "tree", title: hasRing ? "Your first ring" : "A ring for every sit") {
+        IntroPage(symbol: "tree", title: hasRing ? String(localized: "Your first ring", comment: "Summary title and intro page title: the meditator's very first ring")
+                                                   : String(localized: "A ring for every sit", comment: "Intro, the page on rings: its title")) {
             if hasRing {
                 Text("That sit grew the first ring on your tree. Each sit grows another, and each return leaves a small mark on it. Every practice has its own tree, and one tree holds them all.")
             } else {
@@ -92,7 +93,7 @@ struct IntroView: View {
     }
 
     private var start: some View {
-        IntroPage(symbol: "leaf", title: "A gentle start") {
+        IntroPage(symbol: "leaf", title: String(localized: "A gentle start", comment: "Intro, a page's title: the starting plan")) {
             Text("Begin with five minutes a day for a week, with a different practice to try each day. Then a little longer each week: seven minutes, then ten, then twelve.")
             Text("The plan moves on with the days you sit, not the calendar, so a day off simply waits for you.")
         } footer: {
@@ -122,7 +123,7 @@ struct IntroView: View {
         wideButton("Next") { withAnimation { page += 1 } }
     }
 
-    private func wideButton(_ title: String, action: @escaping () -> Void) -> some View {
+    private func wideButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .frame(maxWidth: .infinity)
@@ -176,7 +177,7 @@ private struct TryAReturn: View {
     }
 
     var body: some View {
-        IntroPage(symbol: "hand.tap", title: "Your mind will wander") {
+        IntroPage(symbol: "hand.tap", title: String(localized: "Your mind will wander", comment: "Intro, a page's title: practising a return")) {
             Text("That's expected. When you notice, let whatever you find be there for a moment, then tap anywhere on the screen and come back. That tap is a return, and every return is a success: noticing is the skill being trained.")
             Text("Tap with two fingers to pause a sit.")
         } footer: {
@@ -211,11 +212,11 @@ private struct TryAReturn: View {
     }
 
     private var message: String {
-        if paused { return "That's a pause. In a sit, Resume carries on where you left off." }
+        if paused { return String(localized: "That's a pause. In a sit, Resume carries on where you left off.", comment: "Intro, the practice area for trying a return: after a two-finger tap; 'Resume' names the paused screen's button") }
         switch returns {
-        case 0: return "Try it: tap here with one finger."
-        case 1: return "That's a return. Feel the two taps? A sit gives the same ones, with a soft chime."
-        default: return "\(Format.count(returns, .return)). Now try two fingers."
+        case 0: return String(localized: "Try it: tap here with one finger.", comment: "Intro, the practice area for trying a return: before any tap")
+        case 1: return String(localized: "That's a return. Feel the two taps? A sit gives the same ones, with a soft chime.", comment: "Intro, the practice area for trying a return: after the first tap")
+        default: return String(localized: "\(Format.count(returns, .return)). Now try two fingers.", comment: "Intro, the practice area for trying a return: after more than one tap; how many returns, '2 returns'")
         }
     }
 
@@ -281,7 +282,7 @@ private struct IntroWelcome: View {
                 .padding(.bottom, 36)
                 VStack(spacing: 18) {
                     if let begin {
-                        SlideToBegin(title: "Begin", action: begin)
+                        SlideToBegin(action: begin)
                         Button("Look around first", action: lookAround)
                             .foregroundStyle(.white.opacity(0.7))
                     } else {

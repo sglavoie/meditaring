@@ -46,8 +46,8 @@ struct LastSitView: View {
                 }
                 if Mood(stored: sit.moodBefore) != nil || Mood(stored: sit.moodAfter) != nil {
                     Section("How you felt") {
-                        LabeledContent("Before", value: Mood(stored: sit.moodBefore)?.title ?? "Not rated")
-                        LabeledContent("After", value: Mood(stored: sit.moodAfter)?.title ?? "Not rated")
+                        LabeledContent("Before", value: Mood(stored: sit.moodBefore)?.title ?? String(localized: "Not rated", comment: "Last sit, How you felt: no rating given"))
+                        LabeledContent("After", value: Mood(stored: sit.moodAfter)?.title ?? String(localized: "Not rated", comment: "Last sit, How you felt: no rating given"))
                     }
                 }
                 if !sit.pauses.isEmpty {

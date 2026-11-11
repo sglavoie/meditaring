@@ -22,15 +22,15 @@ enum ShakeAction: Equatable {
 
     var title: String {
         switch self {
-        case .undo: "Undo Sit"
-        case .redo: "Redo Sit"
+        case .undo: String(localized: "Undo Sit", comment: "Shake to undo: the alert's title, offering to remove the last sit")
+        case .redo: String(localized: "Redo Sit", comment: "Shake to undo: the alert's title, offering to bring back the sit just undone")
         }
     }
 
     var button: String {
         switch self {
-        case .undo: "Undo"
-        case .redo: "Redo"
+        case .undo: String(localized: "Undo", comment: "Shake to undo: the alert's button that removes the last sit")
+        case .redo: String(localized: "Redo", comment: "Shake to undo: the alert's button that brings back the sit just undone")
         }
     }
 
@@ -41,13 +41,13 @@ enum ShakeAction: Equatable {
 
     var message: String {
         switch self {
-        case .undo(let sit): "Removes your last sit (\(Self.describe(sit))) and its ring."
-        case .redo(let sit): "Brings back the sit you undid (\(Self.describe(sit))) and its ring."
+        case .undo(let sit): String(localized: "Removes your last sit (\(Self.describe(sit))) and its ring.", comment: "Shake to undo: the alert's message; the sit as its practice and length, 'Body scan, 10 min'")
+        case .redo(let sit): String(localized: "Brings back the sit you undid (\(Self.describe(sit))) and its ring.", comment: "Shake to undo: the alert's message; the sit as its practice and length, 'Body scan, 10 min'")
         }
     }
 
     private static func describe(_ sit: SitSnapshot) -> String {
-        "\(sit.mode.title), \(Format.sitLength(seconds: sit.sitSeconds))"
+        String(localized: "\(sit.mode.title), \(Format.sitLength(seconds: sit.sitSeconds))", comment: "Shake to undo: a sit named in the alert's message, its practice and length: 'Body scan, 10 min'")
     }
 }
 

@@ -55,7 +55,7 @@ struct TreePoster: View {
 
     private var totals: String {
         let total = data.total
-        guard total.sits > 0 else { return "A seedling, its first ring still to grow." }
+        guard total.sits > 0 else { return String(localized: "A seedling, its first ring still to grow.", comment: "The tree's shared poster, under the tree: no sit kept yet") }
         return "\(Format.count(total.sits, .sit)) · \(Format.count(total.returns, .return))\n"
             + Format.practiceTime(minutes: total.minutes)
     }
@@ -83,7 +83,7 @@ struct TreePosterFile: Transferable {
             guard let png else { throw CocoaError(.fileWriteUnknown) }
             return png
         }
-        .suggestedFileName { "\($0.title) tree.png" }
+        .suggestedFileName { String(localized: "\($0.title) tree", comment: "The tree's shared poster: its file name, before '.png'; the tree's name, 'Body scan' or 'All practice'") + ".png" }
     }
 }
 
@@ -142,6 +142,6 @@ struct TreeWallpaperFile: Transferable {
             guard let png else { throw CocoaError(.fileWriteUnknown) }
             return png
         }
-        .suggestedFileName { "\($0.title) wallpaper.png" }
+        .suggestedFileName { String(localized: "\($0.title) wallpaper", comment: "The tree's wallpaper: its file name, before '.png'; the tree's name, 'Body scan' or 'All practice'") + ".png" }
     }
 }

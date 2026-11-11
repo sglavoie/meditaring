@@ -32,9 +32,9 @@ enum SitCues: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .soundAndHaptics: "Sound and haptics"
-        case .soundOnly: "Sound only"
-        case .hapticsOnly: "Haptics only"
+        case .soundAndHaptics: String(localized: "Sound and haptics", comment: "Settings, Sound & haptics: what marks a sit, sounds with taps under them")
+        case .soundOnly: String(localized: "Sound only", comment: "Settings, Sound & haptics: what marks a sit, sounds without taps")
+        case .hapticsOnly: String(localized: "Haptics only", comment: "Settings, Sound & haptics: what marks a sit, taps without sounds")
         }
     }
 }

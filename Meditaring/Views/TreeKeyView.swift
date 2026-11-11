@@ -53,7 +53,8 @@ struct TreeKeyView: View {
                 .onTapGesture { pick(nil) }
                 .accessibilityHidden(true)
                 .padding(.top, 12)
-            Text(feature.map { "\($0.title), on a made-up tree" } ?? "A made-up tree of all practice, two and a half years old")
+            Text(feature.map { String(localized: "\($0.title), on a made-up tree", comment: "The tree's key, the caption under its made-up tree: the part of the wood picked, e.g. 'A knot, on a made-up tree'") }
+                 ?? String(localized: "A made-up tree of all practice, two and a half years old", comment: "The tree's key, the caption under its made-up tree: nothing picked"))
                 .font(.oldStyle(.footnote))
                 .tracking(0.3)
                 .foregroundStyle(.secondary)

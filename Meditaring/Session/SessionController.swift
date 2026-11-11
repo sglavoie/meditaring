@@ -219,7 +219,7 @@ final class SessionController {
                 self?.pause(cause: cause)
             }
         } catch {
-            errorMessage = "Couldn't start the session audio: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't start the session audio: \(error.localizedDescription)", comment: "Home, the 'Something went wrong' alert: the sit's sound couldn't start; the system's own description of the error follows")
             return
         }
 

@@ -48,7 +48,7 @@ struct StatsView: View {
                 .padding(.bottom, 32)
             }
             .background(Palette.background.ignoresSafeArea())
-            .navigationTitle(mode?.title ?? "All practice")
+            .navigationTitle(mode?.title ?? String(localized: "All practice", comment: "The tree of every practice together, as a title or a choice"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { practiceMenu }
@@ -60,15 +60,27 @@ struct StatsView: View {
     }
 
     private var emptyMessage: String {
-        let practice = mode.map { " of \($0.title.lowercased())" } ?? ""
-        return period == .all ? "Sits\(practice) will show here once you've sat."
-                              : "No sits\(practice) in the last \(period.title.lowercased())."
+        guard let mode else {
+            return switch period {
+            case .all: String(localized: "Sits will show here once you've sat.", comment: "Stats, with no sits to show: no sit kept yet")
+            case .week: String(localized: "No sits in the last 7 days.", comment: "Stats, with no sits to show: none in the period chosen, the last 7 days")
+            case .month: String(localized: "No sits in the last 30 days.", comment: "Stats, with no sits to show: none in the period chosen, the last 30 days")
+            case .year: String(localized: "No sits in the last year.", comment: "Stats, with no sits to show: none in the period chosen, the last 365 days")
+            }
+        }
+        let practice = mode.titleInSentence
+        return switch period {
+        case .all: String(localized: "Sits of \(practice) will show here once you've sat.", comment: "Stats, with no sits to show: no sit of this practice kept yet; the practice as named mid-sentence, 'body scan'")
+        case .week: String(localized: "No sits of \(practice) in the last 7 days.", comment: "Stats, with no sits to show: none in the period chosen, the last 7 days; the practice as named mid-sentence, 'body scan'")
+        case .month: String(localized: "No sits of \(practice) in the last 30 days.", comment: "Stats, with no sits to show: none in the period chosen, the last 30 days; the practice as named mid-sentence, 'body scan'")
+        case .year: String(localized: "No sits of \(practice) in the last year.", comment: "Stats, with no sits to show: none in the period chosen, the last 365 days; the practice as named mid-sentence, 'body scan'")
+        }
     }
 
     private var practiceMenu: some View {
         Menu {
             Picker("Practice", selection: $mode) {
-                Label { Text("All practice") } icon: { PracticeMark.image(nil) }.tag(SessionMode?.none)
+                Label { Text("All practice", comment: "The tree of every practice together, as a title or a choice") } icon: { PracticeMark.image(nil) }.tag(SessionMode?.none)
                 ForEach(practiceSet.ordered) { mode in
                     Label { Text(mode.title) } icon: { PracticeMark.image(mode) }.tag(SessionMode?.some(mode))
                 }
@@ -160,10 +172,12 @@ struct StatsView: View {
     }
 
     private func feelingsLine(_ mood: MoodChange) -> String {
-        let before = Mood.nearest(mood.averageBefore).title.lowercased()
-        let after = Mood.nearest(mood.averageAfter).title.lowercased()
-        let feeling = before == after ? "Around \(before) before and after" : "From around \(before) to \(after)"
-        return "\(feeling), over \(Format.count(mood.sits, .sit)) rated before and after"
+        let before = Mood.nearest(mood.averageBefore)
+        let after = Mood.nearest(mood.averageAfter)
+        let sits = Format.count(mood.sits, .sit)
+        return before == after
+            ? String(localized: "Around \(before.titleInSentence) before and after, over \(sits) rated before and after", comment: "Stats, How you felt: the usual mood before and after a sit, as named mid-sentence ('slightly pleasant'), and how many rated sits it rests on ('12 sits')")
+            : String(localized: "From around \(before.titleInSentence) to \(after.titleInSentence), over \(sits) rated before and after", comment: "Stats, How you felt: the usual mood before and after a sit, as named mid-sentence ('slightly pleasant'), and how many rated sits it rests on ('12 sits')")
     }
 
     // MARK: Chart
@@ -188,7 +202,7 @@ struct StatsView: View {
         }
     }
 
-    private func chartTitle(_ size: SitStats.BucketSize) -> String {
+    private func chartTitle(_ size: SitStats.BucketSize) -> LocalizedStringKey {
         switch size {
         case .day: "Each day"
         case .week: "Each week"
@@ -200,8 +214,8 @@ struct StatsView: View {
     /// Minutes for days and weeks, hours for months and years, so the axis stays readable.
     private func unit(_ size: SitStats.BucketSize) -> (label: String, scale: (Double) -> Double) {
         switch size {
-        case .day, .week: ("Minutes", { $0 })
-        case .month, .year: ("Hours", { $0 / 60 })
+        case .day, .week: (String(localized: "Minutes", comment: "Minutes, as a label: the stats chart's vertical axis, the custom length's dial, the Shortcuts parameter"), { $0 })
+        case .month, .year: (String(localized: "Hours", comment: "Hours, as a label: the stats chart's vertical axis, the custom length's dial"), { $0 / 60 })
         }
     }
 
@@ -256,7 +270,7 @@ struct StatsView: View {
         }
     }
 
-    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    private func section(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(.headline)
@@ -267,7 +281,7 @@ struct StatsView: View {
 }
 
 private struct StatTile: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
 
     var body: some View {

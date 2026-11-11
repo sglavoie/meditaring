@@ -22,6 +22,12 @@
     "Every sit grows a ring." : {
 
     },
+    "Last sat %@" : {
+      "comment" : "Widgets, under the tree: the day of the week of the last sit, within the past week, e.g. 'Last sat Tuesday'"
+    },
+    "Last sat yesterday" : {
+      "comment" : "Widgets, under the tree: the last sit was yesterday"
+    },
     "Leave empty for that practice's chosen length." : {
 
     },
@@ -58,8 +64,11 @@
     "Practice" : {
 
     },
+    "Sat today" : {
+      "comment" : "Widgets, under the tree: a sit was kept today"
+    },
     "Your first ring will grow here." : {
-
+      "comment" : "Lock Screen widget, under 'Your tree': no sit kept yet"
     },
     "Your tree" : {
 

@@ -76,6 +76,6 @@ struct HeartwoodMerge: Equatable {
         var style = sameYear ? Date.FormatStyle.dateTime.month(.wide) : .dateTime.month(.wide).year()
         style.timeZone = calendar.timeZone
         let name = settledMonth.formatted(style)
-        return "\(name) has settled into the heartwood."
+        return String(localized: "\(name) has settled into the heartwood.", comment: "Home, the line under the tree once a month's sits have merged into the heartwood; the month, or month and year, e.g. 'October' or 'October 2025'")
     }
 }

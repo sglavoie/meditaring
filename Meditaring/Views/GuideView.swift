@@ -17,11 +17,11 @@ struct GuideView: View {
     /// Where a return goes back to, which depends on what the practice rests on.
     private var returnTo: String {
         switch mode {
-        case .bodyScan: "to the part of the body you were feeling"
-        case .lovingKindness: "to the wish and the person you were offering it to"
-        case .openAwareness: "to simply being aware"
-        case .natural, .cyclicSigh, .box: "to the breath"
-        case nil: "to what the practice rests on: the breath, the body, a wish, or simply awareness"
+        case .bodyScan: String(localized: "to the part of the body you were feeling", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Body scan")
+        case .lovingKindness: String(localized: "to the wish and the person you were offering it to", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Loving-kindness")
+        case .openAwareness: String(localized: "to simply being aware", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Open awareness")
+        case .natural, .cyclicSigh, .box: String(localized: "to the breath", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for the breath practices")
+        case nil: String(localized: "to what the practice rests on: the breath, the body, a wish, or simply awareness", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for the tree of all practice")
         }
     }
 
@@ -155,7 +155,7 @@ struct GuideView: View {
                     if startsPlan { dismiss() }
                 }
             }
-            .navigationTitle(mode?.title ?? "How it works")
+            .navigationTitle(mode?.title ?? String(localized: "How it works", comment: "Guide: its title on the tree of all practice, and the tree menu's button that opens it there"))
             .toolbar { Button("Done") { dismiss() } }
         }
     }
@@ -165,10 +165,10 @@ struct GuideView: View {
 
 /// One part of a guide: a small spaced heading, then its paragraphs in the serif.
 private struct GuideSection<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     let content: Content
 
-    init(_ title: String, @ViewBuilder content: () -> Content) {
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         self.title = title
         self.content = content()
     }

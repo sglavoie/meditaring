@@ -22,12 +22,12 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
 
     var title: String {
         switch self {
-        case .natural: "Natural breath"
-        case .cyclicSigh: "Cyclic sigh"
-        case .box: "Box breathing"
-        case .bodyScan: "Body scan"
-        case .lovingKindness: "Loving-kindness"
-        case .openAwareness: "Open awareness"
+        case .natural: String(localized: "Natural breath", comment: "A practice's name, as a title: picker, page title, Last sit")
+        case .cyclicSigh: String(localized: "Cyclic sigh", comment: "A practice's name, as a title: picker, page title, Last sit")
+        case .box: String(localized: "Box breathing", comment: "A practice's name, as a title: picker, page title, Last sit")
+        case .bodyScan: String(localized: "Body scan", comment: "A practice's name, as a title: picker, page title, Last sit")
+        case .lovingKindness: String(localized: "Loving-kindness", comment: "A practice's name, as a title: picker, page title, Last sit")
+        case .openAwareness: String(localized: "Open awareness", comment: "A practice's name, as a title: picker, page title, Last sit")
         }
     }
 
@@ -75,8 +75,8 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
     func timingLabel(_ timing: String) -> String? {
         switch self {
         case .natural, .bodyScan, .lovingKindness, .openAwareness: nil
-        case .cyclicSigh: SighTiming(rawValue: timing).map { "\($0.inhale) + \(SighTiming.topUp) in · \($0.exhale) out s" }
-        case .box: BoxTiming(rawValue: timing).map { "\($0.inhale) · \($0.holdIn) · \($0.exhale) · \($0.holdOut) s" }
+        case .cyclicSigh: SighTiming(rawValue: timing).map { String(localized: "\($0.inhale) + \(SighTiming.topUp) in · \($0.exhale) out s", comment: "A paced practice's counts in seconds, as Last sit and Explore show them: a cyclic sigh, its breath in, the top-up sip and its breath out, '3 + 1 in · 6 out s'") }
+        case .box: BoxTiming(rawValue: timing).map { String(localized: "\($0.inhale) · \($0.holdIn) · \($0.exhale) · \($0.holdOut) s", comment: "A paced practice's counts in seconds, as Last sit and Explore show them: box breathing, in, hold, out, hold, '4 · 4 · 4 · 4 s'") }
         }
     }
 
@@ -98,8 +98,10 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         }
     }
 
-    /// What attention rests on, in order, as the sit screen words it. The sit is shared equally
-    /// between them, and a soft cue marks the start of each. Empty for the breath practices.
+    /// What attention rests on, in order, in English. The sit is shared equally between them, and
+    /// a soft cue marks the start of each. Empty for the breath practices. These words are what the
+    /// voice says and name its clips, so they stay English here; the sit screen shows
+    /// `focusPrompts`, and the guide `listedFocuses`.
     var focuses: [String] {
         switch self {
         case .natural, .cyclicSigh, .box: []
@@ -109,6 +111,33 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         case .lovingKindness: ["yourself", "someone you love", "someone you barely know",
                                "someone difficult", "all beings"]
         case .openAwareness: ["whatever arises"]
+        }
+    }
+
+    /// The focuses as the sit screen words them, one for each of `focuses`, in order: "feel the feet".
+    var focusPrompts: [String] {
+        switch self {
+        case .natural, .cyclicSigh, .box: []
+        case .bodyScan: [
+            String(localized: "feel the feet", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 1 of 10"),
+            String(localized: "feel the lower legs", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 2 of 10"),
+            String(localized: "feel the knees and thighs", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 3 of 10"),
+            String(localized: "feel the hips and pelvis", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 4 of 10"),
+            String(localized: "feel the belly and lower back", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 5 of 10"),
+            String(localized: "feel the chest and upper back", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 6 of 10"),
+            String(localized: "feel the hands and arms", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 7 of 10"),
+            String(localized: "feel the shoulders and neck", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 8 of 10"),
+            String(localized: "feel the face and head", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 9 of 10"),
+            String(localized: "feel the whole body", comment: "Sit screen, under the breath ring: where attention rests now, Body scan, part 10 of 10"),
+        ]
+        case .lovingKindness: [
+            String(localized: "wish yourself well", comment: "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 1 of 5"),
+            String(localized: "wish someone you love well", comment: "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 2 of 5"),
+            String(localized: "wish someone you barely know well", comment: "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 3 of 5"),
+            String(localized: "wish someone difficult well", comment: "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 4 of 5"),
+            String(localized: "wish all beings well", comment: "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 5 of 5"),
+        ]
+        case .openAwareness: [String(localized: "rest with whatever arises", comment: "Sit screen, under the breath ring: where attention rests now, Open awareness, its one focus")]
         }
     }
 

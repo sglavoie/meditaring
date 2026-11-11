@@ -55,12 +55,12 @@ struct PausedView: View {
     private var context: String {
         let extra = session.extraSeconds
         let sat = extra > 0
-            ? "Time is up. \(Format.sitLength(seconds: session.elapsed)) sat so far, \(Format.sitLength(seconds: extra)) of it extra"
-            : "\(Format.sitLength(seconds: session.elapsed)) sat so far"
+            ? String(localized: "Time is up. \(Format.sitLength(seconds: session.elapsed)) sat so far, \(Format.sitLength(seconds: extra)) of it extra", comment: "The paused screen: paused after the bell, e.g. 'Time is up. 12 min sat so far, 2 min of it extra'")
+            : String(localized: "\(Format.sitLength(seconds: session.elapsed)) sat so far", comment: "The paused screen: how long the sit has lasted, e.g. '4 min sat so far'")
         switch cause {
         case .you: return sat
-        case .interruption: return "Interrupted by a call or Siri. \(sat)."
-        case .headphones: return "Your headphones disconnected. \(sat)."
+        case .interruption: return String(localized: "Interrupted by a call or Siri. \(sat).", comment: "The paused screen: a call or Siri paused the sit; then how long it has lasted ('4 min sat so far')")
+        case .headphones: return String(localized: "Your headphones disconnected. \(sat).", comment: "The paused screen: the headphones disconnected; then how long it has lasted ('4 min sat so far')")
         }
     }
 }

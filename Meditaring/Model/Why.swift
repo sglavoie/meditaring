@@ -130,8 +130,8 @@ struct WhyJournal {
         self.init(lines: entries.map { Line(writtenAt: $0.writtenAt, text: $0.text) })
     }
 
-    static let title = "Why I meditate"
-    static let fileName = "Why I meditate.txt"
+    static var title: String { String(localized: "Why I meditate", comment: "Settings, Why: the title of the shared journal of the meditator's reasons, at the top of its text and in its file name") }
+    static var fileName: String { title + ".txt" }
 
     /// A title, then each entry's date on one line and its words on the next, a blank line between
     /// entries. It reads well as it is and as Markdown, in Notes, Files, Mail or any text editor.

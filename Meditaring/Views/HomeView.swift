@@ -15,7 +15,7 @@ enum TreeScope: Hashable, Identifiable {
         if case .mode(let mode) = self { mode } else { nil }
     }
 
-    var title: String { mode?.title ?? "All practice" }
+    var title: String { mode?.title ?? String(localized: "All practice", comment: "The tree of every practice together, as a title or a choice") }
 
     var id: String { storageKey }
 
@@ -355,7 +355,8 @@ struct HomeView: View {
             }
             Section {
                 Button("Reading the wood", systemImage: "book.closed") { showingKey = true }
-                Button("How \(scope.mode?.title.lowercased() ?? "it") works", systemImage: "questionmark.circle") {
+                Button(scope.mode.map { String(localized: "How \($0.titleInSentence) works", comment: "Home, the tree's menu: opens the practice's guide; the practice as named mid-sentence, 'How body scan works'") }
+                       ?? String(localized: "How it works", comment: "Guide: its title on the tree of all practice, and the tree menu's button that opens it there"), systemImage: "questionmark.circle") {
                     guide = GuideTopic(mode: scope.mode)
                 }
             }
@@ -903,7 +904,7 @@ private struct TreePage: View {
             VStack(spacing: compact ? 12 : 20) {
                 RecipeLine(mode: mode) { openSettings(mode) }
                 lengthPicker
-                SlideToBegin(title: "Begin") {
+                SlideToBegin {
                     begin(mode, boxTiming, sighTiming, choice.minutes(lengths: lengths, custom: customMinutes))
                 }
                 // Extra room so a thumb picking a length doesn't land on Begin.
@@ -936,8 +937,8 @@ private struct TreePage: View {
         VStack(spacing: 12) {
             if choice == .custom {
                 HStack(spacing: 0) {
-                    dial("Hours", selection: customPart(\.hours), in: 0...SitLengths.maxHours, unit: "h")
-                    dial("Minutes", selection: customPart(\.minutes), in: 0...59, unit: "min")
+                    dial("Hours", selection: customPart(\.hours), in: 0...SitLengths.maxHours, unit: String(localized: "h", comment: "The unit after a number of hours, '2 h': a length's picker and the custom length's dial"))
+                    dial("Minutes", selection: customPart(\.minutes), in: 0...59, unit: String(localized: "min", comment: "The unit after a number of minutes, '30 min': a length's picker and the custom length's dial"))
                 }
                 .frame(height: compact ? 96 : 120)
                 .transition(.opacity)
@@ -956,7 +957,7 @@ private struct TreePage: View {
         }
     }
 
-    private func dial(_ title: String, selection: Binding<Int>, in values: ClosedRange<Int>,
+    private func dial(_ title: LocalizedStringKey, selection: Binding<Int>, in values: ClosedRange<Int>,
                       unit: String) -> some View {
         Picker(title, selection: selection) {
             ForEach(values, id: \.self) { Text("\($0) \(unit)").monospacedDigit().tag($0) }
@@ -999,7 +1000,7 @@ private struct TreePage: View {
             .buttonStyle(.woodQuietSmall)
             .accessibilityLabel("\(quickStart.mode.title), \(quickStart.minutes.map(SitLengths.label) ?? "open-ended")")
             .accessibilityHint("Goes to its page, to choose another length. Swipe for another practice.")
-            SlideToBegin(title: "Begin") {
+            SlideToBegin {
                 begin(quickStart.mode, boxTiming, sighTiming, quickStart.minutes)
             }
             .padding(.top, 20)
@@ -1065,7 +1066,10 @@ private struct TreePage: View {
     private var totals: String {
         let total = data.total
         guard total.sits > 0 else {
-            return scope.mode == nil ? "Your first ring will grow here." : "Your first \(scope.title.lowercased()) ring will grow here."
+            guard let mode = scope.mode else {
+                return String(localized: "Your first ring will grow here.", comment: "Home, under the tree of all practice: no sit kept yet")
+            }
+            return String(localized: "Your first \(mode.titleInSentence) ring will grow here.", comment: "Home, under a practice's tree: no sit of it kept yet; the practice as named mid-sentence, 'body scan'")
         }
         return Self.describe(total)
     }
@@ -1114,7 +1118,7 @@ private struct RingCallout: View {
     }
 
     /// An arrow wide enough for a thumb, faded where there's nowhere further to go.
-    private func arrow(_ title: String, systemImage: String, action: (() -> Void)?) -> some View {
+    private func arrow(_ title: LocalizedStringKey, systemImage: String, action: (() -> Void)?) -> some View {
         Button(title, systemImage: systemImage) { action?() }
             .labelStyle(.iconOnly)
             .font(.footnote.weight(.semibold))

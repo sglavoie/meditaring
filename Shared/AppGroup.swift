@@ -49,11 +49,11 @@ struct TreeSummary: Codable, Equatable, Sendable {
     /// the widget invites a sit, it never counts the days missed.
     func lastSatLine(now: Date = .now, calendar: Calendar = .current) -> String? {
         guard let lastSitAt else { return nil }
-        if calendar.isDate(lastSitAt, inSameDayAs: now) { return "Sat today" }
-        if calendar.isDateInYesterday(lastSitAt) { return "Last sat yesterday" }
+        if calendar.isDate(lastSitAt, inSameDayAs: now) { return String(localized: "Sat today", comment: "Widgets, under the tree: a sit was kept today") }
+        if calendar.isDateInYesterday(lastSitAt) { return String(localized: "Last sat yesterday", comment: "Widgets, under the tree: the last sit was yesterday") }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: lastSitAt),
                                            to: calendar.startOfDay(for: now)).day ?? 0
         guard days < 7 else { return nil }
-        return "Last sat \(lastSitAt.formatted(.dateTime.weekday(.wide)))"
+        return String(localized: "Last sat \(lastSitAt.formatted(.dateTime.weekday(.wide)))", comment: "Widgets, under the tree: the day of the week of the last sit, within the past week, e.g. 'Last sat Tuesday'")
     }
 }

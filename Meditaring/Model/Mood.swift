@@ -27,13 +27,26 @@ enum Mood: Int, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .veryUnpleasant: "Very unpleasant"
-        case .unpleasant: "Unpleasant"
-        case .slightlyUnpleasant: "Slightly unpleasant"
-        case .neutral: "Neutral"
-        case .slightlyPleasant: "Slightly pleasant"
-        case .pleasant: "Pleasant"
-        case .veryPleasant: "Very pleasant"
+        case .veryUnpleasant: String(localized: "Very unpleasant", comment: "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)")
+        case .unpleasant: String(localized: "Unpleasant", comment: "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)")
+        case .slightlyUnpleasant: String(localized: "Slightly unpleasant", comment: "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)")
+        case .neutral: String(localized: "Neutral", comment: "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)")
+        case .slightlyPleasant: String(localized: "Slightly pleasant", comment: "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)")
+        case .pleasant: String(localized: "Pleasant", comment: "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)")
+        case .veryPleasant: String(localized: "Very pleasant", comment: "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)")
+        }
+    }
+
+    /// The mood as it reads mid-sentence, "Before: slightly pleasant".
+    var titleInSentence: String {
+        switch self {
+        case .veryUnpleasant: String(localized: "very unpleasant", comment: "How the meditator felt, named mid-sentence: 'Before: very unpleasant' (summary), 'From around very unpleasant to …' (stats)")
+        case .unpleasant: String(localized: "unpleasant", comment: "How the meditator felt, named mid-sentence: 'Before: unpleasant' (summary), 'From around unpleasant to …' (stats)")
+        case .slightlyUnpleasant: String(localized: "slightly unpleasant", comment: "How the meditator felt, named mid-sentence: 'Before: slightly unpleasant' (summary), 'From around slightly unpleasant to …' (stats)")
+        case .neutral: String(localized: "neutral", comment: "How the meditator felt, named mid-sentence: 'Before: neutral' (summary), 'From around neutral to …' (stats)")
+        case .slightlyPleasant: String(localized: "slightly pleasant", comment: "How the meditator felt, named mid-sentence: 'Before: slightly pleasant' (summary), 'From around slightly pleasant to …' (stats)")
+        case .pleasant: String(localized: "pleasant", comment: "How the meditator felt, named mid-sentence: 'Before: pleasant' (summary), 'From around pleasant to …' (stats)")
+        case .veryPleasant: String(localized: "very pleasant", comment: "How the meditator felt, named mid-sentence: 'Before: very pleasant' (summary), 'From around very pleasant to …' (stats)")
         }
     }
 

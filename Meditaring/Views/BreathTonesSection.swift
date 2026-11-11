@@ -28,10 +28,10 @@ struct BreathTonesSection: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
-            pitch("Starts at", systemImage: "arrow.down.to.line", value: $tones.start, end: .start)
-            pitch("Ends at", systemImage: "arrow.up.to.line", value: $tones.end, end: .end)
-            hearButton("Hear a cyclic sigh", practice: .sigh, pattern: .cyclicSigh(sighTiming))
-            hearButton("Hear a box breath", practice: .box, pattern: .box(boxTiming))
+            pitch(String(localized: "Starts at", comment: "Settings, Breath tones: the pitch the tone starts from as the breath comes in"), systemImage: "arrow.down.to.line", value: $tones.start, end: .start)
+            pitch(String(localized: "Ends at", comment: "Settings, Breath tones: the pitch the tone reaches at the top of the breath"), systemImage: "arrow.up.to.line", value: $tones.end, end: .end)
+            hearButton(String(localized: "Hear a cyclic sigh", comment: "Settings, Breath tones: plays one cyclic sigh with these tones"), stop: String(localized: "Stop the cyclic sigh", comment: "VoiceOver, Settings, Breath tones: stops the cyclic sigh playing"), practice: .sigh, pattern: .cyclicSigh(sighTiming))
+            hearButton(String(localized: "Hear a box breath", comment: "Settings, Breath tones: plays one box breath with these tones"), stop: String(localized: "Stop the box breath", comment: "VoiceOver, Settings, Breath tones: stops the box breath playing"), practice: .box, pattern: .box(boxTiming))
             // Only the pitches: the sound is its own choice, made just above.
             Button("Reset to \(BreathTones.label(BreathTones().start)) \u{2192} \(BreathTones.label(BreathTones().end))") {
                 tones = BreathTones(start: BreathTones().start, end: BreathTones().end, sound: tones.sound)
@@ -46,25 +46,25 @@ struct BreathTonesSection: View {
     }
 
     private var footer: String {
-        var text = "For the cyclic sigh and box breathing, when their breath cue is Tones. Wave is a pure tone. Shh is a soft breath of sound that follows the same pitches three octaves up. Hum is a voice humming them with closed lips, and Flute a breathy wooden flute. The tone glides from the starting pitch up to the ending one as you breathe in, then back down as you breathe out. The top-up sip sounds a step above, and each hold rests where the breath left off. Any pitch from \(BreathTones.label(BreathTones.range.lowerBound)) to \(BreathTones.label(BreathTones.range.upperBound)) works."
+        var text = String(localized: "For the cyclic sigh and box breathing, when their breath cue is Tones. Wave is a pure tone. Shh is a soft breath of sound that follows the same pitches three octaves up. Hum is a voice humming them with closed lips, and Flute a breathy wooden flute. The tone glides from the starting pitch up to the ending one as you breathe in, then back down as you breathe out. The top-up sip sounds a step above, and each hold rests where the breath left off. Any pitch from \(BreathTones.label(BreathTones.range.lowerBound)) to \(BreathTones.label(BreathTones.range.upperBound)) works.", comment: "Settings, Breath tones: the footer; Tones, Wave, Shh, Hum and Flute name choices above; the lowest and highest pitches, '40 Hz', '1000 Hz'")
         if tones.start == tones.end {
-            text += " Both are the same now, so the tone keeps one pitch."
+            text += " " + String(localized: "Both are the same now, so the tone keeps one pitch.", comment: "Settings, Breath tones: the footer, when both pitches are the same; follows its first sentences")
         } else if tones.start > tones.end {
-            text += " The start is higher now, so the tone falls as you breathe in and rises as you breathe out."
+            text += " " + String(localized: "The start is higher now, so the tone falls as you breathe in and rises as you breathe out.", comment: "Settings, Breath tones: the footer, when the starting pitch is the higher; follows its first sentences")
         }
         // The shh sits well above the pitches, and the hum's harmonics carry a low note on any speaker.
         if [.wave, .flute].contains(tones.sound), min(tones.start, tones.end) < 150 {
-            text += " A phone's speaker barely plays below about 150 Hz; headphones carry the low notes."
+            text += " " + String(localized: "A phone's speaker barely plays below about 150 Hz; headphones carry the low notes.", comment: "Settings, Breath tones: the footer, when a pitch is very low; follows its first sentences")
         }
         return text
     }
 
-    private func hearButton(_ title: String, practice: Practice, pattern: BreathPattern) -> some View {
+    private func hearButton(_ title: String, stop: String, practice: Practice, pattern: BreathPattern) -> some View {
         let playing = hearing == practice
-        return Button(playing ? "Stop" : title, systemImage: playing ? "stop.fill" : "play.fill") {
+        return Button(playing ? String(localized: "Stop", comment: "Settings, Breath tones: stops the breath playing") : title, systemImage: playing ? "stop.fill" : "play.fill") {
             if playing { stopHearing() } else { play(pattern, as: practice) }
         }
-        .accessibilityLabel(playing ? "Stop \(title.lowercased())" : title)
+        .accessibilityLabel(playing ? stop : title)
     }
 
     private func play(_ pattern: BreathPattern, as practice: Practice) {

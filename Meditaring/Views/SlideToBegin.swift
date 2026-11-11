@@ -5,8 +5,31 @@ import SwiftUI
 /// Let go short of the end and the knob slides home; a tap nudges it to show which way it goes.
 /// VoiceOver activates it at once, as any button.
 struct SlideToBegin: View {
+    /// What the slider does, as VoiceOver names the button: "Begin", "Begin day 3".
     let title: String
+    /// What the track says, "Slide to begin": its own entry, as the language words it.
+    let prompt: String
     let action: () -> Void
+
+    /// The slider that begins a sit.
+    init(action: @escaping () -> Void) {
+        self.init(title: String(localized: "Begin", comment: "The slider that begins a sit, as VoiceOver names it"),
+                  prompt: String(localized: "Slide to begin", comment: "The slider that begins a sit: the words along its track"),
+                  action: action)
+    }
+
+    /// The slider that begins day `day` of the starting plan.
+    init(planDay day: Int, action: @escaping () -> Void) {
+        self.init(title: String(localized: "Begin day \(day)", comment: "The starting plan's slider, which begins its day's sit, as VoiceOver names it: 'Begin day 3'"),
+                  prompt: String(localized: "Slide to begin day \(day)", comment: "The starting plan's slider, which begins its day's sit: the words along its track, 'Slide to begin day 3'"),
+                  action: action)
+    }
+
+    init(title: String, prompt: String, action: @escaping () -> Void) {
+        self.title = title
+        self.prompt = prompt
+        self.action = action
+    }
     @State private var offset: CGFloat = 0
     @State private var dragging = false
     @State private var began = 0
@@ -36,9 +59,6 @@ struct SlideToBegin: View {
     static func grainLine(progress: Double) -> Int {
         Int((min(max(progress, 0), 1) * Double(grainLines + 1)).rounded(.down)).clamped(0, grainLines)
     }
-
-    /// "Begin" reads as "Slide to begin", "Begin day 3" as "Slide to begin day 3".
-    private var prompt: String { "Slide to " + title.prefix(1).lowercased() + title.dropFirst() }
 
     var body: some View {
         GeometryReader { proxy in
@@ -160,5 +180,5 @@ private extension Int {
 }
 
 #Preview {
-    SlideToBegin(title: "Begin") {}.padding()
+    SlideToBegin {}.padding()
 }

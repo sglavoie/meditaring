@@ -135,20 +135,20 @@ struct ReminderView: View {
 
     private var reminderFooter: String {
         if remindersDenied {
-            return "Meditaring isn't allowed to send notifications. To allow it, open the Settings app, then Apps, then Meditaring, then Notifications."
+            return String(localized: "Meditaring isn't allowed to send notifications. To allow it, open the Settings app, then Apps, then Meditaring, then Notifications.", comment: "Settings, Reminder, the footer: notifications are turned off for the app")
         }
-        let habit = "Linking the sit to something you already do every day, like your morning coffee or going to bed, helps it become a habit more than a bare alarm. Pick that moment under Linked to, or write your own with Something else, then set the time it usually happens."
+        let habit = String(localized: "Linking the sit to something you already do every day, like your morning coffee or going to bed, helps it become a habit more than a bare alarm. Pick that moment under Linked to, or write your own with Something else, then set the time it usually happens.", comment: "Settings, Reminder, the footer: why to link the reminder to a routine; 'Linked to' and 'Something else' name the controls above")
         if remindsDaily, reminderAnchor == .custom, reminder.cue == nil {
-            return "Write your routine as it would begin a sentence, like \u{201C}after I walk the dog\u{201D} or \u{201C}when the kids are asleep\u{201D}. The reminder opens with it. \(habit)"
+            return String(localized: "Write your routine as it would begin a sentence, like \u{201C}after I walk the dog\u{201D} or \u{201C}when the kids are asleep\u{201D}. The reminder opens with it. \(habit)", comment: "Settings, Reminder, the footer: the meditator chose to write their own routine but hasn't yet; then why to link the reminder to a routine")
         }
-        let days = "Under Days, set one time for every day, or give each day its own time or leave it out."
+        let days = String(localized: "Under Days, set one time for every day, or give each day its own time or leave it out.", comment: "Settings, Reminder, the footer: how to set the days; 'Days' names the control above")
         guard remindsDaily else {
-            return "A gentle note once a day, on the days and at the times you choose. It never mentions streaks or missed days, and stays quiet on a day you've already sat. \(habit)"
+            return String(localized: "A gentle note once a day, on the days and at the times you choose. It never mentions streaks or missed days, and stays quiet on a day you've already sat. \(habit)", comment: "Settings, Reminder, the footer: the reminder is off; then why to link the reminder to a routine")
         }
         guard reminderWeek.anyDayOn else {
-            return "Every day is left out, so no reminder comes. Open a day and turn on Remind me to bring it back. \(days)"
+            return String(localized: "Every day is left out, so no reminder comes. Open a day and turn on Remind me to bring it back. \(days)", comment: "Settings, Reminder, the footer: every day left out; 'Remind me' names a day's switch; then how to set the days")
         }
-        return "It reads: \u{201C}\(reminder.nextBody(lastSitAt: Reminders.lastSitAt))\u{201D} The wording changes a little from day to day, and it stays quiet on a day you've already sat. \(days) \(habit)"
+        return String(localized: "It reads: \u{201C}\(reminder.nextBody(lastSitAt: Reminders.lastSitAt))\u{201D} The wording changes a little from day to day, and it stays quiet on a day you've already sat. \(days) \(habit)", comment: "Settings, Reminder, the footer: the next reminder's text, quoted; then how to set the days, and why to link the reminder to a routine")
     }
 }
 

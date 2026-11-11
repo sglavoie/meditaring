@@ -17,7 +17,8 @@ struct PlanCard: View {
         VStack(alignment: .leading, spacing: 10) {
             switch today {
             case .step(let step, let done):
-                Text(step.title.uppercased())
+                Text(step.title)
+                    .textCase(.uppercase)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 if done {
@@ -69,7 +70,7 @@ struct PlanCard: View {
             .font(.callout)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
-        SlideToBegin(title: "Begin day \(step.number)") { begin(mode, step.minutes) }
+        SlideToBegin(planDay: step.number) { begin(mode, step.minutes) }
             .padding(.top, 6)
     }
 
@@ -86,12 +87,20 @@ struct PlanCard: View {
     /// What the next day of the plan holds, whenever it's sat.
     private func tomorrow(after step: StartingPlan.Step) -> String {
         guard step.number < StartingPlan.totalDays else {
-            return "That was the last day of the plan. Next time, it's yours to shape."
+            return String(localized: "That was the last day of the plan. Next time, it's yours to shape.", comment: "Home, the starting plan's card, once today's sit is done: what the next day holds: the plan's last day was sat")
         }
         let next = StartingPlan.step(step.number + 1)
-        let what = next.mode(among: practices).map { "\($0.title.lowercased()), " } ?? "any practice, "
-        let longer = next.minutes > step.minutes ? "a little longer: " : ""
-        return "Next time: \(what)\(longer)\(SitLengths.label(next.minutes)). Any other sit today is just for you."
+        let length = SitLengths.label(next.minutes)
+        let longer = next.minutes > step.minutes
+        guard let mode = next.mode(among: practices) else {
+            return longer
+                ? String(localized: "Next time: any practice, a little longer: \(length). Any other sit today is just for you.", comment: "Home, the starting plan's card, once today's sit is done: what the next day holds, a longer sit with any practice; the length ('10 min')")
+                : String(localized: "Next time: any practice, \(length). Any other sit today is just for you.", comment: "Home, the starting plan's card, once today's sit is done: what the next day holds, any practice; the length ('5 min')")
+        }
+        let practice = mode.titleInSentence
+        return longer
+            ? String(localized: "Next time: \(practice), a little longer: \(length). Any other sit today is just for you.", comment: "Home, the starting plan's card, once today's sit is done: what the next day holds; the practice as named mid-sentence ('body scan') and the length ('10 min'), a longer sit")
+            : String(localized: "Next time: \(practice), \(length). Any other sit today is just for you.", comment: "Home, the starting plan's card, once today's sit is done: what the next day holds; the practice as named mid-sentence ('body scan') and the length ('10 min')")
     }
 
     private var defaultChoice: SessionMode {

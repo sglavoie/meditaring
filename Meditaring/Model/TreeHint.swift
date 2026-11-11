@@ -27,9 +27,9 @@ enum TreeHint: String, CaseIterable, Sendable {
 
     var line: String {
         switch self {
-        case .tapRing: "Tap a ring to see the day it grew."
-        case .replay: "Hold the tree to watch it grow again."
-        case .explore: "The tree's mark, top right, opens it up close."
+        case .tapRing: String(localized: "Tap a ring to see the day it grew.", comment: "Home, a one-time hint under the tree")
+        case .replay: String(localized: "Hold the tree to watch it grow again.", comment: "Home, a one-time hint under the tree")
+        case .explore: String(localized: "The tree's mark, top right, opens it up close.", comment: "Home, a one-time hint under the tree: the small mark at the tree's top right opens Explore")
         }
     }
 

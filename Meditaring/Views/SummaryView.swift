@@ -253,10 +253,10 @@ struct SummaryView: View {
 
     /// Named for when it grew: "A November evening ring". A first ring is named as one.
     private var title: String {
-        guard summary.saved else { return "Sit ended" }
+        guard summary.saved else { return String(localized: "Sit ended", comment: "Summary title, after a sit too short to grow a ring") }
         if isFirstRing {
-            return shape == .all ? "Your first ring"
-                : "Your first \(summary.mode.title.lowercased()) ring"
+            return shape == .all ? String(localized: "Your first ring", comment: "Summary title and intro page title: the meditator's very first ring")
+                : String(localized: "Your first \(summary.mode.titleInSentence) ring", comment: "Summary title: the first ring of a practice's own tree; the practice as named mid-sentence, e.g. 'Your first body scan ring'")
         }
         return DayLight.ringName(sitDate)
     }
@@ -282,7 +282,7 @@ struct SummaryView: View {
             Button {
                 carving = summary.note
             } label: {
-                Text("\u{201C}\(summary.note)\u{201D}")
+                Text("\u{201C}\(summary.note)\u{201D}", comment: "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit")
                     .font(.body.italic())
                     .fontDesign(.serif)
                     .multilineTextAlignment(.center)
@@ -330,7 +330,8 @@ struct SummaryView: View {
     /// The milestones this sit reached, each of which left a knot in the wood.
     private var milestone: String? {
         guard let knots = tree?.rings.last?.knots, !knots.isEmpty else { return nil }
-        return knots.map(\.title).joined(separator: ". ") + ". A knot has formed in the wood."
+        return knots.map(\.title).joined(separator: ". ") + ". "
+            + String(localized: "A knot has formed in the wood.", comment: "Summary, beside the ring: follows the milestones reached, each a sentence, 'Your 10th sit.'")
     }
 
     /// The tree flies back to its place on the home screen and the summary fades from around it.
@@ -358,7 +359,7 @@ struct SummaryView: View {
                 .font(.headline)
             MoodScale(selection: summary.moodAfter, onSelect: onRate)
             if let before = summary.moodBefore {
-                Text("Before: \(before.title.lowercased())")
+                Text("Before: \(before.titleInSentence)", comment: "Summary, under the mood scale: how the meditator felt before the sit, as named mid-sentence")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -370,7 +371,7 @@ struct SummaryView: View {
     private var details: String {
         var parts = [summary.mode.title, duration]
         if summary.extraMinutes * 60 >= 1 {
-            parts.append("\(Format.sitLength(seconds: summary.extraMinutes * 60)) extra")
+            parts.append(String(localized: "\(Format.sitLength(seconds: summary.extraMinutes * 60)) extra", comment: "Summary, the sit's details: time sat on after the bell, '2 min extra'"))
         }
         if let breaths = summary.breaths {
             parts.append(Format.count(breaths, .breath))
@@ -406,10 +407,10 @@ private struct ReturnsLine: View, @MainActor Animatable {
     var body: some View {
         Group {
             switch returns {
-            case 0: Text("A quiet sit, with no returns marked.")
-            case 1: Text("You came back once. That moment of noticing is the practice.")
+            case 0: Text("A quiet sit, with no returns marked.", comment: "Summary, beside the ring: a sit with no returns")
+            case 1: Text("You came back once. That moment of noticing is the practice.", comment: "Summary, beside the ring: a sit with one return")
             default:
-                Text("You came back \(Text(Format.number(shown)).monospacedDigit()) times. Each one is the practice.")
+                Text("You came back \(Text(Format.number(shown)).monospacedDigit()) times. Each one is the practice.", comment: "Summary, beside the ring: a sit's returns, more than one; the number counts up as the ring grows")
             }
         }
         .contentTransition(.numericText(value: Double(shown)))
@@ -425,9 +426,9 @@ private struct ReturnsLine: View, @MainActor Animatable {
 
     private static func final(_ returns: Int) -> String {
         switch returns {
-        case 0: "A quiet sit, with no returns marked."
-        case 1: "You came back once. That moment of noticing is the practice."
-        default: "You came back \(Format.number(returns)) times. Each one is the practice."
+        case 0: String(localized: "A quiet sit, with no returns marked.", comment: "Summary, beside the ring: a sit with no returns")
+        case 1: String(localized: "You came back once. That moment of noticing is the practice.", comment: "Summary, beside the ring: a sit with one return")
+        default: String(localized: "You came back \(Format.number(returns)) times. Each one is the practice.", comment: "Summary, beside the ring: a sit's returns, more than one; the number counts up as the ring grows")
         }
     }
 }

@@ -29,7 +29,7 @@ struct SettingsView: View {
                         WhyView()
                     } label: {
                         LabeledContent {
-                            Text(Why.current(whys)?.text ?? "Not written")
+                            Text(Why.current(whys)?.text ?? String(localized: "Not written", comment: "Settings, Why you sit: no reason written yet"))
                                 .lineLimit(1)
                         } label: {
                             Label("Why you sit", systemImage: "quote.opening")
@@ -49,7 +49,9 @@ struct SettingsView: View {
                 fineTuningSection
                 Section {
                     row("Your sits", systemImage: SitStore.syncing && SitStore.hasAccount ? "checkmark.icloud" : "icloud.slash",
-                        value: SitStore.syncing && SitStore.hasAccount ? "In iCloud" : "On this phone") {
+                        value: SitStore.syncing && SitStore.hasAccount
+                            ? String(localized: "In iCloud", comment: "Settings, a row's value: Your sits, backed up to iCloud")
+                            : String(localized: "On this phone", comment: "Settings, a row's value: Your sits, kept on this phone only")) {
                         YourSitsView(erased: {
                             dismiss()
                             startedOver()
@@ -69,7 +71,7 @@ struct SettingsView: View {
     }
 
     /// A row that opens a page of its own, with what it's set to on the right, like iOS Settings.
-    private func row<Destination: View>(_ title: String, systemImage: String, value: String,
+    private func row<Destination: View>(_ title: LocalizedStringKey, systemImage: String, value: String,
                                         @ViewBuilder destination: @escaping () -> Destination) -> some View {
         NavigationLink(destination: destination) {
             LabeledContent {
@@ -82,19 +84,19 @@ struct SettingsView: View {
 
     private var practicesValue: String {
         let on = practices.ordered.filter { practices.isEnabled($0) }.count
-        return "\(on) of \(practices.ordered.count) on"
+        return String(localized: "\(on) of \(practices.ordered.count) on", comment: "Settings, a row's value: Practices, how many are turned on, e.g. '4 of 6 on'")
     }
 
     /// The four lengths in short, like "3 · 5 · 10 · 15 min", with hours spelled as the steppers show them.
     private var lengthsValue: String {
         let all = (0..<SitLengths.count).map { lengths[$0] }
         guard all.allSatisfy({ $0 < 60 }) else { return all.map(SitLengths.label).joined(separator: " · ") }
-        return all.map(String.init).joined(separator: " · ") + " min"
+        return String(localized: "\(all.map(String.init).joined(separator: " · ")) min", comment: "Settings, a row's value: Sit lengths, all under an hour, e.g. '3 · 5 · 10 · 15 min'")
     }
 
     private var reminderValue: String {
-        guard remindsDaily, !remindersDenied else { return "Off" }
-        if reminderWeek.perDay { return reminderWeek.anyDayOn ? "Each day its own" : "No days" }
+        guard remindsDaily, !remindersDenied else { return String(localized: "Off", comment: "A setting's value or choice: turned off, or none chosen") }
+        if reminderWeek.perDay { return reminderWeek.anyDayOn ? String(localized: "Each day its own", comment: "Settings, a row's value: Reminder, each day set apart, with a time of its own") : String(localized: "No days", comment: "Settings, a row's value: Reminder, every day left out") }
         return DailyReminder.time(reminderMinutes).formatted(date: .omitted, time: .shortened)
     }
 
@@ -131,15 +133,26 @@ struct SettingsView: View {
         } header: {
             Text("Starting plan").fontDesign(.serif)
         } footer: {
-            Text("Five minutes a day for the first week, with a different practice to try each day. Then a little longer each week: \(StartingPlan.weekMinutes.dropFirst().map(String.init).joined(separator: ", then ")) minutes, with any practice. It moves on with the days you sit, not the calendar, so a day off simply waits. Today's sit is on the tree of all practice, ready to begin.")
+            Text("Five minutes a day for the first week, with a different practice to try each day. Then a little longer each week: \(laterWeeks) minutes, with any practice. It moves on with the days you sit, not the calendar, so a day off simply waits. Today's sit is on the tree of all practice, ready to begin.")
+        }
+    }
+
+    /// The minutes of each week after the first, "10, then 15, then 20".
+    private var laterWeeks: String {
+        let weeks = StartingPlan.weekMinutes.dropFirst().map(String.init)
+        return weeks.dropFirst().reduce(weeks.first ?? "") {
+            String(localized: "\($0), then \($1)", comment: "Settings, Starting plan's footer: one week's minutes after another, building '10, then 15, then 20'")
         }
     }
 
     private func planStatus(since start: Date) -> String {
         let dates = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }.map(\.startedAt)
         switch StartingPlan.today(sitDates: dates, startedAt: start) {
-        case .complete: return "Complete"
-        case .step(let step, _): return step.week == 1 ? "First week, day \(step.dayOfWeek)" : "Week \(step.week), day \(step.dayOfWeek)"
+        case .complete: return String(localized: "Complete", comment: "Settings, Starting plan: every day of the plan has been sat")
+        case .step(let step, _):
+            return step.week == 1
+                ? String(localized: "First week, day \(step.dayOfWeek)", comment: "Settings, Starting plan: where the plan stands, in its first week")
+                : String(localized: "Week \(step.week), day \(step.dayOfWeek)", comment: "Settings, Starting plan: where the plan stands, e.g. 'Week 2, day 3'")
         }
     }
 }

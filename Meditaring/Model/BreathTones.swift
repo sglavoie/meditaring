@@ -17,10 +17,10 @@ struct BreathTones: Sendable, Equatable, RawRepresentable {
 
         var title: String {
             switch self {
-            case .wave: "Wave"
-            case .shh: "Shh"
-            case .hum: "Hum"
-            case .flute: "Flute"
+            case .wave: String(localized: "Wave", comment: "Settings, Breath tones, Sound picker: a pure tone")
+            case .shh: String(localized: "Shh", comment: "Settings, Breath tones, Sound picker: a soft breath of noise, like a whispered 'shh'")
+            case .hum: String(localized: "Hum", comment: "Settings, Breath tones, Sound picker: a hummed tone")
+            case .flute: String(localized: "Flute", comment: "Settings, Breath tones, Sound picker: a flute-like tone")
             }
         }
     }

@@ -4,8 +4,22 @@
     "" : {
 
     },
+    "%@ %@" : {
+      "comment" : "A practice's length picker: a length, its number then its unit, '25 min', '1:30 h'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
     "%@ each minute" : {
       "comment" : "Recipe line above a practice's lengths: the bell rung every minute; its name comes capitalized at the line's start ('Soft bell') and as it reads mid-sentence after a ' · ' ('soft bell')"
+    },
+    "%@ extra" : {
+      "comment" : "Summary, the sit's details: time sat on after the bell, '2 min extra'"
     },
     "%@ for %lld min" : {
       "comment" : "Recipe line above a practice's lengths: a background sound that fades after some minutes; the sound's name comes capitalized at the line's start ('Brown noise') and as it reads mid-sentence after a ' · ' ('brown noise')",
@@ -18,8 +32,48 @@
         }
       }
     },
+    "%@ has settled into the heartwood." : {
+      "comment" : "Home, the line under the tree once a month's sits have merged into the heartwood; the month, or month and year, e.g. 'October' or 'October 2025'"
+    },
+    "%@ min" : {
+      "comment" : "Settings, a row's value: Sit lengths, all under an hour, e.g. '3 · 5 · 10 · 15 min'"
+    },
+    "%@ of rest. Nothing is taken away." : {
+      "comment" : "Tree, the line read when a ring is tapped or reached by VoiceOver: a dormant line, days without a sit, e.g. '3 days of rest'"
+    },
+    "%@ on %@" : {
+      "comment" : "Home, a year's anniversary: one of the lines that come in beneath the tree: the year's sits and the days they were on, e.g. '4 sits on 3 days'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ on %2$@"
+          }
+        }
+      }
+    },
+    "%@ sat so far" : {
+      "comment" : "The paused screen: how long the sit has lasted, e.g. '4 min sat so far'"
+    },
     "%@ settings" : {
 
+    },
+    "%@ to %@" : {
+      "comment" : "Home, a year's anniversary: the months it spans, 'March 2025 to March 2026'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ to %2$@"
+          }
+        }
+      }
+    },
+    "%@ tree" : {
+      "comment" : "The tree's shared poster: its file name, before '.png'; the tree's name, 'Body scan' or 'All practice'"
+    },
+    "%@ wallpaper" : {
+      "comment" : "The tree's wallpaper: its file name, before '.png'; the tree's name, 'Body scan' or 'All practice'"
     },
     "%@ · %@" : {
       "localizations" : {
@@ -32,6 +86,7 @@
       }
     },
     "%@, %@" : {
+      "comment" : "Shake to undo: a sit named in the alert's message, its practice and length: 'Body scan, 10 min'",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -51,6 +106,18 @@
         }
       }
     },
+    "%@, a few quiet minutes are here if you'd like them." : {
+      "comment" : "Reminder notification text, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"
+    },
+    "%@, a new ring starts today." : {
+      "comment" : "Reminder notification text after several days without a sit, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"
+    },
+    "%@, a quiet month" : {
+      "comment" : "Explore, a ring's details: title of a month without a sit, e.g. 'March 2025, a quiet month'"
+    },
+    "%@, a quiet year" : {
+      "comment" : "Explore, a ring's details: title of a year without a sit, e.g. '2023, a quiet year'"
+    },
     "%@, as a print" : {
 
     },
@@ -60,11 +127,40 @@
     "%@, in hertz" : {
 
     },
+    "%@, maybe a short sit? Even a few breaths count." : {
+      "comment" : "Reminder notification text, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"
+    },
     "%@, on a made-up tree" : {
-
+      "comment" : "The tree's key, the caption under its made-up tree: the part of the wood picked, e.g. 'A knot, on a made-up tree'"
+    },
+    "%@, then %@" : {
+      "comment" : "Settings, Starting plan's footer: one week's minutes after another, building '10, then 15, then 20'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, then %2$@"
+          }
+        }
+      }
+    },
+    "%@, today is a fresh start. Your tree is here." : {
+      "comment" : "Reminder notification text after several days without a sit, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"
     },
     "%@, up close" : {
 
+    },
+    "%@, your tree is here whenever you're ready." : {
+      "comment" : "Reminder notification text, linked to a routine; the routine's words open it, as they begin a sentence ('After lunch', or the meditator's own)"
+    },
+    "%@. Now try two fingers." : {
+      "comment" : "Intro, the practice area for trying a return: after more than one tap; how many returns, '2 returns'"
+    },
+    "%@: a quiet month." : {
+      "comment" : "Tree, the line read when a ring is tapped or reached by VoiceOver: a month without a sit, e.g. 'March 2025: a quiet month.'"
+    },
+    "%@: a quiet year." : {
+      "comment" : "Tree, the line read when a ring is tapped or reached by VoiceOver: a year without a sit, e.g. '2023: a quiet year.'"
     },
     "%lld" : {
 
@@ -75,6 +171,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld %2$@"
+          }
+        }
+      }
+    },
+    "%lld + %lld in · %lld out s" : {
+      "comment" : "A paced practice's counts in seconds, as Last sit and Explore show them: a cyclic sigh, its breath in, the top-up sip and its breath out, '3 + 1 in · 6 out s'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld + %2$lld in · %3$lld out s"
           }
         }
       }
@@ -148,6 +255,20 @@
         }
       }
     },
+    "%lld h" : {
+      "comment" : "A sit's length as it reads on a button or in a line: whole hours, '2 h'"
+    },
+    "%lld h %lld" : {
+      "comment" : "A sit's length as it reads on a button or in a line: hours and minutes, '1 h 30'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld h %2$lld"
+          }
+        }
+      }
+    },
     "%lld hours" : {
       "comment" : "Practice time, its hours part: '16 hours, 40 minutes'",
       "localizations" : {
@@ -170,6 +291,9 @@
           }
         }
       }
+    },
+    "%lld min" : {
+      "comment" : "A sit's length as it reads on a button or in a line: minutes only, '45 min'"
     },
     "%lld minutes" : {
       "comment" : "Practice time, its minutes part: '16 hours, 40 minutes'",
@@ -194,6 +318,9 @@
         }
       }
     },
+    "%lld minutes, with any practice you like." : {
+      "comment" : "Home, the starting plan's card: a day after the first week, with its sit length in minutes (always more than one)"
+    },
     "%lld months" : {
       "comment" : "Practice time, its months part (a month is 30 days, 10 hours)",
       "localizations" : {
@@ -213,6 +340,17 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld of %lld on" : {
+      "comment" : "Settings, a row's value: Practices, how many are turned on, e.g. '4 of 6 on'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld on"
           }
         }
       }
@@ -384,14 +522,34 @@
         }
       }
     },
+    "%lld years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, more than ten years after the first sit"
+    },
     "%lld years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 11 or more years after the first ring"
+    },
+    "%lld · %lld · %lld · %lld s" : {
+      "comment" : "A paced practice's counts in seconds, as Last sit and Explore show them: box breathing, in, hold, out, hold, '4 · 4 · 4 · 4 s'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld · %2$lld · %3$lld · %4$lld s"
+          }
+        }
+      }
     },
     "+%@ step" : {
       "comment" : "Stats: an average mood change of one step up, as in '+1 step'"
     },
     "+%@ steps" : {
       "comment" : "Stats: an average mood change up, with a decimal: '+1.5 steps'"
+    },
+    "30 days" : {
+      "comment" : "Stats, period picker: the last 30 days"
+    },
+    "7 days" : {
+      "comment" : "Stats, period picker: the last 7 days"
     },
     "A %lld s sip of air tops up each inhale. One breath takes %lld seconds, about %@ a minute." : {
       "localizations" : {
@@ -511,35 +669,134 @@
     "A September night ring" : {
       "comment" : "A sit's summary title: a ring named for the month (September) and part of the day (night) the sit began in"
     },
+    "A bell can mark every whole minute from the first breath. A silent sit feels one soft tap instead." : {
+      "comment" : "Practice settings, Minute bell: the footer, with the minute bell off"
+    },
     "A bell rings when the minute is up. Open your eyes when you’re ready." : {
 
     },
     "A bell rings when the time is up." : {
 
     },
+    "A break" : {
+      "comment" : "The tree's key, a part of the wood's name: the thin dark line of days without a sit"
+    },
+    "A break of %@" : {
+      "comment" : "Explore, a ring's details: title of a dormant line, days without a sit, e.g. 'A break of 3 days'"
+    },
+    "A call or Siri" : {
+      "comment" : "Last sit and Explore, a sit's pauses: what paused it"
+    },
+    "A carved word" : {
+      "comment" : "The tree's key, a part of the wood's name: a word cut into a ring"
+    },
     "A day without a sit takes nothing away. The tree never withers." : {
 
+    },
+    "A deep bronze bell with a long, humming tail." : {
+      "comment" : "Practice settings, Minute bell picker: how the Temple bell sounds"
+    },
+    "A deep, slow hum that rings for most of a minute before it's struck again." : {
+      "comment" : "Practice settings, Background sound picker: how the Large bowl sounds"
     },
     "A few minutes of sighing is enough. Over the last minute or so the tones grow softer and fade away before the bell, so the breath can go back to its own pace; let it." : {
 
     },
+    "A few quiet minutes are here, whenever you're ready." : {
+      "comment" : "Reminder notification text, when not linked to a routine"
+    },
     "A few quiet minutes, with your eyes closed." : {
+
+    },
+    "A gentle note once a day, on the days and at the times you choose. It never mentions streaks or missed days, and stays quiet on a day you've already sat. %@" : {
+      "comment" : "Settings, Reminder, the footer: the reminder is off; then why to link the reminder to a routine"
+    },
+    "A gentle start" : {
+      "comment" : "Intro, a page's title: the starting plan"
+    },
+    "A hold longer than the breaths can leave you short of air. Shorten it if it feels like a strain." : {
 
     },
     "A human breath" : {
       "comment" : "Recipe line above a practice's lengths, at its start: the paced breath is a recorded human breath"
     },
+    "A knot" : {
+      "comment" : "The tree's key, a part of the wood's name: a milestone's knot"
+    },
+    "A knot has formed in the wood." : {
+      "comment" : "Summary, beside the ring: follows the milestones reached, each a sentence, 'Your 10th sit.'"
+    },
+    "A little longer this week: %lld minutes, with any practice you like." : {
+      "comment" : "Home, the starting plan's card: the first day of a week after the first, with its sit length in minutes (always more than one)"
+    },
+    "A low gong struck softly, its shimmer swelling after the strike." : {
+      "comment" : "Practice settings, Minute bell picker: how the Gong sounds"
+    },
+    "A low, a middle and a high bowl, struck in turn, never quite in rhythm." : {
+      "comment" : "Practice settings, Background sound picker: how Three bowls sounds"
+    },
     "A made-up tree of all practice, two and a half years old" : {
-
+      "comment" : "The tree's key, the caption under its made-up tree: nothing picked"
+    },
+    "A milestone, such as the 100th sit or the first after a year of sitting, leaves a knot that stays for good." : {
+      "comment" : "The tree's key, what this part of the wood means"
+    },
+    "A moment to sit" : {
+      "comment" : "Reminder notification title"
+    },
+    "A month" : {
+      "comment" : "The tree's key, a part of the wood's name: a month's ring in the heartwood"
+    },
+    "A month without a sit is a thin line in the heartwood, nothing more." : {
+      "comment" : "The tree's key, what this part of the wood means"
     },
     "A new ring" : {
       "comment" : "A sit's summary title, should its month be out of range"
     },
+    "A new ring starts today, whenever you're ready." : {
+      "comment" : "Reminder notification text after several days without a sit, when not linked to a routine"
+    },
+    "A new ring starts today." : {
+      "comment" : "Home, greeting after several days without a sit"
+    },
+    "A phone's speaker barely plays below about 150 Hz; headphones carry the low notes." : {
+      "comment" : "Settings, Breath tones: the footer, when a pitch is very low; follows its first sentences"
+    },
+    "A quiet month" : {
+      "comment" : "The tree's key, a part of the wood's name: a month without a sit"
+    },
     "A quiet sit, with no returns marked." : {
-
+      "comment" : "Summary, beside the ring: a sit with no returns"
+    },
+    "A ring for every sit" : {
+      "comment" : "Intro, the page on rings: its title"
+    },
+    "A seedling, its first ring still to grow." : {
+      "comment" : "The tree's shared poster, under the tree: no sit kept yet"
+    },
+    "A seedling. Your first ring will grow here." : {
+      "comment" : "VoiceOver, the tree: a tree with no ring yet"
     },
     "A short walk through a sit, where you can try a return, and the starting plan: five minutes a day for the first week, then a little longer each week." : {
 
+    },
+    "A shorter sit ends before then, with the sound fading under the closing bell." : {
+      "comment" : "Practice settings, Background sound: the footer, when the sound stops partway through the sit"
+    },
+    "A single metal chime, bright and clear." : {
+      "comment" : "Practice settings, Minute bell picker: how the Chime sounds"
+    },
+    "A sit" : {
+      "comment" : "The tree's key, a part of the wood's name: a sit's ring"
+    },
+    "A small bell on A, struck gently, fading slowly away." : {
+      "comment" : "Settings, Return sound picker: how the Soft bell sounds"
+    },
+    "A small bowl struck once, wavering as it rings out." : {
+      "comment" : "Settings, Return sound picker: how the Singing bowl sounds"
+    },
+    "A small bowl struck once, wavering as it rings." : {
+      "comment" : "Practice settings, Minute bell picker: how the Singing bowl sounds"
     },
     "A soft tone and a quiet “open awareness” open the sit once you've settled, and the bell closes it. There are no other cues, unless you ask for a soft “let it be” halfway through. Both are in this practice's settings." : {
 
@@ -550,14 +807,52 @@
     "A soft tone and two gentle taps mark each move, and a quiet voice names the next part: “feet”, “lower legs”, and so on. The tone rises a little each time, so you can tell where you are even with the voice turned off in this practice's settings." : {
 
     },
-    "A soft voice names each %@ as it begins, so you can keep your eyes closed." : {
-
+    "A soft tone rises as you breathe in and falls as you breathe out." : {
+      "comment" : "Practice settings, Breath cue picker: what Tones does"
+    },
+    "A soft voice names each part of the body as it begins, so you can keep your eyes closed." : {
+      "comment" : "VoiceOver, Practice settings, Voice: what the switch does, in Body scan"
+    },
+    "A soft voice names each part of the body just after its tone, such as “feet”. Off, the tone and taps alone mark each move." : {
+      "comment" : "Practice settings, Voice: the footer, in Body scan; the quoted word is what the voice says for the first part"
+    },
+    "A soft voice names each person as it begins, so you can keep your eyes closed." : {
+      "comment" : "VoiceOver, Practice settings, Voice: what the switch does, in Loving-kindness"
+    },
+    "A soft voice names each person just after its tone, such as “yourself”. Off, the tone and taps alone mark each move." : {
+      "comment" : "Practice settings, Voice: the footer, in Loving-kindness; the quoted word is what the voice says for the first person"
+    },
+    "A soft voice names each step as it begins, so you can keep your eyes closed." : {
+      "comment" : "VoiceOver, Practice settings, Voice: what the switch does, in Open awareness"
+    },
+    "A soft voice says “open awareness” as the sit begins, after the opening tone." : {
+      "comment" : "Practice settings, Voice: the footer, in Open awareness; the quoted words are what the voice says"
+    },
+    "A tree of %@." : {
+      "comment" : "VoiceOver, the tree: its rings, e.g. 'A tree of 12 recent sits, 3 older months'"
+    },
+    "A tree of %@. %@ highlighted." : {
+      "comment" : "VoiceOver, the tree: its rings, then how many a chosen practice lit, e.g. 'A tree of 12 recent sits, 3 older months. 4 rings highlighted.'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A tree of %1$@. %2$@ highlighted."
+          }
+        }
+      }
     },
     "A word for this ring" : {
 
     },
     "A word or a line" : {
 
+    },
+    "A word or a line kept with a sit, cut into its ring along the wood." : {
+      "comment" : "The tree's key, what this part of the wood means"
+    },
+    "A year" : {
+      "comment" : "The tree's key, a part of the wood's name: a year's ring"
     },
     "A year since your first ring" : {
       "comment" : "A knot in the tree: the first sit a year after the first ring"
@@ -571,14 +866,35 @@
     "After %@ of sitting" : {
 
     },
+    "After %lld minutes it fades slowly away, so you can settle with it and go on in quiet." : {
+      "comment" : "Practice settings, Background sound: the footer, a sound that fades after some minutes (always more than one)"
+    },
+    "After %lld minutes the bowl isn't struck again and rings out to silence, so you can settle with it and go on in quiet." : {
+      "comment" : "Practice settings, Background sound: the footer, a struck bowl that stops after some minutes (always more than one)"
+    },
     "After four weeks, sits settle into the darker heartwood at the centre: a ring for each month of this year and last, and a ring for each year before. Their returns show as speckles. Old practice is gathered up, never lost." : {
 
+    },
+    "After four weeks, sits settle into the darker heartwood: a ring for each month of this year and last. Their returns show as speckles." : {
+      "comment" : "The tree's key, what this part of the wood means"
+    },
+    "After lunch" : {
+      "comment" : "Reminder notification: opens the line for a reminder linked to lunch, before a comma"
+    },
+    "After the bell" : {
+      "comment" : "Explore, a ring's details: time sat on after the bell"
+    },
+    "Afternoon" : {
+      "comment" : "Stats, 'When you sit': sits begun 12–17"
     },
     "All beings" : {
       "comment" : "Guide, Loving-kindness, 'The circle, in order': last, everyone"
     },
     "All practice" : {
-
+      "comment" : "The tree of every practice together, as a title or a choice"
+    },
+    "All time" : {
+      "comment" : "Stats, period picker: every sit"
     },
     "An April afternoon ring" : {
       "comment" : "A sit's summary title: a ring named for the month (April) and part of the day (afternoon) the sit began in"
@@ -622,13 +938,39 @@
     "Apple Health" : {
 
     },
+    "Apple Health isn't available in this build." : {
+      "comment" : "Settings, Your sits: Apple Health's footer: Health can't be used in this build"
+    },
+    "Around %@ before and after, over %@ rated before and after" : {
+      "comment" : "Stats, How you felt: the usual mood before and after a sit, as named mid-sentence ('slightly pleasant'), and how many rated sits it rests on ('12 sits')",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Around %1$@ before and after, over %2$@ rated before and after"
+          }
+        }
+      }
+    },
     "As the app opens, the drop is heard landing in still water and a soft low C ripples out from it. It stays quiet with the phone on silent, over other audio, and with Haptics only." : {
 
+    },
+    "As your day begins" : {
+      "comment" : "Reminder notification: opens the line for a reminder linked to waking up, before a comma"
     },
     "At each part, simply feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change, discomfort included: let each part be as it is." : {
 
     },
     "Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell." : {
+
+    },
+    "Attention moves up through the body, from the feet. At each part, feel whatever is there, even if it's nothing much." : {
+      "comment" : "Home, the starting plan's card: what to bring to this day's sit, day 4 of the first week"
+    },
+    "Average sit" : {
+      "comment" : "Explore, a ring's details: the average length of a month's or year's sits"
+    },
+    "Awareness" : {
 
     },
     "Background sound" : {
@@ -640,17 +982,32 @@
     "Before" : {
 
     },
+    "Before bed" : {
+      "comment" : "Reminder notification: opens the line for a reminder linked to going to bed, before a comma"
+    },
     "Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped." : {
 
     },
+    "Before last year, a ring for each year. Old practice is gathered up, never lost." : {
+      "comment" : "The tree's key, what this part of the wood means"
+    },
     "Before: %@" : {
-
+      "comment" : "Summary, under the mood scale: how the meditator felt before the sit, as named mid-sentence"
+    },
+    "Began" : {
+      "comment" : "Explore, a ring's details: the time a sit began"
+    },
+    "Begin" : {
+      "comment" : "The slider that begins a sit, as VoiceOver names it"
     },
     "Begin a ${practice} sit of ${minutes} minutes" : {
 
     },
     "Begin a Sit" : {
 
+    },
+    "Begin day %lld" : {
+      "comment" : "The starting plan's slider, which begins its day's sit, as VoiceOver names it: 'Begin day 3'"
     },
     "Begin with five minutes a day for a week, with a different practice to try each day. Then a little longer each week: seven minutes, then ten, then twelve." : {
 
@@ -665,10 +1022,16 @@
 
     },
     "Body scan" : {
-
+      "comment" : "A practice's name, as a title: picker, page title, Last sit"
+    },
+    "Both are the same now, so the tone keeps one pitch." : {
+      "comment" : "Settings, Breath tones: the footer, when both pitches are the same; follows its first sentences"
+    },
+    "Bowl meditation" : {
+      "comment" : "Practice settings, Background sound picker: seven bowls played freely for the whole sit"
     },
     "Box breathing" : {
-
+      "comment" : "A practice's name, as a title: picker, page title, Last sit"
     },
     "Breath cue" : {
 
@@ -682,7 +1045,13 @@
     "Breath tones" : {
 
     },
+    "Breathe in" : {
+
+    },
     "Breathe in through the nose (rising tone)." : {
+
+    },
+    "Breathe out" : {
 
     },
     "Breathe out slowly (falling tone)." : {
@@ -692,6 +1061,18 @@
 
     },
     "Breathing volume" : {
+
+    },
+    "Brighter and quicker to fade, struck a little more often." : {
+      "comment" : "Practice settings, Background sound picker: how the Small bowl sounds"
+    },
+    "Brings back the sit you undid (%@) and its ring." : {
+      "comment" : "Shake to undo: the alert's message; the sit as its practice and length, 'Body scan, 10 min'"
+    },
+    "Brown noise" : {
+      "comment" : "Practice settings, Background sound picker: a sound's name"
+    },
+    "By practice" : {
 
     },
     "Cancel" : {
@@ -721,6 +1102,12 @@
     "Changes the word carved into this ring." : {
 
     },
+    "Chime" : {
+      "comment" : "A sound's name in a picker: the Chime, as the bell rung each minute or the sound of a return"
+    },
+    "Choose the practice that suited you best this week." : {
+      "comment" : "Home, the starting plan's card: what to bring to this day's sit, day 7 of the first week"
+    },
     "Chooses a vibration with no sound and plays it." : {
 
     },
@@ -745,17 +1132,32 @@
     "Chooses this return sound and plays it." : {
 
     },
+    "Circled with a wooden stick, so it sings without a break." : {
+      "comment" : "Practice settings, Background sound picker: how the Sung bowl sounds"
+    },
     "Close the plan" : {
 
     },
     "Close your eyes and breathe as you normally do. There’s nothing to follow." : {
 
     },
+    "Complete" : {
+      "comment" : "Settings, Starting plan: every day of the plan has been sat"
+    },
     "Couldn't erase your sits" : {
 
     },
-    "Cyclic sigh" : {
+    "Couldn't start the session audio: %@" : {
+      "comment" : "Home, the 'Something went wrong' alert: the sit's sound couldn't start; the system's own description of the error follows"
+    },
+    "Crystal bowl" : {
+      "comment" : "Settings, Return sound picker: a sound's name"
+    },
+    "Cues" : {
 
+    },
+    "Cyclic sigh" : {
+      "comment" : "A practice's name, as a title: picker, page title, Last sit"
     },
     "Daily reminder" : {
 
@@ -765,6 +1167,9 @@
     },
     "Days" : {
 
+    },
+    "Deep and rumbling, like a waterfall or distant surf." : {
+      "comment" : "Practice settings, Background sound picker: how Brown noise sounds"
     },
     "Delete sit" : {
 
@@ -787,6 +1192,9 @@
     "Double-tap to see your ring." : {
 
     },
+    "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one." : {
+      "comment" : "Practice settings, Breath cue: the footer, with Human breath chosen"
+    },
     "Each breath takes %lld seconds: %lld in, %lld more in, %lld out. Change it from the line above the lengths, which opens this practice's settings. A sit rounds up to a whole breath, so it never ends partway through an exhale." : {
       "localizations" : {
         "en" : {
@@ -797,10 +1205,16 @@
         }
       }
     },
-    "Each day its own" : {
+    "Each day" : {
 
     },
+    "Each day its own" : {
+      "comment" : "Settings, a row's value: Reminder, each day set apart, with a time of its own"
+    },
     "Each is already set as most people like it." : {
+
+    },
+    "Each month" : {
 
     },
     "Each part named" : {
@@ -809,23 +1223,53 @@
     "Each person named" : {
       "comment" : "Recipe line above Loving-kindness's lengths, at its start: the voice names each person"
     },
+    "Each practice grows its own wood, so the tree of all practice shows which one grew each ring. Wood from summer is paler, wood from towards winter darker." : {
+      "comment" : "The tree's key, what this part of the wood means"
+    },
     "Each practice is its own wood, so the tree of all practice shows which one grew each ring. A month of mixed practice is split into a slice per practice. Breaks leave a thin dark line there; a practice's own tree skips them, since nobody does every practice every day." : {
 
     },
     "Each recent sit adds a ring to the pale outer wood. Longer sits make wider rings, and each return leaves a small mark." : {
 
     },
+    "Each sit breathes with a different recording than the last." : {
+      "comment" : "Practice settings, Breath cue: the footer, with Human breath chosen, when there are several recordings; follows the footer's other sentences"
+    },
+    "Each sit grows a ring in the pale outer wood. A longer sit grows a wider ring." : {
+      "comment" : "The tree's key, what this part of the wood means"
+    },
     "Each sit grows a ring on a tree, and each return leaves a small mark on it. Every practice has its own tree, and one tree holds them all." : {
+
+    },
+    "Each sit uses a different recording than the last." : {
+      "comment" : "Practice settings, Voice: the footer, when there are several recordings of the voice; follows the footer's other sentences"
+    },
+    "Each sit you sit from now on is saved as Mindful Minutes, with its pauses left out, next to your sleep and heart rate variability. Ratings go to State of Mind as momentary emotions, one as the sit begins and one as it ends. Undoing or deleting a sit takes it out of Health too." : {
+      "comment" : "Settings, Your sits: Apple Health's footer: what is saved; Mindful Minutes and State of Mind are Apple Health's own names, as Health shows them in the language"
+    },
+    "Each small mark is a return: a moment you noticed you had drifted, and came back. More or fewer is neither better nor worse." : {
+      "comment" : "The tree's key, what this part of the wood means"
+    },
+    "Each week" : {
+
+    },
+    "Each year" : {
 
     },
     "Earlier" : {
 
+    },
+    "Eight years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 8 years after the first sit"
     },
     "Eight years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 8 years after the first ring"
     },
     "End sit" : {
 
+    },
+    "Ends at" : {
+      "comment" : "Settings, Breath tones: the pitch the tone reaches at the top of the breath"
     },
     "Ends the sit and keeps what you sat." : {
 
@@ -845,8 +1289,20 @@
     "Erases every sit and its ring, its stats and the starting plan, to begin again from nothing. Settings stay as they are." : {
 
     },
+    "Even a few minutes is a sit. Begin whenever suits you." : {
+      "comment" : "Reminder notification text, when not linked to a routine"
+    },
+    "Even across every pitch, like a fan or static." : {
+      "comment" : "Practice settings, Background sound picker: how White noise sounds"
+    },
+    "Evening" : {
+      "comment" : "Stats, 'When you sit': sits begun 17–22"
+    },
     "Every day" : {
 
+    },
+    "Every day is left out, so no reminder comes. Open a day and turn on Remind me to bring it back. %@" : {
+      "comment" : "Settings, Reminder, the footer: every day left out; 'Remind me' names a day's switch; then how to set the days"
     },
     "Every line you've written, oldest first, each under its date, as a plain text file to save in Files, keep in Notes or send to yourself." : {
 
@@ -857,8 +1313,17 @@
     "Every practice offers these four lengths. Each practice also has a custom length of its own, set on its page just before you begin." : {
 
     },
+    "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Settings stay on each phone." : {
+      "comment" : "Settings, Your sits: iCloud's footer: iCloud backup is on"
+    },
     "Every tree begins with one." : {
 
+    },
+    "Every tree loses its %@ on every iPhone signed in to your iCloud, and anything saved to Apple Health goes too. Your settings stay. This can't be undone." : {
+      "comment" : "Settings, Your sits: the Erase all sits alert's message, with iCloud on; how many rings go, e.g. '12 rings'"
+    },
+    "Every tree loses its %@, and anything saved to Apple Health goes too. Your settings stay. This can't be undone." : {
+      "comment" : "Settings, Your sits: the Erase all sits alert's message; how many rings go, e.g. '12 rings'"
     },
     "Explore it up close, open the last sit, share it, read the key to its wood, or see how it works." : {
 
@@ -869,23 +1334,55 @@
     "Export your words" : {
 
     },
+    "Eyes-free" : {
+
+    },
     "Face down" : {
 
     },
     "Face down for silence" : {
 
     },
+    "Feel the breath as it is. When you notice your mind has wandered, tap and come back. That's the whole practice." : {
+      "comment" : "Home, the starting plan's card: what to bring to this day's sit, day 1 of the first week"
+    },
+    "Felt after" : {
+      "comment" : "Explore, a ring's details: how the meditator felt after the sit"
+    },
+    "Felt before" : {
+      "comment" : "Explore, a ring's details: how the meditator felt before the sit"
+    },
     "Fine-tuning" : {
 
     },
+    "First week · day %lld of %lld" : {
+      "comment" : "Home, the starting plan's card: the day of the plan's first week, e.g. 'First week · day 3 of 7'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "First week · day %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "First week, day %lld" : {
+      "comment" : "Settings, Starting plan: where the plan stands, in its first week"
+    },
     "Five minutes a day for the first week, with a different practice to try each day. Then a little longer each week: %@ minutes, with any practice. It moves on with the days you sit, not the calendar, so a day off simply waits. Today's sit is on the tree of all practice, ready to begin." : {
 
+    },
+    "Five years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 5 years after the first sit"
     },
     "Five years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 5 years after the first ring"
     },
     "Fix the count if a tap was missed or landed by accident. Returns you add are spread through the sit." : {
 
+    },
+    "Flute" : {
+      "comment" : "Settings, Breath tones, Sound picker: a flute-like tone"
     },
     "Follow the seasons" : {
 
@@ -896,11 +1393,39 @@
     "For someone difficult, start with a person who is only mildly so, not the hardest person in your life." : {
 
     },
+    "For the cyclic sigh and box breathing, when their breath cue is Tones. Wave is a pure tone. Shh is a soft breath of sound that follows the same pitches three octaves up. Hum is a voice humming them with closed lips, and Flute a breathy wooden flute. The tone glides from the starting pitch up to the ending one as you breathe in, then back down as you breathe out. The top-up sip sounds a step above, and each hold rests where the breath left off. Any pitch from %@ to %@ works." : {
+      "comment" : "Settings, Breath tones: the footer; Tones, Wave, Shh, Hum and Flute name choices above; the lowest and highest pitches, '40 Hz', '1000 Hz'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "For the cyclic sigh and box breathing, when their breath cue is Tones. Wave is a pure tone. Shh is a soft breath of sound that follows the same pitches three octaves up. Hum is a voice humming them with closed lips, and Flute a breathy wooden flute. The tone glides from the starting pitch up to the ending one as you breathe in, then back down as you breathe out. The top-up sip sounds a step above, and each hold rests where the breath left off. Any pitch from %1$@ to %2$@ works."
+          }
+        }
+      }
+    },
     "Four weeks of sitting, and the plan is complete. From here, sit with any practice, for as long as feels right." : {
 
     },
+    "Four years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 4 years after the first sit"
+    },
     "Four years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 4 years after the first ring"
+    },
+    "From" : {
+      "comment" : "Explore, a ring's details: the first day of a break"
+    },
+    "From around %@ to %@, over %@ rated before and after" : {
+      "comment" : "Stats, How you felt: the usual mood before and after a sit, as named mid-sentence ('slightly pleasant'), and how many rated sits it rests on ('12 sits')",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From around %1$@ to %2$@, over %3$@ rated before and after"
+          }
+        }
+      }
     },
     "Further in" : {
 
@@ -908,17 +1433,50 @@
     "Further out" : {
 
     },
+    "Getting home" : {
+      "comment" : "Settings, Reminder, 'Linked to' picker"
+    },
     "Goes to its page, to choose another length. Swipe for another practice." : {
 
+    },
+    "Going to bed" : {
+      "comment" : "Settings, Reminder, 'Linked to' picker"
+    },
+    "Gong" : {
+      "comment" : "Practice settings, Minute bell picker: a bell's name"
+    },
+    "Good to see you. Today is a fresh start." : {
+      "comment" : "Home, greeting after several days without a sit"
+    },
+    "Grey noise" : {
+      "comment" : "Practice settings, Background sound picker: a sound's name"
+    },
+    "Haptics" : {
+      "comment" : "Practice settings, Breath cue picker: taps only, no sound"
     },
     "Haptics Only" : {
 
     },
+    "Haptics only" : {
+      "comment" : "Settings, Sound & haptics: what marks a sit, taps without sounds"
+    },
     "Haptics only is on in Settings, so sits are silent: no voice, background sound or bells. You can still listen to them here. Taps stand in for the bells." : {
 
     },
+    "Haptics only is on, so sits feel a tap instead." : {
+      "comment" : "Settings, Return sound: the footer, when sits are set to Haptics only; follows its first sentences"
+    },
     "Headphones" : {
 
+    },
+    "Headphones disconnected" : {
+      "comment" : "Last sit and Explore, a sit's pauses: what paused it"
+    },
+    "Hear a box breath" : {
+      "comment" : "Settings, Breath tones: plays one box breath with these tones"
+    },
+    "Hear a cyclic sigh" : {
+      "comment" : "Settings, Breath tones: plays one cyclic sigh with these tones"
     },
     "Hear its returns" : {
 
@@ -929,11 +1487,23 @@
     "Highlights these rings and shows their totals." : {
 
     },
+    "Hold the tree to watch it grow again." : {
+      "comment" : "Home, a one-time hint under the tree"
+    },
     "Hold with full lungs, relaxed, not straining (soft high hum)." : {
 
     },
-    "How %@ works" : {
+    "Hold, empty" : {
 
+    },
+    "Hold, full" : {
+
+    },
+    "Hours" : {
+      "comment" : "Hours, as a label: the stats chart's vertical axis, the custom length's dial"
+    },
+    "How %@ works" : {
+      "comment" : "Home, the tree's menu: opens the practice's guide; the practice as named mid-sentence, 'How body scan works'"
     },
     "How do you feel now?" : {
 
@@ -941,11 +1511,20 @@
     "How do you feel right now?" : {
 
     },
+    "How it works" : {
+      "comment" : "Guide: its title on the tree of all practice, and the tree menu's button that opens it there"
+    },
     "How you feel" : {
 
     },
     "How you felt" : {
 
+    },
+    "Hum" : {
+      "comment" : "Settings, Breath tones, Sound picker: a hummed tone"
+    },
+    "Human breath" : {
+      "comment" : "Practice settings, Breath cue picker: a recorded person breathing"
     },
     "Hz" : {
 
@@ -964,6 +1543,9 @@
     },
     "If someone brings up strong pain, return to someone easier, or to yourself, until the next tone." : {
 
+    },
+    "If today has room for a sit, your tree is here." : {
+      "comment" : "Reminder notification text, when not linked to a routine"
     },
     "If you feel lightheaded, dizzy or tingly, stop following the cues and breathe normally until it passes." : {
 
@@ -1029,6 +1611,15 @@
         }
       }
     },
+    "In a sit, it starts with the sit, swelling in over a few seconds, and fades away under the closing bell, or plays on if you keep sitting." : {
+      "comment" : "Practice settings, Background sound: the footer, when the sound plays for the whole sit"
+    },
+    "In a sit, it starts with the sit, swelling in over a few seconds." : {
+      "comment" : "Practice settings, Background sound: the footer, when the sound stops partway through the sit"
+    },
+    "In iCloud" : {
+      "comment" : "Settings, a row's value: Your sits, backed up to iCloud"
+    },
     "In this practice's settings, the tones can give way to a person breathing calmly in time with you, with quiet holds, or to taps alone, so the breath is felt rather than heard." : {
 
     },
@@ -1038,11 +1629,28 @@
     "Including %@ after the bell" : {
 
     },
+    "Interrupted by a call or Siri. %@." : {
+      "comment" : "The paused screen: a call or Siri paused the sit; then how long it has lasted ('4 min sat so far')"
+    },
     "Interruptions" : {
 
     },
     "It comes on the sit screen as the sit settles in: on your first sit after you write it, then every few days, never twice in a day. It fades after the first %lld seconds." : {
 
+    },
+    "It fades out and back in around a pause." : {
+      "comment" : "Practice settings, Background sound: the footer, its last sentence"
+    },
+    "It reads: “%@” The wording changes a little from day to day, and it stays quiet on a day you've already sat. %@ %@" : {
+      "comment" : "Settings, Reminder, the footer: the next reminder's text, quoted; then how to set the days, and why to link the reminder to a routine",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It reads: “%1$@” The wording changes a little from day to day, and it stays quiet on a day you've already sat. %2$@ %3$@"
+          }
+        }
+      }
     },
     "Its ring is removed from your tree. This can't be undone." : {
 
@@ -1058,6 +1666,15 @@
     },
     "Keep them still as you turn" : {
 
+    },
+    "Large bowl" : {
+      "comment" : "Practice settings, Background sound picker: a sound's name"
+    },
+    "Last sat %@" : {
+      "comment" : "Widgets, under the tree: the day of the week of the last sit, within the past week, e.g. 'Last sat Tuesday'"
+    },
+    "Last sat yesterday" : {
+      "comment" : "Widgets, under the tree: the last sit was yesterday"
     },
     "Last sit" : {
 
@@ -1077,6 +1694,9 @@
     "Length %lld" : {
 
     },
+    "Let the tones lead the breath: in through the nose, a little more in, then a long, slow breath out." : {
+      "comment" : "Home, the starting plan's card: what to bring to this day's sit, day 3 of the first week"
+    },
     "Lets a sit go silent while the phone lies face down, with two soft taps to say so, and haptics carry it on, even when it plays sound only. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room." : {
 
     },
@@ -1089,14 +1709,26 @@
     "Linked to" : {
 
     },
+    "Linking the sit to something you already do every day, like your morning coffee or going to bed, helps it become a habit more than a bare alarm. Pick that moment under Linked to, or write your own with Something else, then set the time it usually happens." : {
+      "comment" : "Settings, Reminder, the footer: why to link the reminder to a routine; 'Linked to' and 'Something else' name the controls above"
+    },
     "Listen" : {
+
+    },
+    "Longest sit" : {
 
     },
     "Look around first" : {
 
     },
     "Loving-kindness" : {
-
+      "comment" : "A practice's name, as a title: picker, page title, Last sit"
+    },
+    "Low and gentle, gone in a few seconds." : {
+      "comment" : "Practice settings, Minute bell picker: how the Soft bell sounds"
+    },
+    "Lunch" : {
+      "comment" : "Settings, Reminder, 'Linked to' picker"
     },
     "MEDITARING" : {
 
@@ -1107,30 +1739,116 @@
     "Meditaring %@. Questions and bug reports are welcome on the support page." : {
 
     },
-    "Meditation in progress. %@%@" : {
+    "Meditaring isn't allowed to save this to Health. To allow it, open the Health app, tap your picture, then Apps, then Meditaring." : {
+      "comment" : "Settings, Your sits: Apple Health's footer: Health access was refused"
+    },
+    "Meditaring isn't allowed to send notifications. To allow it, open the Settings app, then Apps, then Meditaring, then Notifications." : {
+      "comment" : "Settings, Reminder, the footer: notifications are turned off for the app"
+    },
+    "Meditation in progress. %@" : {
+      "comment" : "VoiceOver, the sit screen: then what the screen says now ('feel the feet', or the breath's step)"
+    },
+    "Meditation in progress. You wrote: %@. %@" : {
+      "comment" : "VoiceOver, the sit screen: while the meditator's own reason for sitting shows, then what the screen says now ('feel the feet', or the breath's step)",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Meditation in progress. %1$@%2$@"
+            "value" : "Meditation in progress. You wrote: %1$@. %2$@"
           }
         }
       }
+    },
+    "Midway, it can say “let it be” once, with no tone: a reminder to let whatever is there be there, a thought, an ache, restlessness, without fixing it. Off, nothing more is said until the bell." : {
+      "comment" : "Practice settings, Voice: the footer, the switch for the reminder midway; the quoted words are what the voice says"
     },
     "Mindful Minutes" : {
 
     },
     "Minutes" : {
-
+      "comment" : "Minutes, as a label: the stats chart's vertical axis, the custom length's dial, the Shortcuts parameter"
     },
     "More" : {
 
     },
+    "Morning" : {
+      "comment" : "Stats, 'When you sit': sits begun 5–12"
+    },
+    "Morning coffee" : {
+      "comment" : "Settings, Reminder, 'Linked to' picker"
+    },
+    "Most of all %@, most often in the afternoon" : {
+      "comment" : "Home, a year's anniversary: one of the lines beneath the tree, the practice sat longest (as named mid-sentence, 'cyclic sigh') and the part of the day most sits began in"
+    },
+    "Most of all %@, most often in the evening" : {
+      "comment" : "Home, a year's anniversary: one of the lines beneath the tree, the practice sat longest (as named mid-sentence, 'cyclic sigh') and the part of the day most sits began in"
+    },
+    "Most of all %@, most often in the morning" : {
+      "comment" : "Home, a year's anniversary: one of the lines beneath the tree, the practice sat longest (as named mid-sentence, 'cyclic sigh') and the part of the day most sits began in"
+    },
+    "Most of all %@, most often in the night" : {
+      "comment" : "Home, a year's anniversary: one of the lines beneath the tree, the practice sat longest (as named mid-sentence, 'cyclic sigh') and the part of the day most sits began in"
+    },
+    "Most often in the afternoon" : {
+      "comment" : "Home, a year's anniversary: one of the lines beneath the tree, the part of the day most sits began in"
+    },
+    "Most often in the evening" : {
+      "comment" : "Home, a year's anniversary: one of the lines beneath the tree, the part of the day most sits began in"
+    },
+    "Most often in the morning" : {
+      "comment" : "Home, a year's anniversary: one of the lines beneath the tree, the part of the day most sits began in"
+    },
+    "Most often in the night" : {
+      "comment" : "Home, a year's anniversary: one of the lines beneath the tree, the part of the day most sits began in"
+    },
+    "Motion is turned off for Meditaring: allow it in the Settings app, under Privacy & Security, Motion & Fitness." : {
+      "comment" : "Fine-tuning, Headphones: the footer, its last sentence, when motion access was refused; names the Settings app's own sections"
+    },
     "Natural breath" : {
-
+      "comment" : "A practice's name, as a title: picker, page title, Last sit"
+    },
+    "Neutral" : {
+      "comment" : "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)"
     },
     "Next" : {
 
+    },
+    "Next time, a tap marks each drift you notice." : {
+      "comment" : "Summary, after a sit with no returns marked"
+    },
+    "Next time: %@, %@. Any other sit today is just for you." : {
+      "comment" : "Home, the starting plan's card, once today's sit is done: what the next day holds; the practice as named mid-sentence ('body scan') and the length ('10 min')",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next time: %1$@, %2$@. Any other sit today is just for you."
+          }
+        }
+      }
+    },
+    "Next time: %@, a little longer: %@. Any other sit today is just for you." : {
+      "comment" : "Home, the starting plan's card, once today's sit is done: what the next day holds; the practice as named mid-sentence ('body scan') and the length ('10 min'), a longer sit",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next time: %1$@, a little longer: %2$@. Any other sit today is just for you."
+          }
+        }
+      }
+    },
+    "Next time: any practice, %@. Any other sit today is just for you." : {
+      "comment" : "Home, the starting plan's card, once today's sit is done: what the next day holds, any practice; the length ('5 min')"
+    },
+    "Next time: any practice, a little longer: %@. Any other sit today is just for you." : {
+      "comment" : "Home, the starting plan's card, once today's sit is done: what the next day holds, a longer sit with any practice; the length ('10 min')"
+    },
+    "Night" : {
+      "comment" : "Stats, 'When you sit': sits begun 22–5"
+    },
+    "Nine years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 9 years after the first sit"
     },
     "Nine years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 9 years after the first ring"
@@ -1138,11 +1856,50 @@
     "No bell. Sit as long as you like, then tap with two fingers and End sit." : {
 
     },
+    "No days" : {
+      "comment" : "Settings, a row's value: Reminder, every day left out"
+    },
+    "No ring picked." : {
+      "comment" : "VoiceOver, Explore: the tree's value while no ring is picked"
+    },
+    "No sits in the last 30 days." : {
+      "comment" : "Stats, with no sits to show: none in the period chosen, the last 30 days"
+    },
+    "No sits in the last 7 days." : {
+      "comment" : "Stats, with no sits to show: none in the period chosen, the last 7 days"
+    },
+    "No sits in the last year." : {
+      "comment" : "Stats, with no sits to show: none in the period chosen, the last 365 days"
+    },
+    "No sits of %@ in the last 30 days." : {
+      "comment" : "Stats, with no sits to show: none in the period chosen, the last 30 days; the practice as named mid-sentence, 'body scan'"
+    },
+    "No sits of %@ in the last 7 days." : {
+      "comment" : "Stats, with no sits to show: none in the period chosen, the last 7 days; the practice as named mid-sentence, 'body scan'"
+    },
+    "No sits of %@ in the last year." : {
+      "comment" : "Stats, with no sits to show: none in the period chosen, the last 365 days; the practice as named mid-sentence, 'body scan'"
+    },
     "No sits yet" : {
 
     },
+    "No sound for the breath: the phone taps each step, so you can feel where it is." : {
+      "comment" : "Practice settings, Breath cue picker: what Haptics does"
+    },
+    "No sound: a firm tap, then a soft buzz fading away under your hand." : {
+      "comment" : "Settings, Return sound picker: how the Vibration feels"
+    },
     "Noise" : {
 
+    },
+    "Not rated" : {
+      "comment" : "Last sit, How you felt: no rating given"
+    },
+    "Not written" : {
+      "comment" : "Settings, Why you sit: no reason written yet"
+    },
+    "Nothing" : {
+      "comment" : "Settings, Reminder, 'Linked to' picker: no everyday moment"
     },
     "Nothing was erased. Try again in a moment." : {
 
@@ -1150,8 +1907,20 @@
     "Noticing is the skill being trained, so every return is a success, not a mistake." : {
 
     },
+    "Now that you're home" : {
+      "comment" : "Reminder notification: opens the line for a reminder linked to getting home, before a comma"
+    },
     "OK" : {
 
+    },
+    "Off" : {
+      "comment" : "A setting's value or choice: turned off, or none chosen"
+    },
+    "On" : {
+      "comment" : "Settings, Your sits: iCloud backup's value: on"
+    },
+    "On this phone" : {
+      "comment" : "Settings, a row's value: Your sits, kept on this phone only"
     },
     "Once, halfway through the sit, a soft voice reminds you to let whatever is there be there." : {
 
@@ -1162,8 +1931,26 @@
     "One line on why you meditate, in your own words, shown now and then as a sit begins. Each one you write is kept, and can be exported." : {
 
     },
+    "One line, in your own words, on why you meditate. Your own reason carries more weight than anything the app could say. Writing it anew later keeps what you wrote before." : {
+      "comment" : "Settings, Why you sit: the footer under the line written, while writing, or before anything is written"
+    },
+    "One pure, round note on G that thins out slowly to silence." : {
+      "comment" : "Settings, Return sound picker: how the Crystal bowl sounds"
+    },
+    "One slow breath out. A sit is here if you'd like one." : {
+      "comment" : "Reminder notification text, when not linked to a routine"
+    },
+    "One year of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 1 year after the first sit"
+    },
     "Open awareness" : {
-
+      "comment" : "A practice's name, as a title: picker, page title, Last sit"
+    },
+    "Open, no bell" : {
+      "comment" : "A practice's length picker: a sit with no set length"
+    },
+    "Open-ended, no bell" : {
+      "comment" : "VoiceOver, a practice's length picker: a sit with no set length"
     },
     "Opening" : {
 
@@ -1177,7 +1964,13 @@
     "Or press play on your headphones to resume. A sit paused for 30 minutes ends on its own and is kept." : {
 
     },
+    "Out is shorter than in. A longer exhale tends to calm; a shorter one tends to rouse." : {
+
+    },
     "Over the last minute or so the cues grow softer and fade away before the bell, so the breath can go back to its own pace; let it." : {
+
+    },
+    "Pacing" : {
 
     },
     "Pause" : {
@@ -1197,8 +1990,20 @@
         }
       }
     },
+    "Paused for 30 minutes, so the sit ended on its own and was kept." : {
+      "comment" : "Summary, after a sit left paused for 30 minutes"
+    },
+    "Paused for 30 minutes, so the sit ended on its own, too short to keep." : {
+      "comment" : "Summary, after a sit left paused for 30 minutes, too short to grow a ring"
+    },
     "Paused once for %@" : {
       "comment" : "A sit's one pause, in its facts and on the last sit; the value is a length like '40 sec' or '2 minutes'"
+    },
+    "Paused. Press play to carry on" : {
+      "comment" : "Lock Screen and Control Center, while a sit plays: the sit is paused"
+    },
+    "Pauses" : {
+      "comment" : "Explore, a ring's details: what paused the sit, and for how long"
     },
     "Period" : {
 
@@ -1206,8 +2011,14 @@
     "Pick up the phone or tap to see your ring" : {
 
     },
+    "Pink noise" : {
+      "comment" : "Practice settings, Background sound picker: a sound's name"
+    },
     "Place sounds around you" : {
 
+    },
+    "Planned" : {
+      "comment" : "Explore, a ring's details: the length chosen before the sit"
     },
     "Play Sound" : {
 
@@ -1227,14 +2038,20 @@
     "Plays this sit's returns back as notes, a step higher each time, as its summary did." : {
 
     },
+    "Pleasant" : {
+      "comment" : "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)"
+    },
     "Practice" : {
-
+      "comment" : "A detail's name: the practice sat (Last sit, Explore, the stats' picker), or a month's or year's practice time (Explore)"
     },
     "Practice area. %@" : {
 
     },
     "Practices" : {
 
+    },
+    "Press play/pause when you notice you've drifted" : {
+      "comment" : "Lock Screen and Control Center, while a sit plays: how to mark a return with the headphones' or Lock Screen's play button"
     },
     "Preview of the sit screen" : {
 
@@ -1251,14 +2068,26 @@
     "Ratings as State of Mind" : {
 
     },
+    "Reached the bell" : {
+
+    },
     "Reading the wood" : {
 
+    },
+    "Redo" : {
+      "comment" : "Shake to undo: the alert's button that brings back the sit just undone"
+    },
+    "Redo Sit" : {
+      "comment" : "Shake to undo: the alert's title, offering to bring back the sit just undone"
     },
     "Remind me" : {
 
     },
     "Reminder" : {
 
+    },
+    "Removes your last sit (%@) and its ring." : {
+      "comment" : "Shake to undo: the alert's message; the sit as its practice and length, 'Body scan, 10 min'"
     },
     "Replay its growth" : {
 
@@ -1279,6 +2108,19 @@
         }
       }
     },
+    "Reset to %lld in · %lld out" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reset to %1$lld in · %2$lld out"
+          }
+        }
+      }
+    },
+    "Reset to 4 · 4 · 4 · 4" : {
+
+    },
     "Rest with empty lungs (soft low hum)." : {
 
     },
@@ -1288,7 +2130,30 @@
     "Return sound" : {
 
     },
+    "Returns" : {
+      "comment" : "Explore and the tree's key: the returns in a ring, each a small mark, as a detail's name or a part of the wood"
+    },
+    "Returns a minute" : {
+      "comment" : "Explore, a ring's details: returns per minute of the sit"
+    },
     "Returns aren't a score. They count the moments you noticed a drift, and more or fewer is neither better nor worse." : {
+
+    },
+    "Returns per 10 min" : {
+
+    },
+    "Ring %lld of %lld" : {
+      "comment" : "Explore, the caption above a picked ring: its place counting out from the pith, e.g. 'Ring 34 of 80'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ring %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Rings" : {
 
     },
     "Rings a bell at every minute of the sit, or taps gently when sits are silent." : {
@@ -1296,6 +2161,15 @@
     },
     "STARTING PLAN" : {
 
+    },
+    "Sat" : {
+      "comment" : "Explore, a ring's details: how long the sit lasted"
+    },
+    "Sat %lld hours, so the bell rang and the sit ended on its own and was kept." : {
+      "comment" : "Summary, after an open-ended sit reached its limit of some hours (more than one)"
+    },
+    "Sat %lld minutes past the bell, so the sit ended on its own and was kept." : {
+      "comment" : "Summary, after a sit went on past its bell to the limit of some minutes (more than one)"
     },
     "Sat on %@ of %@" : {
       "localizations" : {
@@ -1307,23 +2181,38 @@
         }
       }
     },
+    "Sat today" : {
+      "comment" : "Widgets, under the tree: a sit was kept today"
+    },
     "Save" : {
 
     },
     "Save as a wallpaper" : {
 
     },
-    "Say “%@” midway" : {
+    "Say “let it be” midway" : {
 
     },
     "Settings" : {
 
     },
+    "Seven bowls, large to small, played freely for the whole sit: always in tune, never a loop, with room to fall silent." : {
+      "comment" : "Practice settings, Background sound picker: how the Bowl meditation sounds"
+    },
+    "Seven years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 7 years after the first sit"
+    },
     "Seven years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 7 years after the first ring"
     },
+    "Shaped so every pitch sounds equally loud to the ear." : {
+      "comment" : "Practice settings, Background sound picker: how Grey noise sounds"
+    },
     "Share as a print" : {
 
+    },
+    "Shh" : {
+      "comment" : "Settings, Breath tones, Sound picker: a soft breath of noise, like a whispered 'shh'"
     },
     "Show it before a sit" : {
 
@@ -1349,14 +2238,29 @@
     "Shows the numbers for one practice, or for all of them." : {
 
     },
+    "Sign in to iCloud in the Settings app to back up your sits. Until then they're kept on this phone only." : {
+      "comment" : "Settings, Your sits: iCloud's footer: no iCloud account signed in"
+    },
+    "Signed out" : {
+      "comment" : "Settings, Your sits: iCloud backup's value: on, but no iCloud account signed in"
+    },
     "Silent, felt as taps" : {
       "comment" : "Recipe line above a practice's lengths, at its start: a sit with haptics only"
     },
     "Silently offer good wishes to one person at a time, in a widening circle. You might use: may you be safe, may you be well, may you be at ease. Your own words are fine if others feel truer." : {
 
     },
+    "Silently offer simple good wishes, starting with yourself. Warm feelings don't have to come." : {
+      "comment" : "Home, the starting plan's card: what to bring to this day's sit, day 6 of the first week"
+    },
+    "Singing bowl" : {
+      "comment" : "A sound's name in a picker: the Singing bowl, as the background sound, the bell rung each minute or the sound of a return"
+    },
     "Singing bowls" : {
 
+    },
+    "Sit ended" : {
+      "comment" : "Summary title, after a sit too short to grow a ring"
     },
     "Sit lengths" : {
 
@@ -1367,11 +2271,26 @@
     "Sit with haptics only? The phone taps the breath, each return, and the end of the sit; keep it unlocked. Or play the sound as usual: it plays even on silent." : {
 
     },
+    "Sits" : {
+      "comment" : "Explore, a ring's details: how many sits a month or year held"
+    },
+    "Sits are kept on this phone only." : {
+      "comment" : "Settings, Your sits: iCloud's footer: iCloud backup is off"
+    },
+    "Sits of %@ will show here once you've sat." : {
+      "comment" : "Stats, with no sits to show: no sit of this practice kept yet; the practice as named mid-sentence, 'body scan'"
+    },
     "Sits play" : {
 
     },
+    "Sits will show here once you've sat." : {
+      "comment" : "Stats, with no sits to show: no sit kept yet"
+    },
     "Sitting quietly sometimes stirs up difficult feelings. If they stay with you after a sit, take a break from practice and talk to someone you trust or a health professional." : {
 
+    },
+    "Six years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 6 years after the first sit"
     },
     "Six years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 6 years after the first ring"
@@ -1382,6 +2301,30 @@
     "Skip and begin" : {
 
     },
+    "Slide to begin" : {
+      "comment" : "The slider that begins a sit: the words along its track"
+    },
+    "Slide to begin day %lld" : {
+      "comment" : "The starting plan's slider, which begins its day's sit: the words along its track, 'Slide to begin day 3'"
+    },
+    "Slightly pleasant" : {
+      "comment" : "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)"
+    },
+    "Slightly unpleasant" : {
+      "comment" : "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)"
+    },
+    "Small bowl" : {
+      "comment" : "Practice settings, Background sound picker: a sound's name"
+    },
+    "Soft bell" : {
+      "comment" : "A sound's name in a picker: the Soft bell, as the bell rung each minute or the sound of a return"
+    },
+    "Softer highs, like steady rain." : {
+      "comment" : "Practice settings, Background sound picker: how Pink noise sounds"
+    },
+    "Someone breathing calmly beside you, in time with your counts." : {
+      "comment" : "Practice settings, Breath cue picker: what Human breath does"
+    },
     "Someone difficult" : {
       "comment" : "Guide, Loving-kindness, 'The circle, in order': 4th person"
     },
@@ -1390,6 +2333,9 @@
     },
     "Someone you love" : {
       "comment" : "Guide, Loving-kindness, 'The circle, in order': 2nd person"
+    },
+    "Something else…" : {
+      "comment" : "Settings, Reminder, 'Linked to' picker: the meditator writes their own routine"
     },
     "Something went wrong" : {
 
@@ -1403,16 +2349,28 @@
     "Sound and gentle taps carry the breath, so you can close your eyes." : {
 
     },
+    "Sound and haptics" : {
+      "comment" : "Settings, Sound & haptics: what marks a sit, sounds with taps under them"
+    },
     "Sound and haptics plays each sit aloud and taps the breath under it. Sound only leaves those taps out, and the ones for pausing and carrying on, so nothing is felt but a Vibration return. Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit." : {
 
     },
-    "Speak at the start" : {
-
+    "Sound only" : {
+      "comment" : "Settings, Sound & haptics: what marks a sit, sounds without taps"
     },
-    "Speak each %@" : {
-
+    "Speak at the start" : {
+      "comment" : "Practice settings, Voice: the switch for saying the practice's name as it begins, in Open awareness"
+    },
+    "Speak each part of the body" : {
+      "comment" : "Practice settings, Voice: the switch for naming each part, in Body scan"
+    },
+    "Speak each person" : {
+      "comment" : "Practice settings, Voice: the switch for naming each person, in Loving-kindness"
     },
     "Start over" : {
+
+    },
+    "Start the first week" : {
 
     },
     "Start the starting plan" : {
@@ -1424,11 +2382,32 @@
     "Starting plan" : {
 
     },
+    "Starts at" : {
+      "comment" : "Settings, Breath tones: the pitch the tone starts from as the breath comes in"
+    },
+    "Stop" : {
+      "comment" : "Settings, Breath tones: stops the breath playing"
+    },
     "Stop listening" : {
 
     },
+    "Stop the box breath" : {
+      "comment" : "VoiceOver, Settings, Breath tones: stops the box breath playing"
+    },
+    "Stop the cyclic sigh" : {
+      "comment" : "VoiceOver, Settings, Breath tones: stops the cyclic sigh playing"
+    },
     "Stops playing this sound." : {
 
+    },
+    "Streak, now · longest" : {
+
+    },
+    "Struck softly, then left to ring until it fades to silence, and struck again." : {
+      "comment" : "Practice settings, Background sound picker: how the Singing bowl sounds"
+    },
+    "Sung bowl" : {
+      "comment" : "Practice settings, Background sound picker: a bowl circled with a stick so it sings"
     },
     "Support" : {
 
@@ -1442,14 +2421,26 @@
     "Take a second, shorter sip of air to fill up (brief high tone)." : {
 
     },
+    "Take care" : {
+
+    },
     "Tap a practice under the tree of all practice, or a timing under a practice's own tree, to bring those rings forward and see their totals. Tap it again to see every ring." : {
 
+    },
+    "Tap a ring to see the day it grew." : {
+      "comment" : "Home, a one-time hint under the tree"
     },
     "Tap a ring to see what it holds. Drag across the tree for a magnifier, or hold once you've zoomed in. Pinch or double-tap to zoom." : {
 
     },
+    "Tap a sound to hear it, and tap it again to stop." : {
+      "comment" : "Practice settings, Background sound: the footer, its first sentence"
+    },
     "Tap anywhere when you notice you've drifted\nTwo-finger tap to pause" : {
 
+    },
+    "Tap one to hear a breath with your counts, or feel one with Haptics. The tones' sound and pitches are set for both paced practices in Settings, on the tree of all practice." : {
+      "comment" : "Practice settings, Breath cue: the footer, with Tones chosen; 'Haptics' names a choice above"
     },
     "Tap when you notice your mind has wandered. Tap with two fingers to pause." : {
 
@@ -1463,11 +2454,26 @@
     "Tapping one begins the sit. You'll be asked again after it." : {
 
     },
+    "Temple bell" : {
+      "comment" : "Practice settings, Minute bell picker: a bell's name"
+    },
+    "Ten years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 10 years after the first sit"
+    },
     "Ten years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 10 years after the first ring"
     },
     "That sit grew the first ring on your tree. Each sit grows another, and each return leaves a small mark on it. Every practice has its own tree, and one tree holds them all." : {
 
+    },
+    "That was the last day of the plan. Next time, it's yours to shape." : {
+      "comment" : "Home, the starting plan's card, once today's sit is done: what the next day holds: the plan's last day was sat"
+    },
+    "That's a pause. In a sit, Resume carries on where you left off." : {
+      "comment" : "Intro, the practice area for trying a return: after a two-finger tap; 'Resume' names the paused screen's button"
+    },
+    "That's a return. Feel the two taps? A sit gives the same ones, with a soft chime." : {
+      "comment" : "Intro, the practice area for trying a return: after the first tap"
     },
     "That's expected. When you notice, let whatever you find be there for a moment, then tap anywhere on the screen and come back. That tap is a return, and every return is a success: noticing is the skill being trained." : {
 
@@ -1478,14 +2484,26 @@
     "The average change from before a sit to after it, in steps of the seven from very unpleasant to very pleasant. Only sits rated both times count, and a handful says little: the average settles as they add up." : {
 
     },
+    "The bell marks every whole minute from the first breath, softer than the closing bell. Tap one to hear it." : {
+      "comment" : "Practice settings, Minute bell: the footer, with the minute bell on"
+    },
     "The bell still rings, then the sit carries on unpaced for as long as you like: the cues stop and you breathe naturally. After a cyclic sigh or box breathing, this is a good way to sit longer than the breathwork itself. Taps still mark returns. To end it, tap with two fingers, then End sit. The extra time is counted in the sit and grows its ring. A sit carries on for up to %lld minutes past the bell, then ends on its own and is kept." : {
 
     },
     "The belly and lower back" : {
       "comment" : "Guide, Body scan, 'The parts, in order': 5th part"
     },
+    "The breath" : {
+
+    },
+    "The breath makes no sound. A tap marks the start of each step, firmest for breathing in, softest for a hold, so you can follow it without listening. Bells, returns, the voice and the background sound play as set. The taps come even when sits play sound only. Haptics need the screen on, so keep the phone unlocked. Tap Haptics to feel one breath." : {
+      "comment" : "Practice settings, Breath cue: the footer, with Haptics chosen"
+    },
     "The chest and upper back" : {
       "comment" : "Guide, Body scan, 'The parts, in order': 6th part"
+    },
+    "The circle, in order" : {
+
     },
     "The face and head" : {
       "comment" : "Guide, Body scan, 'The parts, in order': 9th part"
@@ -1505,13 +2523,25 @@
     "The icon changes with the seasons where you are: a green night in spring, a warm one in summer, the ring turned amber in autumn and frosted in winter. iOS says so each time it changes." : {
 
     },
+    "The introduction" : {
+
+    },
     "The knees and thighs" : {
       "comment" : "Guide, Body scan, 'The parts, in order': 3rd part"
+    },
+    "The longest sit, %@" : {
+      "comment" : "Home, a year's anniversary: one of the lines that come in beneath the tree: the year's longest sit, e.g. 'The longest sit, 25 min'"
     },
     "The lower legs" : {
       "comment" : "Guide, Body scan, 'The parts, in order': 2nd part"
     },
+    "The parts, in order" : {
+
+    },
     "The plan moves on with the days you sit, not the calendar, so a day off simply waits for you." : {
+
+    },
+    "The practice" : {
 
     },
     "The preview shows the screen as it looks for most of a sit. The text starts bright for the first %lld seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") goes on its own after %lld sits; turn it back on here if you'd like it.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down." : {
@@ -1527,22 +2557,37 @@
     "The same goes for whatever you feel while you sit, pleasant or not. It doesn't have to change for the sit to go well." : {
 
     },
+    "The scan" : {
+
+    },
     "The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return." : {
 
     },
     "The shoulders and neck" : {
       "comment" : "Guide, Body scan, 'The parts, in order': 8th part"
     },
+    "The sigh calms through its long exhale. It works best when out lasts longer than both inhales together." : {
+
+    },
     "The sit is over. Rest here as long as you like." : {
 
     },
+    "The start is higher now, so the tone falls as you breathe in and rises as you breathe out." : {
+      "comment" : "Settings, Breath tones: the footer, when the starting pitch is the higher; follows its first sentences"
+    },
     "The timing, voice, background sound and bells for this practice." : {
 
+    },
+    "The tree's mark, top right, opens it up close." : {
+      "comment" : "Home, a one-time hint under the tree: the small mark at the tree's top right opens Explore"
     },
     "The whole body" : {
       "comment" : "Guide, Body scan, 'The parts, in order': last, resting with the whole body"
     },
     "The whole sit" : {
+
+    },
+    "The wishes" : {
 
     },
     "There are no cues to follow. The sit is quiet, and a bell rings when the time is up. If you like, a soft voice can say “let it be” once, halfway through; turn it on in this practice's settings." : {
@@ -1554,41 +2599,109 @@
     "This tree" : {
 
     },
+    "Three bowls" : {
+      "comment" : "Practice settings, Background sound picker: a sound's name"
+    },
+    "Three years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 3 years after the first sit"
+    },
     "Three years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 3 years after the first ring"
     },
     "Time" : {
 
     },
+    "Time is up. %@ sat so far, %@ of it extra" : {
+      "comment" : "The paused screen: paused after the bell, e.g. 'Time is up. 12 min sat so far, 2 min of it extra'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Time is up. %1$@ sat so far, %2$@ of it extra"
+          }
+        }
+      }
+    },
+    "Time is up. Breathe naturally, sit as long as you like" : {
+      "comment" : "Lock Screen and Control Center, while a sit plays: the sit carries on past its bell"
+    },
     "Times you came back" : {
 
     },
     "Timing" : {
-
+      "comment" : "Explore, a ring's details: a paced practice's counts, e.g. '4 · 4 · 4 · 4 s'"
+    },
+    "Tingsha" : {
+      "comment" : "A sound's name in a picker: the Tingsha (two small cymbals), as the bell rung each minute or the sound of a return"
+    },
+    "Today is a fresh start. Your tree is here." : {
+      "comment" : "Home greeting, and reminder text, after several days without a sit"
     },
     "Today is sat. A ring has grown." : {
 
     },
     "Tones" : {
-
+      "comment" : "Practice settings, Breath cue picker: a gliding tone follows the breath"
     },
     "Tones, no voice" : {
       "comment" : "Recipe line above a practice's lengths, at its start: focuses marked by tones, not named by the voice"
     },
+    "Too short to keep, so no ring grew." : {
+      "comment" : "Summary, after a sit too short to keep"
+    },
     "Touch and hold a practice, then drag it to change the order of the pages. A practice that's off has no page to swipe to. Its sits stay in the tree of all practice, and its own tree comes back when you turn it on again. One practice always stays on." : {
 
+    },
+    "Try it: tap here with one finger." : {
+      "comment" : "Intro, the practice area for trying a return: before any tap"
+    },
+    "Try keeping your eyes closed the whole way through. The bell will tell you when the time is up." : {
+      "comment" : "Home, the starting plan's card: what to bring to this day's sit, day 5 of the first week"
+    },
+    "Two bright notes, A and E, gone in a moment." : {
+      "comment" : "Settings, Return sound picker: how the Chime sounds"
+    },
+    "Two or more days without a sit leave a thin dark line, on the tree of all practice. It takes nothing away." : {
+      "comment" : "The tree's key, what this part of the wood means"
+    },
+    "Two small cymbals touched together: high, shimmering slowly away." : {
+      "comment" : "Settings, Return sound picker: how the Tingsha sounds"
+    },
+    "Two small cymbals touched together: high, with a shimmer." : {
+      "comment" : "Practice settings, Minute bell picker: how the Tingsha sounds"
+    },
+    "Two years of rings" : {
+      "comment" : "Home, a year's anniversary: the title over the tree, 2 years after the first sit"
     },
     "Two years since your first ring" : {
       "comment" : "A knot in the tree: the first sit 2 years after the first ring"
     },
+    "Under Days, set one time for every day, or give each day its own time or leave it out." : {
+      "comment" : "Settings, Reminder, the footer: how to set the days; 'Days' names the control above"
+    },
+    "Undo" : {
+      "comment" : "Shake to undo: the alert's button that removes the last sit"
+    },
+    "Undo Sit" : {
+      "comment" : "Shake to undo: the alert's title, offering to remove the last sit"
+    },
     "Undo sit" : {
 
     },
+    "Unpleasant" : {
+      "comment" : "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)"
+    },
     "Very pleasant" : {
-
+      "comment" : "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)"
     },
     "Very unpleasant" : {
-
+      "comment" : "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)"
+    },
+    "Vibration" : {
+      "comment" : "Settings, Return sound picker: no sound, a vibration only"
+    },
+    "Vibration makes no sound, in any sit. Haptics need the screen on, so a return pressed from headphones with the phone locked may not be felt." : {
+      "comment" : "Settings, Return sound: the footer, with Vibration chosen; follows its first sentences"
     },
     "Voice" : {
 
@@ -1602,14 +2715,48 @@
     "Volume" : {
 
     },
+    "Waking up" : {
+      "comment" : "Settings, Reminder, 'Linked to' picker"
+    },
     "Warm feelings don't have to come. Offering the wish is the practice, whatever you feel." : {
 
+    },
+    "Wave" : {
+      "comment" : "Settings, Breath tones, Sound picker: a pure tone"
+    },
+    "Week %lld · day %lld of %lld" : {
+      "comment" : "Home, the starting plan's card: the week and the day of it, e.g. 'Week 2 · day 1 of 7'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Week %1$lld · day %2$lld of %3$lld"
+          }
+        }
+      }
+    },
+    "Week %lld, day %lld" : {
+      "comment" : "Settings, Starting plan: where the plan stands, e.g. 'Week 2, day 3'",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Week %1$lld, day %2$lld"
+          }
+        }
+      }
     },
     "Welcome" : {
 
     },
+    "Welcome. A new ring starts today." : {
+      "comment" : "Home, greeting after several days without a sit"
+    },
     "What you hear each time you tap to come back, in every practice." : {
 
+    },
+    "What you hear each time you tap to come back, in every practice. Tap one to hear it. The longer ones ring out slowly: letting your attention follow the sound until it fades to silence is a gentle way back to the breath or the focus. Returns close together ring over each other." : {
+      "comment" : "Settings, Return sound: the footer"
     },
     "What you wrote before, newest first. Swipe one to delete it." : {
 
@@ -1623,33 +2770,62 @@
     "When time is up" : {
 
     },
+    "When you sit" : {
+
+    },
+    "White noise" : {
+      "comment" : "Practice settings, Background sound picker: a sound's name"
+    },
+    "Why I meditate" : {
+      "comment" : "Settings, Why: the title of the shared journal of the meditator's reasons, at the top of its text and in its file name"
+    },
     "Why you sit" : {
 
     },
-    "With headphones, a sit's sounds sit around you instead of inside your head: the breath just in front, the voice beside it, the bells ahead and to the right, a return close by on the left, and a singing bowl behind you. The phone's speaker plays the sit as before.%@%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "With headphones, a sit's sounds sit around you instead of inside your head: the breath just in front, the voice beside it, the bells ahead and to the right, a return close by on the left, and a singing bowl behind you. The phone's speaker plays the sit as before.%1$@%2$@"
-          }
-        }
-      }
+    "With AirPods that follow your head, the sounds can also stay where they are in the room when you turn. This asks to use motion, once." : {
+      "comment" : "Fine-tuning, Headphones: the footer, its second paragraph, for AirPods that follow the head"
+    },
+    "With headphones, a sit's sounds sit around you instead of inside your head: the breath just in front, the voice beside it, the bells ahead and to the right, a return close by on the left, and a singing bowl behind you. The phone's speaker plays the sit as before." : {
+      "comment" : "Fine-tuning, Headphones: the footer"
+    },
+    "With your coffee done" : {
+      "comment" : "Reminder notification: opens the line for a reminder linked to morning coffee, before a comma"
+    },
+    "Wood and seasons" : {
+      "comment" : "The tree's key, a part of the wood's name: the colours of the wood"
     },
     "Write it anew" : {
 
     },
+    "Write your routine as it would begin a sentence, like “after I walk the dog” or “when the kids are asleep”. The reminder opens with it. %@" : {
+      "comment" : "Settings, Reminder, the footer: the meditator chose to write their own routine but hasn't yet; then why to link the reminder to a routine"
+    },
+    "Writing it anew keeps this one under Earlier. Within %lld minutes of writing it, it corrects this one instead, as for a typo." : {
+      "comment" : "Settings, Why you sit: the footer under the line written, once written; 'Earlier' names the list below; some minutes, always more than one"
+    },
     "Written %@" : {
 
     },
+    "Year" : {
+      "comment" : "Stats, period picker: the last 365 days"
+    },
     "You came back %@ times. Each one is the practice." : {
-
+      "comment" : "Summary, beside the ring: a sit's returns, more than one; the number counts up as the ring grows"
+    },
+    "You came back %lld times" : {
+      "comment" : "Home, a year's anniversary: one of the lines that come in beneath the tree: the year's returns, more than one"
+    },
+    "You came back once" : {
+      "comment" : "Home, a year's anniversary: one of the lines that come in beneath the tree: the year held one return"
     },
     "You came back once. That moment of noticing is the practice." : {
-
+      "comment" : "Summary, beside the ring: a sit with one return"
     },
     "You can open your eyes, pause or end a sit at any time." : {
 
+    },
+    "You paused" : {
+      "comment" : "Last sit and Explore, a sit's pauses: what paused it"
     },
     "Your %@ sit" : {
       "comment" : "A knot in the tree: the sit count reached, as an ordinal ('100th')"
@@ -1675,11 +2851,38 @@
         }
       }
     },
+    "Your first %@ ring" : {
+      "comment" : "Summary title: the first ring of a practice's own tree; the practice as named mid-sentence, e.g. 'Your first body scan ring'"
+    },
+    "Your first %@ ring will grow here." : {
+      "comment" : "Home, under a practice's tree: no sit of it kept yet; the practice as named mid-sentence, 'body scan'"
+    },
+    "Your first ring" : {
+      "comment" : "Summary title and intro page title: the meditator's very first ring"
+    },
+    "Your first ring will grow here." : {
+      "comment" : "Home, under the tree of all practice: no sit kept yet"
+    },
+    "Your headphones disconnected. %@." : {
+      "comment" : "The paused screen: the headphones disconnected; then how long it has lasted ('4 min sat so far')"
+    },
     "Your iPhone is on silent" : {
 
     },
+    "Your mind will wander" : {
+      "comment" : "Intro, a page's title: practising a return"
+    },
+    "Your mind will wander many times. Each tap is a moment of noticing, so every one is a success." : {
+      "comment" : "Home, the starting plan's card: what to bring to this day's sit, day 2 of the first week"
+    },
     "Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then tap anywhere on the screen and return %@. You'll hear a soft chime, or feel a tap if the sit is silent." : {
 
+    },
+    "Your own length, %@" : {
+      "comment" : "VoiceOver, a practice's length picker: the meditator's own length, e.g. 'Your own length, 25 minutes'"
+    },
+    "Your own · %@" : {
+      "comment" : "A practice's length picker: the meditator's own length, e.g. 'Your own · 25 min'"
     },
     "Your routine" : {
 
@@ -1690,6 +2893,9 @@
     "Your starting plan is under way on the tree of all practice." : {
 
     },
+    "Your trees" : {
+
+    },
     "Yourself" : {
       "comment" : "Guide, Loving-kindness, 'The circle, in order': 1st person, the meditator"
     },
@@ -1698,6 +2904,9 @@
     },
     "a human breath" : {
       "comment" : "Recipe line above a practice's lengths, after a ' · ': the paced breath is a recorded human breath"
+    },
+    "a little more" : {
+      "comment" : "The sit screen: the words under the breath ring, the cyclic sigh's second, shorter sip in"
     },
     "after I walk the dog" : {
 
@@ -1714,6 +2923,9 @@
     "breath felt as taps" : {
       "comment" : "Recipe line above a practice's lengths, after a ' · ': the paced breath is felt as haptic taps"
     },
+    "breathe naturally" : {
+      "comment" : "The sit screen: the words under the breath ring, with no paced breath"
+    },
     "brown noise" : {
       "comment" : "The Brown noise background sound, named mid-sentence in the line above a practice's lengths: 'brown noise for 5 min'"
     },
@@ -1729,11 +2941,47 @@
     "each person named" : {
       "comment" : "Recipe line above Loving-kindness's lengths, after a ' · ': the voice names each person"
     },
+    "feel the belly and lower back" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 5 of 10"
+    },
+    "feel the chest and upper back" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 6 of 10"
+    },
+    "feel the face and head" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 9 of 10"
+    },
+    "feel the feet" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 1 of 10"
+    },
+    "feel the hands and arms" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 7 of 10"
+    },
+    "feel the hips and pelvis" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 4 of 10"
+    },
+    "feel the knees and thighs" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 3 of 10"
+    },
+    "feel the lower legs" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 2 of 10"
+    },
+    "feel the shoulders and neck" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 8 of 10"
+    },
+    "feel the whole body" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Body scan, part 10 of 10"
+    },
     "gong" : {
       "comment" : "The Gong minute bell, named mid-sentence in the line above a practice's lengths: 'gong each minute'"
     },
     "grey noise" : {
       "comment" : "The Grey noise background sound, named mid-sentence in the line above a practice's lengths: 'grey noise for 5 min'"
+    },
+    "h" : {
+      "comment" : "The unit after a number of hours, '2 h': a length's picker and the custom length's dial"
+    },
+    "hold" : {
+      "comment" : "The sit screen: the words under the breath ring, holding with full lungs"
     },
     "iCloud" : {
 
@@ -1793,14 +3041,23 @@
         }
       }
     },
+    "in through the nose" : {
+      "comment" : "The sit screen: the words under the breath ring, while breathing in (also in Fine-tuning's preview)"
+    },
     "large bowl" : {
       "comment" : "The Large bowl background sound, named mid-sentence in the line above a practice's lengths: 'large bowl for 5 min'"
     },
     "loving-kindness" : {
       "comment" : "The Loving-kindness practice, named mid-sentence: 'Your 10th sit of loving-kindness'"
     },
+    "min" : {
+      "comment" : "The unit after a number of minutes, '30 min': a length's picker and the custom length's dial"
+    },
     "natural breath" : {
       "comment" : "The Natural breath practice, named mid-sentence: 'Your 10th sit of natural breath'"
+    },
+    "neutral" : {
+      "comment" : "How the meditator felt, named mid-sentence: 'Before: neutral' (summary), 'From around neutral to …' (stats)"
     },
     "no change" : {
       "comment" : "Stats: an average mood change that rounds to zero steps"
@@ -1811,14 +3068,38 @@
     "pink noise" : {
       "comment" : "The Pink noise background sound, named mid-sentence in the line above a practice's lengths: 'pink noise for 5 min'"
     },
+    "pleasant" : {
+      "comment" : "How the meditator felt, named mid-sentence: 'Before: pleasant' (summary), 'From around pleasant to …' (stats)"
+    },
+    "rain on the window" : {
+      "comment" : "The tree's key: the word carved into one of the made-up tree's sits, as a meditator might write it"
+    },
     "rest here as long as you like" : {
 
+    },
+    "rest with whatever arises" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Open awareness, its one focus"
+    },
+    "rest, empty" : {
+      "comment" : "The sit screen: the words under the breath ring, resting with empty lungs"
+    },
+    "settle in, close your eyes" : {
+      "comment" : "The sit screen: the words under the breath ring, as the sit begins"
     },
     "silent, felt as taps" : {
       "comment" : "Recipe line above a practice's lengths, after a ' · ': a sit with haptics only"
     },
     "singing bowl" : {
       "comment" : "A singing bowl, named mid-sentence in the line above a practice's lengths, as the background sound ('singing bowl for 5 min') or the minute bell ('singing bowl each minute')"
+    },
+    "slightly pleasant" : {
+      "comment" : "How the meditator felt, named mid-sentence: 'Before: slightly pleasant' (summary), 'From around slightly pleasant to …' (stats)"
+    },
+    "slightly unpleasant" : {
+      "comment" : "How the meditator felt, named mid-sentence: 'Before: slightly unpleasant' (summary), 'From around slightly unpleasant to …' (stats)"
+    },
+    "slowly out" : {
+      "comment" : "The sit screen: the words under the breath ring, while breathing out"
     },
     "small bowl" : {
       "comment" : "The Small bowl background sound, named mid-sentence in the line above a practice's lengths: 'small bowl for 5 min'"
@@ -1835,11 +3116,32 @@
     "three bowls" : {
       "comment" : "The Three bowls background sound, named mid-sentence in the line above a practice's lengths: 'three bowls for 5 min'"
     },
+    "time is up, breathe naturally" : {
+      "comment" : "The sit screen: the words under the breath ring, after the bell, sitting on, in a breath practice"
+    },
+    "time is up, rest as you are" : {
+      "comment" : "The sit screen: the words under the breath ring, after the bell, sitting on, in the other practices"
+    },
     "tingsha" : {
       "comment" : "The Tingsha minute bell, named mid-sentence in the line above a practice's lengths: 'tingsha each minute'"
     },
     "to meet my days a little more gently" : {
 
+    },
+    "to simply being aware" : {
+      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Open awareness"
+    },
+    "to the breath" : {
+      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for the breath practices"
+    },
+    "to the part of the body you were feeling" : {
+      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Body scan"
+    },
+    "to the wish and the person you were offering it to" : {
+      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Loving-kindness"
+    },
+    "to what the practice rests on: the breath, the body, a wish, or simply awareness" : {
+      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for the tree of all practice"
     },
     "tones, no voice" : {
       "comment" : "Recipe line above a practice's lengths, after a ' · ': focuses marked by tones, not named by the voice"
@@ -1847,11 +3149,35 @@
     "under a minute" : {
       "comment" : "Practice time of less than a minute, where a total such as '16 hours, 40 minutes' would go"
     },
+    "unpleasant" : {
+      "comment" : "How the meditator felt, named mid-sentence: 'Before: unpleasant' (summary), 'From around unpleasant to …' (stats)"
+    },
+    "very pleasant" : {
+      "comment" : "How the meditator felt, named mid-sentence: 'Before: very pleasant' (summary), 'From around very pleasant to …' (stats)"
+    },
+    "very unpleasant" : {
+      "comment" : "How the meditator felt, named mid-sentence: 'Before: very unpleasant' (summary), 'From around very unpleasant to …' (stats)"
+    },
     "voice at the start" : {
       "comment" : "Recipe line above a practice's lengths, after a ' · ': the voice speaks once as the sit begins"
     },
     "white noise" : {
       "comment" : "The White noise background sound, named mid-sentence in the line above a practice's lengths: 'white noise for 5 min'"
+    },
+    "wish all beings well" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 5 of 5"
+    },
+    "wish someone difficult well" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 4 of 5"
+    },
+    "wish someone you barely know well" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 3 of 5"
+    },
+    "wish someone you love well" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 2 of 5"
+    },
+    "wish yourself well" : {
+      "comment" : "Sit screen, under the breath ring: where attention rests now, Loving-kindness, person 1 of 5"
     },
     "your words" : {
 
@@ -1860,7 +3186,7 @@
 
     },
     "“%@”" : {
-
+      "comment" : "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit"
     },
     "“Let it be” midway" : {
       "comment" : "Recipe line above a practice's lengths, at its start: the voice says 'let it be' halfway through; quote the voice's own line"

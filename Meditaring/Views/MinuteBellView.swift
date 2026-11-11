@@ -34,9 +34,9 @@ struct MinuteBellView: View {
 
     private var footer: String {
         guard minuteBells else {
-            return "A bell can mark every whole minute from the first breath. A silent sit feels one soft tap instead."
+            return String(localized: "A bell can mark every whole minute from the first breath. A silent sit feels one soft tap instead.", comment: "Practice settings, Minute bell: the footer, with the minute bell off")
         }
-        return "The bell marks every whole minute from the first breath, softer than the closing bell. Tap one to hear it."
+        return String(localized: "The bell marks every whole minute from the first breath, softer than the closing bell. Tap one to hear it.", comment: "Practice settings, Minute bell: the footer, with the minute bell on")
     }
 
     private func bellChoice(_ bell: MinuteBell) -> some View {

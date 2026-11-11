@@ -24,11 +24,11 @@ struct ReturnSoundSection: View {
     }
 
     private var footer: String {
-        var text = "What you hear each time you tap to come back, in every practice. Tap one to hear it. The longer ones ring out slowly: letting your attention follow the sound until it fades to silence is a gentle way back to the breath or the focus. Returns close together ring over each other."
+        var text = String(localized: "What you hear each time you tap to come back, in every practice. Tap one to hear it. The longer ones ring out slowly: letting your attention follow the sound until it fades to silence is a gentle way back to the breath or the focus. Returns close together ring over each other.", comment: "Settings, Return sound: the footer")
         if returnSound == .vibration {
-            text += " Vibration makes no sound, in any sit. Haptics need the screen on, so a return pressed from headphones with the phone locked may not be felt."
+            text += " " + String(localized: "Vibration makes no sound, in any sit. Haptics need the screen on, so a return pressed from headphones with the phone locked may not be felt.", comment: "Settings, Return sound: the footer, with Vibration chosen; follows its first sentences")
         } else if hapticsOnly {
-            text += " Haptics only is on, so sits feel a tap instead."
+            text += " " + String(localized: "Haptics only is on, so sits feel a tap instead.", comment: "Settings, Return sound: the footer, when sits are set to Haptics only; follows its first sentences")
         }
         return text
     }

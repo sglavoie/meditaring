@@ -57,7 +57,7 @@ struct SitPrint: Equatable {
 extension TreeRing {
     /// The word carved into a sit's ring, in quotes on a line of its own.
     private var noteLine: String {
-        note.isEmpty ? "" : "\n\u{201C}\(note)\u{201D}"
+        note.isEmpty ? "" : "\n" + String(localized: "\u{201C}\(note)\u{201D}", comment: "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit")
     }
 
     /// The milestones the ring holds, each on its own line.
@@ -70,11 +70,11 @@ extension TreeRing {
         guard let start else { return "" }
         switch (kind, span) {
         case (.dormant, .sit):
-            return "\(Format.count(restDays, .day)) of rest. Nothing is taken away."
+            return String(localized: "\(Format.count(restDays, .day)) of rest. Nothing is taken away.", comment: "Tree, the line read when a ring is tapped or reached by VoiceOver: a dormant line, days without a sit, e.g. '3 days of rest'")
         case (.dormant, .month):
-            return "\(start.formatted(.dateTime.month(.wide).year())): a quiet month."
+            return String(localized: "\(start.formatted(.dateTime.month(.wide).year())): a quiet month.", comment: "Tree, the line read when a ring is tapped or reached by VoiceOver: a month without a sit, e.g. 'March 2025: a quiet month.'")
         case (.dormant, .year):
-            return "\(start.formatted(.dateTime.year())): a quiet year."
+            return String(localized: "\(start.formatted(.dateTime.year())): a quiet year.", comment: "Tree, the line read when a ring is tapped or reached by VoiceOver: a year without a sit, e.g. '2023: a quiet year.'")
         case (.growth, .sit):
             let when = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
             return [when, Format.sitLength(seconds: minutes * 60), Format.count(returns, .return)]

@@ -17,6 +17,17 @@ struct FineTuningView: View {
     @AppStorage(LaunchSound.key) private var launchSound = LaunchSound.defaultOn
     @AppStorage(Mood.ratingsKey) private var ratesMood = Mood.ratingsDefault
 
+    private var headphonesFooter: String {
+        var text = String(localized: "With headphones, a sit's sounds sit around you instead of inside your head: the breath just in front, the voice beside it, the bells ahead and to the right, a return close by on the left, and a singing bowl behind you. The phone's speaker plays the sit as before.", comment: "Fine-tuning, Headphones: the footer")
+        if spatial {
+            text += "\n\n" + String(localized: "With AirPods that follow your head, the sounds can also stay where they are in the room when you turn. This asks to use motion, once.", comment: "Fine-tuning, Headphones: the footer, its second paragraph, for AirPods that follow the head")
+        }
+        if motionDenied {
+            text += " " + String(localized: "Motion is turned off for Meditaring: allow it in the Settings app, under Privacy & Security, Motion & Fitness.", comment: "Fine-tuning, Headphones: the footer, its last sentence, when motion access was refused; names the Settings app's own sections")
+        }
+        return text
+    }
+
     var body: some View {
         PaletteForm {
             fineTuning
@@ -45,7 +56,7 @@ struct FineTuningView: View {
         } header: {
             Text("Headphones").fontDesign(.serif)
         } footer: {
-            Text("With headphones, a sit's sounds sit around you instead of inside your head: the breath just in front, the voice beside it, the bells ahead and to the right, a return close by on the left, and a singing bowl behind you. The phone's speaker plays the sit as before.\(spatial ? "\n\nWith AirPods that follow your head, the sounds can also stay where they are in the room when you turn. This asks to use motion, once." : "")\(motionDenied ? " Motion is turned off for Meditaring: allow it in the Settings app, under Privacy & Security, Motion & Fitness." : "")")
+            Text(headphonesFooter)
         }
         .onAppear { motionDenied = SpatialSound.motionRefused }
     }
@@ -75,7 +86,7 @@ struct FineTuningView: View {
         }
         Section {
             SitScreenText(
-                prompt: "in through the nose",
+                prompt: String(localized: "in through the nose", comment: "The sit screen: the words under the breath ring, while breathing in (also in Fine-tuning's preview)"),
                 showHint: showHint,
                 promptOpacity: restingPrompt,
                 hintOpacity: dims ? SitTextBrightness.hint(forPrompt: level) : SitTextBrightness.brightHint

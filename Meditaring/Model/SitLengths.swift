@@ -36,7 +36,9 @@ struct SitLengths: Sendable, Equatable, RawRepresentable {
     /// A length as it reads on a button: "45 min", "2 h", "1 h 30".
     static func label(_ minutes: Int) -> String {
         let (h, m) = minutes.quotientAndRemainder(dividingBy: 60)
-        return h == 0 ? "\(m) min" : m == 0 ? "\(h) h" : "\(h) h \(m)"
+        return h == 0 ? String(localized: "\(m) min", comment: "A sit's length as it reads on a button or in a line: minutes only, '45 min'")
+            : m == 0 ? String(localized: "\(h) h", comment: "A sit's length as it reads on a button or in a line: whole hours, '2 h'")
+            : String(localized: "\(h) h \(m)", comment: "A sit's length as it reads on a button or in a line: hours and minutes, '1 h 30'")
     }
 }
 

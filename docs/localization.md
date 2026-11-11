@@ -167,7 +167,7 @@ Done November 11, 2026. How it came out:
   `PlanCard`, `BreathTonesSection`, `SlideToBegin`), which can use `titleInSentence`-style
   entries.
 
-### ☐ Session 4: Model strings
+### ☑ Session 4: Model strings
 
 Make every model-layer string the meditator can see localizable (`String(localized:)`, or
 `LocalizedStringResource` where it's passed to a view or an intent): the files listed under
@@ -176,6 +176,37 @@ Log messages and `fatalError`s stay English.
 
 **Done when** a sweep for capitalized string literals in `Meditaring/`, `Shared/` and `Widgets/`
 finds only localized strings, identifiers and logs.
+
+Done November 11, 2026. How it came out:
+
+- Every name and description in the model is a `String(localized:)` entry with a comment saying
+  where it shows: practices, sounds, bells, breath cues, tones, moods, pause causes, periods and
+  parts of the day, reminder routines and lines, welcome lines, hints, summary notes, the
+  starting plan, the year of rings, the tree's key, a ring's facts and captions, the widgets'
+  "Last sat" line, the Lock Screen's hints while a sit plays. The app's catalog went from 475 to
+  863 strings; the widgets' holds their own copies of the `Shared/` lines.
+- The sweep also covered the views' own `String`s (footers, values, alerts built in code), as
+  the Done-when names all of `Meditaring/`. Helpers that only pass a title to SwiftUI
+  (`GuideSection`, `StatTile`, Stats' `section`, `TimingNote`, the timing steppers, the custom
+  length's dials, Intro's wide buttons, Settings' rows) now take a `LocalizedStringKey`.
+- No more case changes on translated text: `Mood` and the stats periods gained mid-sentence forms
+  (`Mood.titleInSentence`) or whole entries, and every `.title.lowercased()` is gone; the plan
+  card's heading uses `.textCase(.uppercase)`. Footers that added sentence pieces are whole
+  sentences joined by a space.
+- The sit screen's focus line comes from `SessionMode.focusPrompts` ("feel the feet", "wish
+  yourself well"), whole entries. `focuses` stays English: the voice says those words and names
+  its clips after them (Session 8). The voice footer and the "let it be" switch quote the spoken
+  words inside their entries, like the recipe line, so they must stay in step with the voice.
+- The slide to begin takes its track words as an entry of their own ("Slide to begin", "Slide to
+  begin day 3") instead of lowercasing its title.
+- Units are entries too: `SitLengths.label` ("45 min", "2 h", "1 h 30"), a length picker's "min"
+  and "h", a paced practice's timing ("3 + 1 in · 6 out s"). Quotation marks around the
+  meditator's words are the `“%@”` entry, so French can use « ».
+- One English change, VoiceOver only: Breath tones' stop button said "Stop hear a cyclic sigh";
+  it now says "Stop the cyclic sigh" (and "Stop the box breath").
+- Left English on purpose: the voice's words (`focuses`, `spokenFocuses`, `allowingReminder`),
+  identifiers (raw values, keys, file and asset names), URLs, logs and preconditions, and the "Hz"
+  and "kHz" symbols. Shortcuts' phrases and the intent's names were already localizable.
 
 ### ☐ Session 5: Views, system surfaces and layout
 
@@ -249,3 +280,4 @@ give each language its own privacy and support URL.
 - November 11, 2026: Session 1 drafted `docs/localization-style.md` (glossary and tone); left unticked until the developer and reviewers agree every term.
 - November 11, 2026: Session 2 added the String Catalogs, `just l10n-sync` and `just l10n-check`, pinned the tests to English, and wrote down what persisted data holds display text.
 - November 11, 2026: Session 3 took the grammar out of code: plural entries for counts, whole sentences for ring names, milestones and the recipe line, and numbers that follow the locale.
+- November 11, 2026: Session 4 made the model's strings, and the strings views build in code, catalog entries with comments, with no code changing the case of translated text.

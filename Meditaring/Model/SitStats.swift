@@ -11,10 +11,10 @@ enum StatsPeriod: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .week: "7 days"
-        case .month: "30 days"
-        case .year: "Year"
-        case .all: "All time"
+        case .week: String(localized: "7 days", comment: "Stats, period picker: the last 7 days")
+        case .month: String(localized: "30 days", comment: "Stats, period picker: the last 30 days")
+        case .year: String(localized: "Year", comment: "Stats, period picker: the last 365 days")
+        case .all: String(localized: "All time", comment: "Stats, period picker: every sit")
         }
     }
 
@@ -90,10 +90,10 @@ enum DayPart: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .morning: "Morning"
-        case .afternoon: "Afternoon"
-        case .evening: "Evening"
-        case .night: "Night"
+        case .morning: String(localized: "Morning", comment: "Stats, 'When you sit': sits begun 5–12")
+        case .afternoon: String(localized: "Afternoon", comment: "Stats, 'When you sit': sits begun 12–17")
+        case .evening: String(localized: "Evening", comment: "Stats, 'When you sit': sits begun 17–22")
+        case .night: String(localized: "Night", comment: "Stats, 'When you sit': sits begun 22–5")
         }
     }
 

@@ -21,7 +21,7 @@ struct WhyView: View {
             Section {
                 if let current, !writing {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("\u{201C}\(current.text)\u{201D}")
+                        Text("\u{201C}\(current.text)\u{201D}", comment: "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit")
                             .font(.title3.weight(.light))
                             .fontDesign(.serif)
                             .italic()
@@ -110,9 +110,9 @@ struct WhyView: View {
 
     private var writingFooter: String {
         if writing || current == nil {
-            return "One line, in your own words, on why you meditate. Your own reason carries more weight than anything the app could say. Writing it anew later keeps what you wrote before."
+            return String(localized: "One line, in your own words, on why you meditate. Your own reason carries more weight than anything the app could say. Writing it anew later keeps what you wrote before.", comment: "Settings, Why you sit: the footer under the line written, while writing, or before anything is written")
         }
-        return "Writing it anew keeps this one under Earlier. Within \(Int(Why.correctionSeconds / 60)) minutes of writing it, it corrects this one instead, as for a typo."
+        return String(localized: "Writing it anew keeps this one under Earlier. Within \(Int(Why.correctionSeconds / 60)) minutes of writing it, it corrects this one instead, as for a typo.", comment: "Settings, Why you sit: the footer under the line written, once written; 'Earlier' names the list below; some minutes, always more than one")
     }
 
     private func startWriting(from text: String) {

@@ -165,7 +165,8 @@ struct SessionView: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .accessibilityElement()
-        .accessibilityLabel("Meditation in progress. \(shownWhy.map { "You wrote: \($0). " } ?? "")\(prompt)")
+        .accessibilityLabel(shownWhy.map { String(localized: "Meditation in progress. You wrote: \($0). \(prompt)", comment: "VoiceOver, the sit screen: while the meditator's own reason for sitting shows, then what the screen says now ('feel the feet', or the breath's step)") }
+                            ?? String(localized: "Meditation in progress. \(prompt)", comment: "VoiceOver, the sit screen: then what the screen says now ('feel the feet', or the breath's step)"))
         .accessibilityHint("Tap when you notice your mind has wandered. Tap with two fingers to pause.")
         .accessibilityAddTraits(.allowsDirectInteraction)
         .accessibilityAction(.magicTap) { session.pause() }
@@ -182,14 +183,8 @@ struct SessionView: View {
 
     /// Names where attention rests now, in the practice's own words.
     private var focusPrompt: String {
-        let focuses = session.mode.focuses
-        guard focuses.indices.contains(session.moment.focus) else { return "" }
-        let focus = focuses[session.moment.focus]
-        return switch session.mode {
-        case .bodyScan: "feel \(focus)"
-        case .lovingKindness: "wish \(focus) well"
-        default: "rest with \(focus)"
-        }
+        let prompts = session.mode.focusPrompts
+        return prompts.indices.contains(session.moment.focus) ? prompts[session.moment.focus] : ""
     }
 
     /// The meditator's own words, through the first seconds of the sit, if this sit offers them.
@@ -203,15 +198,17 @@ struct SessionView: View {
 
     private var prompt: String {
         switch session.moment.phase {
-        case .settling: "settle in, close your eyes"
-        case .open: "breathe naturally"
-        case .inhale: "in through the nose"
-        case .topUp: "a little more"
-        case .holdIn: "hold"
-        case .holdOut: "rest, empty"
-        case .exhale: "slowly out"
+        case .settling: String(localized: "settle in, close your eyes", comment: "The sit screen: the words under the breath ring, as the sit begins")
+        case .open: String(localized: "breathe naturally", comment: "The sit screen: the words under the breath ring, with no paced breath")
+        case .inhale: String(localized: "in through the nose", comment: "The sit screen: the words under the breath ring, while breathing in (also in Fine-tuning's preview)")
+        case .topUp: String(localized: "a little more", comment: "The sit screen: the words under the breath ring, the cyclic sigh's second, shorter sip in")
+        case .holdIn: String(localized: "hold", comment: "The sit screen: the words under the breath ring, holding with full lungs")
+        case .holdOut: String(localized: "rest, empty", comment: "The sit screen: the words under the breath ring, resting with empty lungs")
+        case .exhale: String(localized: "slowly out", comment: "The sit screen: the words under the breath ring, while breathing out")
         case .focus: focusPrompt
-        case .overtime: session.mode.isBreathPractice ? "time is up, breathe naturally" : "time is up, rest as you are"
+        case .overtime: session.mode.isBreathPractice
+            ? String(localized: "time is up, breathe naturally", comment: "The sit screen: the words under the breath ring, after the bell, sitting on, in a breath practice")
+            : String(localized: "time is up, rest as you are", comment: "The sit screen: the words under the breath ring, after the bell, sitting on, in the other practices")
         case .finished: ""
         }
     }
@@ -223,7 +220,7 @@ private struct WhyOnSitScreen: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Text("\u{201C}\(text)\u{201D}")
+            Text("\u{201C}\(text)\u{201D}", comment: "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit")
                 .font(.title3.weight(.light))
                 .italic()
                 .fontDesign(.serif)

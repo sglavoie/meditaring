@@ -9,9 +9,9 @@ final class RemoteCatchInput {
     /// What the Lock Screen says while the sit runs; it changes once the sit carries on past the bell.
     private var runningHint = RemoteCatchInput.sittingHint
 
-    private static let sittingHint = "Press play/pause when you notice you've drifted"
-    private static let overtimeHint = "Time is up. Breathe naturally, sit as long as you like"
-    private static let pausedHint = "Paused. Press play to carry on"
+    private static var sittingHint: String { String(localized: "Press play/pause when you notice you've drifted", comment: "Lock Screen and Control Center, while a sit plays: how to mark a return with the headphones' or Lock Screen's play button") }
+    private static var overtimeHint: String { String(localized: "Time is up. Breathe naturally, sit as long as you like", comment: "Lock Screen and Control Center, while a sit plays: the sit carries on past its bell") }
+    private static var pausedHint: String { String(localized: "Paused. Press play to carry on", comment: "Lock Screen and Control Center, while a sit plays: the sit is paused") }
 
     /// Nil `duration` is an open-ended sit: the Lock Screen counts up with no end.
     func activate(duration: Double?, onPress: @escaping @MainActor @Sendable () -> Void) {

@@ -89,7 +89,7 @@ struct ExploreView: View {
             .overlay { if let loupe { magnifier(at: loupe) } }
             .accessibilityElement()
             .accessibilityLabel("\(scope.title), up close")
-            .accessibilityValue(ring.map { $0.describe() } ?? "No ring picked.")
+            .accessibilityValue(ring.map { $0.describe() } ?? String(localized: "No ring picked.", comment: "VoiceOver, Explore: the tree's value while no ring is picked"))
             .accessibilityHint("Swipe up or down to go through it ring by ring.")
             .accessibilityAdjustableAction { direction in
                 switch direction {
@@ -272,7 +272,7 @@ struct ExploreView: View {
     /// "Ring 34 of 80, counting out from the pith."
     private var position: String {
         guard let selected else { return Format.count(data.rings.count, .ring) }
-        return "Ring \(Format.number(selected + 1)) of \(Format.number(data.rings.count))"
+        return String(localized: "Ring \(selected + 1) of \(data.rings.count)", comment: "Explore, the caption above a picked ring: its place counting out from the pith, e.g. 'Ring 34 of 80'")
     }
 
     private func factSheet(_ facts: RingFacts) -> some View {
@@ -281,7 +281,7 @@ struct ExploreView: View {
                 .font(.title3.weight(.medium))
                 .fontDesign(.serif)
             if !facts.note.isEmpty {
-                Text("\u{201C}\(facts.note)\u{201D}")
+                Text("\u{201C}\(facts.note)\u{201D}", comment: "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit")
                     .font(.body.italic())
                     .fontDesign(.serif)
             }

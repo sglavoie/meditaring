@@ -26,10 +26,10 @@ enum Welcome {
     }
 
     static let lines = [
-        "A new ring starts today.",
-        "Welcome. A new ring starts today.",
-        "Good to see you. Today is a fresh start.",
-        "Today is a fresh start. Your tree is here.",
+        String(localized: "A new ring starts today.", comment: "Home, greeting after several days without a sit"),
+        String(localized: "Welcome. A new ring starts today.", comment: "Home, greeting after several days without a sit"),
+        String(localized: "Good to see you. Today is a fresh start.", comment: "Home, greeting after several days without a sit"),
+        String(localized: "Today is a fresh start. Your tree is here.", comment: "Home greeting, and reminder text, after several days without a sit"),
     ]
 
     /// One of `lines`, chosen by the day so a return keeps its line for the whole day.

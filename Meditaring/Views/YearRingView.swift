@@ -85,10 +85,10 @@ struct YearRingView: View {
     private var span: String {
         let style = Date.FormatStyle.dateTime.month(.wide).year()
         let last = Calendar.current.date(byAdding: .day, value: -1, to: year.end) ?? year.end
-        return "\(year.start.formatted(style)) to \(last.formatted(style))"
+        return String(localized: "\(year.start.formatted(style)) to \(last.formatted(style))", comment: "Home, a year's anniversary: the months it spans, 'March 2025 to March 2026'")
     }
 
-    private var posterTitle: String { year.title.prefix(1).uppercased() + year.title.dropFirst() }
+    private var posterTitle: String { year.title }
 
     /// The title, then the tree growing again with a note for each season it grows through,
     /// then home to C as the light comes up, then the lines one by one.

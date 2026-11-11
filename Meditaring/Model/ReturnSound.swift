@@ -26,23 +26,23 @@ enum ReturnSound: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .chime: "Chime"
-        case .softBell: "Soft bell"
-        case .tingsha: "Tingsha"
-        case .bowl: "Singing bowl"
-        case .crystalBowl: "Crystal bowl"
-        case .vibration: "Vibration"
+        case .chime: String(localized: "Chime", comment: "A sound's name in a picker: the Chime, as the bell rung each minute or the sound of a return")
+        case .softBell: String(localized: "Soft bell", comment: "A sound's name in a picker: the Soft bell, as the bell rung each minute or the sound of a return")
+        case .tingsha: String(localized: "Tingsha", comment: "A sound's name in a picker: the Tingsha (two small cymbals), as the bell rung each minute or the sound of a return")
+        case .bowl: String(localized: "Singing bowl", comment: "A sound's name in a picker: the Singing bowl, as the background sound, the bell rung each minute or the sound of a return")
+        case .crystalBowl: String(localized: "Crystal bowl", comment: "Settings, Return sound picker: a sound's name")
+        case .vibration: String(localized: "Vibration", comment: "Settings, Return sound picker: no sound, a vibration only")
         }
     }
 
     var detail: String {
         switch self {
-        case .chime: "Two bright notes, A and E, gone in a moment."
-        case .softBell: "A small bell on A, struck gently, fading slowly away."
-        case .tingsha: "Two small cymbals touched together: high, shimmering slowly away."
-        case .bowl: "A small bowl struck once, wavering as it rings out."
-        case .crystalBowl: "One pure, round note on G that thins out slowly to silence."
-        case .vibration: "No sound: a firm tap, then a soft buzz fading away under your hand."
+        case .chime: String(localized: "Two bright notes, A and E, gone in a moment.", comment: "Settings, Return sound picker: how the Chime sounds")
+        case .softBell: String(localized: "A small bell on A, struck gently, fading slowly away.", comment: "Settings, Return sound picker: how the Soft bell sounds")
+        case .tingsha: String(localized: "Two small cymbals touched together: high, shimmering slowly away.", comment: "Settings, Return sound picker: how the Tingsha sounds")
+        case .bowl: String(localized: "A small bowl struck once, wavering as it rings out.", comment: "Settings, Return sound picker: how the Singing bowl sounds")
+        case .crystalBowl: String(localized: "One pure, round note on G that thins out slowly to silence.", comment: "Settings, Return sound picker: how the Crystal bowl sounds")
+        case .vibration: String(localized: "No sound: a firm tap, then a soft buzz fading away under your hand.", comment: "Settings, Return sound picker: how the Vibration feels")
         }
     }
 }

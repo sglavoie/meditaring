@@ -47,17 +47,17 @@ struct BackgroundSound: Sendable, Equatable, RawRepresentable {
 
         var title: String {
             switch self {
-            case .off: "Off"
-            case .white: "White noise"
-            case .pink: "Pink noise"
-            case .brown: "Brown noise"
-            case .grey: "Grey noise"
-            case .bowl: "Singing bowl"
-            case .bowlLarge: "Large bowl"
-            case .bowlSmall: "Small bowl"
-            case .bowlSet: "Three bowls"
-            case .bowlSung: "Sung bowl"
-            case .bowlMeditation: "Bowl meditation"
+            case .off: String(localized: "Off", comment: "A setting's value or choice: turned off, or none chosen")
+            case .white: String(localized: "White noise", comment: "Practice settings, Background sound picker: a sound's name")
+            case .pink: String(localized: "Pink noise", comment: "Practice settings, Background sound picker: a sound's name")
+            case .brown: String(localized: "Brown noise", comment: "Practice settings, Background sound picker: a sound's name")
+            case .grey: String(localized: "Grey noise", comment: "Practice settings, Background sound picker: a sound's name")
+            case .bowl: String(localized: "Singing bowl", comment: "A sound's name in a picker: the Singing bowl, as the background sound, the bell rung each minute or the sound of a return")
+            case .bowlLarge: String(localized: "Large bowl", comment: "Practice settings, Background sound picker: a sound's name")
+            case .bowlSmall: String(localized: "Small bowl", comment: "Practice settings, Background sound picker: a sound's name")
+            case .bowlSet: String(localized: "Three bowls", comment: "Practice settings, Background sound picker: a sound's name")
+            case .bowlSung: String(localized: "Sung bowl", comment: "Practice settings, Background sound picker: a bowl circled with a stick so it sings")
+            case .bowlMeditation: String(localized: "Bowl meditation", comment: "Practice settings, Background sound picker: seven bowls played freely for the whole sit")
             default:
                 frequency.map { $0 >= 1_000 ? "\(Int($0 / 1_000)) kHz" : "\(Int($0)) Hz" } ?? rawValue
             }
@@ -83,17 +83,17 @@ struct BackgroundSound: Sendable, Equatable, RawRepresentable {
 
         var detail: String? {
             switch self {
-            case .white: "Even across every pitch, like a fan or static."
-            case .pink: "Softer highs, like steady rain."
-            case .brown: "Deep and rumbling, like a waterfall or distant surf."
-            case .grey: "Shaped so every pitch sounds equally loud to the ear."
-            case .bowl: "Struck softly, then left to ring until it fades to silence, and struck again."
-            case .bowlLarge: "A deep, slow hum that rings for most of a minute before it's struck again."
-            case .bowlSmall: "Brighter and quicker to fade, struck a little more often."
-            case .bowlSet: "A low, a middle and a high bowl, struck in turn, never quite in rhythm."
-            case .bowlSung: "Circled with a wooden stick, so it sings without a break."
+            case .white: String(localized: "Even across every pitch, like a fan or static.", comment: "Practice settings, Background sound picker: how White noise sounds")
+            case .pink: String(localized: "Softer highs, like steady rain.", comment: "Practice settings, Background sound picker: how Pink noise sounds")
+            case .brown: String(localized: "Deep and rumbling, like a waterfall or distant surf.", comment: "Practice settings, Background sound picker: how Brown noise sounds")
+            case .grey: String(localized: "Shaped so every pitch sounds equally loud to the ear.", comment: "Practice settings, Background sound picker: how Grey noise sounds")
+            case .bowl: String(localized: "Struck softly, then left to ring until it fades to silence, and struck again.", comment: "Practice settings, Background sound picker: how the Singing bowl sounds")
+            case .bowlLarge: String(localized: "A deep, slow hum that rings for most of a minute before it's struck again.", comment: "Practice settings, Background sound picker: how the Large bowl sounds")
+            case .bowlSmall: String(localized: "Brighter and quicker to fade, struck a little more often.", comment: "Practice settings, Background sound picker: how the Small bowl sounds")
+            case .bowlSet: String(localized: "A low, a middle and a high bowl, struck in turn, never quite in rhythm.", comment: "Practice settings, Background sound picker: how Three bowls sounds")
+            case .bowlSung: String(localized: "Circled with a wooden stick, so it sings without a break.", comment: "Practice settings, Background sound picker: how the Sung bowl sounds")
             case .bowlMeditation:
-                "Seven bowls, large to small, played freely for the whole sit: always in tune, never a loop, with room to fall silent."
+                String(localized: "Seven bowls, large to small, played freely for the whole sit: always in tune, never a loop, with room to fall silent.", comment: "Practice settings, Background sound picker: how the Bowl meditation sounds")
             default: nil
             }
         }

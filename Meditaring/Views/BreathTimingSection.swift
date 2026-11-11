@@ -61,7 +61,7 @@ struct BreathTimingSection: View {
         (60 / Double(cycle)).formatted(.number.precision(.fractionLength(0...1)))
     }
 
-    private func step(_ title: String, systemImage: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
+    private func step(_ title: LocalizedStringKey, systemImage: String, value: Binding<Int>, range: ClosedRange<Int>) -> some View {
         Stepper(value: value, in: range) {
             LabeledContent {
                 Text("\(value.wrappedValue) s").monospacedDigit()
@@ -71,7 +71,7 @@ struct BreathTimingSection: View {
         }
     }
 
-    private func reset(_ title: String, disabled: Bool, action: @escaping () -> Void) -> some View {
+    private func reset(_ title: LocalizedStringKey, disabled: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .disabled(disabled)
     }
@@ -79,9 +79,9 @@ struct BreathTimingSection: View {
 
 /// A heads-up under a timing that may not do what the meditator wants. It never blocks the choice.
 struct TimingNote: View {
-    let text: String
+    let text: LocalizedStringKey
 
-    init(_ text: String) { self.text = text }
+    init(_ text: LocalizedStringKey) { self.text = text }
 
     var body: some View {
         Label(text, systemImage: "info.circle")

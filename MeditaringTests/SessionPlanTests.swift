@@ -135,6 +135,16 @@ struct NewPracticeTests {
         }
     }
 
+    @Test func theSitScreenWordsEachFocus() {
+        for mode in SessionMode.allCases {
+            #expect(mode.focusPrompts.count == mode.focuses.count)
+            #expect(mode.listedFocuses.count == mode.focuses.count)
+        }
+        #expect(SessionMode.bodyScan.focusPrompts.first == "feel the feet")
+        #expect(SessionMode.lovingKindness.focusPrompts.first == "wish yourself well")
+        #expect(SessionMode.openAwareness.focusPrompts == ["rest with whatever arises"])
+    }
+
     @Test func speakingIsOnUntilTurnedOff() {
         let defaults = UserDefaults(suiteName: "speaksFocusesTest")!
         defaults.removePersistentDomain(forName: "speaksFocusesTest")

@@ -72,7 +72,8 @@ struct TreeWidgetView: View {
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
                 Text("Your tree").font(.headline).fontDesign(.serif)
-                Text(hasRings ? entry.summary?.practiceTime ?? "" : "Your first ring will grow here.")
+                Text(hasRings ? entry.summary?.practiceTime ?? ""
+                     : String(localized: "Your first ring will grow here.", comment: "Lock Screen widget, under 'Your tree': no sit kept yet"))
                     .font(.caption)
                 if let line = entry.summary?.lastSatLine(now: entry.date) {
                     Text(line).font(.caption).foregroundStyle(.secondary)

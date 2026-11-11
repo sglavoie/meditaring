@@ -18,16 +18,18 @@ extension SitSummary {
     /// What ended the sit, then whether a ring grew, before anything else.
     var endingNote: String? {
         if endedAtOpenLimit {
-            return "Sat \(Int(SessionPlan.openEndedLimit / 3600)) hours, so the bell rang and the sit ended on its own and was kept."
+            return String(localized: "Sat \(Int(SessionPlan.openEndedLimit / 3600)) hours, so the bell rang and the sit ended on its own and was kept.",
+                          comment: "Summary, after an open-ended sit reached its limit of some hours (more than one)")
         }
         if endedAtOvertimeLimit {
-            return "Sat \(Int(SessionPlan.overtimeLimit / 60)) minutes past the bell, so the sit ended on its own and was kept."
+            return String(localized: "Sat \(Int(SessionPlan.overtimeLimit / 60)) minutes past the bell, so the sit ended on its own and was kept.",
+                          comment: "Summary, after a sit went on past its bell to the limit of some minutes (more than one)")
         }
         if endedWhilePaused {
-            return saved ? "Paused for 30 minutes, so the sit ended on its own and was kept."
-                         : "Paused for 30 minutes, so the sit ended on its own, too short to keep."
+            return saved ? String(localized: "Paused for 30 minutes, so the sit ended on its own and was kept.", comment: "Summary, after a sit left paused for 30 minutes")
+                         : String(localized: "Paused for 30 minutes, so the sit ended on its own, too short to keep.", comment: "Summary, after a sit left paused for 30 minutes, too short to grow a ring")
         }
-        if !saved { return "Too short to keep, so no ring grew." }
+        if !saved { return String(localized: "Too short to keep, so no ring grew.", comment: "Summary, after a sit too short to keep") }
         return nil
     }
 
@@ -35,7 +37,7 @@ extension SitSummary {
     /// letting the breath go: its cues already let go of it before the bell.
     var quietNote: String? {
         if let pauses = Format.pauses(pauses) { return pauses }
-        if returns == 0 { return "Next time, a tap marks each drift you notice." }
+        if returns == 0 { return String(localized: "Next time, a tap marks each drift you notice.", comment: "Summary, after a sit with no returns marked") }
         return nil
     }
 

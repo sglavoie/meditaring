@@ -33,8 +33,11 @@ enum StartingPlan {
 
         /// "First week · day 3 of 7", "Week 2 · day 1 of 7".
         var title: String {
-            let week = week == 1 ? "First week" : "Week \(week)"
-            return "\(week) · day \(dayOfWeek) of \(StartingPlan.daysPerWeek)"
+            week == 1
+                ? String(localized: "First week · day \(dayOfWeek) of \(StartingPlan.daysPerWeek)",
+                         comment: "Home, the starting plan's card: the day of the plan's first week, e.g. 'First week · day 3 of 7'")
+                : String(localized: "Week \(week) · day \(dayOfWeek) of \(StartingPlan.daysPerWeek)",
+                         comment: "Home, the starting plan's card: the week and the day of it, e.g. 'Week 2 · day 1 of 7'")
         }
 
         /// The practice this day uses, given which are on: a practice that's turned off is left
@@ -48,13 +51,13 @@ enum StartingPlan {
     /// last day to sit with the one that suited best. Box breathing is left out: its holds are
     /// more to take on in a first week.
     static let firstWeek: [(mode: SessionMode?, note: String)] = [
-        (.natural, "Feel the breath as it is. When you notice your mind has wandered, tap and come back. That's the whole practice."),
-        (.natural, "Your mind will wander many times. Each tap is a moment of noticing, so every one is a success."),
-        (.cyclicSigh, "Let the tones lead the breath: in through the nose, a little more in, then a long, slow breath out."),
-        (.bodyScan, "Attention moves up through the body, from the feet. At each part, feel whatever is there, even if it's nothing much."),
-        (.natural, "Try keeping your eyes closed the whole way through. The bell will tell you when the time is up."),
-        (.lovingKindness, "Silently offer simple good wishes, starting with yourself. Warm feelings don't have to come."),
-        (nil, "Choose the practice that suited you best this week."),
+        (.natural, String(localized: "Feel the breath as it is. When you notice your mind has wandered, tap and come back. That's the whole practice.", comment: "Home, the starting plan's card: what to bring to this day's sit, day 1 of the first week")),
+        (.natural, String(localized: "Your mind will wander many times. Each tap is a moment of noticing, so every one is a success.", comment: "Home, the starting plan's card: what to bring to this day's sit, day 2 of the first week")),
+        (.cyclicSigh, String(localized: "Let the tones lead the breath: in through the nose, a little more in, then a long, slow breath out.", comment: "Home, the starting plan's card: what to bring to this day's sit, day 3 of the first week")),
+        (.bodyScan, String(localized: "Attention moves up through the body, from the feet. At each part, feel whatever is there, even if it's nothing much.", comment: "Home, the starting plan's card: what to bring to this day's sit, day 4 of the first week")),
+        (.natural, String(localized: "Try keeping your eyes closed the whole way through. The bell will tell you when the time is up.", comment: "Home, the starting plan's card: what to bring to this day's sit, day 5 of the first week")),
+        (.lovingKindness, String(localized: "Silently offer simple good wishes, starting with yourself. Warm feelings don't have to come.", comment: "Home, the starting plan's card: what to bring to this day's sit, day 6 of the first week")),
+        (nil, String(localized: "Choose the practice that suited you best this week.", comment: "Home, the starting plan's card: what to bring to this day's sit, day 7 of the first week")),
     ]
 
     static func step(_ number: Int) -> Step {
@@ -66,8 +69,10 @@ enum StartingPlan {
             return Step(number: number, mode: day.mode, minutes: minutes, note: day.note)
         }
         let note = (number - 1) % daysPerWeek == 0
-            ? "A little longer this week: \(minutes) minutes, with any practice you like."
-            : "\(minutes) minutes, with any practice you like."
+            ? String(localized: "A little longer this week: \(minutes) minutes, with any practice you like.",
+                     comment: "Home, the starting plan's card: the first day of a week after the first, with its sit length in minutes (always more than one)")
+            : String(localized: "\(minutes) minutes, with any practice you like.",
+                     comment: "Home, the starting plan's card: a day after the first week, with its sit length in minutes (always more than one)")
         return Step(number: number, mode: nil, minutes: minutes, note: note)
     }
 

@@ -18,12 +18,12 @@ enum MinuteBell: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .softBell: "Soft bell"
-        case .chime: "Chime"
-        case .tingsha: "Tingsha"
-        case .templeBell: "Temple bell"
-        case .gong: "Gong"
-        case .bowl: "Singing bowl"
+        case .softBell: String(localized: "Soft bell", comment: "A sound's name in a picker: the Soft bell, as the bell rung each minute or the sound of a return")
+        case .chime: String(localized: "Chime", comment: "A sound's name in a picker: the Chime, as the bell rung each minute or the sound of a return")
+        case .tingsha: String(localized: "Tingsha", comment: "A sound's name in a picker: the Tingsha (two small cymbals), as the bell rung each minute or the sound of a return")
+        case .templeBell: String(localized: "Temple bell", comment: "Practice settings, Minute bell picker: a bell's name")
+        case .gong: String(localized: "Gong", comment: "Practice settings, Minute bell picker: a bell's name")
+        case .bowl: String(localized: "Singing bowl", comment: "A sound's name in a picker: the Singing bowl, as the background sound, the bell rung each minute or the sound of a return")
         }
     }
 
@@ -41,12 +41,12 @@ enum MinuteBell: String, CaseIterable, Identifiable, Sendable {
 
     var detail: String {
         switch self {
-        case .softBell: "Low and gentle, gone in a few seconds."
-        case .chime: "A single metal chime, bright and clear."
-        case .tingsha: "Two small cymbals touched together: high, with a shimmer."
-        case .templeBell: "A deep bronze bell with a long, humming tail."
-        case .gong: "A low gong struck softly, its shimmer swelling after the strike."
-        case .bowl: "A small bowl struck once, wavering as it rings."
+        case .softBell: String(localized: "Low and gentle, gone in a few seconds.", comment: "Practice settings, Minute bell picker: how the Soft bell sounds")
+        case .chime: String(localized: "A single metal chime, bright and clear.", comment: "Practice settings, Minute bell picker: how the Chime sounds")
+        case .tingsha: String(localized: "Two small cymbals touched together: high, with a shimmer.", comment: "Practice settings, Minute bell picker: how the Tingsha sounds")
+        case .templeBell: String(localized: "A deep bronze bell with a long, humming tail.", comment: "Practice settings, Minute bell picker: how the Temple bell sounds")
+        case .gong: String(localized: "A low gong struck softly, its shimmer swelling after the strike.", comment: "Practice settings, Minute bell picker: how the Gong sounds")
+        case .bowl: String(localized: "A small bowl struck once, wavering as it rings.", comment: "Practice settings, Minute bell picker: how the Singing bowl sounds")
         }
     }
 }

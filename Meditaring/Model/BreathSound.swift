@@ -28,17 +28,17 @@ enum BreathSound: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .tones: "Tones"
-        case .human: "Human breath"
-        case .haptics: "Haptics"
+        case .tones: String(localized: "Tones", comment: "Practice settings, Breath cue picker: a gliding tone follows the breath")
+        case .human: String(localized: "Human breath", comment: "Practice settings, Breath cue picker: a recorded person breathing")
+        case .haptics: String(localized: "Haptics", comment: "Practice settings, Breath cue picker: taps only, no sound")
         }
     }
 
     var detail: String {
         switch self {
-        case .tones: "A soft tone rises as you breathe in and falls as you breathe out."
-        case .human: "Someone breathing calmly beside you, in time with your counts."
-        case .haptics: "No sound for the breath: the phone taps each step, so you can feel where it is."
+        case .tones: String(localized: "A soft tone rises as you breathe in and falls as you breathe out.", comment: "Practice settings, Breath cue picker: what Tones does")
+        case .human: String(localized: "Someone breathing calmly beside you, in time with your counts.", comment: "Practice settings, Breath cue picker: what Human breath does")
+        case .haptics: String(localized: "No sound for the breath: the phone taps each step, so you can feel where it is.", comment: "Practice settings, Breath cue picker: what Haptics does")
         }
     }
 

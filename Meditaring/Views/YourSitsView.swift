@@ -65,9 +65,10 @@ struct YourSitsView: View {
 
     private var startOverMessage: String {
         let count = sits.filter { $0.sitSeconds >= Sit.minimumSeconds }.count
-        let rings = count == 1 ? "1 ring" : "\(count) rings"
-        let iCloud = SitStore.syncing && SitStore.hasAccount ? " on every iPhone signed in to your iCloud" : ""
-        return "Every tree loses its \(rings)\(iCloud), and anything saved to Apple Health goes too. Your settings stay. This can't be undone."
+        let rings = Format.count(count, .ring)
+        return SitStore.syncing && SitStore.hasAccount
+            ? String(localized: "Every tree loses its \(rings) on every iPhone signed in to your iCloud, and anything saved to Apple Health goes too. Your settings stay. This can't be undone.", comment: "Settings, Your sits: the Erase all sits alert's message, with iCloud on; how many rings go, e.g. '12 rings'")
+            : String(localized: "Every tree loses its \(rings), and anything saved to Apple Health goes too. Your settings stay. This can't be undone.", comment: "Settings, Your sits: the Erase all sits alert's message; how many rings go, e.g. '12 rings'")
     }
 
     private func startOver(reasons: Bool) {
@@ -120,28 +121,28 @@ struct YourSitsView: View {
 
     private var healthFooter: String {
         _ = healthAsked
-        if healthUnavailable { return "Apple Health isn't available in this build." }
+        if healthUnavailable { return String(localized: "Apple Health isn't available in this build.", comment: "Settings, Your sits: Apple Health's footer: Health can't be used in this build") }
         let health = HealthSync.shared
         if (savesMindful && health.isDenied(HealthSync.mindfulType))
             || (savesStateOfMind && ratesMood && health.isDenied(HealthSync.stateOfMindType)) {
-            return "Meditaring isn't allowed to save this to Health. To allow it, open the Health app, tap your picture, then Apps, then Meditaring."
+            return String(localized: "Meditaring isn't allowed to save this to Health. To allow it, open the Health app, tap your picture, then Apps, then Meditaring.", comment: "Settings, Your sits: Apple Health's footer: Health access was refused")
         }
-        return "Each sit you sit from now on is saved as Mindful Minutes, with its pauses left out, next to your sleep and heart rate variability. Ratings go to State of Mind as momentary emotions, one as the sit begins and one as it ends. Undoing or deleting a sit takes it out of Health too."
+        return String(localized: "Each sit you sit from now on is saved as Mindful Minutes, with its pauses left out, next to your sleep and heart rate variability. Ratings go to State of Mind as momentary emotions, one as the sit begins and one as it ends. Undoing or deleting a sit takes it out of Health too.", comment: "Settings, Your sits: Apple Health's footer: what is saved; Mindful Minutes and State of Mind are Apple Health's own names, as Health shows them in the language")
     }
 
     private var iCloudStatus: String {
-        if !SitStore.syncing { return "Off" }
-        return SitStore.hasAccount ? "On" : "Signed out"
+        if !SitStore.syncing { return String(localized: "Off", comment: "A setting's value or choice: turned off, or none chosen") }
+        return SitStore.hasAccount ? String(localized: "On", comment: "Settings, Your sits: iCloud backup's value: on") : String(localized: "Signed out", comment: "Settings, Your sits: iCloud backup's value: on, but no iCloud account signed in")
     }
 
     private var iCloudFooter: String {
         if !SitStore.syncing {
-            return "Sits are kept on this phone only."
+            return String(localized: "Sits are kept on this phone only.", comment: "Settings, Your sits: iCloud's footer: iCloud backup is off")
         }
         if !SitStore.hasAccount {
-            return "Sign in to iCloud in the Settings app to back up your sits. Until then they're kept on this phone only."
+            return String(localized: "Sign in to iCloud in the Settings app to back up your sits. Until then they're kept on this phone only.", comment: "Settings, Your sits: iCloud's footer: no iCloud account signed in")
         }
-        return "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Settings stay on each phone."
+        return String(localized: "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Settings stay on each phone.", comment: "Settings, Your sits: iCloud's footer: iCloud backup is on")
     }
 }
 

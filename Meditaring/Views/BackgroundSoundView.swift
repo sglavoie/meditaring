@@ -82,17 +82,18 @@ struct BackgroundSoundView: View {
     }
 
     private var soundFooter: String {
-        var text = "Tap a sound to hear it, and tap it again to stop. In a sit, it starts with the sit, swelling in over a few seconds"
+        var parts = [String(localized: "Tap a sound to hear it, and tap it again to stop.", comment: "Practice settings, Background sound: the footer, its first sentence")]
         if let minutes = sound.fadeAfter {
-            text += sound.kind.isBowl && sound.kind != .bowlSung
-                ? ". After \(minutes) minutes the bowl isn't struck again and rings out to silence, so you can settle with it and go on in quiet."
-                : ". After \(minutes) minutes it fades slowly away, so you can settle with it and go on in quiet."
-            text += " A shorter sit ends before then, with the sound fading under the closing bell."
+            parts.append(String(localized: "In a sit, it starts with the sit, swelling in over a few seconds.", comment: "Practice settings, Background sound: the footer, when the sound stops partway through the sit"))
+            parts.append(sound.kind.isBowl && sound.kind != .bowlSung
+                ? String(localized: "After \(minutes) minutes the bowl isn't struck again and rings out to silence, so you can settle with it and go on in quiet.", comment: "Practice settings, Background sound: the footer, a struck bowl that stops after some minutes (always more than one)")
+                : String(localized: "After \(minutes) minutes it fades slowly away, so you can settle with it and go on in quiet.", comment: "Practice settings, Background sound: the footer, a sound that fades after some minutes (always more than one)"))
+            parts.append(String(localized: "A shorter sit ends before then, with the sound fading under the closing bell.", comment: "Practice settings, Background sound: the footer, when the sound stops partway through the sit"))
         } else {
-            text += ", and fades away under the closing bell, or plays on if you keep sitting."
+            parts.append(String(localized: "In a sit, it starts with the sit, swelling in over a few seconds, and fades away under the closing bell, or plays on if you keep sitting.", comment: "Practice settings, Background sound: the footer, when the sound plays for the whole sit"))
         }
-        text += " It fades out and back in around a pause."
-        return text
+        parts.append(String(localized: "It fades out and back in around a pause.", comment: "Practice settings, Background sound: the footer, its last sentence"))
+        return parts.joined(separator: " ")
     }
 
     /// Like choosing a ringtone: tapping a sound chooses it and plays it, and tapping the one
