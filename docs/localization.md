@@ -303,9 +303,33 @@ Done November 11, 2026:
   on screen.
 - Review files: `just l10n-review fr` → `build/l10n-review/fr.csv` and `fr.xcloc`.
 
-### ☐ Session 7: Spanish
+### ☑ Session 7: Spanish
 
 Same as Session 6, for `es`.
+
+Done November 11, 2026:
+
+- Every string of the same four catalogs is in Spanish by the draft glossary (*sesión*,
+  *anillo*, *corazón de la madera*, *línea de reposo*, *regreso*), *tú* throughout, sentence
+  case, ¿ before every question, «» with no inner spaces (the RAE's style; “ ” is the open
+  alternative), no apostrophes. Plurals have `one` and `other`. Entries are `translated`; the
+  native review comes from the export.
+- Wordings chosen where the English structure doesn't carry over: ring names are *Un anillo de
+  una tarde de noviembre* (evening is *de un anochecer*, so it differs from *noche*); the stats'
+  parts of the day are *Mañana*, *Tarde*, *Anochecer*, *Noche*; the heartwood line is *Todo
+  octubre se ha asentado en el corazón de la madera*; milestones are *Tu 100.º anillo* because
+  the system's Spanish ordinal is masculine (*100.º*) and *sesión* is feminine; *Welcome* is *Te
+  damos la bienvenida* (no gender); the breath is *inhala*/*exhala* (nouns *inhalación*,
+  *exhalación*); *yourself* in loving-kindness is *ti* (*deséate el bien*); streaks are
+  *Seguidos, ahora · récord* (no *racha*); the year's most-sat practice is *Sobre todo
+  respiración natural, casi siempre por la mañana*.
+- Apple's Spanish names: *Ajustes*, *Salud*, *Minutos de atención plena*, *Estado de ánimo*,
+  *Privacidad y seguridad*, *Movimiento y forma física*, *pantalla bloqueada*. The modes are
+  *Sonido y vibración*, *Solo sonido*, *Solo vibración*.
+- Walked in Spanish with `just l10n-pseudo es` on the iPhone 18 Pro and the iPhone Duo's outer
+  display (16 scenes each). Nothing English was left; the streak tile was shortened. The same
+  screens as in French were checked through the catalog only.
+- Review files: `just l10n-review es` → `build/l10n-review/es.csv` and `es.xcloc`.
 
 ### ☐ Session 8: Voice in each language
 
@@ -357,3 +381,4 @@ give each language its own privacy and support URL.
 - November 11, 2026: Session 4 made the model's strings, and the strings views build in code, catalog entries with comments, with no code changing the case of translated text.
 - November 11, 2026: Session 5 added `just l10n-pseudo`, localized the last English literals in views, and fixed the text the double-length pseudo-language cut on the iPhone 18 Pro and the iPhone Duo.
 - November 11, 2026: Session 6 translated every catalog into French, walked the app in French on both simulators, and added `just l10n-review` for the reviewer's export.
+- November 11, 2026: Session 7 translated every catalog into Spanish, walked the app in Spanish on both simulators, and exported the reviewer's files.

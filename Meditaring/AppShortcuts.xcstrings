@@ -16,6 +16,18 @@
             ]
           }
         },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Empezar una sesión en ${applicationName}",
+              "Iniciar una sesión en ${applicationName}",
+              "Meditar con ${applicationName}",
+              "Empezar ${practice} en ${applicationName}",
+              "Iniciar ${practice} en ${applicationName}"
+            ]
+          }
+        },
         "fr" : {
           "stringSet" : {
             "state" : "translated",

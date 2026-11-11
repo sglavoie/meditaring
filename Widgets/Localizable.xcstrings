@@ -3,6 +3,12 @@
   "strings" : {
     "A seedling" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un brote"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13,6 +19,12 @@
     },
     "Begin a ${practice} sit of ${minutes} minutes" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar ${practice} durante ${minutes} minutos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +35,12 @@
     },
     "Begin a Sit" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar una sesión"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33,6 +51,12 @@
     },
     "Body scan" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneo corporal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43,6 +67,12 @@
     },
     "Box breathing" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respiración cuadrada"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53,6 +83,12 @@
     },
     "Cyclic sigh" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspiro cíclico"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63,6 +99,12 @@
     },
     "Every sit grows a ring." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada sesión hace crecer un anillo."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74,6 +116,12 @@
     "Last sat %@" : {
       "comment" : "Widgets, under the tree: the day of the week of the last sit, within the past week, e.g. 'Last sat Tuesday'",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sesión el %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +133,12 @@
     "Last sat yesterday" : {
       "comment" : "Widgets, under the tree: the last sit was yesterday",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sesión ayer"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +149,12 @@
     },
     "Leave empty for that practice's chosen length." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjalo vacío para la duración elegida de esa práctica."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -105,6 +165,12 @@
     },
     "Leave empty for the practice on screen, or the one sat last." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjalo vacío para la práctica en pantalla, o la última que hiciste."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -115,6 +181,12 @@
     },
     "Loving-kindness" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bondad amorosa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +197,12 @@
     },
     "Minutes" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -135,6 +213,12 @@
     },
     "Natural breath" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respiración natural"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +229,12 @@
     },
     "No bell" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin campana"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +245,12 @@
     },
     "Open awareness" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conciencia abierta"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -165,6 +261,12 @@
     },
     "Opens Meditaring and begins a sit with the practice sat last." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Meditaring y empieza una sesión con la última práctica que hiciste."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -175,6 +277,12 @@
     },
     "Opens Meditaring and begins a sit." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Meditaring y empieza una sesión."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +293,12 @@
     },
     "Past the bell" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de la campana"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -195,6 +309,12 @@
     },
     "Paused" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -205,6 +325,12 @@
     },
     "Practice" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Práctica"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -216,6 +342,12 @@
     "Sat today" : {
       "comment" : "Widgets, under the tree: a sit was kept today",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesión hecha hoy"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -227,6 +359,12 @@
     "Your first ring will grow here." : {
       "comment" : "Lock Screen widget, under 'Your tree': no sit kept yet",
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primer anillo crecerá aquí."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -237,6 +375,12 @@
     },
     "Your tree" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu árbol"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
