@@ -12,7 +12,7 @@
     },
     {
       "id": "sit",
-      "caption": { "en": "Sound and taps carry the breath", "fr": "Le son et les vibrations portent le souffle", "es": "El sonido y las vibraciones guían la respiración" },
+      "caption": { "en": "Sound and taps carry the breath", "fr": "Le son et les vibrations portent le souffle", "es": "Sonido y vibraciones guían la respiración" },
       "appearance": "light",
       "backdrop": "night",
       "hero": true,

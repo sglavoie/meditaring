@@ -33,6 +33,8 @@ struct MeditaringApp: App {
                     LaunchRippleOverlay { showingLaunch = false }
                 }
             }
+            // Atkinson Hyperlegible Next for any text that doesn't name its own font.
+            .font(.sans(.body))
             // The moss, set as the tint so system controls, links and symbols take it too.
             .tint(Palette.accent)
         }

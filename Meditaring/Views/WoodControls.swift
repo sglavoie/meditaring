@@ -51,12 +51,12 @@ struct LengthPicker: View {
         } label: {
             HStack(spacing: 8) {
                 Text(written(slot))
-                    .fontDesign(.serif)
+                    .font(.serif(.title3, weight: .semibold))
                     .monospacedDigit()
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.footnote.weight(.semibold))
+                    .font(.sans(.footnote, weight: .semibold))
             }
-            .font(.title3.weight(.semibold))
+            .font(.sans(.title3, weight: .semibold))
             .foregroundStyle(Palette.onAccent)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, minHeight: 50)
@@ -79,13 +79,12 @@ struct LengthPicker: View {
                 } label: {
                     VStack(spacing: 0) {
                         Text(parts.number)
-                            .font(.title3.weight(selected ? .semibold : .regular))
-                            .fontDesign(.serif)
+                            .font(.serif(.title3, weight: selected ? .semibold : .regular))
                             .monospacedDigit()
                         Text(option == SitLengths.count
                              ? String(localized: "own", comment: "A practice's length picker: under the number, the meditator's own length; shown in capitals")
                              : parts.unit)
-                            .font(.caption2.weight(.medium))
+                            .font(.sans(.caption2, weight: .medium))
                             .textCase(.uppercase)
                             .tracking(0.6)
                             .lineLimit(1)
@@ -244,8 +243,7 @@ struct WoodButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let primary = kind == .primary
         configuration.label
-            .font(size == .large ? .body.weight(primary ? .semibold : .medium) : .callout.weight(.medium))
-            .fontDesign(.serif)
+            .font(size == .large ? .serif(.body, weight: primary ? .semibold : .medium) : .serif(.callout, weight: .medium))
             .foregroundStyle(primary ? Palette.onAccent : Color.primary)
             .padding(.horizontal, size == .large ? 22 : 14)
             .padding(.vertical, size == .large ? 0 : 8)

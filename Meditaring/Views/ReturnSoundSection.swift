@@ -12,7 +12,7 @@ struct ReturnSoundSection: View {
         Section {
             ForEach(ReturnSound.allCases) { choice($0) }
         } header: {
-            Text("Return sound").fontDesign(.serif)
+            Text("Return sound").sectionTitle()
         } footer: {
             Text(footer)
         }
@@ -47,7 +47,7 @@ struct ReturnSoundSection: View {
                     Text(sound.title)
                         .foregroundStyle(.primary)
                     Text(sound.detail)
-                        .font(.footnote)
+                        .font(.sans(.footnote))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()

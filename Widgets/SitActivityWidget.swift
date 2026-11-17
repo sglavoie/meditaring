@@ -9,18 +9,17 @@ struct SitActivityWidget: Widget {
         ActivityConfiguration(for: SitActivityAttributes.self) { context in
             HStack(spacing: 14) {
                 Image(systemName: context.attributes.symbol)
-                    .font(.title2)
+                    .font(.sans(.title2))
                     .foregroundStyle(MarkColor.gold)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(context.attributes.practice)
-                        .font(.headline)
-                        .fontDesign(.serif)
+                        .font(.serif(.headline))
                         .foregroundStyle(MarkColor.mist)
                     SitProgress(state: context.state)
                 }
                 Spacer(minLength: 8)
                 SitTime(state: context.state)
-                    .font(.title2.weight(.light))
+                    .font(.sans(.title2, weight: .light))
                     .foregroundStyle(MarkColor.mist)
             }
             .padding(16)
@@ -30,19 +29,18 @@ struct SitActivityWidget: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     Image(systemName: context.attributes.symbol)
-                        .font(.title2)
+                        .font(.sans(.title2))
                         .foregroundStyle(MarkColor.gold)
                         .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     SitTime(state: context.state)
-                        .font(.title3.weight(.light))
+                        .font(.sans(.title3, weight: .light))
                         .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     Text(context.attributes.practice)
-                        .font(.headline)
-                        .fontDesign(.serif)
+                        .font(.serif(.headline))
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     SitProgress(state: context.state)
@@ -98,7 +96,7 @@ private struct SitProgress: View {
         switch state.phase {
         case .sitting where state.openEnded:
             Text("No bell")
-                .font(.caption)
+                .font(.sans(.caption))
                 .foregroundStyle(MarkColor.mist.opacity(0.7))
         case .sitting:
             ProgressView(timerInterval: state.startedAt...state.bellAt, countsDown: false) {
@@ -109,11 +107,11 @@ private struct SitProgress: View {
             .tint(MarkColor.gold)
         case .paused:
             Text("Paused")
-                .font(.caption)
+                .font(.sans(.caption))
                 .foregroundStyle(MarkColor.mist.opacity(0.7))
         case .overtime:
             Text("Past the bell")
-                .font(.caption)
+                .font(.sans(.caption))
                 .foregroundStyle(MarkColor.mist.opacity(0.7))
         }
     }

@@ -44,7 +44,7 @@ struct RecipeLine: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
                 Image(systemName: "chevron.forward")
-                    .font(.caption2.weight(.semibold))
+                    .font(.sans(.caption2, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
             // Air above and below, so a line wrapped onto two doesn't sit flush against the pill's edges.

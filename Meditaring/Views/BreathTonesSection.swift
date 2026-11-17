@@ -38,7 +38,7 @@ struct BreathTonesSection: View {
             }
             .disabled(tones.hasDefaultPitches)
         } header: {
-            Text("Breath tones").fontDesign(.serif)
+            Text("Breath tones").sectionTitle()
         } footer: {
             Text(footer)
         }

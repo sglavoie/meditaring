@@ -19,7 +19,7 @@ struct PlanCard: View {
             case .step(let step, let done):
                 Text(step.title)
                     .textCase(.uppercase)
-                    .font(.caption.weight(.semibold))
+                    .font(.sans(.caption, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if done {
@@ -29,12 +29,12 @@ struct PlanCard: View {
                 }
             case .complete:
                 Text("STARTING PLAN")
-                    .font(.caption.weight(.semibold))
+                    .font(.sans(.caption, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Text("Four weeks of sitting, and the plan is complete. From here, sit with any practice, for as long as feels right.")
-                    .font(.callout)
+                    .font(.sans(.callout))
                 Button("Close the plan", action: close)
-                    .font(.callout.weight(.medium))
+                    .font(.sans(.callout, weight: .medium))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -59,9 +59,9 @@ struct PlanCard: View {
                     .monospacedDigit()
             }
         }
-        .font(.headline)
+        .font(.sans(.headline))
         Text(step.note)
-            .font(.callout)
+            .font(.sans(.callout))
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         SlideToBegin(planDay: step.number) { begin(mode, step.minutes) }
@@ -83,7 +83,7 @@ struct PlanCard: View {
             } label: {
                 Label(practice: mode)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption)
+                    .font(.sans(.caption))
             }
             .accessibilityHint("Chooses the practice for today's sit.")
         }
@@ -92,9 +92,9 @@ struct PlanCard: View {
     @ViewBuilder
     private func doneText(_ step: StartingPlan.Step) -> some View {
         Text("Today is sat. A ring has grown.")
-            .font(.headline)
+            .font(.sans(.headline))
         Text(tomorrow(after: step))
-            .font(.callout)
+            .font(.sans(.callout))
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }

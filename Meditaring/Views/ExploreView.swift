@@ -239,7 +239,7 @@ struct ExploreView: View {
                     factSheet(RingFacts(ring: ring, sit: sit(for: ring), label: label))
                 } else {
                     Text("Tap a ring to see what it holds. Drag across the tree for a magnifier, or hold once you've zoomed in. Pinch or double-tap to zoom.")
-                        .font(.callout)
+                        .font(.sans(.callout))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .padding(.top, 8)
@@ -257,7 +257,7 @@ struct ExploreView: View {
                 .disabled(!canStep(-1))
             Spacer()
             Text(position)
-                .font(.oldStyle(.footnote))
+                .oldStyleFont(.footnote)
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText())
             Spacer()
@@ -277,12 +277,10 @@ struct ExploreView: View {
     private func factSheet(_ facts: RingFacts) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(facts.title)
-                .font(.title3.weight(.medium))
-                .fontDesign(.serif)
+                .font(.serif(.title3, weight: .medium))
             if !facts.note.isEmpty {
                 Text("\u{201C}\(facts.note)\u{201D}", comment: "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit")
-                    .font(.body.italic())
-                    .fontDesign(.serif)
+                    .font(.serif(.body).italic())
             }
             VStack(spacing: 6) {
                 ForEach(Array(facts.facts.enumerated()), id: \.offset) { _, fact in
@@ -291,13 +289,13 @@ struct ExploreView: View {
                         Spacer(minLength: 12)
                         Text(fact.value).multilineTextAlignment(.trailing).monospacedDigit()
                     }
-                    .font(.callout)
+                    .font(.sans(.callout))
                     .accessibilityElement(children: .combine)
                 }
             }
             ForEach(facts.milestones, id: \.self) { milestone in
                 Label(milestone, systemImage: "seal")
-                    .font(.callout)
+                    .font(.sans(.callout))
                     .foregroundStyle(.secondary)
             }
             if let ring, ring.span == .sit, ring.kind == .growth, !ring.marks.isEmpty, let selected {

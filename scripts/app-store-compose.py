@@ -35,10 +35,10 @@ NIGHT, NIGHT_INK, NIGHT_MUTED = "#10140f", "#ece7da", "#a9a898"
 GOLD = "#debd8f"
 BACKDROPS = {"paper": (PAPER, INK), "night": (NIGHT, NIGHT_INK)}
 
-DISPLAY = "Newsreader 16pt"
+DISPLAY = "Literata"
 UI = "Atkinson Hyperlegible Next"
-# Newsreader's average advance is close to half its size; enough to wrap a caption by.
-CHAR_EM = 0.47
+# Captions wrap by the display font's own advance widths, with this much room left for kerning.
+WRAP_SLACK = 0.97
 
 # The listing's fields, read by scripts/app-store-listing.py.
 _spec = importlib.util.spec_from_file_location("listing", ROOT / "scripts/app-store-listing.py")
@@ -46,14 +46,15 @@ listing = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(listing)
 
 
-def characters(font):
-    """Every character `font` (a TrueType file) has a glyph for, from its Unicode cmap."""
+def glyphs(font):
+    """Each character `font` (a TrueType file) has a glyph for, with that glyph's id, from its
+    Unicode cmap."""
     data = font.read_bytes()
     u16 = lambda at: int.from_bytes(data[at:at + 2], "big")
     u32 = lambda at: int.from_bytes(data[at:at + 4], "big")
     tables = {data[12 + 16 * i:16 + 16 * i].decode("latin-1"): u32(20 + 16 * i) for i in range(u16(4))}
     cmap = tables["cmap"]
-    found = set()
+    found = {}
     for i in range(u16(cmap + 2)):
         platform, encoding, offset = u16(cmap + 4 + 8 * i), u16(cmap + 6 + 8 * i), u32(cmap + 8 + 8 * i)
         if (platform, encoding) not in ((0, 3), (0, 4), (3, 1), (3, 10)):
@@ -73,12 +74,28 @@ def characters(font):
                         glyph = u16(ranges + 2 * k + range_offset + 2 * (c - start))
                         glyph = (glyph + delta) & 0xFFFF if glyph else 0
                     if glyph:
-                        found.add(chr(c))
+                        found[chr(c)] = glyph
         elif u16(at) == 12:
             for k in range(u32(at + 12)):
                 start, end, glyph = u32(at + 16 + 12 * k), u32(at + 20 + 12 * k), u32(at + 24 + 12 * k)
-                found.update(chr(c) for c in range(start, end + 1) if glyph + c - start)
+                found.update({chr(c): glyph + c - start for c in range(start, end + 1) if glyph + c - start})
     return found
+
+
+def characters(font):
+    """Every character `font` (a TrueType file) has a glyph for."""
+    return set(glyphs(font))
+
+
+def advances(font):
+    """Each character's advance width in `font`, as a fraction of its size, from hhea and hmtx."""
+    data = font.read_bytes()
+    u16 = lambda at: int.from_bytes(data[at:at + 2], "big")
+    u32 = lambda at: int.from_bytes(data[at:at + 4], "big")
+    tables = {data[12 + 16 * i:16 + 16 * i].decode("latin-1"): u32(20 + 16 * i) for i in range(u16(4))}
+    per_em, metrics = u16(tables["head"] + 18), u16(tables["hhea"] + 34)
+    advance = lambda glyph: u16(tables["hmtx"] + 4 * min(glyph, metrics - 1))
+    return {c: advance(g) / per_em for c, g in glyphs(font).items()}
 
 
 def check_fonts(texts):
@@ -94,10 +111,22 @@ def check_fonts(texts):
             f"  {font}: " + " ".join(f"{c} (U+{ord(c):04X})" for c in sorted(chars)) for font, chars in missing.items()))
 
 
+_display_advances = None
+
+
+def display_advances():
+    """The advance widths of the display font's regular face, read once."""
+    global _display_advances
+    if _display_advances is None:
+        _display_advances = advances(FONTS / "literata.ttf")
+    return _display_advances
+
+
 def wrap(text, size, width):
     """Splits a caption into the fewest lines that fit `width`, as even in length as can be, so
     no word is left alone on the last line. A literal \n forces a break."""
-    fits = lambda line: len(line) * size * CHAR_EM <= width
+    em = display_advances()
+    fits = lambda line: sum(em.get(c, 0.5) for c in line) * size <= width * WRAP_SLACK
     lines = []
     for paragraph in text.split("\n"):
         words = paragraph.split()
@@ -130,7 +159,7 @@ def text_block(lines, x, y, size, fill, family=DISPLAY, anchor="middle", leading
         f'<tspan x="{x:.1f}" y="{y + i * size * leading:.1f}">{html.escape(line)}</tspan>'
         for i, line in enumerate(lines)
     )
-    # Quoted: a family name with a number in it ("Newsreader 16pt") doesn't parse bare.
+    # Quoted, so a family name with a space or a number in it parses.
     return (f'<text font-family="&quot;{family}&quot;" font-size="{size:.1f}" font-weight="{weight}" '
             f'fill="{fill}" text-anchor="{anchor}">{spans}</text>')
 
@@ -207,8 +236,11 @@ def header(heroes, name, subtitle, dest):
     gap = 90
     x = width - margin - sum(pw) - gap * (len(pw) - 1)
     svg = f'<rect width="100%" height="100%" fill="{PAPER}"/>'
-    sub_lines = wrap(subtitle, 92, x - margin - 120)
-    svg += text_block([name], margin, 700, 230, INK, anchor="start")
+    room = x - margin - 120
+    sub_lines = wrap(subtitle, 92, room)
+    # The name at 230 px, or smaller if a wider name or face would run into the first screen.
+    name_size = min(230, room / sum(display_advances().get(c, 0.5) for c in name))
+    svg += text_block([name], margin, 700, name_size, INK, anchor="start")
     svg += text_block(sub_lines, margin, 860, 92, MUTED, anchor="start")
     svg += f'<rect x="{margin}" y="{860 + 92 * 1.18 * (len(sub_lines) - 1) + 90}" width="160" height="8" rx="4" fill="{GOLD}"/>'
     for i, ((raw, _), w) in enumerate(zip(shots, pw)):

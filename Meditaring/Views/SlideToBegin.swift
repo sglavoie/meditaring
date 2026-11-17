@@ -87,7 +87,7 @@ struct SlideToBegin: View {
                     .fill(Palette.slideKnob)
                     .overlay {
                         Image(systemName: "chevron.forward")
-                            .font(.title3.weight(.semibold))
+                            .font(.sans(.title3, weight: .semibold))
                             .foregroundStyle(Palette.slideKnobInk)
                     }
                     .frame(width: knob, height: knob)
@@ -111,7 +111,7 @@ struct SlideToBegin: View {
 
     private var promptText: some View {
         Text(prompt)
-            .font(.title3.weight(.medium))
+            .font(.sans(.title3, weight: .medium))
             .foregroundStyle(Palette.onAccent)
             .multilineTextAlignment(.center)
             .lineLimit(1)

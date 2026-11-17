@@ -54,7 +54,7 @@ struct TreeKeyView: View {
                 .padding(.top, 12)
             Text(feature.map { String(localized: "\($0.title), on a made-up tree", comment: "The tree's key, the caption under its made-up tree: the part of the wood picked, e.g. 'A knot, on a made-up tree'") }
                  ?? String(localized: "A made-up tree of all practice, two and a half years old", comment: "The tree's key, the caption under its made-up tree: nothing picked"))
-                .font(.oldStyle(.footnote))
+                .oldStyleFont(.footnote)
                 .tracking(0.3)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -72,14 +72,13 @@ struct TreeKeyView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text(feature.title)
-                        .font(.headline)
-                        .fontDesign(.serif)
+                        .font(.serif(.headline))
                     if feature.id == .woods {
                         woods
                     }
                 }
                 Text(feature.text)
-                    .font(.callout)
+                    .font(.sans(.callout))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

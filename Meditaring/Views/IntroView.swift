@@ -100,7 +100,7 @@ struct IntroView: View {
             VStack(spacing: 16) {
                 if planUnderWay {
                     Text("Your starting plan is under way on the tree of all practice.")
-                        .font(.footnote)
+                        .font(.sans(.footnote))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                     wideButton("Done") { onFinish(false) }
@@ -148,11 +148,10 @@ private struct IntroPage<Content: View, Footer: View>: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             Text(title)
-                .font(.title.weight(.light))
-                .fontDesign(.serif)
+                .font(.serif(.title, weight: .light))
                 .multilineTextAlignment(.center)
             VStack(spacing: 14) { content }
-                .font(.body)
+                .font(.sans(.body))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
@@ -190,7 +189,7 @@ private struct TryAReturn: View {
             RoundedRectangle(cornerRadius: 16)
                 .fill(Palette.night)
             Text(message)
-                .font(.callout)
+                .font(.sans(.callout))
                 .foregroundStyle(.white.opacity(0.85))
                 .multilineTextAlignment(.center)
                 .padding(20)
@@ -252,12 +251,10 @@ private struct IntroWelcome: View {
                 Spacer(minLength: 0)
                 VStack(spacing: 14) {
                     Text("Welcome")
-                        .font(.largeTitle.weight(.light))
-                        .fontDesign(.serif)
+                        .font(.serif(.largeTitle, weight: .light))
                         .foregroundStyle(.white.opacity(0.92))
                     Text(begin == nil ? "A few quiet minutes, with your eyes closed." : "Let\u{2019}s begin with a minute together.")
-                        .font(.title3.weight(.light))
-                        .fontDesign(.serif)
+                        .font(.serif(.title3, weight: .light))
                         .foregroundStyle(.white.opacity(0.75))
                 }
                 .multilineTextAlignment(.center)
@@ -275,7 +272,7 @@ private struct IntroWelcome: View {
                         Text("A bell rings when the minute is up. Open your eyes when you\u{2019}re ready.")
                     }
                 }
-                .font(.callout)
+                .font(.sans(.callout))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.6))
                 .opacity(shown ? 1 : 0)

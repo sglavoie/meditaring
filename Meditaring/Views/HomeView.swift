@@ -717,8 +717,7 @@ private struct TreePage: View {
     var body: some View {
         VStack(spacing: compact ? 12 : 24) {
             Label(practice: scope.mode, title: scope.title)
-                .font(.title3.weight(.medium))
-                .fontDesign(.serif)
+                .font(.serif(.title3, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .layoutPriority(1)
@@ -737,7 +736,7 @@ private struct TreePage: View {
                 // Set like the label beside a specimen: serif, old-style figures, a little open.
                 // The tree's one voice: whatever is said here is said alone (see `TreeLine`).
                 Text(line.text)
-                    .font(.oldStyle(.callout))
+                    .oldStyleFont(.callout)
                     .tracking(0.3)
                     .lineSpacing(2)
                     .foregroundStyle(line.isGreeting ? .primary : .secondary)
@@ -969,7 +968,7 @@ private struct TreePage: View {
                          custom: customMinutes, offersOpen: scope.mode.map(LengthChoice.offersOpen) ?? false)
             if choice == .open {
                 Text("No bell. Sit as long as you like, then tap with two fingers and End sit.")
-                    .font(.footnote)
+                    .font(.sans(.footnote))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     // Wraps onto a second line instead of truncating when the controls are short of height.
@@ -1011,7 +1010,7 @@ private struct TreePage: View {
                 let length = quickStart.minutes.map(SitLengths.label)
                     ?? String(localized: "open", comment: "A sit with no bell, as its length: under ∞ in a practice's length picker (shown in capitals), and beside the practice on the tree of all practice ('Box breathing · open')")
                 let chevron = Image(systemName: "chevron.forward")
-                    .font(.caption2.weight(.semibold))
+                    .font(.sans(.caption2, weight: .semibold))
                     .foregroundStyle(.tertiary)
                 // The length goes beneath the practice when a longer name leaves no room beside it.
                 ViewThatFits(in: .horizontal) {
@@ -1131,7 +1130,7 @@ private struct RingCallout: View {
             HStack(spacing: 2) {
                 arrow("Further in", systemImage: "chevron.backward", action: older)
                 Text(text)
-                    .font(.footnote)
+                    .font(.sans(.footnote))
                     .multilineTextAlignment(.center)
                     .fixedSize()
                 arrow("Further out", systemImage: "chevron.forward", action: newer)
@@ -1157,7 +1156,7 @@ private struct RingCallout: View {
     private func arrow(_ title: LocalizedStringKey, systemImage: String, action: (() -> Void)?) -> some View {
         Button(title, systemImage: systemImage) { action?() }
             .labelStyle(.iconOnly)
-            .font(.footnote.weight(.semibold))
+            .font(.sans(.footnote, weight: .semibold))
             .foregroundStyle(.secondary)
             .frame(width: 34, height: 38)
             .contentShape(Rectangle())
@@ -1236,7 +1235,7 @@ private struct GroupChip: View {
                     .monospacedDigit()
                     .lineLimit(1)
             }
-            .font(.footnote.weight(.medium))
+            .font(.sans(.footnote, weight: .medium))
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .background(Capsule().fill(isSelected ? Palette.accent.opacity(0.18) : Color(.secondarySystemFill)))

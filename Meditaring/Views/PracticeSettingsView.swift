@@ -183,7 +183,7 @@ struct PracticeSettingsView: View {
                     Text(sound.title)
                         .foregroundStyle(.primary)
                     Text(sound.detail)
-                        .font(.footnote)
+                        .font(.sans(.footnote))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -258,7 +258,7 @@ struct PracticeSettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label {
                 Text("Haptics only is on in Settings, so sits are silent: no voice, background sound or bells. You can still listen to them here. Taps stand in for the bells.")
-                    .font(.subheadline)
+                    .font(.sans(.subheadline))
             } icon: {
                 Image(systemName: "speaker.slash.fill")
                     .foregroundStyle(.orange)

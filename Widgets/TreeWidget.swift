@@ -71,12 +71,12 @@ struct TreeWidgetView: View {
             tree.widgetAccentable()
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Text("Your tree").font(.headline).fontDesign(.serif)
+                Text("Your tree").font(.serif(.headline))
                 Text(hasRings ? entry.summary?.practiceTime ?? ""
                      : String(localized: "Your first ring will grow here.", comment: "Lock Screen widget, under 'Your tree': no sit kept yet"))
-                    .font(.caption)
+                    .font(.sans(.caption))
                 if let line = entry.summary?.lastSatLine(now: entry.date) {
-                    Text(line).font(.caption).foregroundStyle(.secondary)
+                    Text(line).font(.sans(.caption)).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -85,17 +85,16 @@ struct TreeWidgetView: View {
                 tree
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Your tree")
-                        .font(.headline)
-                        .fontDesign(.serif)
+                        .font(.serif(.headline))
                     if hasRings, let summary = entry.summary {
-                        Text(summary.practiceTime).font(.subheadline)
-                        Text(summary.counts).font(.caption).foregroundStyle(.secondary)
+                        Text(summary.practiceTime).font(.sans(.subheadline))
+                        Text(summary.counts).font(.sans(.caption)).foregroundStyle(.secondary)
                     } else {
-                        Text("Your first ring will grow here.").font(.subheadline)
+                        Text("Your first ring will grow here.").font(.sans(.subheadline))
                     }
                     Spacer(minLength: 0)
                     if let line = entry.summary?.lastSatLine(now: entry.date) {
-                        Text(line).font(.caption.weight(.medium)).foregroundStyle(Color(red: 0.62, green: 0.42, blue: 0.26))
+                        Text(line).font(.sans(.caption, weight: .medium)).foregroundStyle(Color(red: 0.62, green: 0.42, blue: 0.26))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -107,8 +106,7 @@ struct TreeWidgetView: View {
                 tree
                 if let line = entry.summary?.lastSatLine(now: entry.date) {
                     Text(line)
-                        .font(.caption2.weight(.medium))
-                        .fontDesign(.serif)
+                        .font(.serif(.caption2, weight: .medium))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -130,8 +128,7 @@ struct TreeWidgetView: View {
             }
             if let line = entry.summary?.lastSatLine(now: entry.date) {
                 Text(line)
-                    .font(.caption2)
-                    .fontDesign(.serif)
+                    .font(.serif(.caption2))
                     .italic()
                     .foregroundStyle(Color(red: 0.95, green: 0.70, blue: 0.40).opacity(0.7))
             }

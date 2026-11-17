@@ -49,7 +49,7 @@ struct MinuteBellView: View {
                     Text(bell.title)
                         .foregroundStyle(.primary)
                     Text(bell.detail)
-                        .font(.footnote)
+                        .font(.sans(.footnote))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()

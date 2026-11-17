@@ -57,7 +57,7 @@ struct YourSitsView: View {
                     Text("Nothing was erased. Try again in a moment.")
                 }
         } header: {
-            Text("Start over").fontDesign(.serif)
+            Text("Start over").sectionTitle()
         } footer: {
             Text("Erases every sit and its ring, its stats and the starting plan, to begin again from nothing. Settings stay as they are.")
         }
@@ -100,7 +100,7 @@ struct YourSitsView: View {
             }
             .disabled(!ratesMood)
         } header: {
-            Text("Apple Health").fontDesign(.serif)
+            Text("Apple Health").sectionTitle()
         } footer: {
             Text(healthFooter)
         }

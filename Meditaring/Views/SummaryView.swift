@@ -125,8 +125,7 @@ struct SummaryView: View {
                 // On as many lines as they need: on a short screen, as on iPhone Duo's outer display,
                 // the tree above gives up its room first, rather than the ring's name being cut off.
                 Text(title)
-                    .font(.title.weight(.light))
-                    .fontDesign(.serif)
+                    .font(.serif(.title, weight: .light))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 24)
@@ -136,13 +135,12 @@ struct SummaryView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if isFirstRing {
                     Text("Every tree begins with one.")
-                        .font(.callout)
+                        .font(.serif(.callout))
                         .italic()
-                        .fontDesign(.serif)
                         .foregroundStyle(.secondary)
                 }
                 ReturnsLine(returns: summary.returns, marks: marks, growth: growth) { chime.play($0) }
-                    .font(.title3)
+                    .font(.sans(.title3))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
                 if summary.saved {
@@ -153,15 +151,14 @@ struct SummaryView: View {
                     switch aside {
                     case .ending(let text), .note(let text):
                         Text(text)
-                            .font(.footnote)
+                            .font(.sans(.footnote))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 32)
                     case .milestone(let text):
                         Text(text)
-                            .font(.callout)
+                            .font(.serif(.callout))
                             .italic()
-                            .fontDesign(.serif)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 32)
@@ -269,8 +266,7 @@ struct SummaryView: View {
             TextField("A word for this ring", text: Binding { carving } set: {
                 self.carving = String($0.prefix(SessionController.carvedLimit))
             })
-            .font(.body.italic())
-            .fontDesign(.serif)
+            .font(.serif(.body).italic())
             .multilineTextAlignment(.center)
             .submitLabel(.done)
             .focused($carvingFocused)
@@ -283,8 +279,7 @@ struct SummaryView: View {
                 carving = summary.note
             } label: {
                 Text("\u{201C}\(summary.note)\u{201D}", comment: "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit")
-                    .font(.body.italic())
-                    .fontDesign(.serif)
+                    .font(.serif(.body).italic())
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
@@ -305,7 +300,7 @@ struct SummaryView: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.body.weight(.semibold))
+                .font(.sans(.body, weight: .semibold))
                 .foregroundStyle(Color.primary)
                 .frame(width: 50, height: 50)
                 .background(Circle().fill(Color(.secondarySystemFill)))
@@ -356,13 +351,13 @@ struct SummaryView: View {
     private var mood: some View {
         VStack(spacing: 8) {
             Text("How do you feel now?")
-                .font(.headline)
+                .font(.sans(.headline))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             MoodScale(selection: summary.moodAfter, onSelect: onRate)
             if let before = summary.moodBefore {
                 Text("Before: \(before.titleInSentence)", comment: "Summary, under the mood scale: how the meditator felt before the sit, as named mid-sentence")
-                    .font(.footnote)
+                    .font(.sans(.footnote))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)

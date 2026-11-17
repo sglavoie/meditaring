@@ -131,7 +131,7 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            Text("Starting plan").fontDesign(.serif)
+            Text("Starting plan").sectionTitle()
         } footer: {
             Text("Five minutes a day for the first week, with a different practice to try each day. Then a little longer each week: \(laterWeeks) minutes, with any practice. It moves on with the days you sit, not the calendar, so a day off simply waits. Today's sit is on the tree of all practice, ready to begin.")
         }

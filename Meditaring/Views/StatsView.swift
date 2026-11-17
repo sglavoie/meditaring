@@ -103,12 +103,11 @@ struct StatsView: View {
     private func overview(_ stats: SitStats) -> some View {
         VStack(spacing: 6) {
             Text(Format.practiceTime(minutes: stats.minutes))
-                .font(.title.weight(.light))
-                .fontDesign(.serif)
+                .font(.serif(.title, weight: .light))
                 .contentTransition(.numericText())
                 .multilineTextAlignment(.center)
             Text("Sat on \(Format.number(stats.daysSat)) of \(Format.count(stats.daysInPeriod, .day))")
-                .font(.title3)
+                .font(.sans(.title3))
             Text("\(Format.count(stats.sits, .sit)) · \(Format.count(stats.returns, .return))")
                 .foregroundStyle(.secondary)
         }
@@ -133,7 +132,7 @@ struct StatsView: View {
                          value: "\(Format.number(stats.currentStreak)) · \(Format.count(stats.longestStreak, .day))")
             }
             Text("Returns aren't a score. They count the moments you noticed a drift, and more or fewer is neither better nor worse.")
-                .font(.footnote)
+                .font(.sans(.footnote))
                 .foregroundStyle(.secondary)
         }
     }
@@ -147,10 +146,10 @@ struct StatsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Mood.change(stats.mood.averageChange))
-                        .font(.title2.weight(.medium))
+                        .font(.sans(.title2, weight: .medium))
                         .monospacedDigit()
                     Text(feelingsLine(stats.mood))
-                        .font(.subheadline)
+                        .font(.sans(.subheadline))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -167,12 +166,12 @@ struct StatsView: View {
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()
                         }
-                        .font(.subheadline)
+                        .font(.sans(.subheadline))
                         .accessibilityElement(children: .combine)
                     }
                 }
                 Text("The average change from before a sit to after it, in steps of the seven from very unpleasant to very pleasant. Only sits rated both times count, and a handful says little: the average settles as they add up.")
-                    .font(.footnote)
+                    .font(.sans(.footnote))
                     .foregroundStyle(.secondary)
             }
         }
@@ -280,7 +279,7 @@ struct StatsView: View {
     private func section(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(.headline)
+                .font(.sans(.headline))
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -294,10 +293,10 @@ private struct StatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.footnote)
+                .font(.sans(.footnote))
                 .foregroundStyle(.secondary)
             Text(value)
-                .font(.title3.weight(.medium))
+                .font(.sans(.title3, weight: .medium))
                 .monospacedDigit()
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
@@ -325,7 +324,7 @@ private struct ShareRow: View {
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
-            .font(.subheadline)
+            .font(.sans(.subheadline))
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color(.secondarySystemFill))

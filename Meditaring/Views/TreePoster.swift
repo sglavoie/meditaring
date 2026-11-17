@@ -15,11 +15,11 @@ struct TreePoster: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(title)
-                .font(.system(size: 64, weight: .light, design: .serif))
+                .font(.serif(fixedSize: 64, weight: .light))
                 .padding(.top, 110)
             if let span {
                 Text(span)
-                    .font(.system(size: 26, weight: .regular, design: .serif))
+                    .font(.serif(fixedSize: 26))
                     .italic()
                     .foregroundStyle(.secondary)
                     .padding(.top, 14)
@@ -29,12 +29,12 @@ struct TreePoster: View {
                 .frame(width: 900, height: 900)
             Spacer(minLength: 40)
             Text(totals)
-                .font(.system(size: 26, design: .serif))
+                .font(.serif(fixedSize: 26))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(8)
             Text("MEDITARING")
-                .font(.system(size: 16, weight: .medium))
+                .font(.sans(fixedSize: 16, weight: .medium))
                 .tracking(6)
                 .foregroundStyle(.tertiary)
                 .padding(.top, 50)

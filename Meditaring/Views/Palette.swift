@@ -1,4 +1,3 @@
-import CoreText
 import SwiftUI
 
 /// The app's own colours, Moss & Linen: what a tree grows among rather than the night sky.
@@ -64,37 +63,17 @@ struct PaletteList<Content: View>: View {
     }
 }
 
-extension Font {
-    /// The serif at a text style's size, with old-style figures that sit among the letters like
-    /// a book's, rather than standing tall like a table's.
-    static func oldStyle(_ style: UIFont.TextStyle) -> Font {
-        let base = UIFontDescriptor.preferredFontDescriptor(withTextStyle: style)
-        let serif = base.withDesign(.serif) ?? base
-        let figures = serif.addingAttributes([.featureSettings: [[
-            UIFontDescriptor.FeatureKey.type: kNumberCaseType,
-            UIFontDescriptor.FeatureKey.selector: kLowerCaseNumbersSelector,
-        ]]])
-        return Font(UIFont(descriptor: figures, size: 0))
-    }
-}
-
 /// The app's titles are set in the serif, as the trees' names and the summary are, so a settings
 /// sheet or a guide reads as part of the same book rather than a stock screen.
 enum Typography {
     /// Every navigation bar's titles, large and inline, in the serif at the system's sizes and
-    /// weights, still following Dynamic Type.
+    /// weights, at the text size the app opens with.
     @MainActor
     static func applySerifTitles() {
         // Only the fonts: the bars keep the system's own backgrounds and materials.
         let bar = UINavigationBar.appearance()
-        bar.titleTextAttributes = [.font: serif(.headline, weight: .semibold)]
-        bar.largeTitleTextAttributes = [.font: serif(.largeTitle, weight: .regular)]
-    }
-
-    static func serif(_ style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
-        let base = UIFontDescriptor.preferredFontDescriptor(withTextStyle: style)
-            .addingAttributes([.traits: [UIFontDescriptor.TraitKey.weight: weight]])
-        return UIFont(descriptor: base.withDesign(.serif) ?? base, size: 0)
+        bar.titleTextAttributes = [.font: UIFont.typeface(Typeface.serif, .headline, weight: .semibold)]
+        bar.largeTitleTextAttributes = [.font: UIFont.typeface(Typeface.serif, .largeTitle, weight: .regular)]
     }
 }
 
@@ -107,7 +86,7 @@ extension View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(title)
-                        .font(Font(Typography.serif(.headline, weight: .semibold)))
+                        .font(.serif(.headline))
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
                         .multilineTextAlignment(.center)

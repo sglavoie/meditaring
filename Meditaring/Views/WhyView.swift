@@ -22,11 +22,10 @@ struct WhyView: View {
                 if let current, !writing {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("\u{201C}\(current.text)\u{201D}", comment: "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit")
-                            .font(.title3.weight(.light))
-                            .fontDesign(.serif)
+                            .font(.serif(.title3, weight: .light))
                             .italic()
                         Text("Written \(current.writtenAt.formatted(date: .long, time: .omitted))")
-                            .font(.footnote)
+                            .font(.sans(.footnote))
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
@@ -56,7 +55,7 @@ struct WhyView: View {
                     .buttonStyle(.borderless)
                 }
             } header: {
-                Text("Why you sit").fontDesign(.serif)
+                Text("Why you sit").sectionTitle()
             } footer: {
                 Text(writingFooter)
             }
@@ -75,7 +74,7 @@ struct WhyView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(entry.text)
                             Text(entry.writtenAt.formatted(date: .long, time: .omitted))
-                                .font(.footnote)
+                                .font(.sans(.footnote))
                                 .foregroundStyle(.secondary)
                         }
                         .accessibilityElement(children: .combine)
@@ -85,7 +84,7 @@ struct WhyView: View {
                         try? context.save()
                     }
                 } header: {
-                    Text("Earlier").fontDesign(.serif)
+                    Text("Earlier").sectionTitle()
                 } footer: {
                     Text("What you wrote before, newest first. Swipe one to delete it.")
                 }

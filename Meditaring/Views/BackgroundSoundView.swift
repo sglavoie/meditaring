@@ -26,7 +26,7 @@ struct BackgroundSoundView: View {
             Section {
                 ForEach(BackgroundSound.Kind.tones) { choice($0) }
             } header: {
-                Text("Tones").fontDesign(.serif)
+                Text("Tones").sectionTitle()
             }
             Section {
                 // On the rows, not the section: a section's `disabled` doesn't reach its rows.
@@ -116,7 +116,7 @@ struct BackgroundSoundView: View {
                         .foregroundStyle(.primary)
                     if let detail = kind.detail {
                         Text(detail)
-                            .font(.footnote)
+                            .font(.sans(.footnote))
                             .foregroundStyle(.secondary)
                     }
                 }

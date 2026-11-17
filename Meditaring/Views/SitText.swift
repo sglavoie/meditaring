@@ -45,12 +45,12 @@ struct SitScreenText: View {
             VStack {
                 Spacer()
                 Text(prompt)
-                    .font(.title2.weight(.light))
+                    .font(.sans(.title2, weight: .light))
                     .foregroundStyle(.white.opacity(promptOpacity))
                 Spacer()
                 if showHint {
                     Text("Tap anywhere when you notice you've drifted\nTwo-finger tap to pause")
-                        .font(.footnote)
+                        .font(.sans(.footnote))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.white.opacity(hintOpacity))
                         .padding(.bottom, 24)

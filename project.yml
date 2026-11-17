@@ -54,6 +54,9 @@ targets:
         UIBackgroundModes: [audio, remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # The app's typefaces, from Shared/Fonts (Shared/Typography.swift): Literata speaks,
+        # Atkinson Hyperlegible Next explains. Latin subsets, SIL Open Font License 1.1.
+        UIAppFonts: [Literata.ttf, Literata-Italic.ttf, AtkinsonHyperlegibleNext.ttf]
         # The purpose strings iOS shows come from Meditaring/InfoPlist.xcstrings, which translates them;
         # these English values must match its English ones, and only stand in without it.
         NSMotionUsageDescription: Meditaring follows your head through AirPods, when you turn this on in Settings, so a sit's sounds stay where they are in the room as you turn.
@@ -100,6 +103,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         MeditaringAppGroup: group.$(MEDITARING_BUNDLE_ID)
+        # The app's typefaces, as in the app's own Info.plist.
+        UIAppFonts: [Literata.ttf, Literata-Italic.ttf, AtkinsonHyperlegibleNext.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

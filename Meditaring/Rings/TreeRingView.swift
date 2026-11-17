@@ -43,7 +43,7 @@ struct TreeRingView: View, @MainActor Animatable {
         guard size * viewport.zoom >= 2, opacity > 0.05 else { return }
         let mid = (ring.inner + ring.outer) / 2 * scale
         guard mid > size else { return }
-        let font = Font.system(size: size, design: .serif).italic()
+        let font = Font.serif(fixedSize: size).italic()
         let glyphs = ring.note.map { character in
             (dark: context.resolve(Text(String(character)).font(font).foregroundStyle(Wood.mark.opacity(0.62 * opacity))),
              light: context.resolve(Text(String(character)).font(font).foregroundStyle(Color.white.opacity(0.22 * opacity))))

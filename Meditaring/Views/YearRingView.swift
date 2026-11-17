@@ -28,11 +28,9 @@ struct YearRingView: View {
             Spacer(minLength: 20)
             VStack(spacing: 8) {
                 Text(year.title)
-                    .font(.largeTitle.weight(.light))
-                    .fontDesign(.serif)
+                    .font(.serif(.largeTitle, weight: .light))
                 Text(span)
-                    .font(.oldStyle(.callout))
-                    .italic()
+                    .oldStyleFont(.callout, italic: true)
                     .foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
@@ -49,7 +47,7 @@ struct YearRingView: View {
             VStack(spacing: 10) {
                 ForEach(Array(year.lines.enumerated()), id: \.offset) { index, line in
                     Text(line)
-                        .font(index == 0 ? .oldStyle(.title3) : .oldStyle(.body))
+                        .oldStyleFont(index == 0 ? .title3 : .body)
                         .foregroundStyle(index == 0 ? .primary : .secondary)
                         // A longer line, once translated, wraps; the tree above gives up the room.
                         .fixedSize(horizontal: false, vertical: true)

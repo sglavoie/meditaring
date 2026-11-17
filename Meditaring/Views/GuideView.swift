@@ -44,7 +44,7 @@ struct GuideView: View {
                 // The large title, set in the page so a long one wraps; the bar takes it up once
                 // it has scrolled away, as a large title does.
                 Text(title)
-                    .font(Font(Typography.serif(.largeTitle, weight: .regular)))
+                    .font(.serif(.largeTitle))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, -20)
@@ -176,7 +176,7 @@ struct GuideView: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(title)
-                        .font(Font(Typography.serif(.headline, weight: .semibold)))
+                        .font(.serif(.headline))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .opacity(titleInBar ? 1 : 0)
@@ -203,17 +203,16 @@ private struct GuideSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(.serif(.footnote, weight: .semibold))
                 .textCase(.uppercase)
                 .tracking(1.4)
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
             content
-                .font(.body)
+                .font(.serif(.body))
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .fontDesign(.serif)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -227,7 +226,7 @@ private struct OrderedList: View {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("\(index + 1)")
-                        .font(.oldStyle(.body))
+                        .oldStyleFont(.body)
                         .foregroundStyle(.secondary)
                         .frame(minWidth: 18, alignment: .trailing)
                     Text(item)

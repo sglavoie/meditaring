@@ -8,7 +8,7 @@ struct MoodScale: View {
     var body: some View {
         VStack(spacing: 10) {
             Text(selection?.title ?? " ")
-                .font(.subheadline.weight(.medium))
+                .font(.sans(.subheadline, weight: .medium))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
@@ -38,7 +38,7 @@ struct MoodScale: View {
                     .multilineTextAlignment(.trailing)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .font(.caption)
+            .font(.sans(.caption))
             .foregroundStyle(.secondary)
             .accessibilityHidden(true)
         }
@@ -63,12 +63,11 @@ struct CheckInView: View {
             }
             Spacer()
             Text("How do you feel right now?")
-                .font(.title2.weight(.light))
-                .fontDesign(.serif)
+                .font(.serif(.title2, weight: .light))
                 .multilineTextAlignment(.center)
             MoodScale(selection: nil) { session.checkedIn($0) }
             Text("Tapping one begins the sit. You'll be asked again after it.")
-                .font(.footnote)
+                .font(.sans(.footnote))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             Spacer()

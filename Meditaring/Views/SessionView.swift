@@ -221,13 +221,12 @@ private struct WhyOnSitScreen: View {
     var body: some View {
         VStack(spacing: 8) {
             Text("\u{201C}\(text)\u{201D}", comment: "The meditator's own words, in the language's quotation marks: a carved word or a reason to sit")
-                .font(.title3.weight(.light))
+                .font(.serif(.title3, weight: .light))
                 .italic()
-                .fontDesign(.serif)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(SitTextBrightness.brightPrompt))
             Text("your words")
-                .font(.footnote)
+                .font(.sans(.footnote))
                 .foregroundStyle(.white.opacity(SitTextBrightness.brightHint))
         }
         .padding(.horizontal, 36)
@@ -254,11 +253,11 @@ private struct RestingAfterBell: View {
             VStack {
                 Spacer()
                 Text("rest here as long as you like")
-                    .font(.title2.weight(.light))
+                    .font(.sans(.title2, weight: .light))
                     .foregroundStyle(.white.opacity(shown ? level : 0))
                 Spacer()
                 Text("Pick up the phone or tap to see your ring")
-                    .font(.footnote)
+                    .font(.sans(.footnote))
                     .foregroundStyle(.white.opacity(shown ? SitTextBrightness.hint(forPrompt: level) : 0))
                     .padding(.bottom, 24)
             }

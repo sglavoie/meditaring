@@ -25,15 +25,25 @@ claims (see the README's **Principles**). Everything below serves those.
 
 ## Type: four roles
 
+Two typefaces, the same in the app, the widgets, the website and the App Store images: **Literata**,
+the serif, and **Atkinson Hyperlegible Next**, the sans. Both are variable fonts bundled in
+`Shared/Fonts`, and every font is named through `Shared/Typography.swift`: `Font.serif(_:weight:)`,
+`Font.sans(_:weight:)`, `oldStyleFont(_:)` and `sectionTitle()`, all at Dynamic Type's text styles.
+Never `.font(.body)` or `.fontDesign(.serif)`: they bring back the system's fonts.
+
 | Role | Set in | Examples |
 |---|---|---|
-| **Title** | The serif, at the system's title sizes | Screen titles, a ring's name on the summary, guide headings |
-| **Specimen label** | `Font.oldStyle` (serif, old-style figures), a little tracking, secondary | The line under the tree, the key's caption, a guide's numbered steps |
-| **Instruction** | The system sans, footnote or callout, secondary | How a control works, a summary's quiet note |
-| **Your own words** | Serif italic, in curly quotes | A carved word, your reason to sit (marked "your words") |
+| **Title** | `.serif`, at the title styles, often light | Screen titles, a ring's name on the summary, guide headings |
+| **Specimen label** | `oldStyleFont` (serif, old-style figures), a little tracking, secondary | The line under the tree, the key's caption, a guide's numbered steps |
+| **Instruction** | `.sans`, footnote or callout, secondary | How a control works, a summary's quiet note |
+| **Your own words** | `.serif` italic, in curly quotes | A carved word, your reason to sit (marked "your words") |
 
-The app speaks in the serif; it explains in the sans. Numbers that sit among words use old-style
-figures; numbers in a table or a control use `.monospacedDigit()`.
+The app speaks in the serif; it explains in the sans. Text that names no font is in the sans
+(`MeditaringApp` sets it for the whole app). The wood's controls and a form's section headers are
+the app speaking, so they are serif. Numbers that sit among words use old-style figures; numbers
+in a table or a control use `.monospacedDigit()`. Literata's optical size follows the point size
+by itself. The system still draws its own chrome in SF Pro: bar buttons, menus, alerts, segmented
+controls and share sheets.
 
 ## Motion: four kinds, plus the breath
 

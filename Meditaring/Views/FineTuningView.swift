@@ -54,7 +54,7 @@ struct FineTuningView: View {
                 }
             }
         } header: {
-            Text("Headphones").fontDesign(.serif)
+            Text("Headphones").sectionTitle()
         } footer: {
             Text(headphonesFooter)
         }
@@ -69,7 +69,7 @@ struct FineTuningView: View {
             }
             .disabled(hapticsOnly)
         } header: {
-            Text("Face down").fontDesign(.serif)
+            Text("Face down").sectionTitle()
         } footer: {
             Text("Lets a sit go silent while the phone lies face down, with two soft taps to say so, and haptics carry it on, even when it plays sound only. Screen taps don't count then, but a headset press does. Turn it back up and the sound returns mid-breath. It goes by the motion sensor, not light, so it works the same in a dark room.")
         }
@@ -80,7 +80,7 @@ struct FineTuningView: View {
                 Label("Keep sitting after the bell", systemImage: "hourglass")
             }
         } header: {
-            Text("When time is up").fontDesign(.serif)
+            Text("When time is up").sectionTitle()
         } footer: {
             Text("The bell still rings, then the sit carries on unpaced for as long as you like: the cues stop and you breathe naturally. After a cyclic sigh or box breathing, this is a good way to sit longer than the breathwork itself. Taps still mark returns. To end it, tap with two fingers, then End sit. The extra time is counted in the sit and grows its ring. A sit carries on for up to \(Int(SessionPlan.overtimeLimit / 60)) minutes past the bell, then ends on its own and is kept.")
         }
@@ -122,7 +122,7 @@ struct FineTuningView: View {
                 }
             }
         } header: {
-            Text("Sit screen").fontDesign(.serif)
+            Text("Sit screen").sectionTitle()
         } footer: {
             Text("The preview shows the screen as it looks for most of a sit. The text starts bright for the first \(Int(SitTextBrightness.brightSeconds)) seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") goes on its own after \(SitTextBrightness.hintRetiresAfter) sits; turn it back on here if you'd like it.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.")
         }
@@ -132,7 +132,7 @@ struct FineTuningView: View {
             }
             .onChange(of: iconFollowsSeasons) { _, follows in SeasonalIcon.apply(following: follows) }
         } header: {
-            Text("App icon").fontDesign(.serif)
+            Text("App icon").sectionTitle()
         } footer: {
             Text("The icon changes with the seasons where you are: a green night in spring, a warm one in summer, the ring turned amber in autumn and frosted in winter. iOS says so each time it changes.")
         }
@@ -141,7 +141,7 @@ struct FineTuningView: View {
                 Label("Rate how you feel", systemImage: "face.smiling")
             }
         } header: {
-            Text("How you feel").fontDesign(.serif)
+            Text("How you feel").sectionTitle()
         } footer: {
             Text("Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped.")
         }
@@ -150,7 +150,7 @@ struct FineTuningView: View {
                 Label("Opening sound", systemImage: "drop")
             }
         } header: {
-            Text("Opening").fontDesign(.serif)
+            Text("Opening").sectionTitle()
         } footer: {
             Text("As the app opens, the drop is heard landing in still water and a soft low C ripples out from it. It stays quiet with the phone on silent, over other audio, and with Haptics only.")
         }

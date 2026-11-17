@@ -50,9 +50,10 @@ against App Store Connect's limits).
   to do it by hand, so only the outer display is captured. The inner display (2007×2853) would need
   a real device or a Simulator with a Fold menu.
 - **The sit scene** is caught mid-breath, so the breath light's glow varies a little between runs.
-- **Fonts:** `fonts/` holds the website's Newsreader and Atkinson Hyperlegible Next converted to
+- **Fonts:** `fonts/` holds the app's and the website's Literata and Atkinson Hyperlegible Next as
   TTF for `resvg` (Latin subsets, SIL Open Font License 1.1, as in `website/public/fonts`).
-  Newsreader's family name is "Newsreader 16pt". They cover Latin-1, Œ œ, curly quotes, ‹ › and
+  Literata is a static instance at its display optical size (`opsz` 72, regular), since the
+  captions are set large. They cover Latin-1, Œ œ, curly quotes, ‹ › and
   the dashes, which is every French and Spanish letter, ¿ ¡ and « », but not the narrow no-break
   space (U+202F) French puts before `: ; ? !`: a caption with one of those would fail the font
   check, so write French captions without them, or use a plain no-break space (U+00A0).
