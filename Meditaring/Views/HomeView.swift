@@ -635,6 +635,10 @@ private struct TreePage: View {
     /// A short page, as on iPhone Duo's outer display or a small iPhone: the rows close up so the
     /// title, the tree's line and the controls all keep their room.
     @State private var compact = false
+    /// The width of the tree of all practice's line naming the practice and length, kept to one
+    /// line, and the width it has: it goes onto two lines when it would not fit.
+    @State private var quickLineWidth = 0.0
+    @State private var quickRoom = 0.0
     /// Rings going into the heartwood, and when they began to.
     @State private var merge: (plan: HeartwoodMerge, start: Date)?
     /// Names a month that has just settled into the heartwood, for a few seconds.
@@ -1012,24 +1016,34 @@ private struct TreePage: View {
                 let chevron = Image(systemName: "chevron.forward")
                     .font(.sans(.caption2, weight: .semibold))
                     .foregroundStyle(.tertiary)
+                let oneLine = HStack(spacing: 6) {
+                    Label(practice: quickStart.mode)
+                    Text("· \(length)")
+                        .monospacedDigit()
+                    chevron
+                }
+                .lineLimit(1)
                 // The length goes beneath the practice when a longer name leaves no room beside it.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) {
-                        Label(practice: quickStart.mode)
-                        Text("· \(length)")
-                            .monospacedDigit()
-                        chevron
-                    }
-                    .lineLimit(1)
-                    HStack(spacing: 8) {
-                        VStack(spacing: 2) {
-                            Label(practice: quickStart.mode)
-                            Text(length)
-                                .monospacedDigit()
+                // Chosen by measuring rather than with ViewThatFits, which sized the capsule for one
+                // line while showing two, so the lines spilled out of it.
+                Group {
+                    if quickLineWidth + WoodButtonStyle.smallInset * 2 <= quickRoom || quickRoom == 0 {
+                        oneLine
+                    } else {
+                        HStack(spacing: 8) {
+                            VStack(spacing: 2) {
+                                Label(practice: quickStart.mode)
+                                Text(length)
+                                    .monospacedDigit()
+                            }
+                            .multilineTextAlignment(.center)
+                            chevron
                         }
-                        .multilineTextAlignment(.center)
-                        chevron
                     }
+                }
+                .background {
+                    oneLine.fixedSize().hidden()
+                        .onGeometryChange(for: Double.self) { $0.size.width } action: { quickLineWidth = $0 }
                 }
             }
             .buttonStyle(.woodQuietSmall)
@@ -1040,6 +1054,7 @@ private struct TreePage: View {
             }
             .padding(.top, 20)
         }
+        .onGeometryChange(for: Double.self) { $0.size.width } action: { quickRoom = $0 }
     }
 
     /// One chip per group. Tapping one highlights its rings and shows its stats; tapping it again clears.

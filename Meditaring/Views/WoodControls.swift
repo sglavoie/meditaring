@@ -239,28 +239,41 @@ struct WoodButtonStyle: ButtonStyle {
     var kind = Kind.primary
     var size = Size.large
     @Environment(\.isEnabled) private var isEnabled
+    /// The small button's room either side of its label.
+    static let smallInset = 18.0
 
     func makeBody(configuration: Configuration) -> some View {
         let primary = kind == .primary
         configuration.label
             .font(size == .large ? .serif(.body, weight: primary ? .semibold : .medium) : .serif(.callout, weight: .medium))
             .foregroundStyle(primary ? Palette.onAccent : Color.primary)
-            .padding(.horizontal, size == .large ? 22 : 14)
-            .padding(.vertical, size == .large ? 0 : 8)
+            .padding(.horizontal, size == .large ? 22 : Self.smallInset)
+            .padding(.vertical, size == .large ? 0 : 10)
             .frame(minHeight: size == .large ? 50 : 36)
+            // Its label's full height even where the page is short of room: a frame with only a
+            // least height would take the height offered and let a wrapped label spill past the capsule.
+            .fixedSize(horizontal: false, vertical: true)
             .background {
                 if primary {
                     Capsule()
                         .fill(Palette.accent)
                         .shadow(color: Wood.bark.opacity(0.25), radius: 4, y: 2)
                 } else {
-                    Capsule().fill(Color(.secondarySystemFill))
+                    Pill().fill(Color(.secondarySystemFill))
                 }
             }
-            .contentShape(Capsule())
+            .contentShape(Pill())
             .opacity(isEnabled ? (configuration.isPressed ? 0.78 : 1) : 0.4)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(Motion.respond, value: configuration.isPressed)
+    }
+}
+
+/// A capsule while its label keeps to one line; a label that wraps keeps the same round corners and
+/// gets straight sides, rather than a half circle at each end crowding its lines.
+private struct Pill: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(roundedRect: rect, cornerRadius: min(rect.height / 2, 21), style: .continuous)
     }
 }
 

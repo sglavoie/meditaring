@@ -65,7 +65,7 @@ missed; no exclamation marks, no praise; short, plain words; no medical claims.
 | Body scan | **Scan corporel** · alt. *Balayage corporel* | **Escaneo corporal** | *Scan corporel* is what French MBSR teachers say; *balayage* avoids the anglicism. |
 | Loving-kindness | **Bienveillance** · alt. *Amour bienveillant*, *Metta* | **Bondad amorosa** · alt. *Amor bondadoso*, *Metta* | |
 | Open awareness | **Présence ouverte** · alt. *Conscience ouverte* | **Conciencia abierta** · alt. *Atención abierta* | |
-| let it be (the voice, midway) | **laisse être** · alt. *accueille*, *laisse faire* | **déjalo ser** · alt. *deja que esté*, *permítelo* | Spoken once, softly. *Laisser être* is the French mindfulness phrase; *laisse faire* can sound dismissive. |
+| let it be (the voice, midway) | **qu’il en soit ainsi** · alt. *laisse être*, *accueille* | **déjalo así** · alt. *déjalo ser*, *deja que esté* | Spoken once, softly. Chosen by ear when recording: *laisse être* and *déjalo ser* sound too literal said aloud; *laisse faire* can sound dismissive. |
 | Take care (the guide’s safety notes) | **Précautions** · alt. *Prends soin de toi* | **Precauciones** · alt. *Cuídate* | A heading over “If you feel lightheaded…”. *Prends soin de toi* / *Cuídate* is warmer but reads as a goodbye. |
 
 ### What the voice and the sit screen say
@@ -87,17 +87,17 @@ language: they are file names, not words the meditator sees.
 | shoulders and neck | les épaules et la nuque | los hombros y el cuello |
 | face and head | le visage et la tête | la cara y la cabeza |
 | whole body | tout le corps | todo el cuerpo |
-| yourself | toi-même | ti · alt. *tu propia persona*, *ti mismo* |
+| yourself | toi-même | a ti mismo · alt. *ti*, *tu propia persona* |
 | someone you love | quelqu’un que tu aimes | alguien a quien quieres |
 | someone you barely know | quelqu’un que tu connais à peine | alguien a quien apenas conoces |
 | someone difficult | quelqu’un de difficile | alguien difícil · alt. *una persona difícil* |
-| all beings | tous les êtres | todos los seres |
+| all beings | tous les êtres vivants | todos los seres |
 | open awareness | présence ouverte | conciencia abierta |
-| let it be | laisse être | déjalo ser |
+| let it be | qu’il en soit ainsi | déjalo así |
 | whatever arises (screen only) | ce qui se présente · alt. *tout ce qui vient* | lo que surja · alt. *lo que aparezca* |
 
-Spanish *ti mismo* is masculine; *ti* alone, as in good wishes *para ti*, says the same without a
-gender.
+Spanish *a ti mismo* is masculine; *ti* alone, as in good wishes *para ti*, avoids the gender but
+sounds clipped when said on its own, so the voice says *a ti mismo*.
 
 ## Tone
 
