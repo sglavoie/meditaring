@@ -223,43 +223,64 @@ struct SummaryView: View {
             try? await Task.sleep(for: .seconds(Self.doneDelaySeconds))
             withAnimation(.easeInOut(duration: 0.8)) { doneShown = true }
         }
-        .task {
-            guard !reduceMotion, tree != nil else {
-                growth = 1
-                glow = 0
-                closeUp = 0
-                sown = true
-                revealed = true
-                return
-            }
-            // The tune, and the low C it comes home to; a first ring's drop sounds that C too.
-            let sounds = !summary.silent && (summary.returns > 0 || isFirstRing)
-            if sounds { chime.prepare() }
-            if !closesIn { closeUp = 0 }
-            if isFirstRing {
-                // A drop falls where the pith will be, and the slice's first wood appears around it.
-                try? await Task.sleep(for: .seconds(1.2))
-                withAnimation(.easeOut(duration: 1.4)) { sown = true }
-                if sounds { chime.resolve() }
-                try? await Task.sleep(for: .seconds(1.2))
-            } else {
-                // Once the dawn has mostly come up, with the bell still ringing out.
-                try? await Task.sleep(for: .seconds(1.6))
-            }
-            withAnimation(.easeInOut(duration: growSeconds)) { growth = 1 }
-            try? await Task.sleep(for: .seconds(growSeconds))
-            settled = true
-            // The returns' tune comes home as the ring closes.
-            if sounds && summary.returns > 0 { chime.resolve() }
-            // A moment of stillness with the ring wide and closed and the low C ringing out over it,
-            // then the view pulls back and it settles in among the others.
-            try? await Task.sleep(for: .seconds(Self.stillSeconds))
-            withAnimation(.easeInOut(duration: 1.8)) { closeUp = 0 }
-            withAnimation(.easeOut(duration: 2.6)) { glow = 0 }
-            // Only then does anything else come in, once the tree is whole again.
-            try? await Task.sleep(for: .seconds(1.6))
-            withAnimation(.easeInOut(duration: 1.2)) { revealed = true }
+        // Keyed on the tree's rings: the summary can come up a moment before the home screen's
+        // tree has taken in the sit just saved, a first ring's tree still bare. The ring grows once
+        // it's there, starting over if it arrives while the old tree was already growing.
+        .task(id: tree?.rings.count) {
+            try? await grow()
         }
+    }
+
+    /// The ring grows, closes, and the view pulls back; then what follows comes in. Cancelled,
+    /// it stops where it is rather than rushing to the end.
+    private func grow() async throws {
+        guard !reduceMotion, let tree else {
+            growth = 1
+            glow = 0
+            closeUp = 0
+            sown = true
+            revealed = true
+            return
+        }
+        // Waiting for the sit's ring to reach the tree.
+        guard !tree.rings.isEmpty else { return }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            growth = 0
+            glow = 1
+            closeUp = 1
+            sown = false
+            settled = false
+            revealed = false
+        }
+        // The tune, and the low C it comes home to; a first ring's drop sounds that C too.
+        let sounds = !summary.silent && (summary.returns > 0 || isFirstRing)
+        if sounds { chime.prepare() }
+        if !closesIn { closeUp = 0 }
+        if isFirstRing {
+            // A drop falls where the pith will be, and the slice's first wood appears around it.
+            try await Task.sleep(for: .seconds(1.2))
+            withAnimation(.easeOut(duration: 1.4)) { sown = true }
+            if sounds { chime.resolve() }
+            try await Task.sleep(for: .seconds(1.2))
+        } else {
+            // Once the dawn has mostly come up, with the bell still ringing out.
+            try await Task.sleep(for: .seconds(1.6))
+        }
+        withAnimation(.easeInOut(duration: growSeconds)) { growth = 1 }
+        try await Task.sleep(for: .seconds(growSeconds))
+        settled = true
+        // The returns' tune comes home as the ring closes.
+        if sounds && summary.returns > 0 { chime.resolve() }
+        // A moment of stillness with the ring wide and closed and the low C ringing out over it,
+        // then the view pulls back and it settles in among the others.
+        try await Task.sleep(for: .seconds(Self.stillSeconds))
+        withAnimation(.easeInOut(duration: 1.8)) { closeUp = 0 }
+        withAnimation(.easeOut(duration: 2.6)) { glow = 0 }
+        // Only then does anything else come in, once the tree is whole again.
+        try await Task.sleep(for: .seconds(1.6))
+        withAnimation(.easeInOut(duration: 1.2)) { revealed = true }
     }
 
     /// Named for when it grew: "A November evening ring". A first ring is named as one.
