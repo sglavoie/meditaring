@@ -36,7 +36,9 @@ struct SummaryView: View {
     /// How long Done waits behind the question.
     static let doneDelaySeconds = 2.0
     /// How long nothing moves once the ring has closed, with the low C ringing out over it.
-    static let stillSeconds = 1.8
+    static let stillSeconds = 2.4
+    /// The slice swelling for a breath as the ring closes, as if it had taken the sit in.
+    @State private var swell = false
     /// The new ring's gold, fading once it has closed.
     @State private var glow = 1.0
     /// How close in the view is, 1 at the bark while the ring is laid down, 0 for the whole tree.
@@ -92,7 +94,7 @@ struct SummaryView: View {
             Spacer(minLength: 12)
             if let tree, !tree.rings.isEmpty {
                 TreeRingView(rings: tree.rings, growth: growth, newRingGlow: glow, shape: shape,
-                             lifelike: true, castsShadow: false)
+                             lifelike: true, castsShadow: false, oneWood: tree.oneWood)
                     // The light comes up once the ring has closed, rising over the slice from the near
                     // rim as the sun does, or the lamp turned up after dark: until then part of the
                     // slice is still to grow. The rise takes its time; the light is there at once.
@@ -110,12 +112,13 @@ struct SummaryView: View {
                     .offset(closeUpOffset)
                     // Seen through a round lens while close, which opens out to the whole slice.
                     .mask { Circle().scale(1 + 0.8 * (1 - closeUp)) }
+                    .scaleEffect(swell ? 1.045 : 1)
                     .shadow(color: Wood.bark.opacity(0.28), radius: 14, x: 0, y: 9)
                     .opacity(isFirstRing && !sown && !reduceMotion ? 0 : 1)
                     .scaleEffect(isFirstRing && !sown && !reduceMotion ? 0.8 : 1)
                     .overlay { if isFirstRing && !reduceMotion { FirstDrop(sown: sown) } }
                     .background { LampPool() }
-                    .frame(maxWidth: 220, maxHeight: 220)
+                    .frame(maxWidth: 260, maxHeight: 260)
                     .frame(minHeight: 96)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                         // Measured inside the move home, so once it sets off its frame moves with
@@ -271,6 +274,12 @@ struct SummaryView: View {
         withAnimation(.easeInOut(duration: growSeconds)) { growth = 1 }
         try await Task.sleep(for: .seconds(growSeconds))
         settled = true
+        // The slice takes the ring in: one slow breath out and back, under the low C.
+        withAnimation(.easeOut(duration: 0.6)) { swell = true }
+        Task {
+            try? await Task.sleep(for: .seconds(0.6))
+            withAnimation(.easeInOut(duration: 1.6)) { swell = false }
+        }
         // The returns' tune comes home as the ring closes.
         if sounds && summary.returns > 0 { chime.resolve() }
         // A moment of stillness with the ring wide and closed and the low C ringing out over it,

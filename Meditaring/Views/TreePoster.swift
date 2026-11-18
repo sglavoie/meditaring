@@ -25,7 +25,7 @@ struct TreePoster: View {
                     .padding(.top, 14)
             }
             Spacer(minLength: 40)
-            TreeRingView(rings: data.rings, shape: shape, lifelike: true, engraves: true)
+            TreeRingView(rings: data.rings, shape: shape, lifelike: true, engraves: true, oneWood: data.oneWood)
                 .frame(width: 900, height: 900)
             Spacer(minLength: 40)
             Text(totals)
@@ -103,7 +103,7 @@ struct TreeWallpaper: View {
             (dark ? Palette.night : Palette.background)
             ZStack {
                 LampPool()
-                TreeRingView(rings: data.rings, shape: shape, lifelike: true)
+                TreeRingView(rings: data.rings, shape: shape, lifelike: true, oneWood: data.oneWood)
                     .overlay { WoodSheen(rings: data.rings, shape: shape) }
             }
             .frame(width: side, height: side)

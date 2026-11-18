@@ -18,7 +18,7 @@ enum TreeSnapshot {
             counts: "\(Format.count(tree.total.sits, .sit)) · \(Format.count(tree.total.returns, .return))",
             lastSitAt: lastSitAt)
         if let last, last.rings == tree.rings, last.summary == summary { return }
-        let renderer = ImageRenderer(content: TreeRingView(rings: tree.rings).frame(width: 320, height: 320))
+        let renderer = ImageRenderer(content: TreeRingView(rings: tree.rings, oneWood: true).frame(width: 320, height: 320))
         renderer.scale = 2
         guard let png = renderer.uiImage?.pngData() else { return }
         do {
@@ -41,7 +41,7 @@ enum TreeSnapshot {
         let side = 360.0
         let view = ZStack {
             LampPool()
-            TreeRingView(rings: rings, lifelike: true, castsShadow: false)
+            TreeRingView(rings: rings, lifelike: true, castsShadow: false, oneWood: true)
                 .overlay { WoodSheen(rings: rings, shape: .all) }
                 .padding(side * 0.12)
         }

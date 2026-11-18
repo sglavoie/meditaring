@@ -94,7 +94,7 @@ struct SpecimenTree {
                     text: String(localized: "A milestone, such as the 100th sit or the first after a year of sitting, leaves a knot that stays for good.", comment: "The tree's key, what this part of the wood means"),
                     ring: knot, fraction: knot.flatMap { rings[$0].knots.last?.fraction } ?? 0.12, zoom: 3),
             Feature(id: .woods, title: String(localized: "Wood and seasons", comment: "The tree's key, a part of the wood's name: the colours of the wood"),
-                    text: String(localized: "Each practice grows its own wood, so the tree of all practice shows which one grew each ring. Wood from summer is paler, wood from towards winter darker.", comment: "The tree's key, what this part of the wood means")),
+                    text: String(localized: "Each practice grows its own wood on its own tree. The tree of all practice is one wood, and choosing a practice under it shows that practice’s rings in its wood. Wood from summer is paler, wood from towards winter darker.", comment: "The tree's key, what this part of the wood means")),
         ].filter { $0.id == .woods || $0.ring != nil }
     }
 }

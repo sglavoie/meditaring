@@ -33,7 +33,7 @@ Never `.font(.body)` or `.fontDesign(.serif)`: they bring back the system's font
 
 | Role | Set in | Examples |
 |---|---|---|
-| **Title** | `.serif`, at the title styles, often light | Screen titles, a ring's name on the summary, guide headings |
+| **Title** | `.serif`, at the title styles, often light | Screen titles, a ring's name on the summary, guide headings, the sit screen's prompt |
 | **Specimen label** | `oldStyleFont` (serif, old-style figures), a little tracking, secondary | The line under the tree, the key's caption, a guide's numbered steps |
 | **Instruction** | `.sans`, footnote or callout, secondary | How a control works, a summary's quiet note |
 | **Your own words** | `.serif` italic, in curly quotes | A carved word, your reason to sit (marked "your words") |

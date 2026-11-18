@@ -5917,19 +5917,19 @@
         }
       }
     },
-    "Each practice grows its own wood, so the tree of all practice shows which one grew each ring. Wood from summer is paler, wood from towards winter darker." : {
+    "Each practice grows its own wood on its own tree. The tree of all practice is one wood, and choosing a practice under it shows that practice’s rings in its wood. Wood from summer is paler, wood from towards winter darker." : {
       "comment" : "The tree's key, what this part of the wood means",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada práctica hace crecer su propia madera, así que el árbol de toda la práctica muestra cuál hizo crecer cada anillo. La madera del verano es más clara, la de hacia el invierno, más oscura."
+            "value" : "Cada práctica hace crecer su propia madera en su propio árbol. El árbol de toda la práctica es de una sola madera, y elegir una práctica debajo muestra sus anillos en su madera. La madera del verano es más clara, la de hacia el invierno, más oscura."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque pratique fait pousser son propre bois, si bien que l’arbre de toute la pratique montre laquelle a fait pousser chaque cerne. Le bois d’été est plus clair, celui de l’approche de l’hiver plus sombre."
+            "value" : "Chaque pratique fait pousser son propre bois sur son propre arbre. L’arbre de toute la pratique est d’un seul bois, et choisir une pratique sous lui montre ses cernes dans son bois. Le bois d’été est plus clair, celui de l’approche de l’hiver plus sombre."
           }
         }
       }
@@ -6624,6 +6624,23 @@
         }
       }
     },
+    "Fill the screen" : {
+      "comment" : "Explore, the top left button while the whole slice shows: zooms in until the wood fills the screen",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llenar la pantalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplir l’écran"
+          }
+        }
+      }
+    },
     "Fine-tuning" : {
       "localizations" : {
         "es" : {
@@ -7001,22 +7018,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En rentrant à la maison"
-          }
-        }
-      }
-    },
-    "Goes to its page, to choose another length. Swipe for another practice." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Va a su página, para elegir otra duración. Desliza para otra práctica."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Va à sa page, pour choisir une autre durée. Balaie pour une autre pratique."
           }
         }
       }
@@ -14364,6 +14365,23 @@
         }
       }
     },
+    "Whole tree" : {
+      "comment" : "Explore, the top left button while zoomed in: shows the whole slice again",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Árbol entero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbre entier"
+          }
+        }
+      }
+    },
     "Why I meditate" : {
       "comment" : "Settings, Why: the title of the shared journal of the meditator's reasons, at the top of its text and in its file name",
       "localizations" : {
@@ -15109,22 +15127,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le zen l’appelle shikantaza, « simplement s’asseoir ». Jiddu Krishnamurti parlait de conscience sans choix, et les traditions tibétaines en enseignent leurs propres formes."
-          }
-        }
-      }
-    },
-    "Zoom out" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alejar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dézoomer"
           }
         }
       }
@@ -16105,23 +16107,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "présence ouverte"
-          }
-        }
-      }
-    },
-    "open-ended" : {
-      "comment" : "VoiceOver, home, the tree of all practice: the length of the sit it begins, when it has no bell",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "duración libre"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "durée libre"
           }
         }
       }

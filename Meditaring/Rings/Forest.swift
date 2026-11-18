@@ -8,9 +8,13 @@ struct TreeData: Equatable {
     var rings: [TreeRing]
     var groups: [RingStats]
     var total: RingStats
+    /// The tree of all practice, grown as one wood (see `TreeRingView.oneWood`). It's the tree that
+    /// marks the breaks between days; a practice's own tree leaves them to it.
+    var oneWood: Bool
 
     init(sources: [RingSource], marksGaps: Bool, now: Date = .now) {
         self.sources = sources
+        oneWood = marksGaps
         rings = RingLayout.rings(for: sources, marksGaps: marksGaps, now: now)
         groups = RingStats.byGroup(sources)
         total = RingStats.total(of: sources)

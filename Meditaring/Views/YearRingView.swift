@@ -37,7 +37,7 @@ struct YearRingView: View {
             .fixedSize(horizontal: false, vertical: true)
             .opacity(titled ? 1 : 0)
             .offset(y: titled ? 0 : 8)
-            TreeRingView(rings: tree.rings, replayClock: replayClock, shape: .all, lifelike: true)
+            TreeRingView(rings: tree.rings, replayClock: replayClock, shape: .all, lifelike: true, oneWood: true)
                 .overlay { WoodSheen(rings: tree.rings, shape: .all, sunset: settled || reduceMotion ? 0 : 1, rising: true) }
                 .background { LampPool() }
                 .frame(maxWidth: 300, maxHeight: 300)

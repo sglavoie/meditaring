@@ -150,8 +150,19 @@ struct RingSelectionTests {
         let size = CGSize(width: 300, height: 300)
         #expect(TreeViewport().zoomed(to: 0.2, about: .zero, in: size) == TreeViewport())
         #expect(TreeViewport().zoomed(to: 100, about: .zero, in: size).zoom == TreeViewport.maxZoom)
+        // As far as its whole growth (300), short of its bark reaching the middle (0.95 × 300).
         let moved = TreeViewport(zoom: 2).moved(by: CGSize(width: 1_000, height: -1_000), in: size)
-        #expect(moved.offset == CGSize(width: 150, height: -150))
+        #expect(moved.offset == CGSize(width: 285, height: -285))
+        // Barely zoomed, it moves only twice its little growth.
+        let nudged = TreeViewport(zoom: 1.1).moved(by: CGSize(width: 1_000, height: 0), in: size)
+        #expect(abs(nudged.offset.width - 30) < 1e-9)
+    }
+
+    @Test func aTallFrameGrowsFromItsShorterSide() {
+        // A full screen held upright: the slice is fitted to the width, so it moves as it would in a square.
+        let tall = TreeViewport(zoom: 2).moved(by: CGSize(width: 0, height: 1_000), in: CGSize(width: 300, height: 650))
+        let square = TreeViewport(zoom: 2).moved(by: CGSize(width: 0, height: 1_000), in: CGSize(width: 300, height: 300))
+        #expect(tall.offset == square.offset)
     }
 }
 

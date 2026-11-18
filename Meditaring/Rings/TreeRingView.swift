@@ -77,6 +77,15 @@ struct TreeRingView: View, @MainActor Animatable {
     /// Whether the words carved into sit rings are cut into the wood along them, as in Explore and
     /// on a print. At home a ring's word shows in its label instead.
     var engraves = false
+    /// Grown as one wood, as a real trunk is: the tree of all practice. A practice's own wood comes
+    /// through only where its group is highlighted, so its rings can still be told apart on asking.
+    var oneWood = false
+    /// The breath today's waiting ring brightens and dims with, so the place set for it glints
+    /// rather than sitting there; nil leaves it still (and with Reduce Motion it stays still).
+    var waitingBreath: [TreeBreath.Step]? = nil
+    /// Whether the view keeps itself square. Off, it fills whatever frame it's given, the slice
+    /// fitted to the shorter side and centred, so zoomed in it can run edge to edge of a tall screen.
+    var square = true
 
     var animatableData: AnimatablePair<AnimatablePair<AnimatablePair<AnimatablePair<Double, Double>, AnimatablePair<AnimatablePair<Double, Double>, Double>>,
                                                       TreeViewport.AnimatableData>, Double> {
@@ -229,6 +238,7 @@ struct TreeRingView: View, @MainActor Animatable {
                 }
                 drawWood(of: ring, outer: outer, in: &context, center: center, scale: scale)
                 let quiet = ring.segments.map(muted).min() ?? 0
+                if lifelike { drawLatewood(of: ring, outer: outer, quiet: quiet, in: &context, center: center, scale: scale) }
                 context.stroke(disc, with: .color(Wood.latewood.opacity(1 - 0.75 * quiet)), lineWidth: edge)
                 guard whole else { continue }
                 if ring.span == .sit {
@@ -270,16 +280,27 @@ struct TreeRingView: View, @MainActor Animatable {
             let pith = wobble.path(center: center, radius: RingLayout.pithRadius * scale, seed: 0)
             context.fill(pith, with: .color(Wood.pith))
             drawBark(rings, in: &context, center: center, scale: scale, bark: bark, revealed: revealed, whole: reveal >= 1)
-            if waiting > 0.01, reveal >= 1, growingIndex == nil, let last = rings.last {
-                drawWaiting(after: last, in: &context, center: center, scale: scale, bark: bark)
+            if waitingBreath == nil, waiting > 0.01, reveal >= 1, growingIndex == nil, let last = rings.last {
+                drawWaiting(after: last, opacity: 1, in: &context, center: center, scale: scale, bark: bark)
             }
             drawSelection(rings, in: &context, center: center, scale: scale)
         }
-        .aspectRatio(1, contentMode: .fit)
+        .modifier(Squared(active: square))
+        .modifier(grain)
+        .overlay { if let waitingBreath { waitingLine(breath: waitingBreath) } }
         .shadow(color: lifelike && castsShadow ? Wood.bark.opacity(0.28) : .clear, radius: 14, x: 0, y: 9)
         .sensoryFeedback(.impact(weight: .light, intensity: 0.55), trigger: marksPassed)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
+    }
+
+    /// The texture of sanded end grain over a lifelike slice (`WoodGrain.metal`), fixed to the
+    /// wood as it's zoomed and moved.
+    private var grain: WoodGrain {
+        let rings = Self.emphasize(self.rings, by: emphasis)
+        return WoodGrain(active: lifelike, outermost: rings.last?.outer ?? RingLayout.pithRadius, rings: rings,
+                         shape: shape, reserve: waiting, viewport: viewport,
+                         seed: Double((self.rings.first?.seed ?? 0) % 997) / 9.97)
     }
 
     /// The newest ring, drawn clockwise from twelve o'clock as far as it has grown, its returns
@@ -289,7 +310,8 @@ struct TreeRingView: View, @MainActor Animatable {
         let radius = ring.outer * scale
         let segment = ring.segments.first ?? TreeRing.Segment(mode: nil, group: nil, fraction: 1)
         context.fill(wobble.wedge(center: center, radius: radius, from: 0, to: growth, seed: ring.seed),
-                     with: .color(Wood.band(mode: segment.mode, heartwood: 0, warmth: ring.warmth, seed: ring.seed)))
+                     with: .color(Wood.band(mode: oneWood ? nil : segment.mode, heartwood: 0, warmth: ring.warmth,
+                                            seed: ring.seed)))
         context.stroke(wobble.arc(center: center, radius: radius, from: 0, to: growth, seed: ring.seed),
                        with: .color(Wood.latewood), style: StrokeStyle(lineWidth: edge, lineCap: .round))
     }
@@ -318,15 +340,33 @@ struct TreeRingView: View, @MainActor Animatable {
 
     /// Today's ring, waiting: a faint dashed gold line round the bark, where the bark will be once
     /// today's sit has grown its ring. Not a nag: a place set at the table.
-    private func drawWaiting(after last: TreeRing, in context: inout GraphicsContext, center: CGPoint, scale: Double, bark: Double) {
+    private func drawWaiting(after last: TreeRing, opacity: Double, in context: inout GraphicsContext, center: CGPoint,
+                             scale: Double, bark: Double) {
         let now = last.outer * scale + bark * (lifelike ? 1.5 : 1)
         let radius = max((last.outer + waiting) * scale + bark * 0.5, now + bark * 1.4)
         // Fades in with the reserve as it opens, so a new day's line arrives rather than appears.
-        let opacity = min(1, waiting / 1.5)
+        let opening = min(1, waiting / 1.5)
         let line = wobble.path(center: center, radius: radius, seed: last.seed)
-        context.stroke(line, with: .color(Wood.glow.opacity(0.55 * opacity)),
+        context.stroke(line, with: .color(Wood.glow.opacity(0.55 * opening * opacity)),
                        style: StrokeStyle(lineWidth: max(0.8, bark * 0.28), lineCap: .round, dash: [0.1, max(3, bark * 1.1)]))
     }
+
+    /// The waiting line on a layer of its own, brightening on each in-breath and dimming on each
+    /// out-breath, so only its opacity moves and the wood beneath is never redrawn for it.
+    private func waitingLine(breath: [TreeBreath.Step]) -> some View {
+        let rings = Self.emphasize(self.rings, by: emphasis)
+        return Canvas { context, size in
+            guard waiting > 0.01, growingIndex == nil, RingClock.progress(replayClock) >= 1, let last = rings.last else { return }
+            viewport.apply(to: &context, in: size)
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            let scale = Self.scale(size: size, rings: rings, shape: shape, reserve: waiting)
+            // Brighter than the still line, since it spends half its time dim.
+            drawWaiting(after: last, opacity: 1.5, in: &context, center: center, scale: scale, bark: Self.bark(size))
+        }
+        .modifier(WaitingGlint(breath: breath))
+        .allowsHitTesting(false)
+    }
+
 
     /// At least a few points wide, however thin the ring is on this tree.
     private static func glowWidth(_ ring: TreeRing, scale: Double) -> Double {
@@ -465,17 +505,31 @@ struct TreeRingView: View, @MainActor Animatable {
         return amount(fadingHighlight) * (1 - p) + amount(highlight) * p
     }
 
+    /// How far a segment shows its own practice's wood on a tree of one wood, 0...1, partway
+    /// through a change of highlight: only a highlighted group's rings do.
+    private func lit(_ segment: TreeRing.Segment) -> Double {
+        guard oneWood else { return 1 }
+        func amount(_ highlight: String?) -> Double { highlight != nil && segment.group == highlight ? 1 : 0 }
+        let p = RingClock.progress(highlightClock)
+        return amount(fadingHighlight) * (1 - p) + amount(highlight) * p
+    }
+
     /// A single practice fills the disc; mixed practice is one wedge per mode, clockwise from
-    /// twelve o'clock, sized by its share of the minutes.
+    /// twelve o'clock, sized by its share of the minutes. On a tree of one wood, a mixed ring is one
+    /// wood too until one of its practices is highlighted.
     private func drawWood(of ring: TreeRing, outer: Double, in context: inout GraphicsContext, center: CGPoint, scale: Double) {
+        let heartwood = ring.isHeartwood ? 1 : ring.merging
         func color(_ segment: TreeRing.Segment) -> Color {
-            let wood = Wood.band(mode: segment.mode, heartwood: ring.isHeartwood ? 1 : ring.merging,
-                                 warmth: ring.warmth, seed: ring.seed)
+            let own = Wood.band(mode: segment.mode, heartwood: heartwood, warmth: ring.warmth, seed: ring.seed)
+            let shown = lit(segment)
+            let wood = shown >= 1 ? own
+                : Wood.band(mode: nil, heartwood: heartwood, warmth: ring.warmth, seed: ring.seed).mix(with: own, by: shown)
             let amount = muted(segment)
             return amount <= 0 ? wood : wood.mix(with: Wood.faded, by: amount)
         }
         let radius = outer * scale
-        guard ring.segments.count > 1 else {
+        let asOne = oneWood && ring.segments.allSatisfy { lit($0) <= 0 }
+        guard ring.segments.count > 1, !asOne else {
             let only = ring.segments.first ?? TreeRing.Segment(mode: nil, group: nil, fraction: 1)
             context.fill(wobble.path(center: center, radius: radius, seed: ring.seed), with: .color(color(only)))
             drawGrain(of: ring, outer: outer, quiet: muted(only), in: &context, center: center, scale: scale)
@@ -487,6 +541,21 @@ struct TreeRingView: View, @MainActor Animatable {
             context.fill(wobble.wedge(center: center, radius: radius, from: start, to: end, seed: ring.seed),
                          with: .color(color(segment)))
             start = end
+        }
+    }
+
+    /// The darker, denser wood each ring lays down last, deepening towards its outer edge, so a
+    /// ring reads as a season's growth rather than a drawn line.
+    private func drawLatewood(of ring: TreeRing, outer: Double, quiet: Double, in context: inout GraphicsContext,
+                              center: CGPoint, scale: Double) {
+        let width = (outer - ring.inner) * scale
+        guard quiet < 1, width >= 2.5 else { return }
+        let strength = 1 - 0.8 * quiet
+        // Two soft bands, the wider one fainter, so the colour deepens rather than steps.
+        for (share, opacity) in [(0.55, 0.10), (0.25, 0.14)] {
+            let band = width * share
+            context.stroke(wobble.path(center: center, radius: outer * scale - band / 2, seed: ring.seed),
+                           with: .color(Wood.latewood.opacity(opacity * strength)), lineWidth: band)
         }
     }
 
@@ -571,6 +640,65 @@ struct TreeRingView: View, @MainActor Animatable {
     }
 }
 
+/// Keeps the tree square, unless it's to fill its frame.
+private struct Squared: ViewModifier {
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        if active { content.aspectRatio(1, contentMode: .fit) } else { content }
+    }
+}
+
+/// Today's waiting line, glinting at the page's breath: brightest at the top of the in-breath.
+private struct WaitingGlint: ViewModifier {
+    let breath: [TreeBreath.Step]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if reduceMotion || breath.isEmpty {
+            content.opacity(0.7)
+        } else {
+            content
+                .keyframeAnimator(initialValue: 0.35, repeating: true) { view, opacity in
+                    view.opacity(opacity)
+                } keyframes: { _ in
+                    KeyframeTrack {
+                        for step in breath {
+                            CubicKeyframe(0.35 + 0.65 * (step.scale - 1) / (TreeBreath.swell - 1), duration: step.seconds)
+                        }
+                    }
+                }
+                .id(breath)
+        }
+    }
+}
+
+/// Lays the end grain over a lifelike slice, worked out from where its pith and bark fall in the frame.
+private struct WoodGrain: ViewModifier {
+    let active: Bool
+    let outermost: Double
+    let rings: [TreeRing]
+    let shape: TrunkShape
+    let reserve: Double
+    let viewport: TreeViewport
+    let seed: Double
+
+    func body(content: Content) -> some View {
+        if active {
+            let (outermost, rings, shape, reserve, viewport, seed) = (outermost, rings, shape, reserve, viewport, seed)
+            content.visualEffect { content, proxy in
+                let size = proxy.size
+                let scale = TreeRingView.scale(size: size, rings: rings, shape: shape, reserve: reserve)
+                let radius = (outermost * scale + max(1.5, min(size.width, size.height) * 0.012)) * viewport.zoom
+                let center = CGPoint(x: size.width / 2 + viewport.offset.width, y: size.height / 2 + viewport.offset.height)
+                return content.colorEffect(ShaderLibrary.woodGrain(.float2(center), .float(radius), .float(seed), .float(1)))
+            }
+        } else {
+            content
+        }
+    }
+}
+
 /// How a tree is zoomed and moved while it's explored: points of the tree as normally drawn are
 /// scaled by `zoom` about the frame's centre, then moved by `offset`.
 struct TreeViewport: Equatable, Sendable {
@@ -626,10 +754,15 @@ struct TreeViewport: Equatable, Sendable {
         return next.clamped(in: size)
     }
 
-    /// The zoomed tree always covers its frame's middle: it can be moved at most half its growth.
+    /// The zoomed tree always covers its frame's middle: it can be moved as far as its whole growth,
+    /// but never so far that its bark reaches the middle, so a ring near the bark can still be
+    /// brought up above a panel at the foot. The slice is fitted to the frame's shorter side, so
+    /// that's what it grows from, either way.
     func clamped(in size: CGSize) -> TreeViewport {
         var next = self
-        let limitX = size.width / 2 * (zoom - 1), limitY = size.height / 2 * (zoom - 1)
+        let side = min(size.width, size.height)
+        let limit = min(side / 2 * (zoom - 1) * 2, side / 2 * zoom * 0.95)
+        let limitX = limit, limitY = limit
         next.offset = CGSize(width: min(max(offset.width, -limitX), limitX), height: min(max(offset.height, -limitY), limitY))
         return next
     }

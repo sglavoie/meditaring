@@ -45,7 +45,8 @@ struct SitScreenText: View {
             VStack {
                 Spacer()
                 Text(prompt)
-                    .font(.sans(.title2, weight: .light))
+                    // The app speaking, so in the serif, as on every page it speaks from.
+                    .font(.serif(.title2, weight: .light))
                     .foregroundStyle(.white.opacity(promptOpacity))
                 Spacer()
                 if showHint {

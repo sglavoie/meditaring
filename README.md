@@ -259,17 +259,24 @@ tapped. The current streak counts until a whole day goes by without a sit, whate
 The tree breathes, barely: it swells and settles by less than one percent, at its page's own breath
 (not with Reduce Motion). A cyclic sigh's tree swells through the inhale and top-up and settles
 through the long exhale, at the counts set for it; a box's holds hold still; the tree of all practice
-and the unpaced practices follow the sigh. So the home screen already moves at the pace the sit will. Tapping a ring outlines its day in ink, with a light edge inside so it shows on the heartwood too, and a small label beside the
+and the unpaced practices follow the sigh. So the home screen already moves at the pace the sit will. Tapping a ring plays its returns back as the tune its summary played (a day of several sits plays them one after another; a month or a year, which keeps no single returns, stays quiet, as does a phone on silent), and outlines its day in ink, with a light edge inside so it shows on the heartwood too, and a small label beside the
 spot says what it holds: a sit's date, length and returns, or a whole day's sits added up when there
 were several; a month's or year's sits, returns and time; or how many days a break lasted. A tap that
 just misses a thin ring takes the nearest one, and the arrows either side of the label step to the day
 before or after. Tap it again, the pith, or anywhere off the tree to let go. With VoiceOver, swiping
 up or down on the tree steps through it a day at a time. Holding the tree replays its growth
-from the pith out to today. Choosing a chip fades the other rings back rather than snapping. As a page
+from the pith out to today. The tree of all practice grows as one wood, pale ash darkening into the
+heartwood with the seasons, as a real trunk does; choosing a practice's chip brings that practice's own
+wood back to its rings while the others fade back, rather than snapping. A box breathing chip whose
+counts are one of the presets goes by the preset's name (Box, Resonance, 4-7-8). As a page
 is swiped, the trunk's outline melts into the next practice's shape. The dots at the foot of the screen
 are tiny trunks in each practice's outline, and tapping one goes to its tree.
 
-It's drawn as a sanded slice of real wood: wide rings show a hairline or two of finer grain, the bark
+It's drawn as a sanded slice of real wood: each ring deepens towards its outer edge as latewood does,
+wide rings show a hairline or two of finer grain, and a shader (`Rings/WoodGrain.metal`) lays the end
+grain over it all: fibre running round the rings, pale rays running out from the pith, a scatter of
+pores, broad patches of figure and the long shallow arcs of a saw. The grain belongs to the wood, so it
+zooms and moves with it up close and looks the same on a print. The bark
 is thick and rough, and the slice lies on the page with a soft shadow. A soft light plays across it
 and slides as the phone leans (held still with Reduce Motion). By day the light comes from where the
 sun is: low and warm from the left in the morning, high and white at noon, low and amber from the right
@@ -279,7 +286,12 @@ on the page around it. The totals under the tree are set like the label beside a
 serif with old-style figures. A tree with half a year of heartwood
 shows a few fine seasoning checks, as a drying log does.
 
-**Explore this tree** (in the tree's menu, its mark at the top right of every tree) opens it up close. Pinch
+**Explore this tree** (in the tree's menu, its mark at the top right of every tree) opens it up close,
+the wood running edge to edge of the screen: it opens on the whole slice, as at home, then leans in
+until the slice fills the screen's height, bark at the top and the foot, so the grain is the first thing
+seen (with Reduce Motion it's simply there). The button at the top left shows the **Whole tree** again,
+or **Fill the screen**. The arrows and a line on how to look wait in a panel at the foot; what a ring holds
+comes up in it only once a ring is picked, and the wood moves up to keep that ring in sight above it. Pinch
 or double-tap to zoom in, and drag to move about. Dragging across the whole tree, or holding still a
 moment once zoomed in, brings out a magnifier above the finger that picks out the ring beneath it, with
 a tick for each ring it crosses. Here every ring is its own pick, sit by sit, and **Further in** and
@@ -307,7 +319,8 @@ tree makes room. When a month's last sits go in, the line under the tree says so
 its bark, where the bark will be once today's ring has grown: as wide as the length chosen on its page
 (on the tree of all practice, and for an open sit, the last sit's length), moving out as a longer one
 is picked. The tree is drawn as it will be once that ring is in, so the summary's new ring lands on the
-line. It isn't a reminder and says nothing; it's a place set at the table, and it goes once the day is
+line. At home it glints at the page's breath, brightening on each in-breath and dimming on each
+out-breath (still, with Reduce Motion), so it can be found on the pale wood by day. It isn't a reminder and says nothing; it's a place set at the table, and it goes once the day is
 sat. A tree with no rings yet shows none, so a first ring still grows from its drop.
 
 **Knots.** A few sits leave a knot in the wood for good: the 10th, 50th, 100th, 250th and 500th, then
@@ -318,8 +331,8 @@ nothing to lose; they're just there to be found.
 
 **Found, then told once.** What the trees can do that nothing on screen says is told once each, in
 the line under the tree, a few seconds after it comes into view: after 2 sits "Tap a ring to see the
-day it grew.", after 5 "Hold the tree to watch it grow again." (not with Reduce Motion, which has no
-replay), and after 10 "The tree's mark, top right, opens it up close." One a day at most, for seven
+day it grew.", after 5 "Hold the tree to watch it grow again.", the tree growing again once on its own as it's
+said (not with Reduce Motion, which has no replay), and after 10 "The tree's mark, top right, opens it up close." One a day at most, for seven
 seconds, with nothing to dismiss; a gesture already found is never told.
 
 **One line under the tree.** Everything the home screen has to say is said in the line under the
@@ -345,8 +358,8 @@ begin grows a little with its prompt.
 are written down in [Design/PRINCIPLES.md](Design/PRINCIPLES.md); `Views/Motion.swift` holds the
 four kinds of motion every view picks from.
 
-**In the serif.** Every screen's title, and the headings of Settings and each practice's settings,
-are set in the serif, like the trees' names and the summary, so the whole app reads as one book. The
+**In the serif.** Every screen's title, the headings of Settings and each practice's settings, and
+the words on the sit screen ("in through the nose") are set in the serif, like the trees' names and the summary, so the whole app reads as one book. The
 guides are set as pages to read rather than forms: the serif at a comfortable measure, each part under
 a small spaced heading, and a body scan's parts or loving-kindness's circle numbered in old-style figures.
 The buttons are the app's own, in the hand of the length pill: a moss capsule with its label in the
@@ -406,7 +419,8 @@ the last on a pentatonic scale, so a sit's returns play back as a short tune of 
 came back" counts up. A silent sit makes no sound. Once the ring has closed, the tune comes home to a low C, the
 light rises over the slice from the near rim as a sun coming up (or the lamp turned up after dark),
 and the view pulls back to the whole slice. Before it does, nothing moves for a moment: the ring
-stays close up and closed, in gold, while the low C rings out over it. Only once the slice is whole again
+stays close up and closed, in gold, while the low C rings out over it, and the slice swells once, by
+a few percent, and settles, as if it had taken the sit in. Only once the slice is whole again
 does the one thing beside it come in (a milestone, how you feel, or a note), and the **…** beside
 **Done**, so the ring lands before anything asks for attention; **Done** is there throughout. A tree's very first ring grows from a drop instead: it falls where the pith will be,
 a gold ripple spreads with that same low C, and the wood appears ("Your first ring"). A sit that reached a milestone says
@@ -432,9 +446,10 @@ the returns, and tapping it changes it.
 together, so the bell lands on a breath taken at the meditator's own pace. A tap too soft to feel
 is left out. An open-ended sit has no bell to hand it back before, so it stays paced throughout.
 
-**Begin from the tree of all practice.** With no plan under way, the tree of all practice offers the
-practice sat last (if it's still on) at the length its own page has chosen, one slide away. Its name
-above the slide goes to its page, to choose another length; swiping chooses another practice.
+**The tree of all practice begins nothing.** It's every practice together, not a sit of its own, so it
+has no lengths and no slide: the tree takes the room, with its chips and its line beneath. A sit
+begins on a practice's page, a swipe away. While a starting plan is under way, its day sits there
+instead (see **A gentle start**).
 
 **One key.** Every sound the app makes is in C: the closing bell rings C with its fifth, a return's
 chime is A and E (the other return sounds ring on A, E, D or G), and the returns' tunes are C major pentatonic from G4, so a tune played while the
@@ -485,7 +500,9 @@ the season has. `just icon` renders the four from `Design/Logo/seasons/`.
 ## How you feel
 
 With **Rate how you feel** on in Settings, **Begin** first asks how you feel right now, on the
-seven steps Apple Health uses for State of Mind, from very unpleasant to very pleasant. One tap
+seven steps Apple Health uses for State of Mind, from very unpleasant to very pleasant, each drawn as a
+small cross-section, larger and with more rings towards either end; the one chosen fills with moss and
+sends one ripple out. One tap
 rates it and begins the sit; **Skip and begin** begins without it. The summary asks again. The
 stats then show **How you felt**: the average change from before to after, in steps, over the
 sits rated both times, and in **All practice** the same for each practice. It's on by default,
@@ -512,7 +529,7 @@ practice to try and one line to bring to it: natural breath twice, the cyclic si
 natural breath with eyes closed throughout, loving-kindness, then the practice that suited best.
 Box breathing waits, since its holds are more to take on at first. Then each week runs a little
 longer, with any practice: 7, then 10, then 12 minutes. Today's day sits on the tree of all practice
-in place of its usual Begin, and **Begin day N** starts it at its practice and length.
+under the tree, and **Begin day N** starts it at its practice and length.
 
 It moves on by days sat, never by the calendar: any sit that grows a ring counts for its day,
 whatever its practice or length, more sits in a day count once, and a day off simply waits. A

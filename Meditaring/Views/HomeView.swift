@@ -148,7 +148,6 @@ struct HomeView: View {
                           right: index + 1 < pages.count ? TrunkShape.of(pages[index + 1].mode) : nil)
         return TreePage(scope: scope, data: tree(scope), welcome: welcome,
                         openSettings: { practiceSettings = $0 },
-                        quickStart: quickStart, goTo: { page = TreeScope.mode($0).storageKey },
                         mergeSince: onScreen ? mergeSince : nil,
                         mergeShown: { mergeSince = nil },
                         hint: onScreen ? hint : nil,
@@ -388,14 +387,6 @@ struct HomeView: View {
         .accessibilityHint("Explore it up close, open the last sit, share it, read the key to its wood, or see how it works.")
     }
 
-    /// What the tree of all practice offers to begin when no plan is under way: the practice sat
-    /// last, if it's still on, at the length its own page has chosen.
-    private var quickStart: QuickStart {
-        let mode = lastSit.flatMap { practices.isEnabled($0.mode) ? $0.mode : nil }
-            ?? (practices.isEnabled(.default) ? .default : practices.enabled.first ?? .default)
-        return QuickStart(mode: mode, minutes: Self.savedMinutes(for: mode))
-    }
-
     /// A practice's chosen length as its page keeps it; nil for an open sit.
     private static func savedMinutes(for mode: SessionMode, defaults: UserDefaults = .standard) -> Int? {
         let key = TreeScope.mode(mode).storageKey
@@ -560,12 +551,6 @@ private struct SilentSwitchOffer {
     let start: (Bool) -> Void
 }
 
-/// The sit the tree of all practice offers when no plan is under way. Nil minutes is an open sit.
-struct QuickStart: Equatable {
-    let mode: SessionMode
-    let minutes: Int?
-}
-
 private struct GuideTopic: Identifiable {
     var mode: SessionMode?
     var id: String { mode?.rawValue ?? "all" }
@@ -612,10 +597,6 @@ private struct TreePage: View {
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
     /// Opens a practice's own settings, from the line that says what its sit will be.
     let openSettings: (SessionMode) -> Void
-    /// What the tree of all practice offers to begin when no plan is under way.
-    let quickStart: QuickStart
-    /// Turns to a practice's page.
-    let goTo: (SessionMode) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.woodSunset) private var sunset
     /// The group whose rings stand out; the others fade back.
@@ -638,16 +619,14 @@ private struct TreePage: View {
     /// A short page, as on iPhone Duo's outer display or a small iPhone: the rows close up so the
     /// title, the tree's line and the controls all keep their room.
     @State private var compact = false
-    /// The width of the tree of all practice's line naming the practice and length, kept to one
-    /// line, and the width it has: it goes onto two lines when it would not fit.
-    @State private var quickLineWidth = 0.0
-    @State private var quickRoom = 0.0
     /// Rings going into the heartwood, and when they began to.
     @State private var merge: (plan: HeartwoodMerge, start: Date)?
     /// Names a month that has just settled into the heartwood, for a few seconds.
     @State private var settledLine: String?
     /// A hint being told, in place of the totals, for a few seconds.
     @State private var hintLine: TreeHint?
+    /// Plays a picked day's returns back as the tune its summary played.
+    @State private var chime = ReturnChime()
 
     static let mergeSeconds = 2.6
     /// The least height the tree keeps at the largest text sizes.
@@ -659,7 +638,6 @@ private struct TreePage: View {
     nonisolated static let compactHeight = 680.0
 
     init(scope: TreeScope, data: TreeData, welcome: String?, openSettings: @escaping (SessionMode) -> Void,
-         quickStart: QuickStart, goTo: @escaping (SessionMode) -> Void,
          mergeSince: Date?, mergeShown: @escaping () -> Void,
          hint: TreeHint? = nil, hintDone: @escaping (TreeHint, Bool) -> Void = { _, _ in },
          neighbours: (left: TrunkShape?, right: TrunkShape?), frames: TreeFrames, showStats: @escaping () -> Void,
@@ -677,8 +655,6 @@ private struct TreePage: View {
         self.explore = explore
         self.welcome = welcome
         self.openSettings = openSettings
-        self.quickStart = quickStart
-        self.goTo = goTo
         self.begin = begin
         // Each mode remembers which length it picked, and its own custom length.
         // The first time, it starts from the length it kept before lengths could be set.
@@ -689,6 +665,9 @@ private struct TreePage: View {
     }
 
     private var groups: [RingStats] { data.groups }
+
+    /// Whether the page has something to begin under the tree: a practice's page, or the plan's day.
+    private var begins: Bool { scope.mode != nil || plan != nil }
 
     /// Highlighting needs two groups to compare. A mode's timings show even alone,
     /// so you can see which timing the sits used.
@@ -734,7 +713,8 @@ private struct TreePage: View {
             Spacer(minLength: 0)
             // The tree gives up its room first as the text grows, down to a size still worth looking at.
             tree
-                .padding(.horizontal, 24)
+                // With nothing to begin beneath it, the tree of all practice takes the room.
+                .padding(.horizontal, begins ? 24 : 0)
                 .frame(minHeight: compact ? Self.smallestCompactTree : Self.smallestTree)
             if showsGroups {
                 groupChips
@@ -780,6 +760,9 @@ private struct TreePage: View {
             return frame.width > 0 ? frame.minX / frame.width : 0
         } action: { slide = reduceMotion ? 0 : min(max($0, -1), 1) }
         .onChange(of: data.rings.count) { selectedRing = nil }
+        // A day picked plays its returns back, as its summary did; letting go stops the tune.
+        .onChange(of: selectedRing) { _, pick in playTune(of: pick) }
+        .onDisappear { chime.stopTune() }
         .onChange(of: mergeSince, initial: true) { _, since in
             guard let since else { return }
             mergeShown()
@@ -793,6 +776,8 @@ private struct TreePage: View {
             withAnimation(Motion.speak) { hintLine = hint }
             // Told, so it isn't told again; that ends this task, so the line goes on its own.
             hintDone(hint, true)
+            // Shown as well as told: the tree grows again once on its own while its line is there.
+            if hint == .replay { replay() }
             Task {
                 try? await Task.sleep(for: .seconds(TreeHint.showsForSeconds))
                 withAnimation(Motion.speak) { hintLine = nil }
@@ -847,7 +832,8 @@ private struct TreePage: View {
     private func treeRings(_ rings: [TreeRing]) -> some View {
         TreeRingView(rings: rings, highlight: highlight, fadingHighlight: fadingGroup,
                      highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape,
-                     lifelike: true, waiting: waiting)
+                     lifelike: true, waiting: waiting, oneWood: data.oneWood,
+                     waitingBreath: TreeBreath.steps(mode: scope.mode, sigh: sighTiming, box: boxTiming))
             .animation(Motion.change, value: waiting)
             .overlay { WoodSheen(rings: data.rings, shape: shape, sunset: sunset, reserve: waiting) }
             .background { LampPool().opacity(1 - sunset) }
@@ -899,6 +885,20 @@ private struct TreePage: View {
         if pick != nil { hintDone(.tapRing, false) }
     }
 
+    /// The sits of a day picked, their returns played one sit after another, each note where it
+    /// fell round its ring. Months and years keep no single returns, so they stay quiet.
+    private func playTune(of pick: ClosedRange<Int>?) {
+        guard let pick, data.rings.indices.contains(pick.upperBound), abs(slide) < 0.02 else {
+            chime.stopTune()
+            return
+        }
+        let sits = data.rings[pick].filter { $0.kind == .growth && $0.span == .sit }
+        let marks = sits.enumerated().flatMap { index, ring in
+            ring.marks.map { (Double(index) + $0) / Double(sits.count) }
+        }
+        if marks.isEmpty { chime.stopTune() } else { chime.playTune(marks) }
+    }
+
     /// Whether there's a day further in (negative) or further out (positive) to step to.
     private func canStep(_ steps: Int) -> Bool {
         guard let selectedRing else { return false }
@@ -940,9 +940,9 @@ private struct TreePage: View {
             }
         } else if let plan {
             plan
-        } else {
-            quickBegin
         }
+        // Otherwise the tree of all practice begins nothing: it's every practice together, not a
+        // sit of its own. A sit begins on a practice's page.
     }
 
     /// Today's ring, waiting, as wide as the chosen length would grow it: only on a tree that has
@@ -1007,59 +1007,6 @@ private struct TreePage: View {
         }
     }
 
-    /// The tree of all practice begins the practice sat last, at its own length: the sit most
-    /// likely wanted, one slide away. Its name leads to its page, to choose a length or another practice.
-    private var quickBegin: some View {
-        VStack(spacing: 20) {
-            Button {
-                withAnimation(Motion.change) { goTo(quickStart.mode) }
-            } label: {
-                let length = quickStart.minutes.map(SitLengths.label)
-                    ?? String(localized: "open", comment: "A sit with no bell, as its length: under ∞ in a practice's length picker (shown in capitals), and beside the practice on the tree of all practice ('Box breathing · open')")
-                let chevron = Image(systemName: "chevron.forward")
-                    .font(.sans(.caption2, weight: .semibold))
-                    .foregroundStyle(.tertiary)
-                let oneLine = HStack(spacing: 6) {
-                    Label(practice: quickStart.mode)
-                    Text("· \(length)")
-                        .monospacedDigit()
-                    chevron
-                }
-                .lineLimit(1)
-                // The length goes beneath the practice when a longer name leaves no room beside it.
-                // Chosen by measuring rather than with ViewThatFits, which sized the capsule for one
-                // line while showing two, so the lines spilled out of it.
-                Group {
-                    if quickLineWidth + WoodButtonStyle.smallInset * 2 <= quickRoom || quickRoom == 0 {
-                        oneLine
-                    } else {
-                        HStack(spacing: 8) {
-                            VStack(spacing: 2) {
-                                Label(practice: quickStart.mode)
-                                Text(length)
-                                    .monospacedDigit()
-                            }
-                            .multilineTextAlignment(.center)
-                            chevron
-                        }
-                    }
-                }
-                .background {
-                    oneLine.fixedSize().hidden()
-                        .onGeometryChange(for: Double.self) { $0.size.width } action: { quickLineWidth = $0 }
-                }
-            }
-            .buttonStyle(.woodQuietSmall)
-            .accessibilityLabel("\(quickStart.mode.title), \(quickStart.minutes.map(SitLengths.label) ?? String(localized: "open-ended", comment: "VoiceOver, home, the tree of all practice: the length of the sit it begins, when it has no bell"))")
-            .accessibilityHint("Goes to its page, to choose another length. Swipe for another practice.")
-            SlideToBegin {
-                begin(quickStart.mode, boxTiming, sighTiming, quickStart.minutes)
-            }
-            .padding(.top, 20)
-        }
-        .onGeometryChange(for: Double.self) { $0.size.width } action: { quickRoom = $0 }
-    }
-
     /// One chip per group. Tapping one highlights its rings and shows its stats; tapping it again clears.
     private var groupChips: some View {
         let chips = HStack(spacing: 8) {
@@ -1095,6 +1042,8 @@ private struct TreePage: View {
     private func label(for group: String) -> String {
         switch scope.mode {
         case nil: SessionMode(rawValue: group)?.title ?? group
+        // A box timing that's one of the presets goes by the preset's name, as its settings call it.
+        case .box?: BoxTiming(rawValue: group).flatMap(BoxPreset.matching)?.title ?? SessionMode.box.timingLabel(group) ?? group
         case let mode?: mode.timingLabel(group) ?? group
         }
     }

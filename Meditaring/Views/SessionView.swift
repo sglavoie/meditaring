@@ -256,7 +256,8 @@ private struct RestingAfterBell: View {
             VStack {
                 Spacer()
                 Text("rest here as long as you like")
-                    .font(.sans(.title2, weight: .light))
+                    // The app speaking, so in the serif, as on every page it speaks from.
+                    .font(.serif(.title2, weight: .light))
                     .foregroundStyle(.white.opacity(shown ? level : 0))
                 Spacer()
                 Text("Pick up the phone or tap to see your ring")

@@ -41,7 +41,7 @@ struct TreeKeyView: View {
     private var plate: some View {
         VStack(spacing: 12) {
             TreeRingView(rings: specimen.data.rings, selected: feature?.ring.map { $0...$0 }, viewport: viewport,
-                         shape: .all, lifelike: true, castsShadow: false, engraves: true)
+                         shape: .all, lifelike: true, castsShadow: false, engraves: true, oneWood: true)
                 .background { LampPool() }
                 // Close in, it's seen through a round lens, which opens out to the whole slice.
                 .mask { Circle().scale(viewport.isIdentity ? 1.4 : 1) }

@@ -4,6 +4,10 @@ import SwiftUI
 /// drag across it (or hold, once zoomed) for a magnifier that picks out the ring under the finger,
 /// and step ring by ring with the arrows. Each ring stands alone here, sit by sit, and says more
 /// than its label on the home screen does.
+///
+/// The wood runs edge to edge: it opens on the whole slice, as at home, then leans in until the
+/// slice fills the screen's height, so the grain is the first thing seen. What a ring holds comes up
+/// in a panel at the foot of the screen only once a ring is picked.
 struct ExploreView: View {
     let scope: TreeScope
     let data: TreeData
@@ -23,6 +27,12 @@ struct ExploreView: View {
     @State private var chime = ReturnChime()
     /// The ring whose tune is playing, while it plays.
     @State private var playing: Int?
+    /// Whether the view has leaned in from the whole slice yet, which it does once, on opening.
+    @State private var openedIn = false
+    /// How tall the panel at the foot is, so a ring picked is kept in sight above it.
+    @State private var panelHeight = 0.0
+    /// How tall the facts about the ring picked are, so their panel grows only as far as it needs.
+    @State private var factsHeight = 0.0
 
     /// How much more the magnifier enlarges than the tree beneath it.
     static let loupeZoom = 4.0
@@ -36,27 +46,41 @@ struct ExploreView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                treeArea
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                details
-            }
-            .background(Palette.background.ignoresSafeArea())
-            .wrappingInlineTitle(scope.title)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    if !viewport.isIdentity {
-                        Button("Zoom out", systemImage: "arrow.down.right.and.arrow.up.left") { zoom(to: TreeViewport()) }
+            treeArea
+                .ignoresSafeArea()
+                // The paper fades in at the top, under the title and the buttons, so they read
+                // over the wood.
+                .overlay(alignment: .top) {
+                    LinearGradient(colors: [Palette.background, Palette.background.opacity(0.85), Palette.background.opacity(0)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 150)
+                        .ignoresSafeArea(edges: .top)
+                        .allowsHitTesting(false)
+                }
+                .overlay(alignment: .bottom) { panel }
+                .background(Palette.background.ignoresSafeArea())
+                .wrappingInlineTitle(scope.title)
+                .toolbarBackground(.hidden, for: .navigationBar)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        if viewport.zoom > 1.01 {
+                            Button("Whole tree", systemImage: "arrow.down.right.and.arrow.up.left") { zoom(to: TreeViewport()) }
+                        } else {
+                            Button("Fill the screen", systemImage: "arrow.up.left.and.arrow.down.right") { zoom(to: filling) }
+                        }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
                     }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
         }
         .sensoryFeedback(.selection, trigger: selected)
-        .onChange(of: selected) { stopTune() }
+        .onChange(of: selected) { _, picked in
+            stopTune()
+            if let picked { keepInSight(picked) }
+        }
+        // The panel grows to hold what a ring picked says, so the ring is kept in sight above it again.
+        .onChange(of: panelHeight) { if let selected { keepInSight(selected) } }
         .onDisappear { stopTune() }
         #if DEBUG
         .onReceive(NotificationCenter.default.publisher(for: DebugTree.step)) { note in
@@ -78,9 +102,11 @@ struct ExploreView: View {
 
     private var treeArea: some View {
         TreeRingView(rings: data.rings, selected: selected.map { $0...$0 }, viewport: viewport, shape: shape,
-                     lifelike: true, castsShadow: false, engraves: true)
-            .onGeometryChange(for: CGSize.self) { $0.size } action: { treeSize = $0 }
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                     lifelike: true, castsShadow: false, engraves: true, oneWood: data.oneWood, square: false)
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                treeSize = size
+                openIn()
+            }
             .contentShape(Rectangle())
             .gesture(taps)
             .gesture(drags)
@@ -168,7 +194,7 @@ struct ExploreView: View {
                             y: above ? finger.y - d * 0.5 - 50 : finger.y + d * 0.5 + 50)
         let lens = TreeRingView(rings: data.rings, selected: selected.map { $0...$0 },
                                 viewport: loupeViewport(finger: finger, size: size), shape: shape,
-                                lifelike: true, castsShadow: false, engraves: true)
+                                lifelike: true, castsShadow: false, engraves: true, oneWood: data.oneWood)
         return lens
             .frame(width: d, height: d)
             .background(Palette.surface)
@@ -204,6 +230,47 @@ struct ExploreView: View {
         if reduceMotion { viewport = next } else { withAnimation(Motion.change) { viewport = next } }
     }
 
+    /// Zoomed so the slice, bark and all, just fills the screen's height: on a phone held upright,
+    /// the wood runs off both sides and the bark shows at the top and the foot.
+    private var filling: TreeViewport {
+        guard treeSize.width > 0, let outer = data.rings.last?.outer else { return TreeViewport() }
+        let across = 2 * outer * TreeRingView.scale(size: treeSize, rings: data.rings, shape: shape)
+        let zoom = min(TreeViewport.maxZoom, max(1, treeSize.height * 0.97 / max(across, 1)))
+        return TreeViewport(zoom: zoom)
+    }
+
+    /// Once, as it opens: the whole slice first, as the home screen showed it, then leaning in.
+    private func openIn() {
+        guard !openedIn, treeSize.width > 0, treeSize.height > 0 else { return }
+        openedIn = true
+        guard !reduceMotion else {
+            viewport = filling
+            return
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(0.45))
+            guard viewport.isIdentity else { return }
+            withAnimation(.easeInOut(duration: 1.3)) { viewport = filling }
+        }
+    }
+
+    /// A ring picked stays in sight: if the panel at the foot or the top's paper would cover it,
+    /// the wood moves just enough to bring it into the open part of the screen.
+    private func keepInSight(_ index: Int) {
+        guard viewport.zoom > 1.01,
+              let point = TreeRingView.point(onRing: index, fraction: fraction, in: treeSize, rings: data.rings, shape: shape)
+        else { return }
+        let onScreen = viewport.toScreen(point, in: treeSize)
+        let top = 150.0, bottom = treeSize.height - panelHeight - 50, margin = 40.0
+        var next = viewport
+        if onScreen.y > bottom { next.offset.height -= onScreen.y - bottom }
+        if onScreen.y < top { next.offset.height += top - onScreen.y }
+        if onScreen.x < margin { next.offset.width += margin - onScreen.x }
+        if onScreen.x > treeSize.width - margin { next.offset.width -= onScreen.x - (treeSize.width - margin) }
+        next = next.clamped(in: treeSize)
+        if next != viewport { zoom(to: next) }
+    }
+
     // MARK: Stepping
 
     private func canStep(_ steps: Int) -> Bool {
@@ -216,39 +283,45 @@ struct ExploreView: View {
     private func step(_ steps: Int) {
         guard let next = RingSelection.step(from: selected.map { $0...$0 }, by: steps, in: data.rings, byDay: false)
         else { return }
+        // Picking it keeps it in sight (see `keepInSight`).
         selected = next.lowerBound
-        guard viewport.zoom > 1.01,
-              let point = TreeRingView.point(onRing: next.lowerBound, fraction: fraction, in: treeSize,
-                                             rings: data.rings, shape: shape)
-        else { return }
-        let onScreen = viewport.toScreen(point, in: treeSize)
-        let margin = 40.0
-        if onScreen.x < margin || onScreen.y < margin
-            || onScreen.x > treeSize.width - margin || onScreen.y > treeSize.height - margin {
-            zoom(to: viewport.centred(on: point, in: treeSize))
-        }
     }
 
     // MARK: Details
 
-    private var details: some View {
+    /// The foot of the screen, over the wood: the arrows, then how to look while nothing is
+    /// picked, or what the ring picked holds, scrolling once it's taller than the room it has.
+    private var panel: some View {
         VStack(spacing: 12) {
             stepper
-            ScrollView {
-                if let ring {
+            if let ring {
+                ScrollView {
                     factSheet(RingFacts(ring: ring, sit: sit(for: ring), label: label))
-                } else {
-                    Text("Tap a ring to see what it holds. Drag across the tree for a magnifier, or hold once you've zoomed in. Pinch or double-tap to zoom.")
-                        .font(.sans(.callout))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 8)
+                        .onGeometryChange(for: Double.self) { $0.size.height } action: { factsHeight = $0 }
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(height: min(factsHeight, max(160, treeSize.height * 0.42)))
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else {
+                Text("Tap a ring to see what it holds. Drag across the tree for a magnifier, or hold once you've zoomed in. Pinch or double-tap to zoom.")
+                    .font(.sans(.footnote))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 8)
+                    .transition(.opacity)
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.top, 14)
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24, style: .continuous)
+                .fill(Palette.background)
+                .shadow(color: Wood.bark.opacity(0.22), radius: 16, y: -2)
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .animation(Motion.change, value: selected == nil)
+        .onGeometryChange(for: Double.self) { $0.size.height } action: { panelHeight = $0 }
     }
 
     private var stepper: some View {
@@ -314,7 +387,7 @@ struct ExploreView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.surface))
-        .padding(.bottom, 24)
+        .padding(.bottom, 8)
     }
 
     /// Each return of the ring as a note, a step higher than the last, then home.
