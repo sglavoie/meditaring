@@ -31,6 +31,7 @@ struct WhyView: View {
                     .padding(.vertical, 4)
                     .accessibilityElement(children: .combine)
                     Button("Write it anew", systemImage: "pencil") { startWriting(from: current.text) }
+                    Button("Clear it", systemImage: "xmark", role: .destructive, action: clear)
                 } else {
                     TextField("Why you sit", text: $draft, prompt: Text("to meet my days a little more gently"),
                               axis: .vertical)
@@ -118,6 +119,12 @@ struct WhyView: View {
         draft = text
         withAnimation { writing = true }
         focused = true
+    }
+
+    /// No line in use until another is written; this one stays under Earlier, unless it was
+    /// written moments ago.
+    private func clear() {
+        withAnimation { Why.write("", entries: entries, context: context) }
     }
 
     private func save() {

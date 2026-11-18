@@ -56,6 +56,31 @@ struct WhyTests {
         #expect(WhyJournal(all).lines.map(\.text) == ["to be kinder", "to rest", "to sleep better"])
     }
 
+    @Test func clearingNeedsALineToClear() {
+        #expect(Why.change(writing: " ", current: (text: "to rest", writtenAt: date(10, 7)), now: date(12, 9)) == .add)
+        #expect(Why.change(writing: " ", current: (text: "to rest", writtenAt: date(10, 7)), now: date(10, 7, 2)) == .amend)
+    }
+
+    @MainActor @Test func clearingKeepsTheLineInTheJournal() throws {
+        let container = try TestStore.container(for: WhyEntry.self)
+        defer { withExtendedLifetime(container) {} }
+        let context = container.mainContext
+        func entries() throws -> [WhyEntry] { try context.fetch(FetchDescriptor<WhyEntry>()) }
+        Why.write("to rest", entries: try entries(), now: date(1, 8), context: context)
+        Why.write("", entries: try entries(), now: date(2, 8), context: context)
+        #expect(Why.current(try entries()) == nil)
+        #expect(Why.forSit(entries: try entries(), defaults: UserDefaults(suiteName: #function)!) == nil)
+        #expect(WhyJournal(try entries()).lines.map(\.text) == ["to rest"])
+        // Nothing left to clear.
+        #expect(Why.write("", entries: try entries(), now: date(3, 8), context: context) == .none)
+        Why.write("to rest", entries: try entries(), now: date(4, 8), context: context)
+        #expect(Why.current(try entries())?.text == "to rest")
+        // Cleared moments after writing, it's taken back, as for a typo.
+        Why.write("", entries: try entries(), now: date(4, 8, 1), context: context)
+        #expect(Why.current(try entries()) == nil)
+        #expect(WhyJournal(try entries()).lines.map(\.text) == ["to rest"])
+    }
+
     @Test func comesOnTheFirstSitAfterItsWritten() {
         #expect(Why.shows(writtenAt: date(10, 8), lastShownAt: nil, now: date(10, 9), calendar: calendar))
         // Shown for an older line; a new one comes at once.

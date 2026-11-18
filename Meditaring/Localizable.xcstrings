@@ -4810,6 +4810,23 @@
         }
       }
     },
+    "Clear it" : {
+      "comment" : "Settings, Why you sit: a button that clears the line in use; it stays in the journal under Earlier",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrarla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’effacer"
+          }
+        }
+      }
+    },
     "Close the plan" : {
       "localizations" : {
         "es" : {

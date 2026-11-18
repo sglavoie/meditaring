@@ -4,6 +4,8 @@ import SwiftData
 /// One line, in the meditator's own words, on why they sit. Written once and kept: writing it
 /// anew adds an entry rather than replacing the last, so the lines build up over
 /// time like a journal. A rewrite within a few minutes of writing corrects the line instead. The latest is the one shown before a sit.
+/// An entry with no text clears the line: none is in use until another is written, and the
+/// earlier ones stay in the journal.
 ///
 /// Every property has a default because CloudKit sync requires it.
 @Model
@@ -44,31 +46,33 @@ enum Why {
         return String(words.prefix(limit))
     }
 
-    /// The line in use: the latest one written.
+    /// The line in use: the latest one written, unless the latest cleared it.
     static func current(_ entries: [WhyEntry]) -> WhyEntry? {
-        entries.filter { !$0.text.isEmpty }.max { $0.writtenAt < $1.writtenAt }
+        guard let latest = entries.max(by: { $0.writtenAt < $1.writtenAt }), !latest.text.isEmpty else { return nil }
+        return latest
     }
 
     /// What writing `text` does to the journal.
     enum Change: Equatable {
-        /// Nothing new to keep: it's empty, or the same as the current line.
+        /// Nothing new to keep: it's the same as the current line, or empty with no line to clear.
         case none
-        /// A new entry, kept beside the earlier ones.
+        /// A new entry, kept beside the earlier ones. Empty, it clears the line and keeps it under
+        /// the earlier ones.
         case add
-        /// Rewrites the current entry, written moments ago, as for a typo.
+        /// Rewrites the current entry, written moments ago, as for a typo. Empty, it takes the line back.
         case amend
     }
 
     static func change(writing text: String, current: (text: String, writtenAt: Date)?, now: Date) -> Change {
         let text = clean(text)
-        guard !text.isEmpty else { return .none }
-        guard let current else { return .add }
+        guard let current else { return text.isEmpty ? .none : .add }
         if text == current.text { return .none }
         // A change of mind later on is kept beside the earlier line, even the same day.
         return now.timeIntervalSince(current.writtenAt) < correctionSeconds ? .amend : .add
     }
 
-    /// Writes `text` into the journal, adding or amending an entry as `change` decides.
+    /// Writes `text` into the journal, adding or amending an entry as `change` decides. Empty
+    /// text clears the line.
     @discardableResult
     static func write(_ text: String, entries: [WhyEntry], now: Date = .now, context: ModelContext) -> Change {
         let latest = current(entries)
