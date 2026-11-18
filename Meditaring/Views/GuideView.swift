@@ -1,13 +1,26 @@
 import SwiftUI
 
-/// Explains one mode when given one, followed by what every mode shares.
-/// Without a mode it explains the global tree and the shared practice.
-///
-/// Set as a page to read rather than a form: the serif at a comfortable measure, each part under a
-/// small spaced heading, as the rest of the app reads like one book.
+/// The guide, as a sheet. Given a mode it explains that practice alone and ends with a way into
+/// How it works, which holds what every practice shares; without a mode it opens on How it works.
 struct GuideView: View {
     var mode: SessionMode?
     @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            GuidePage(mode: mode) { dismiss() }
+        }
+    }
+}
+
+/// One page of the guide: one practice, or How it works when `mode` is nil.
+///
+/// Set as a page to read rather than a form: the serif at a comfortable measure, each part under a
+/// small spaced heading, as the rest of the app reads like one book.
+private struct GuidePage: View {
+    var mode: SessionMode?
+    /// Closes the whole sheet. A page pushed onto the stack can't use `dismiss`, which only pops it.
+    var close: () -> Void
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
     @AppStorage(StartingPlan.startedKey) private var planStarted = 0.0
@@ -16,31 +29,15 @@ struct GuideView: View {
     /// Whether the title has scrolled up out of the page, so the bar shows it.
     @State private var titleInBar = false
 
-    /// Where a return goes back to, which depends on what the practice rests on.
-    private var returnTo: String {
-        switch mode {
-        case .bodyScan: String(localized: "to the part of the body you were feeling", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Body scan")
-        case .lovingKindness: String(localized: "to the wish and the person you were offering it to", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Loving-kindness")
-        case .openAwareness: String(localized: "to simply being aware", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Open awareness")
-        case .natural, .cyclicSigh, .box: String(localized: "to the breath", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for the breath practices")
-        case nil: String(localized: "to what the practice rests on: the breath, the body, a wish, or simply awareness", comment: "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for the tree of all practice")
-        }
+    static var howItWorks: String {
+        String(localized: "How it works", comment: "Guide: its title on the tree of all practice, and the tree menu's button that opens it there")
     }
 
-    private var breathCueNote: Text {
-        Text(BreathSets.bundled.isAvailable
-             ? "In this practice's settings, the tones can give way to a person breathing calmly in time with you, with quiet holds, or to taps alone, so the breath is felt rather than heard."
-             : "In this practice's settings, the tones can give way to taps alone, so the breath is felt rather than heard.")
-    }
-
-    private var title: String {
-        mode?.title ?? String(localized: "How it works", comment: "Guide: its title on the tree of all practice, and the tree menu's button that opens it there")
-    }
+    private var title: String { mode?.title ?? Self.howItWorks }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 36) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 36) {
                 // The large title, set in the page so a long one wraps; the bar takes it up once
                 // it has scrolled away, as a large title does.
                 Text(title)
@@ -48,147 +45,250 @@ struct GuideView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, -20)
-                switch mode {
-                case .natural:
-                    GuideSection("The breath") {
-                        Text("Don't control the breath. Let it be fast or slow, deep or shallow, and simply feel it: the air at the nostrils, or the rise and fall of the belly.")
-                        Text("Whatever comes with it, an itch, a worry, restlessness, can be there too. You don't have to fix it or push it away.")
-                        Text("There are no cues to follow. The sit is quiet, and a bell rings when the time is up. If you like, a soft voice can say \u{201C}let it be\u{201D} once, halfway through; turn it on in this practice's settings.")
+                if let mode {
+                    practice(mode)
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Pausing, the Lock Screen, rings and taking care are in How it works.", comment: "Guide, the end of a practice's page: what the shared page holds, above the button that opens it")
+                            .font(.serif(.body).italic())
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        NavigationLink {
+                            GuidePage(mode: nil, close: close)
+                        } label: {
+                            Label(Self.howItWorks, systemImage: "book")
+                        }
+                        .buttonStyle(.woodQuietSmall)
                     }
-                case .cyclicSigh:
-                    GuideSection("The breath") {
-                        Label("Breathe in through the nose (rising tone).", systemImage: "arrow.up")
-                        Label("Take a second, shorter sip of air to fill up (brief high tone).", systemImage: "plus")
-                        Label("Breathe out slowly through the mouth, longer than the inhale (falling tone).", systemImage: "arrow.down")
-                    }
-                    GuideSection("Pacing") {
-                        Text("Each breath takes \(sighTiming.cycle) seconds: \(sighTiming.inhale) in, \(SighTiming.topUp) more in, \(sighTiming.exhale) out. Change it from the line above the lengths, which opens this practice's settings. A sit rounds up to a whole breath, so it never ends partway through an exhale.")
-                        Text("A few minutes of sighing is enough. Over the last minute or so the tones grow softer and fade away before the bell, so the breath can go back to its own pace; let it.")
-                        breathCueNote
-                    }
-                case .box:
-                    GuideSection("The breath") {
-                        Label("Breathe in through the nose (rising tone).", systemImage: "arrow.up")
-                        Label("Hold with full lungs, relaxed, not straining (soft high hum).", systemImage: "pause")
-                        Label("Breathe out slowly (falling tone).", systemImage: "arrow.down")
-                        Label("Rest with empty lungs (soft low hum).", systemImage: "pause")
-                    }
-                    GuideSection("Timing") {
-                        Text("Your box is \(boxTiming.inhale) s in, \(boxTiming.holdIn) s hold, \(boxTiming.exhale) s out, \(boxTiming.holdOut) s hold. Change it from the line above the lengths, which opens this practice's settings. A hold set to 0 is skipped.")
-                        Text("If a hold feels like a struggle, shorten it. The breath should stay easy.")
-                        Text("Over the last minute or so the cues grow softer and fade away before the bell, so the breath can go back to its own pace; let it.")
-                        breathCueNote
-                    }
-                case .bodyScan:
-                    GuideSection("The scan") {
-                        Text("Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell.")
-                        Text("At each part, simply feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change, discomfort included: let each part be as it is.")
-                    }
-                    GuideSection("Cues") {
-                        Text("A soft tone and two gentle taps mark each move, and a quiet voice names the next part: \u{201C}feet\u{201D}, \u{201C}lower legs\u{201D}, and so on. The tone rises a little each time, so you can tell where you are even with the voice turned off in this practice's settings.")
-                        Text("The \(SessionMode.bodyScan.focuses.count) parts share the sit equally, so a longer sit gives each more time.")
-                    }
-                    GuideSection("The parts, in order") {
-                        OrderedList(items: SessionMode.bodyScan.listedFocuses)
-                    }
-                case .lovingKindness:
-                    GuideSection("The wishes") {
-                        Text("Silently offer good wishes to one person at a time, in a widening circle. You might use: may you be safe, may you be well, may you be at ease. Your own words are fine if others feel truer.")
-                        Text("Warm feelings don't have to come. Offering the wish is the practice, whatever you feel.")
-                    }
-                    GuideSection("The circle, in order") {
-                        OrderedList(items: SessionMode.lovingKindness.listedFocuses)
-                    }
-                    GuideSection("Cues") {
-                        Text("A soft tone and two gentle taps mark each move to the next person, and a quiet voice names who comes next. Each gets an equal share of the sit. The voice can be turned off in this practice's settings.")
-                        Text("For someone difficult, start with a person who is only mildly so, not the hardest person in your life.")
-                    }
-                case .openAwareness:
-                    GuideSection("Awareness") {
-                        Text("There's no anchor. Let sounds, sensations, thoughts and feelings come and go, noticing each one without holding on or pushing it away.")
-                        Text("A soft tone and a quiet \u{201C}open awareness\u{201D} open the sit once you've settled, and the bell closes it. There are no other cues, unless you ask for a soft \u{201C}let it be\u{201D} halfway through. Both are in this practice's settings.")
-                        Text("If it feels too open, rest with the breath for a few moments, then widen again.")
-                    }
-                case nil:
-                    GuideSection("Your trees") {
-                        Text("Every practice grows its own tree, and every sit also grows this one, which holds them all. Swipe to see each practice and begin a sit from it.")
-                    }
-                    GuideSection("The introduction") {
-                        Text("A short walk through a sit, where you can try a return, and the starting plan: five minutes a day for the first week, then a little longer each week.")
-                        Button("Show the introduction", systemImage: "hand.wave") { showingIntro = true }
-                            .buttonStyle(.woodQuietSmall)
-                    }
-                }
-                GuideSection("The practice") {
-                    Text("Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then tap anywhere on the screen and return \(returnTo). You'll hear a soft chime, or feel a tap if the sit is silent.")
-                    Text("The same goes for whatever you feel while you sit, pleasant or not. It doesn't have to change for the sit to go well.")
-                    Text("Noticing is the skill being trained, so every return is a success, not a mistake.")
-                }
-                GuideSection("Eyes-free") {
-                    Text("The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return.")
-                    Text("Tap with two fingers to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. A call, Siri or disconnected headphones pause it too, and each pause is kept with the sit.")
-                }
-                GuideSection("Take care") {
-                    if mode == .cyclicSigh || mode == .box {
-                        Text("If you feel lightheaded, dizzy or tingly, stop following the cues and breathe normally until it passes.")
-                    }
-                    if mode == .box {
-                        Text("If you're pregnant, or have a heart, lung or anxiety condition, keep holds short or set them to 0.")
-                    }
-                    if mode == .bodyScan {
-                        Text("If a part of the body hurts or is hard to stay with, you can move on early, or rest with the breath or the whole body instead.")
-                    }
-                    if mode == .lovingKindness {
-                        Text("If someone brings up strong pain, return to someone easier, or to yourself, until the next tone.")
-                    }
-                    Text("You can open your eyes, pause or end a sit at any time.")
-                    Text("Sitting quietly sometimes stirs up difficult feelings. If they stay with you after a sit, take a break from practice and talk to someone you trust or a health professional.")
-                }
-                GuideSection("Rings") {
-                    Text("Each recent sit adds a ring to the pale outer wood. Longer sits make wider rings, and each return leaves a small mark.")
-                    Text("After four weeks, sits settle into the darker heartwood at the centre: a ring for each month of this year and last, and a ring for each year before. Their returns show as speckles. Old practice is gathered up, never lost.")
-                    Text("Each practice is its own wood, so the tree of all practice shows which one grew each ring. A month of mixed practice is split into a slice per practice. Breaks leave a thin dark line there; a practice's own tree skips them, since nobody does every practice every day.")
-                    Text("Tap a practice under the tree of all practice, or a timing under a practice's own tree, to bring those rings forward and see their totals. Tap it again to see every ring.")
-                }
-                }
-                .frame(maxWidth: 560, alignment: .leading)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 40)
-            }
-            .background(Palette.background.ignoresSafeArea())
-            .fullScreenCover(isPresented: $showingIntro) {
-                IntroView(planUnderWay: planStarted > 0) { startsPlan in
-                    if startsPlan {
-                        planStarted = Date.now.timeIntervalSince1970
-                        homePage = TreeScope.all.storageKey
-                    }
-                    showingIntro = false
-                    if startsPlan { dismiss() }
+                } else {
+                    howItWorks
                 }
             }
-            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 44 } action: { _, past in
-                withAnimation(.easeInOut(duration: 0.2)) { titleInBar = past }
-            }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text(title)
-                        .font(.serif(.headline))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .opacity(titleInBar ? 1 : 0)
-                        .accessibilityHidden(!titleInBar)
+            .frame(maxWidth: 560, alignment: .leading)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 40)
+        }
+        .background(Palette.background.ignoresSafeArea())
+        .fullScreenCover(isPresented: $showingIntro) {
+            IntroView(planUnderWay: planStarted > 0) { startsPlan in
+                if startsPlan {
+                    planStarted = Date.now.timeIntervalSince1970
+                    homePage = TreeScope.all.storageKey
                 }
-                ToolbarItem { Button("Done") { dismiss() } }
+                showingIntro = false
+                if startsPlan { close() }
             }
+        }
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 44 } action: { _, past in
+            withAnimation(.easeInOut(duration: 0.2)) { titleInBar = past }
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(title)
+                    .font(.serif(.headline))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .opacity(titleInBar ? 1 : 0)
+                    .accessibilityHidden(!titleInBar)
+            }
+            ToolbarItem { Button("Done") { close() } }
+        }
+    }
+
+    // MARK: - How it works
+
+    @ViewBuilder private var howItWorks: some View {
+        GuideSection("Your trees") {
+            Text("Every practice grows its own tree, and every sit also grows this one, which holds them all. Swipe to see each practice and begin a sit from it.")
+        }
+        GuideSection("The introduction") {
+            Text("A short walk through a sit, where you can try a return, and the starting plan: five minutes a day for the first week, then a little longer each week.")
+            Button("Show the introduction", systemImage: "hand.wave") { showingIntro = true }
+                .buttonStyle(.woodQuietSmall)
+        }
+        GuideSection("Coming back") {
+            Text("Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then tap anywhere on the screen and return to what the practice rests on. You'll hear a soft chime, or feel a tap if the sit is silent.")
+            Text("The same goes for whatever you feel while you sit, pleasant or not. It doesn't have to change for the sit to go well.")
+            Text("Noticing is the skill being trained, so every return is a success, not a mistake. Each practice's own guide says what drifting tends to look like there.")
+        }
+        GuideSection("Eyes-free") {
+            Text("The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return.")
+            Text("Tap with two fingers to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. A call, Siri or disconnected headphones pause it too, and each pause is kept with the sit.")
+        }
+        GuideSection("Take care") {
+            Text("You can open your eyes, pause or end a sit at any time.")
+            Text("Sitting quietly sometimes stirs up difficult feelings. If they stay with you after a sit, take a break from practice and talk to someone you trust or a health professional.")
+        }
+        GuideSection("Rings") {
+            Text("Each recent sit adds a ring to the pale outer wood. Longer sits make wider rings, and each return leaves a small mark.")
+            Text("After four weeks, sits settle into the darker heartwood at the centre: a ring for each month of this year and last, and a ring for each year before. Their returns show as speckles. Old practice is gathered up, never lost.")
+            Text("Each practice is its own wood, so the tree of all practice shows which one grew each ring. A month of mixed practice is split into a slice per practice. Breaks leave a thin dark line there; a practice's own tree skips them, since nobody does every practice every day.")
+            Text("Tap a practice under the tree of all practice, or a timing under a practice's own tree, to bring those rings forward and see their totals. Tap it again to see every ring.")
+        }
+    }
+
+    // MARK: - Each practice
+
+    /// A practice's page: how it goes, why it exists, what drifting looks like in it, and what
+    /// helps when it's hard. The headings are the same on every page; what's under them isn't.
+    @ViewBuilder private func practice(_ mode: SessionMode) -> some View {
+        switch mode {
+        case .natural: naturalBreath
+        case .cyclicSigh: cyclicSigh
+        case .box: boxBreathing
+        case .bodyScan: bodyScan
+        case .lovingKindness: lovingKindness
+        case .openAwareness: openAwareness
+        }
+    }
+
+    @ViewBuilder private var naturalBreath: some View {
+        GuideSection("The breath") {
+            Text("Don't control the breath. Let it be fast or slow, deep or shallow, and feel it where it's clearest: the air at the nostrils, or the belly rising and falling.")
+            Text("The sit is quiet, and a bell rings when the time is up. In this practice's settings, a soft voice can say \u{201C}let it be\u{201D} once, halfway through.")
+        }
+        GuideSection("Why this practice") {
+            Text("Resting attention on the breath is one of the oldest meditations there is. The Buddha taught it as \u{0101}n\u{0101}p\u{0101}nasati, mindfulness of breathing, and most traditions still begin here.")
+            Text("The breath goes wherever you go, so there's always something to come back to.")
+        }
+        GuideSection("When you drift") {
+            Text("One moment you're feeling the breath, the next you're halfway through planning tomorrow. Noticing that is the practice. Let the thought be there a moment, then tap the screen and feel the next breath.")
+        }
+        GuideSection("When it's hard") {
+            Text("Watching the breath can make it stiff, as if there were a right way to breathe. If that happens, feel it somewhere quieter, like the belly, and let it breathe itself.")
+            Text("Whatever else comes, an itch, a worry, restlessness, can be there too. Nothing has to be fixed or pushed away for the sit to go well.")
+            Text("If sleepiness comes, sitting a little taller or letting some light in through half-open eyes often helps.")
+        }
+    }
+
+    @ViewBuilder private var cyclicSigh: some View {
+        GuideSection("The breath") {
+            Label("Breathe in through the nose (rising tone).", systemImage: "arrow.up")
+            Label("Take a second, shorter sip of air to fill up (brief high tone).", systemImage: "plus")
+            Label("Breathe out slowly through the mouth, longer than the inhale (falling tone).", systemImage: "arrow.down")
+        }
+        GuideSection("Pacing") {
+            if sighTiming == SighTiming() {
+                Text("Each breath takes \(sighTiming.cycle) seconds by default: \(sighTiming.inhale) in, \(SighTiming.topUp) more in, \(sighTiming.exhale) out. A sit rounds up to a whole breath, so it never ends partway through an out-breath. Over the last minute or so the tones soften and fade before the bell, so the breath can find its own pace again.", comment: "Guide, Cyclic sigh, Pacing, while the counts are the app's own: the whole breath in seconds, then in, the top-up sip, and out")
+            } else {
+                Text("Each breath takes \(sighTiming.cycle) seconds: \(sighTiming.inhale) in, \(SighTiming.topUp) more in, \(sighTiming.exhale) out. A sit rounds up to a whole breath, so it never ends partway through an out-breath. Over the last minute or so the tones soften and fade before the bell, so the breath can find its own pace again.", comment: "Guide, Cyclic sigh, Pacing, once the meditator has changed the counts: the whole breath in seconds, then in, the top-up sip, and out")
+            }
+            Text(BreathSets.bundled.isAvailable
+                 ? "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, or for taps alone."
+                 : "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for taps alone.")
+        }
+        GuideSection("Why this practice") {
+            Text("Your body already does this on its own. Every few minutes, without your noticing, you sigh: a breath in, a second sip on top, a long breath out. Babies do it, sleepers do it, and so do most mammals.")
+            Text("Cyclic sighing repeats that sigh slowly, on purpose. Researchers at Stanford studied it in 2023, alongside box breathing and mindfulness meditation.")
+        }
+        GuideSection("When you drift") {
+            Text("With tones to follow, drift is quiet: the breathing carries on while the mind wanders off. When you notice you've been sighing on autopilot, tap the screen and meet the next tone with your attention.")
+        }
+        GuideSection("When it's hard") {
+            Text("If you feel lightheaded, dizzy or tingly, stop following the tones and breathe normally until it passes.")
+            Text("If the second sip feels like too much, make it smaller. It only tops up a breath that's already nearly full.")
+            Text("If the out-breath runs out before its tone ends, breathe out more slowly, or set a shorter out-breath.")
+            Text("A few minutes is plenty. There's no need to choose a long sit.")
+        }
+    }
+
+    @ViewBuilder private var boxBreathing: some View {
+        GuideSection("The breath") {
+            Label("Breathe in through the nose (rising tone).", systemImage: "arrow.up")
+            Label("Hold with full lungs, relaxed, not straining (soft high hum).", systemImage: "pause")
+            Label("Breathe out slowly (falling tone).", systemImage: "arrow.down")
+            Label("Rest with empty lungs (soft low hum).", systemImage: "pause")
+        }
+        GuideSection("Timing") {
+            Text("Your box is \(boxTiming.inhale) s in, \(boxTiming.holdIn) s hold, \(boxTiming.exhale) s out, \(boxTiming.holdOut) s hold. A hold set to 0 is skipped. Over the last minute or so the cues soften and fade before the bell, so the breath can find its own pace again.", comment: "Guide, Box breathing, Timing: the meditator's own counts, in, hold, out, hold")
+            Text(BreathSets.bundled.isAvailable
+                 ? "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, with quiet holds, or for taps alone."
+                 : "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for taps alone.")
+        }
+        GuideSection("Why this practice") {
+            Text("Box breathing is a plain, even count: four sides, four equal parts. It's taught to soldiers and first responders, who need something simple to hold on to when things get loud.")
+            Text("The holds come from yoga's breathing practice, pranayama, where a pause with full or empty lungs has a name of its own: kumbhaka.")
+        }
+        GuideSection("When you drift") {
+            Text("Drift here often shows up as a lost place: was that a hold, or the breath out? You don't need to work it out. Tap the screen and join at the next tone; it keeps the count for you.")
+        }
+        GuideSection("When it's hard") {
+            Text("If a hold feels like a struggle, shorten it. The breath should stay easy.")
+            Text("If you feel lightheaded, dizzy or tingly, stop following the cues and breathe normally until it passes.")
+            Text("If you're pregnant, or have a heart, lung or anxiety condition, keep holds short or set them to 0.")
+        }
+    }
+
+    @ViewBuilder private var bodyScan: some View {
+        GuideSection("The scan") {
+            Text("Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell. At each part, feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change.")
+        }
+        GuideSection("Cues") {
+            Text("A soft tone and two gentle taps mark each move, and a quiet voice names the next part: \u{201C}feet\u{201D}, \u{201C}lower legs\u{201D}, and so on. The tone rises a little each time, so you know where you are even with the voice turned off in this practice's settings.")
+            Text("The \(SessionMode.bodyScan.focuses.count) parts share the sit equally, so a longer sit gives each more time.")
+        }
+        GuideSection("The parts, in order") {
+            OrderedList(items: SessionMode.bodyScan.listedFocuses)
+        }
+        GuideSection("Why this practice") {
+            Text("The body scan comes from the Burmese vipassana tradition, where meditators sweep attention through the body part by part. Jon Kabat-Zinn made it the first practice of Mindfulness-Based Stress Reduction, which he began in 1979.")
+            Text("For many people a foot or a hand is easier to find than the breath, so the body scan is often where they start.")
+        }
+        GuideSection("When you drift") {
+            Text("You might arrive at the knees and find you missed the lower legs entirely. There's no going back to catch up. Tap the screen and feel whichever part the scan has reached.")
+        }
+        GuideSection("When it's hard") {
+            Text("Sleepiness is common in a body scan. Sitting up, or opening the eyes a little, helps.")
+            Text("A part with nothing to feel is fine. \u{201C}Nothing much\u{201D} is what's there, and noticing it counts.")
+            Text("If a part hurts or is hard to stay with, move on early, or rest with the breath or the whole body instead.")
+        }
+    }
+
+    @ViewBuilder private var lovingKindness: some View {
+        GuideSection("The wishes") {
+            Text("Silently offer good wishes to one person at a time, in a widening circle. You might use: may you be safe, may you be well, may you be at ease. Your own words are fine if others feel truer.")
+        }
+        GuideSection("The circle, in order") {
+            OrderedList(items: SessionMode.lovingKindness.listedFocuses)
+        }
+        GuideSection("Cues") {
+            Text("Each person gets an equal share of the sit. When it's time to widen the circle, a soft tone and two taps say so, and a quiet voice names who comes next. The voice can be turned off in this practice's settings.")
+        }
+        GuideSection("Why this practice") {
+            Text("Loving-kindness, mett\u{0101} in Pali, is one of the oldest practices in Buddhism. The circle it follows here, from yourself out to all beings, was set down about 1,500 years ago in a meditation manual called the Visuddhimagga.")
+            Text("It trains a direction of the heart rather than a feeling. Warm feelings don't have to come: offering the wish is the practice.")
+        }
+        GuideSection("When you drift") {
+            Text("The wish can quietly turn into a story about the person: what they said, what you'd say back. When you notice, tap the screen and offer the wish once more, to whoever the circle has reached.")
+        }
+        GuideSection("When it's hard") {
+            Text("Wishing yourself well can feel awkward or hollow, and for many people it's the hardest part. It can help to picture yourself as a child, or as a good friend sees you.")
+            Text("For someone you barely know, anyone will do: a neighbour, the person who sold you a coffee.")
+            Text("For someone difficult, start with a person who is only mildly so, not the hardest person in your life. If anyone brings up strong pain, go back to someone easier, or to yourself, until the next tone.")
+        }
+    }
+
+    @ViewBuilder private var openAwareness: some View {
+        GuideSection("Awareness") {
+            Text("There's no anchor. Sounds, sensations, thoughts and feelings come and go; notice each one without holding on or pushing it away.")
+            Text("A soft tone and a quiet \u{201C}open awareness\u{201D} open the sit once you've settled, and the bell closes it. Nothing else sounds, unless you ask for a soft \u{201C}let it be\u{201D} halfway through. Both are in this practice's settings.")
+        }
+        GuideSection("Why this practice") {
+            Text("Zen calls it shikantaza, just sitting. The teacher Jiddu Krishnamurti called it choiceless awareness, and Tibetan traditions teach their own forms of it.")
+            Text("It's often taken up after some time with an anchor, once attention can settle without one.")
+        }
+        GuideSection("When you drift") {
+            Text("Drifting looks different here, since there's nothing to leave. It's more like being caught: one thought pulls you in, and the wide view narrows to it. When you notice, tap the screen and open out again. The thought can stay, as one more thing you're aware of.")
+        }
+        GuideSection("When it's hard") {
+            Text("If it feels too open, or you find yourself lost in thought for long stretches, rest with the breath for a few moments, then widen again.")
+            Text("If it seems like nothing is happening, that can be noticed too. It's one more thing that arises.")
         }
     }
 }
-
-
 
 /// One part of a guide: a small spaced heading, then its paragraphs in the serif.
 private struct GuideSection<Content: View>: View {

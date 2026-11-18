@@ -2406,18 +2406,18 @@
         }
       }
     },
-    "A few minutes of sighing is enough. Over the last minute or so the tones grow softer and fade away before the bell, so the breath can go back to its own pace; let it." : {
+    "A few minutes is plenty. There's no need to choose a long sit." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bastan unos minutos de suspiros. Durante el último minuto, más o menos, los tonos se suavizan y se apagan antes de la campana, para que la respiración vuelva a su propio ritmo; déjala."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelques minutes de soupirs suffisent. Pendant la dernière minute environ, les sons s’adoucissent et s’éteignent avant la cloche, pour que la respiration retrouve son propre rythme ; laisse-la faire."
+            "value" : "Quelques minutes suffisent. Pas besoin de choisir une longue assise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bastan unos minutos. No hace falta elegir una sesión larga."
           }
         }
       }
@@ -2777,6 +2777,22 @@
         }
       }
     },
+    "A part with nothing to feel is fine. “Nothing much” is what's there, and noticing it counts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie où il n’y a rien à ressentir, ça va. « Pas grand-chose », c’est ce qui est là, et le remarquer compte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una parte en la que no hay nada que sentir está bien. «Casi nada» es lo que hay, y notarlo cuenta."
+          }
+        }
+      }
+    },
     "A phone's speaker barely plays below about 150 Hz; headphones carry the low notes." : {
       "comment" : "Settings, Breath tones: the footer, when a pitch is very low; follows its first sentences",
       "localizations" : {
@@ -2997,50 +3013,34 @@
         }
       }
     },
-    "A soft tone and a quiet “open awareness” open the sit once you've settled, and the bell closes it. There are no other cues, unless you ask for a soft “let it be” halfway through. Both are in this practice's settings." : {
+    "A soft tone and a quiet “open awareness” open the sit once you've settled, and the bell closes it. Nothing else sounds, unless you ask for a soft “let it be” halfway through. Both are in this practice's settings." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un tono suave y un «conciencia abierta» en voz baja abren la sesión cuando ya te has asentado, y la campana la cierra. No hay más señales, salvo que pidas un suave «déjalo así» a mitad. Ambos están en los ajustes de esta práctica."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un son doux et un « présence ouverte » à voix basse ouvrent l’assise une fois le calme venu, et la cloche la referme. Il n’y a pas d’autre signal, sauf si tu demandes un doux « qu’il en soit ainsi » à mi-parcours. Les deux se règlent dans les réglages de cette pratique."
+            "value" : "Un son doux et un « présence ouverte » à voix basse ouvrent l’assise une fois le calme venu, et la cloche la referme. Rien d’autre ne sonne, sauf si tu demandes un doux « qu’il en soit ainsi » à mi-parcours. Les deux se règlent dans les réglages de cette pratique."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tono suave y un «conciencia abierta» en voz baja abren la sesión cuando ya te has asentado, y la campana la cierra. No suena nada más, salvo que pidas un suave «déjalo así» a mitad. Ambos están en los ajustes de esta práctica."
           }
         }
       }
     },
-    "A soft tone and two gentle taps mark each move to the next person, and a quiet voice names who comes next. Each gets an equal share of the sit. The voice can be turned off in this practice's settings." : {
+    "A soft tone and two gentle taps mark each move, and a quiet voice names the next part: “feet”, “lower legs”, and so on. The tone rises a little each time, so you know where you are even with the voice turned off in this practice's settings." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un tono suave y dos toques ligeros marcan cada paso a la persona siguiente, y una voz baja nombra a quién le toca. Cada una recibe una parte igual de la sesión. La voz se puede desactivar en los ajustes de esta práctica."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un son doux et deux légers tapotements marquent chaque passage à la personne suivante, et une voix douce nomme qui vient ensuite. Chacune reçoit une part égale de l’assise. La voix peut être désactivée dans les réglages de cette pratique."
-          }
-        }
-      }
-    },
-    "A soft tone and two gentle taps mark each move, and a quiet voice names the next part: “feet”, “lower legs”, and so on. The tone rises a little each time, so you can tell where you are even with the voice turned off in this practice's settings." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un tono suave y dos toques ligeros marcan cada paso, y una voz baja nombra la parte siguiente: «los pies», «la parte baja de las piernas», y así. El tono sube un poco cada vez, para que sepas por dónde vas aunque la voz esté desactivada en los ajustes de esta práctica."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un son doux et deux légers tapotements marquent chaque passage, et une voix douce nomme la partie suivante : « les pieds », « le bas des jambes », et ainsi de suite. Le son monte un peu à chaque fois, pour que tu saches où tu en es, même avec la voix désactivée dans les réglages de cette pratique."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tono suave y dos toques ligeros marcan cada paso, y una voz baja nombra la parte siguiente: «los pies», «la parte baja de las piernas», y así. El tono sube un poco cada vez, para que sepas por dónde vas aunque la voz esté desactivada en los ajustes de esta práctica."
           }
         }
       }
@@ -3847,34 +3847,18 @@
         }
       }
     },
-    "At each part, simply feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change, discomfort included: let each part be as it is." : {
+    "Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell. At each part, feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En cada parte, siente lo que hay: calor, presión, hormigueo, o casi nada. Nada tiene que cambiar, tampoco la incomodidad: deja que cada parte sea como es."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À chaque partie, ressens simplement ce qui est là : chaleur, pression, picotements, ou pas grand-chose. Rien n’a besoin de changer, l’inconfort non plus : laisse chaque partie être comme elle est."
+            "value" : "L’attention remonte lentement à travers le corps, des pieds jusqu’au sommet de la tête, puis repose dans tout le corps jusqu’à la cloche. À chaque partie, ressens ce qui est là : chaleur, pression, picotements, ou pas grand-chose. Rien n’a besoin de changer."
           }
-        }
-      }
-    },
-    "Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell." : {
-      "localizations" : {
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La atención sube despacio por el cuerpo, de los pies a la coronilla, y luego descansa en todo el cuerpo hasta la campana."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’attention remonte lentement à travers le corps, des pieds jusqu’au sommet de la tête, puis repose dans tout le corps jusqu’à la cloche."
+            "value" : "La atención sube despacio por el cuerpo, de los pies a la coronilla, y luego descansa en todo el cuerpo hasta la campana. En cada parte, siente lo que hay: calor, presión, hormigueo, o casi nada. Nada tiene que cambiar."
           }
         }
       }
@@ -4255,6 +4239,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Respiration carrée"
+          }
+        }
+      }
+    },
+    "Box breathing is a plain, even count: four sides, four equal parts. It's taught to soldiers and first responders, who need something simple to hold on to when things get loud." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respiration carrée est un compte simple et régulier : quatre côtés, quatre temps égaux. On l’enseigne aux soldats et aux secouristes, qui ont besoin de quelque chose de simple à quoi se raccrocher quand tout s’agite."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respiración cuadrada es una cuenta sencilla y pareja: cuatro lados, cuatro partes iguales. Se enseña a soldados y a equipos de emergencia, que necesitan algo simple a lo que agarrarse cuando todo se agita."
           }
         }
       }
@@ -4842,6 +4842,22 @@
         }
       }
     },
+    "Coming back" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver"
+          }
+        }
+      }
+    },
     "Complete" : {
       "comment" : "Settings, Starting plan: every day of the plan has been sat",
       "localizations" : {
@@ -4938,6 +4954,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soupir cyclique"
+          }
+        }
+      }
+    },
+    "Cyclic sighing repeats that sigh slowly, on purpose. Researchers at Stanford studied it in 2023, alongside box breathing and mindfulness meditation." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le soupir cyclique reprend ce soupir lentement, exprès. Des chercheurs de Stanford l’ont étudié en 2023, aux côtés de la respiration carrée et de la méditation de pleine conscience."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El suspiro cíclico repite ese suspiro despacio, a propósito. Investigadores de Stanford lo estudiaron en 2023, junto a la respiración cuadrada y la meditación de atención plena."
           }
         }
       }
@@ -5071,18 +5103,18 @@
         }
       }
     },
-    "Don't control the breath. Let it be fast or slow, deep or shallow, and simply feel it: the air at the nostrils, or the rise and fall of the belly." : {
+    "Don't control the breath. Let it be fast or slow, deep or shallow, and feel it where it's clearest: the air at the nostrils, or the belly rising and falling." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No controles la respiración. Deja que sea rápida o lenta, profunda o superficial, y simplemente siéntela: el aire en las fosas nasales, o el vientre que sube y baja."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ne contrôle pas la respiration. Laisse-la être rapide ou lente, profonde ou légère, et ressens-la simplement : l’air aux narines, ou le ventre qui monte et descend."
+            "value" : "Ne contrôle pas la respiration. Laisse-la être rapide ou lente, profonde ou légère, et ressens-la là où elle est la plus nette : l’air aux narines, ou le ventre qui monte et descend."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No controles la respiración. Deja que sea rápida o lenta, profunda o superficial, y siéntela donde más clara sea: el aire en las fosas nasales, o el vientre que sube y baja."
           }
         }
       }
@@ -5119,6 +5151,38 @@
         }
       }
     },
+    "Drift here often shows up as a lost place: was that a hold, or the breath out? You don't need to work it out. Tap the screen and join at the next tone; it keeps the count for you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ici, la dérive prend souvent la forme d’une place perdue : c’était une rétention, ou l’expiration ? Pas besoin de le savoir. Touche l’écran et reprends au son suivant ; il garde le compte pour toi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí, cuando la mente se va, lo habitual es perder el sitio: ¿era una retención o la exhalación? No hace falta averiguarlo. Toca la pantalla y únete en el tono siguiente; él lleva la cuenta por ti."
+          }
+        }
+      }
+    },
+    "Drifting looks different here, since there's nothing to leave. It's more like being caught: one thought pulls you in, and the wide view narrows to it. When you notice, tap the screen and open out again. The thought can stay, as one more thing you're aware of." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ici, la dérive est différente, puisqu’il n’y a rien à quitter. C’est plutôt être happé : une pensée t’attire, et la vue large se resserre sur elle. Quand tu le remarques, touche l’écran et élargis à nouveau l’attention. La pensée peut rester, comme une chose de plus dont tu as conscience."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí, que la mente se vaya es distinto, porque no hay nada que dejar. Se parece más a quedar atrapado: un pensamiento te arrastra, y la vista amplia se estrecha hasta él. Cuando lo notes, toca la pantalla y vuelve a abrir la atención. El pensamiento puede quedarse, como una cosa más de la que eres consciente."
+          }
+        }
+      }
+    },
     "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one." : {
       "comment" : "Practice settings, Breath cue: the footer, with Human breath chosen",
       "localizations" : {
@@ -5136,24 +5200,48 @@
         }
       }
     },
-    "Each breath takes %lld seconds: %lld in, %lld more in, %lld out. Change it from the line above the lengths, which opens this practice's settings. A sit rounds up to a whole breath, so it never ends partway through an exhale." : {
+    "Each breath takes %lld seconds by default: %lld in, %lld more in, %lld out. A sit rounds up to a whole breath, so it never ends partway through an out-breath. Over the last minute or so the tones soften and fade before the bell, so the breath can find its own pace again." : {
+      "comment" : "Guide, Cyclic sigh, Pacing, while the counts are the app's own: the whole breath in seconds, then in, the top-up sip, and out",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Each breath takes %1$lld seconds: %2$lld in, %3$lld more in, %4$lld out. Change it from the line above the lengths, which opens this practice's settings. A sit rounds up to a whole breath, so it never ends partway through an exhale."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada respiración dura %1$lld segundos: %2$lld para inhalar, %3$lld más para inhalar, %4$lld para exhalar. Cámbialo desde la línea sobre las duraciones, que abre los ajustes de esta práctica. Una sesión se redondea a una respiración entera, para no terminar nunca a mitad de una exhalación."
+            "value" : "Each breath takes %1$lld seconds by default: %2$lld in, %3$lld more in, %4$lld out. A sit rounds up to a whole breath, so it never ends partway through an out-breath. Over the last minute or so the tones soften and fade before the bell, so the breath can find its own pace again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque respiration dure %1$lld secondes : %2$lld pour inspirer, %3$lld de plus pour inspirer, %4$lld pour expirer. Change-la depuis la ligne au-dessus des durées, qui ouvre les réglages de cette pratique. Une assise s’arrondit à une respiration entière, pour ne jamais finir au milieu d’une expiration."
+            "value" : "Chaque respiration dure %1$lld secondes par défaut : %2$lld pour inspirer, %3$lld de plus pour inspirer, %4$lld pour expirer. Une assise s’arrondit à une respiration entière, pour ne jamais finir au milieu d’une expiration. Pendant la dernière minute environ, les sons s’adoucissent et s’éteignent avant la cloche, pour que la respiration retrouve son propre rythme."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada respiración dura %1$lld segundos por defecto: %2$lld para inhalar, %3$lld más para inhalar, %4$lld para exhalar. Una sesión se redondea a una respiración entera, para no terminar nunca a mitad de una exhalación. Durante el último minuto, más o menos, los tonos se suavizan y se apagan antes de la campana, para que la respiración vuelva a su propio ritmo."
+          }
+        }
+      }
+    },
+    "Each breath takes %lld seconds: %lld in, %lld more in, %lld out. A sit rounds up to a whole breath, so it never ends partway through an out-breath. Over the last minute or so the tones soften and fade before the bell, so the breath can find its own pace again." : {
+      "comment" : "Guide, Cyclic sigh, Pacing, once the meditator has changed the counts: the whole breath in seconds, then in, the top-up sip, and out",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Each breath takes %1$lld seconds: %2$lld in, %3$lld more in, %4$lld out. A sit rounds up to a whole breath, so it never ends partway through an out-breath. Over the last minute or so the tones soften and fade before the bell, so the breath can find its own pace again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque respiration dure %1$lld secondes : %2$lld pour inspirer, %3$lld de plus pour inspirer, %4$lld pour expirer. Une assise s’arrondit à une respiration entière, pour ne jamais finir au milieu d’une expiration. Pendant la dernière minute environ, les sons s’adoucissent et s’éteignent avant la cloche, pour que la respiration retrouve son propre rythme."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada respiración dura %1$lld segundos: %2$lld para inhalar, %3$lld más para inhalar, %4$lld para exhalar. Una sesión se redondea a una respiración entera, para no terminar nunca a mitad de una exhalación. Durante el último minuto, más o menos, los tonos se suavizan y se apagan antes de la campana, para que la respiración vuelva a su propio ritmo."
           }
         }
       }
@@ -5236,6 +5324,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque partie nommée"
+          }
+        }
+      }
+    },
+    "Each person gets an equal share of the sit. When it's time to widen the circle, a soft tone and two taps say so, and a quiet voice names who comes next. The voice can be turned off in this practice's settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque personne reçoit une part égale de l’assise. Quand vient le moment d’élargir le cercle, un son doux et deux tapotements le signalent, et une voix douce nomme qui vient ensuite. La voix peut être désactivée dans les réglages de cette pratique."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada persona recibe una parte igual de la sesión. Cuando llega el momento de ampliar el círculo, un tono suave y dos toques lo indican, y una voz baja nombra a quién le toca. La voz se puede desactivar en los ajustes de esta práctica."
           }
         }
       }
@@ -6135,18 +6239,50 @@
         }
       }
     },
-    "For someone difficult, start with a person who is only mildly so, not the hardest person in your life." : {
+    "For many people a foot or a hand is easier to find than the breath, so the body scan is often where they start." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para alguien difícil, empieza por una persona que lo sea solo un poco, no la más difícil de tu vida."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour quelqu’un de difficile, commence par une personne qui ne l’est que légèrement, pas la plus difficile de ta vie."
+            "value" : "Pour beaucoup, un pied ou une main est plus facile à trouver que la respiration, alors le scan corporel est souvent leur point de départ."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para mucha gente, un pie o una mano es más fácil de encontrar que la respiración, así que el escaneo corporal suele ser su punto de partida."
+          }
+        }
+      }
+    },
+    "For someone difficult, start with a person who is only mildly so, not the hardest person in your life. If anyone brings up strong pain, go back to someone easier, or to yourself, until the next tone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour quelqu’un de difficile, commence par une personne qui ne l’est que légèrement, pas la plus difficile de ta vie. Si quelqu’un fait monter une forte douleur, reviens à quelqu’un de plus facile, ou à toi-même, jusqu’au son suivant."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para alguien difícil, empieza por una persona que lo sea solo un poco, no la más difícil de tu vida. Si alguien despierta un dolor fuerte, vuelve a alguien más fácil, o a ti, hasta el tono siguiente."
+          }
+        }
+      }
+    },
+    "For someone you barely know, anyone will do: a neighbour, the person who sold you a coffee." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour quelqu’un que tu connais à peine, n’importe qui fait l’affaire : un voisin, la personne qui t’a servi un café."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para alguien a quien apenas conoces, vale cualquiera: un vecino, la persona que te vendió un café."
           }
         }
       }
@@ -6857,50 +6993,98 @@
         }
       }
     },
-    "If a part of the body hurts or is hard to stay with, you can move on early, or rest with the breath or the whole body instead." : {
+    "If a part hurts or is hard to stay with, move on early, or rest with the breath or the whole body instead." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si una parte del cuerpo duele o cuesta quedarse en ella, puedes pasar antes a la siguiente, o descansar en la respiración o en todo el cuerpo."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si une partie du corps fait mal ou est difficile à accompagner, tu peux passer plus tôt à la suite, ou te reposer plutôt avec la respiration ou tout le corps."
+            "value" : "Si une partie fait mal ou est difficile à accompagner, passe plus tôt à la suite, ou repose-toi plutôt avec la respiration ou tout le corps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si una parte duele o cuesta quedarse en ella, pasa antes a la siguiente, o descansa en la respiración o en todo el cuerpo."
           }
         }
       }
     },
-    "If it feels too open, rest with the breath for a few moments, then widen again." : {
+    "If it feels too open, or you find yourself lost in thought for long stretches, rest with the breath for a few moments, then widen again." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si resulta demasiado abierto, descansa en la respiración unos momentos y luego vuelve a abrir la atención."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si c’est trop ouvert, repose-toi quelques instants avec la respiration, puis élargis l’attention."
+            "value" : "Si c’est trop ouvert, ou si les pensées t’emportent longtemps, repose-toi quelques instants avec la respiration, puis élargis l’attention."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si resulta demasiado abierto, o los pensamientos te arrastran durante largos ratos, descansa en la respiración unos momentos y luego vuelve a abrir la atención."
           }
         }
       }
     },
-    "If someone brings up strong pain, return to someone easier, or to yourself, until the next tone." : {
+    "If it seems like nothing is happening, that can be noticed too. It's one more thing that arises." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si alguien despierta un dolor fuerte, vuelve a alguien más fácil, o a ti, hasta el tono siguiente."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si quelqu’un fait monter une forte douleur, reviens à quelqu’un de plus facile, ou à toi-même, jusqu’au son suivant."
+            "value" : "S’il semble ne rien se passer, cela aussi peut se remarquer. C’est une chose de plus qui se présente."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si parece que no pasa nada, también eso se puede notar. Es una cosa más que surge."
+          }
+        }
+      }
+    },
+    "If sleepiness comes, sitting a little taller or letting some light in through half-open eyes often helps." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si le sommeil vient, te redresser un peu ou laisser entrer un peu de lumière, les yeux mi-clos, aide souvent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si llega el sueño, enderezarte un poco o dejar entrar algo de luz con los ojos entreabiertos suele ayudar."
+          }
+        }
+      }
+    },
+    "If the out-breath runs out before its tone ends, breathe out more slowly, or set a shorter out-breath." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu n’as plus d’air avant la fin du son, expire plus lentement, ou règle une expiration plus courte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si te quedas sin aire antes de que acabe su tono, exhala más despacio, o elige una exhalación más corta."
+          }
+        }
+      }
+    },
+    "If the second sip feels like too much, make it smaller. It only tops up a breath that's already nearly full." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la deuxième gorgée d’air te semble de trop, fais-la plus petite. Elle ne fait que compléter une inspiration déjà presque pleine."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el segundo sorbo de aire te parece demasiado, hazlo más pequeño. Solo completa una inhalación que ya está casi llena."
           }
         }
       }
@@ -6934,6 +7118,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si tu as la tête qui tourne, des vertiges ou des picotements, arrête de suivre les signaux et respire normalement jusqu’à ce que ça passe."
+          }
+        }
+      }
+    },
+    "If you feel lightheaded, dizzy or tingly, stop following the tones and breathe normally until it passes." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu as la tête qui tourne, des vertiges ou des picotements, arrête de suivre les sons et respire normalement jusqu’à ce que ça passe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si notas mareo, aturdimiento u hormigueo, deja de seguir los tonos y respira con normalidad hasta que pase."
           }
         }
       }
@@ -7136,38 +7336,6 @@
         }
       }
     },
-    "In this practice's settings, the tones can give way to a person breathing calmly in time with you, with quiet holds, or to taps alone, so the breath is felt rather than heard." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En los ajustes de esta práctica, los tonos pueden dejar paso a una persona que respira con calma a tu ritmo, con retenciones en silencio, o solo a toques, para que la respiración se sienta en vez de oírse."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans les réglages de cette pratique, les sons peuvent laisser place à une personne qui respire calmement à ton rythme, avec des rétentions silencieuses, ou à de simples tapotements, pour que la respiration soit ressentie plutôt qu’entendue."
-          }
-        }
-      }
-    },
-    "In this practice's settings, the tones can give way to taps alone, so the breath is felt rather than heard." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En los ajustes de esta práctica, los tonos pueden dejar paso solo a toques, para que la respiración se sienta en vez de oírse."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans les réglages de cette pratique, les sons peuvent laisser place à de simples tapotements, pour que la respiration soit ressentie plutôt qu’entendue."
-          }
-        }
-      }
-    },
     "Including %@ after the bell" : {
       "localizations" : {
         "es" : {
@@ -7269,6 +7437,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il dit : « %1$@ » La formulation change un peu d’un jour à l’autre, et il reste silencieux un jour où tu as déjà médité. %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "It trains a direction of the heart rather than a feeling. Warm feelings don't have to come: offering the wish is the practice." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle entraîne une orientation du cœur plutôt qu’un sentiment. Pas besoin que des sentiments chaleureux viennent : offrir le vœu, c’est la pratique."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrena una dirección del corazón más que un sentimiento. No hace falta que lleguen sentimientos cálidos: ofrecer el deseo es la práctica."
+          }
+        }
+      }
+    },
+    "It's often taken up after some time with an anchor, once attention can settle without one." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On s’y met souvent après un temps de pratique avec un ancrage, une fois que l’attention sait se poser sans lui."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suele empezarse tras un tiempo con un ancla, cuando la atención ya puede asentarse sin ella."
           }
         }
       }
@@ -7660,6 +7860,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bienveillance"
+          }
+        }
+      }
+    },
+    "Loving-kindness, mettā in Pali, is one of the oldest practices in Buddhism. The circle it follows here, from yourself out to all beings, was set down about 1,500 years ago in a meditation manual called the Visuddhimagga." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bienveillance, mettā en pali, est l’une des plus anciennes pratiques du bouddhisme. Le cercle qu’elle suit ici, de toi jusqu’à tous les êtres, a été consigné il y a environ 1 500 ans dans un manuel de méditation, le Visuddhimagga."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bondad amorosa, mettā en pali, es una de las prácticas más antiguas del budismo. El círculo que sigue aquí, de ti hasta todos los seres, quedó escrito hace unos 1500 años en un manual de meditación llamado Visuddhimagga."
           }
         }
       }
@@ -8556,18 +8772,18 @@
         }
       }
     },
-    "Noticing is the skill being trained, so every return is a success, not a mistake." : {
+    "Noticing is the skill being trained, so every return is a success, not a mistake. Each practice's own guide says what drifting tends to look like there." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notar es la habilidad que se entrena, así que cada regreso es un acierto, no un error."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remarquer, c’est la compétence qui s’entraîne, donc chaque retour est une réussite, pas une erreur."
+            "value" : "Remarquer, c’est la compétence qui s’entraîne, donc chaque retour est une réussite, pas une erreur. Le guide de chaque pratique dit à quoi la dérive y ressemble souvent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notar es la habilidad que se entrena, así que cada regreso es un acierto, no un error. La guía de cada práctica cuenta qué forma suele tomar allí que la mente se vaya."
           }
         }
       }
@@ -8717,6 +8933,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une phrase, avec tes mots, sur ce qui te fait méditer. Ta propre raison pèse plus que tout ce que l’app pourrait dire. En écrire une nouvelle plus tard garde ce que tu as écrit avant."
+          }
+        }
+      }
+    },
+    "One moment you're feeling the breath, the next you're halfway through planning tomorrow. Noticing that is the practice. Let the thought be there a moment, then tap the screen and feel the next breath." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un instant tu ressens la respiration, l’instant d’après tu es en train de planifier demain. Le remarquer, c’est la pratique. Laisse la pensée être là un instant, puis touche l’écran et ressens la respiration suivante."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un momento estás sintiendo la respiración, y al siguiente ya estás a mitad de planear mañana. Notarlo es la práctica. Deja que el pensamiento esté ahí un momento, luego toca la pantalla y siente la siguiente respiración."
           }
         }
       }
@@ -8903,22 +9135,6 @@
         }
       }
     },
-    "Over the last minute or so the cues grow softer and fade away before the bell, so the breath can go back to its own pace; let it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Durante el último minuto, más o menos, las señales se suavizan y se apagan antes de la campana, para que la respiración vuelva a su propio ritmo; déjala."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pendant la dernière minute environ, les signaux s’adoucissent et s’éteignent avant la cloche, pour que la respiration retrouve son propre rythme ; laisse-la faire."
-          }
-        }
-      }
-    },
     "Pacing" : {
       "localizations" : {
         "es" : {
@@ -9071,6 +9287,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pauses"
+          }
+        }
+      }
+    },
+    "Pausing, the Lock Screen, rings and taking care are in How it works." : {
+      "comment" : "Guide, the end of a practice's page: what the shared page holds, above the button that opens it",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pause, l’écran verrouillé, les cernes et les précautions sont dans Comment ça marche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pausa, la pantalla de bloqueo, los anillos y las precauciones están en Cómo funciona."
           }
         }
       }
@@ -9653,6 +9886,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste poumons vides (léger fredonnement grave)."
+          }
+        }
+      }
+    },
+    "Resting attention on the breath is one of the oldest meditations there is. The Buddha taught it as ānāpānasati, mindfulness of breathing, and most traditions still begin here." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poser l’attention sur la respiration est l’une des plus anciennes méditations qui soient. Le Bouddha l’enseignait sous le nom d’ānāpānasati, la pleine conscience de la respiration, et la plupart des traditions commencent encore par là."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoyar la atención en la respiración es una de las meditaciones más antiguas que existen. El Buda la enseñó como ānāpānasati, atención plena a la respiración, y la mayoría de las tradiciones todavía empiezan aquí."
           }
         }
       }
@@ -10553,6 +10802,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passer et commencer"
+          }
+        }
+      }
+    },
+    "Sleepiness is common in a body scan. Sitting up, or opening the eyes a little, helps." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La somnolence est fréquente pendant un scan corporel. Te redresser, ou ouvrir un peu les yeux, aide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La somnolencia es frecuente en un escaneo corporal. Incorporarte, o abrir un poco los ojos, ayuda."
           }
         }
       }
@@ -11615,6 +11880,22 @@
         }
       }
     },
+    "The body scan comes from the Burmese vipassana tradition, where meditators sweep attention through the body part by part. Jon Kabat-Zinn made it the first practice of Mindfulness-Based Stress Reduction, which he began in 1979." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le scan corporel vient de la tradition vipassana birmane, où l’on balaie le corps avec l’attention, partie par partie. Jon Kabat-Zinn en a fait la première pratique de la réduction du stress basée sur la pleine conscience (MBSR), qu’il a lancée en 1979."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El escaneo corporal viene de la tradición vipassana birmana, donde se recorre el cuerpo con la atención, parte por parte. Jon Kabat-Zinn lo convirtió en la primera práctica de la reducción del estrés basada en la atención plena (MBSR), que inició en 1979."
+          }
+        }
+      }
+    },
     "The breath" : {
       "localizations" : {
         "es" : {
@@ -11627,6 +11908,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La respiration"
+          }
+        }
+      }
+    },
+    "The breath goes wherever you go, so there's always something to come back to." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respiration t’accompagne partout, alors il y a toujours quelque chose vers quoi revenir."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respiración va contigo a todas partes, así que siempre hay algo a lo que volver."
           }
         }
       }
@@ -11765,6 +12062,22 @@
         }
       }
     },
+    "The holds come from yoga's breathing practice, pranayama, where a pause with full or empty lungs has a name of its own: kumbhaka." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rétentions viennent de la pratique respiratoire du yoga, le pranayama, où une pause poumons pleins ou vides a son propre nom : kumbhaka."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las retenciones vienen de la práctica respiratoria del yoga, el pranayama, donde una pausa con los pulmones llenos o vacíos tiene nombre propio: kumbhaka."
+          }
+        }
+      }
+    },
     "The icon changes with the seasons where you are: a green night in spring, a warm one in summer, the ring turned amber in autumn and frosted in winter. iOS says so each time it changes." : {
       "localizations" : {
         "es" : {
@@ -11810,6 +12123,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les genoux et les cuisses"
+          }
+        }
+      }
+    },
+    "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, or for taps alone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps et remplacer les sons par une personne qui respire calmement à ton rythme, ou par de simples tapotements."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos y sustituir los tonos por una persona que respira con calma a tu ritmo, o solo por toques."
+          }
+        }
+      }
+    },
+    "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, with quiet holds, or for taps alone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps et remplacer les sons par une personne qui respire calmement à ton rythme, avec des rétentions silencieuses, ou par de simples tapotements."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos y sustituir los tonos por una persona que respira con calma a tu ritmo, con retenciones en silencio, o solo por toques."
+          }
+        }
+      }
+    },
+    "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for taps alone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps et remplacer les sons par de simples tapotements."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos y sustituir los tonos solo por toques."
           }
         }
       }
@@ -11876,22 +12237,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le plan avance avec les jours où tu médites, pas avec le calendrier, donc un jour de pause t’attend simplement."
-          }
-        }
-      }
-    },
-    "The practice" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La práctica"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La pratique"
           }
         }
       }
@@ -12015,6 +12360,22 @@
         }
       }
     },
+    "The sit is quiet, and a bell rings when the time is up. In this practice's settings, a soft voice can say “let it be” once, halfway through." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’assise est silencieuse, et une cloche sonne quand le temps est écoulé. Dans les réglages de cette pratique, une voix douce peut dire « qu’il en soit ainsi » une fois, à mi-parcours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sesión es en silencio, y una campana suena cuando se cumple el tiempo. En los ajustes de esta práctica, una voz suave puede decir «déjalo así» una vez, a mitad."
+          }
+        }
+      }
+    },
     "The start is higher now, so the tone falls as you breathe in and rises as you breathe out." : {
       "comment" : "Settings, Breath tones: the footer, when the starting pitch is the higher; follows its first sentences",
       "localizations" : {
@@ -12098,6 +12459,22 @@
         }
       }
     },
+    "The wish can quietly turn into a story about the person: what they said, what you'd say back. When you notice, tap the screen and offer the wish once more, to whoever the circle has reached." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le vœu peut tourner doucement en histoire sur la personne : ce qu’elle a dit, ce que tu lui répondrais. Quand tu le remarques, touche l’écran et offre le vœu une fois encore, à la personne que le cercle a atteinte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El deseo puede convertirse sin ruido en una historia sobre la persona: lo que dijo, lo que le contestarías. Cuando lo notes, toca la pantalla y ofrece el deseo una vez más, a quien haya llegado el círculo."
+          }
+        }
+      }
+    },
     "The wishes" : {
       "localizations" : {
         "es" : {
@@ -12114,34 +12491,18 @@
         }
       }
     },
-    "There are no cues to follow. The sit is quiet, and a bell rings when the time is up. If you like, a soft voice can say “let it be” once, halfway through; turn it on in this practice's settings." : {
+    "There's no anchor. Sounds, sensations, thoughts and feelings come and go; notice each one without holding on or pushing it away." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay señales que seguir. La sesión es en silencio, y una campana suena cuando se cumple el tiempo. Si quieres, una voz suave puede decir «déjalo así» una vez, a mitad; actívala en los ajustes de esta práctica."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n’y a pas de signal à suivre. L’assise est silencieuse, et une cloche sonne quand le temps est écoulé. Si tu veux, une voix douce peut dire « qu’il en soit ainsi » une fois, à mi-parcours ; active-la dans les réglages de cette pratique."
+            "value" : "Il n’y a pas d’ancrage. Les sons, les sensations, les pensées et les émotions vont et viennent ; remarque chacun sans le retenir ni le repousser."
           }
-        }
-      }
-    },
-    "There's no anchor. Let sounds, sensations, thoughts and feelings come and go, noticing each one without holding on or pushing it away." : {
-      "localizations" : {
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay ancla. Deja que los sonidos, las sensaciones, los pensamientos y los sentimientos vengan y se vayan, notando cada uno sin aferrarte ni apartarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il n’y a pas d’ancrage. Laisse les sons, les sensations, les pensées et les émotions aller et venir, en remarquant chacun sans le retenir ni le repousser."
+            "value" : "No hay ancla. Los sonidos, las sensaciones, los pensamientos y los sentimientos vienen y se van; nota cada uno sin aferrarte ni apartarlo."
           }
         }
       }
@@ -12789,18 +13150,18 @@
         }
       }
     },
-    "Warm feelings don't have to come. Offering the wish is the practice, whatever you feel." : {
+    "Watching the breath can make it stiff, as if there were a right way to breathe. If that happens, feel it somewhere quieter, like the belly, and let it breathe itself." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hace falta que lleguen sentimientos cálidos. Ofrecer el deseo es la práctica, sientas lo que sientas."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas besoin que des sentiments chaleureux viennent. Offrir le vœu, c’est la pratique, quoi que tu ressentes."
+            "value" : "Observer la respiration peut la rendre raide, comme s’il y avait une bonne façon de respirer. Si cela arrive, ressens-la à un endroit plus discret, comme le ventre, et laisse-la se faire toute seule."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observar la respiración puede volverla rígida, como si hubiera una forma correcta de respirar. Si pasa, siéntela en un sitio más tranquilo, como el vientre, y deja que se respire sola."
           }
         }
       }
@@ -12967,18 +13328,34 @@
         }
       }
     },
-    "Whatever comes with it, an itch, a worry, restlessness, can be there too. You don't have to fix it or push it away." : {
+    "Whatever else comes, an itch, a worry, restlessness, can be there too. Nothing has to be fixed or pushed away for the sit to go well." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que venga con ello, un picor, una preocupación, inquietud, también puede estar ahí. No tienes que arreglarlo ni apartarlo."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qui vient avec, une démangeaison, une inquiétude, de l’agitation, peut être là aussi. Tu n’as pas à le corriger ni à le repousser."
+            "value" : "Ce qui vient d’autre, une démangeaison, une inquiétude, de l’agitation, peut être là aussi. Rien n’a besoin d’être corrigé ni repoussé pour que l’assise se passe bien."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo demás que venga, un picor, una preocupación, inquietud, también puede estar ahí. No hace falta arreglar ni apartar nada para que la sesión vaya bien."
+          }
+        }
+      }
+    },
+    "When it's hard" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand c’est difficile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando cuesta"
           }
         }
       }
@@ -12995,6 +13372,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand le temps est écoulé"
+          }
+        }
+      }
+    },
+    "When you drift" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand l’attention dérive"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando la mente se va"
           }
         }
       }
@@ -13049,6 +13442,22 @@
         }
       }
     },
+    "Why this practice" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi cette pratique"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por qué esta práctica"
+          }
+        }
+      }
+    },
     "Why you sit" : {
       "localizations" : {
         "es" : {
@@ -13061,6 +13470,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce qui te fait méditer"
+          }
+        }
+      }
+    },
+    "Wishing yourself well can feel awkward or hollow, and for many people it's the hardest part. It can help to picture yourself as a child, or as a good friend sees you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te souhaiter du bien peut sembler gênant ou creux, et pour beaucoup c’est la partie la plus difficile. Ça peut aider de t’imaginer enfant, ou comme te voit quelqu’un qui t’aime."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desearte el bien puede resultar incómodo o vacío, y para mucha gente es la parte más difícil. Puede ayudar imaginarte en la infancia, o como te ve alguien que te quiere."
           }
         }
       }
@@ -13095,6 +13520,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec des écouteurs, les sons d’une assise se placent autour de toi au lieu d’être dans ta tête : la respiration juste devant, la voix à côté, les cloches devant à droite, un retour tout près à gauche, et un bol chantant derrière toi. Le haut-parleur du téléphone joue l’assise comme avant."
+          }
+        }
+      }
+    },
+    "With tones to follow, drift is quiet: the breathing carries on while the mind wanders off. When you notice you've been sighing on autopilot, tap the screen and meet the next tone with your attention." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec des sons à suivre, la dérive est discrète : la respiration continue pendant que l’attention s’en va ailleurs. Quand tu remarques que tu soupires en pilote automatique, touche l’écran et accueille le son suivant avec ton attention."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tonos que seguir, la mente se va sin hacer ruido: la respiración sigue mientras ella se marcha. Cuando notes que suspiras en piloto automático, toca la pantalla y recibe el tono siguiente con tu atención."
           }
         }
       }
@@ -13300,6 +13741,22 @@
         }
       }
     },
+    "You might arrive at the knees and find you missed the lower legs entirely. There's no going back to catch up. Tap the screen and feel whichever part the scan has reached." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu arrives peut-être aux genoux en découvrant que le bas des jambes t’a complètement échappé. Inutile de revenir en arrière pour rattraper. Touche l’écran et ressens la partie que le scan a atteinte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quizá llegues a las rodillas y descubras que te saltaste por completo la parte baja de las piernas. No hace falta volver atrás para ponerte al día. Toca la pantalla y siente la parte a la que haya llegado el escaneo."
+          }
+        }
+      }
+    },
     "You paused" : {
       "comment" : "Last sit and Explore, a sit's pauses: what paused it",
       "localizations" : {
@@ -13357,24 +13814,41 @@
         }
       }
     },
-    "Your box is %lld s in, %lld s hold, %lld s out, %lld s hold. Change it from the line above the lengths, which opens this practice's settings. A hold set to 0 is skipped." : {
+    "Your body already does this on its own. Every few minutes, without your noticing, you sigh: a breath in, a second sip on top, a long breath out. Babies do it, sleepers do it, and so do most mammals." : {
       "localizations" : {
-        "en" : {
+        "fr" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Your box is %1$lld s in, %2$lld s hold, %3$lld s out, %4$lld s hold. Change it from the line above the lengths, which opens this practice's settings. A hold set to 0 is skipped."
+            "state" : "translated",
+            "value" : "Ton corps le fait déjà tout seul. Plusieurs fois par heure, sans que tu le remarques, tu soupires : une inspiration, une deuxième gorgée d’air par-dessus, une longue expiration. Les bébés le font, les dormeurs aussi, et la plupart des mammifères."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu respiración cuadrada: %1$lld s para inhalar, %2$lld s de retención, %3$lld s para exhalar, %4$lld s de retención. Cámbiala desde la línea sobre las duraciones, que abre los ajustes de esta práctica. Una retención en 0 se omite."
+            "value" : "Tu cuerpo ya lo hace por sí solo. Cada pocos minutos, sin que lo notes, suspiras: una inhalación, un segundo sorbo de aire encima, una larga exhalación. Lo hacen los bebés, quienes duermen, y la mayoría de los mamíferos."
+          }
+        }
+      }
+    },
+    "Your box is %lld s in, %lld s hold, %lld s out, %lld s hold. A hold set to 0 is skipped. Over the last minute or so the cues soften and fade before the bell, so the breath can find its own pace again." : {
+      "comment" : "Guide, Box breathing, Timing: the meditator's own counts, in, hold, out, hold",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your box is %1$lld s in, %2$lld s hold, %3$lld s out, %4$lld s hold. A hold set to 0 is skipped. Over the last minute or so the cues soften and fade before the bell, so the breath can find its own pace again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton carré : %1$lld s d’inspiration, %2$lld s de rétention, %3$lld s d’expiration, %4$lld s de rétention. Change-le depuis la ligne au-dessus des durées, qui ouvre les réglages de cette pratique. Une rétention réglée sur 0 est sautée."
+            "value" : "Ton carré : %1$lld s d’inspiration, %2$lld s de rétention, %3$lld s d’expiration, %4$lld s de rétention. Une rétention réglée sur 0 est sautée. Pendant la dernière minute environ, les signaux s’adoucissent et s’éteignent avant la cloche, pour que la respiration retrouve son propre rythme."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu respiración cuadrada: %1$lld s para inhalar, %2$lld s de retención, %3$lld s para exhalar, %4$lld s de retención. Una retención en 0 se omite. Durante el último minuto, más o menos, las señales se suavizan y se apagan antes de la campana, para que la respiración vuelva a su propio ritmo."
           }
         }
       }
@@ -13514,18 +13988,18 @@
         }
       }
     },
-    "Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then tap anywhere on the screen and return %@. You'll hear a soft chime, or feel a tap if the sit is silent." : {
+    "Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then tap anywhere on the screen and return to what the practice rests on. You'll hear a soft chime, or feel a tap if the sit is silent." : {
       "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu mente se irá. Es normal. Cuando lo notes, deja que lo que encuentres esté ahí un momento, un pensamiento, un dolor, inquietud, sin arreglarlo ni apartarlo. Luego toca en cualquier sitio de la pantalla y vuelve %@. Oirás un carillón suave, o notarás un toque si la sesión es en silencio."
-          }
-        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ton attention va dériver. C’est normal. Quand tu le remarques, laisse ce que tu trouves être là un instant, une pensée, une douleur, de l’agitation, sans le corriger ni le repousser. Puis touche n’importe où sur l’écran et reviens %@. Tu entendras un doux carillon, ou sentiras un tapotement si l’assise est silencieuse."
+            "value" : "Ton attention va dériver. C’est normal. Quand tu le remarques, laisse ce que tu trouves être là un instant, une pensée, une douleur, de l’agitation, sans le corriger ni le repousser. Puis touche n’importe où sur l’écran et reviens à ce sur quoi repose la pratique. Tu entendras un doux carillon, ou sentiras un tapotement si l’assise est silencieuse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu mente se irá. Es normal. Cuando lo notes, deja que lo que encuentres esté ahí un momento, un pensamiento, un dolor, inquietud, sin arreglarlo ni apartarlo. Luego toca en cualquier sitio de la pantalla y vuelve a aquello en lo que se apoya la práctica. Oirás un carillón suave, o notarás un toque si la sesión es en silencio."
           }
         }
       }
@@ -13641,6 +14115,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toi-même"
+          }
+        }
+      }
+    },
+    "Zen calls it shikantaza, just sitting. The teacher Jiddu Krishnamurti called it choiceless awareness, and Tibetan traditions teach their own forms of it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le zen l’appelle shikantaza, « simplement s’asseoir ». Jiddu Krishnamurti parlait de conscience sans choix, et les traditions tibétaines en enseignent leurs propres formes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El zen lo llama shikantaza, «solo sentarse». Jiddu Krishnamurti lo llamaba conciencia sin elección, y las tradiciones tibetanas enseñan sus propias formas."
           }
         }
       }
@@ -15026,91 +15516,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pour vivre mes journées un peu plus en douceur"
-          }
-        }
-      }
-    },
-    "to simply being aware" : {
-      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Open awareness",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a la simple conciencia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "à la simple présence"
-          }
-        }
-      }
-    },
-    "to the breath" : {
-      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for the breath practices",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a la respiración"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "à la respiration"
-          }
-        }
-      }
-    },
-    "to the part of the body you were feeling" : {
-      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Body scan",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a la parte del cuerpo que sentías"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "à la partie du corps que tu ressentais"
-          }
-        }
-      }
-    },
-    "to the wish and the person you were offering it to" : {
-      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for Loving-kindness",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "al deseo y a la persona a quien se lo ofrecías"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "au vœu et à la personne à qui tu l’offrais"
-          }
-        }
-      }
-    },
-    "to what the practice rests on: the breath, the body, a wish, or simply awareness" : {
-      "comment" : "Guide, The practice: where a return goes back to, following 'return' in 'Then tap anywhere on the screen and return %@.', for the tree of all practice",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a aquello en lo que se apoya la práctica: la respiración, el cuerpo, un deseo, o la simple conciencia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "à ce sur quoi repose la pratique : la respiration, le corps, un vœu, ou la simple présence"
           }
         }
       }
