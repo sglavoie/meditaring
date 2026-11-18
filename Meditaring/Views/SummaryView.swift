@@ -26,9 +26,15 @@ struct SummaryView: View {
     /// Where the tree is heading, once Done is tapped.
     @State private var leaving: CGRect?
     @State private var settled = false
-    /// Whether what follows the ring has come in: a milestone, Carve a word, how you feel and the
-    /// notes below. It waits for a moment of stillness after the ring has closed, so the ring lands.
+    /// Whether what follows the ring has come in: a milestone, Carve a word and the notes below. It
+    /// waits for a moment of stillness after the ring has closed, so the ring lands. How you feel
+    /// doesn't wait: see `asideShown`.
     @State private var revealed = false
+    /// Whether Done has come in. When the summary asks how you feel, it follows the question by a
+    /// moment, so eyes just opened read the question before they find the way out.
+    @State private var doneShown = false
+    /// How long Done waits behind the question.
+    static let doneDelaySeconds = 2.0
     /// How long nothing moves once the ring has closed, with the low C ringing out over it.
     static let stillSeconds = 1.8
     /// The new ring's gold, fading once it has closed.
@@ -168,9 +174,9 @@ struct SummaryView: View {
                         EmptyView()
                     }
                 }
-                .opacity(revealed ? 1 : 0)
-                .allowsHitTesting(revealed)
-                .accessibilityHidden(!revealed)
+                .opacity(asideShown ? 1 : 0)
+                .allowsHitTesting(asideShown)
+                .accessibilityHidden(!asideShown)
             }
             .opacity(leaving == nil ? 1 : 0)
             Spacer(minLength: 12)
@@ -179,6 +185,9 @@ struct SummaryView: View {
                     Text("Done").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.wood)
+                .opacity(doneVisible ? 1 : 0)
+                .allowsHitTesting(doneVisible)
+                .accessibilityHidden(!doneVisible)
                 if summary.saved {
                     more
                 }
@@ -209,6 +218,11 @@ struct SummaryView: View {
             done()
         }
         #endif
+        .task {
+            guard asksMoodNow else { return }
+            try? await Task.sleep(for: .seconds(Self.doneDelaySeconds))
+            withAnimation(.easeInOut(duration: 0.8)) { doneShown = true }
+        }
         .task {
             guard !reduceMotion, tree != nil else {
                 growth = 1
@@ -321,6 +335,17 @@ struct SummaryView: View {
 
     /// The one thing shown beside the ring, if any.
     private var aside: SummaryAside? { summary.aside(milestone: milestone) }
+
+    /// Whether the one thing beside the ring is the question of how you feel. It's there from the
+    /// start, while the ring grows: had it waited for the ring to land, Done would have come first,
+    /// and eyes just opened would tap it and miss the question.
+    private var asksMoodNow: Bool { aside == .mood }
+
+    /// Whether the thing beside the ring is showing: the question at once, anything else once revealed.
+    private var asideShown: Bool { revealed || asksMoodNow }
+
+    /// Whether Done can be seen and tapped: at once, unless it waits behind the question.
+    private var doneVisible: Bool { doneShown || !asksMoodNow }
 
     /// The milestones this sit reached, each of which left a knot in the wood.
     private var milestone: String? {
