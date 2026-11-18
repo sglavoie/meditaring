@@ -8,10 +8,10 @@ hands-and-arms	las manos y los brazos
 shoulders-and-neck	los hombros y el cuello
 face-and-head	la cara y la cabeza
 whole-body	todo el cuerpo
-yourself	ti
+yourself	a ti mismo
 someone-you-love	alguien a quien quieres
 someone-you-barely-know	alguien a quien apenas conoces
 someone-difficult	alguien difícil
 all-beings	todos los seres
 open-awareness	conciencia abierta
-let-it-be	déjalo ser
+let-it-be	déjalo así

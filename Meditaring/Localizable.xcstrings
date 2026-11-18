@@ -3002,13 +3002,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un tono suave y un «conciencia abierta» en voz baja abren la sesión cuando ya te has asentado, y la campana la cierra. No hay más señales, salvo que pidas un suave «déjalo ser» a mitad. Ambos están en los ajustes de esta práctica."
+            "value" : "Un tono suave y un «conciencia abierta» en voz baja abren la sesión cuando ya te has asentado, y la campana la cierra. No hay más señales, salvo que pidas un suave «déjalo así» a mitad. Ambos están en los ajustes de esta práctica."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un son doux et un « présence ouverte » à voix basse ouvrent l’assise une fois le calme venu, et la cloche la referme. Il n’y a pas d’autre signal, sauf si tu demandes un doux « laisse être » à mi-parcours. Les deux se règlent dans les réglages de cette pratique."
+            "value" : "Un son doux et un « présence ouverte » à voix basse ouvrent l’assise une fois le calme venu, et la cloche la referme. Il n’y a pas d’autre signal, sauf si tu demandes un doux « qu’il en soit ainsi » à mi-parcours. Les deux se règlent dans les réglages de cette pratique."
           }
         }
       }
@@ -7826,13 +7826,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A mitad, puede decir «déjalo ser» una vez, sin tono: un recordatorio de dejar que lo que haya esté ahí, un pensamiento, un dolor, inquietud, sin arreglarlo. Desactivado, no se dice nada más hasta la campana."
+            "value" : "A mitad, puede decir «déjalo así» una vez, sin tono: un recordatorio de dejar que lo que haya esté ahí, un pensamiento, un dolor, inquietud, sin arreglarlo. Desactivado, no se dice nada más hasta la campana."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À mi-parcours, elle peut dire « laisse être » une fois, sans son : un rappel de laisser ce qui est là être là, une pensée, une douleur, de l’agitation, sans rien corriger. Désactivée, plus rien n’est dit jusqu’à la cloche."
+            "value" : "À mi-parcours, elle peut dire « qu’il en soit ainsi » une fois, sans son : un rappel de laisser ce qui est là être là, une pensée, une douleur, de l’agitation, sans rien corriger. Désactivée, plus rien n’est dit jusqu’à la cloche."
           }
         }
       }
@@ -9953,13 +9953,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decir «déjalo ser» a mitad"
+            "value" : "Decir «déjalo así» a mitad"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dire « laisse être » à mi-parcours"
+            "value" : "Dire « qu’il en soit ainsi » à mi-parcours"
           }
         }
       }
@@ -12119,13 +12119,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay señales que seguir. La sesión es en silencio, y una campana suena cuando se cumple el tiempo. Si quieres, una voz suave puede decir «déjalo ser» una vez, a mitad; actívala en los ajustes de esta práctica."
+            "value" : "No hay señales que seguir. La sesión es en silencio, y una campana suena cuando se cumple el tiempo. Si quieres, una voz suave puede decir «déjalo así» una vez, a mitad; actívala en los ajustes de esta práctica."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il n’y a pas de signal à suivre. L’assise est silencieuse, et une cloche sonne quand le temps est écoulé. Si tu veux, une voix douce peut dire « laisse être » une fois, à mi-parcours ; active-la dans les réglages de cette pratique."
+            "value" : "Il n’y a pas de signal à suivre. L’assise est silencieuse, et une cloche sonne quand le temps est écoulé. Si tu veux, une voix douce peut dire « qu’il en soit ainsi » une fois, à mi-parcours ; active-la dans les réglages de cette pratique."
           }
         }
       }
@@ -13723,7 +13723,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tous les êtres"
+            "value" : "tous les êtres vivants"
           }
         }
       }
@@ -14426,13 +14426,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "déjalo ser"
+            "value" : "déjalo así"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "laisse être"
+            "value" : "qu’il en soit ainsi"
           }
         }
       }
@@ -15358,7 +15358,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ti"
+            "value" : "a ti mismo"
           }
         },
         "fr" : {
@@ -15412,13 +15412,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«déjalo ser» a mitad"
+            "value" : "«déjalo así» a mitad"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« laisse être » à mi-parcours"
+            "value" : "« qu’il en soit ainsi » à mi-parcours"
           }
         }
       }
