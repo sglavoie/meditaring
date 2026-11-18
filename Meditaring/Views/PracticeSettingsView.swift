@@ -46,7 +46,9 @@ struct PracticeSettingsView: View {
                 if mode.countsBreaths {
                     BreathCountSection(preview: preview, taps: breathTaps)
                 }
-                if !mode.focuses.isEmpty || mode.allowingReminder != nil {
+                if mode.hasSteps {
+                    FocusCueSection(mode: mode, preview: preview, voice: sampleVoice)
+                } else if !mode.focuses.isEmpty || mode.allowingReminder != nil {
                     Section {
                         if !mode.focuses.isEmpty {
                             Toggle(isOn: $speaksFocuses) {
@@ -216,21 +218,14 @@ struct PracticeSettingsView: View {
         }
     }
 
-    /// The voice setting's switch, named for what one step of the practice is.
+    /// The voice setting's switch, for the one practice that has one: Open awareness, whose voice
+    /// names it as it begins. The practices with steps choose between bells and the voice instead.
     private var speakLabel: String {
-        switch mode {
-        case .bodyScan: String(localized: "Speak each part of the body", comment: "Practice settings, Voice: the switch for naming each part, in Body scan")
-        case .lovingKindness: String(localized: "Speak each person", comment: "Practice settings, Voice: the switch for naming each person, in Loving-kindness")
-        default: String(localized: "Speak at the start", comment: "Practice settings, Voice: the switch for saying the practice's name as it begins, in Open awareness")
-        }
+        String(localized: "Speak at the start", comment: "Practice settings, Voice: the switch for saying the practice's name as it begins, in Open awareness")
     }
 
     private var speakHint: String {
-        switch mode {
-        case .bodyScan: String(localized: "A soft voice names each part of the body as it begins, so you can keep your eyes closed.", comment: "VoiceOver, Practice settings, Voice: what the switch does, in Body scan")
-        case .lovingKindness: String(localized: "A soft voice names each person as it begins, so you can keep your eyes closed.", comment: "VoiceOver, Practice settings, Voice: what the switch does, in Loving-kindness")
-        default: String(localized: "A soft voice names each step as it begins, so you can keep your eyes closed.", comment: "VoiceOver, Practice settings, Voice: what the switch does, in Open awareness")
-        }
+        String(localized: "A soft voice names each step as it begins, so you can keep your eyes closed.", comment: "VoiceOver, Practice settings, Voice: what the switch does, in Open awareness")
     }
 
     private var voiceFooter: String {
@@ -239,11 +234,8 @@ struct PracticeSettingsView: View {
         switch mode {
         case .openAwareness:
             parts.append(String(localized: "A soft voice says \u{201C}open awareness\u{201D} as the sit begins, after the opening tone.", comment: "Practice settings, Voice: the footer, in Open awareness; the quoted words are what the voice says"))
-        case .bodyScan:
-            parts.append(String(localized: "A soft voice names each part of the body just after its tone, such as \u{201C}feet\u{201D}. Off, the tone and taps alone mark each move.", comment: "Practice settings, Voice: the footer, in Body scan; the quoted word is what the voice says for the first part"))
-        case .lovingKindness:
-            parts.append(String(localized: "A soft voice names each person just after its tone, such as \u{201C}yourself\u{201D}. Off, the tone and taps alone mark each move.", comment: "Practice settings, Voice: the footer, in Loving-kindness; the quoted word is what the voice says for the first person"))
-        case .natural, .cyclicSigh, .box: break
+        // The practices with steps say theirs in `FocusCueSection`.
+        case .natural, .cyclicSigh, .box, .bodyScan, .lovingKindness: break
         }
         if mode.allowingReminder != nil {
             parts.append(String(localized: "Midway, it can say \u{201C}let it be\u{201D} once, with no tone: a reminder to let whatever is there be there, a thought, an ache, restlessness, without fixing it. Off, nothing more is said until the bell.", comment: "Practice settings, Voice: the footer, the switch for the reminder midway; the quoted words are what the voice says"))

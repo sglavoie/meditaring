@@ -10,7 +10,12 @@ struct SitRecipe: Equatable {
     var sigh = SighTiming()
     var counting = BreathCounting()
     var breathSound = BreathSound.tones
+    /// Whether Open awareness's voice names the practice as it begins.
     var speaksFocuses = true
+    /// What marks each move in a practice with steps: rising bells or the voice.
+    var focusCue = FocusCue.default
+    /// How many parts Body scan's bells move through.
+    var focusParts = FocusParts.standard
     var remindsToAllow = true
     var background = BackgroundSound()
     var minuteBells = false
@@ -27,6 +32,8 @@ struct SitRecipe: Equatable {
             counting: BreathCounting.saved(defaults: defaults),
             breathSound: BreathSound.saved(mode, defaults: defaults),
             speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
+            focusCue: FocusCue.saved(mode, defaults: defaults),
+            focusParts: FocusParts.saved(defaults: defaults),
             remindsToAllow: SessionController.remindsToAllow(mode, defaults: defaults),
             background: defaults.string(forKey: BackgroundSound.storageKey(mode)).flatMap(BackgroundSound.init(rawValue:))
                 ?? BackgroundSound(),
@@ -67,16 +74,20 @@ struct SitRecipe: Equatable {
             }
         }
         if !mode.focuses.isEmpty {
-            let noVoice = Part(
-                opening: String(localized: "Tones, no voice", comment: "Recipe line above a practice's lengths, at its start: focuses marked by tones, not named by the voice"),
-                inLine: String(localized: "tones, no voice", comment: "Recipe line above a practice's lengths, after a ' · ': focuses marked by tones, not named by the voice"))
-            switch mode {
-            case .bodyScan: pieces.append(speaksFocuses ? Part(
+            let parts = focusParts
+            switch (mode, focusCue) {
+            case (.bodyScan, .bells): pieces.append(Part(
+                opening: String(localized: "Rising bells, \(parts) parts", comment: "Recipe line above the Body scan's lengths, at its start: a bell rising in pitch marks each of the meditator's chosen number of parts"),
+                inLine: String(localized: "rising bells, \(parts) parts", comment: "Recipe line above the Body scan's lengths, after a ' · ': a bell rising in pitch marks each of the meditator's chosen number of parts")))
+            case (.bodyScan, .voice): pieces.append(Part(
                 opening: String(localized: "Each part named", comment: "Recipe line above the Body scan's lengths, at its start: the voice names each body part"),
-                inLine: String(localized: "each part named", comment: "Recipe line above the Body scan's lengths, after a ' · ': the voice names each body part")) : noVoice)
-            case .lovingKindness: pieces.append(speaksFocuses ? Part(
+                inLine: String(localized: "each part named", comment: "Recipe line above the Body scan's lengths, after a ' · ': the voice names each body part")))
+            case (.lovingKindness, .bells): pieces.append(Part(
+                opening: String(localized: "Rising bells", comment: "Recipe line above Loving-kindness's lengths, at its start: a bell rising in pitch marks each person in the circle"),
+                inLine: String(localized: "rising bells", comment: "Recipe line above Loving-kindness's lengths, after a ' · ': a bell rising in pitch marks each person in the circle")))
+            case (.lovingKindness, .voice): pieces.append(Part(
                 opening: String(localized: "Each person named", comment: "Recipe line above Loving-kindness's lengths, at its start: the voice names each person"),
-                inLine: String(localized: "each person named", comment: "Recipe line above Loving-kindness's lengths, after a ' · ': the voice names each person")) : noVoice)
+                inLine: String(localized: "each person named", comment: "Recipe line above Loving-kindness's lengths, after a ' · ': the voice names each person")))
             default: if speaksFocuses { pieces.append(Part(
                 opening: String(localized: "Voice at the start", comment: "Recipe line above a practice's lengths, at its start: the voice speaks once as the sit begins"),
                 inLine: String(localized: "voice at the start", comment: "Recipe line above a practice's lengths, after a ' · ': the voice speaks once as the sit begins"))) }

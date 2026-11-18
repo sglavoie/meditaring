@@ -59,7 +59,8 @@ final class SessionController {
     /// `@AppStorage` key for speaking each focus as it begins, kept per practice. On unless turned off.
     nonisolated static func speaksFocusesKey(_ mode: SessionMode) -> String { "speaksFocuses.\(mode.rawValue)" }
 
-    /// Whether a practice names its focuses aloud: on until the meditator turns it off.
+    /// Whether a practice names its focuses aloud: on until the meditator turns it off. Only Open
+    /// awareness reads this; the practices with steps choose between bells and the voice (`FocusCue`).
     nonisolated static func speaksFocuses(_ mode: SessionMode, defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: speaksFocusesKey(mode)) as? Bool ?? true
     }
@@ -195,7 +196,8 @@ final class SessionController {
                hapticsOnly: Bool = false, soundOnly: Bool = false,
                keepSitting: Bool = false, faceDownSilences: Bool = true, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
                returnSound: ReturnSound = .standard,
-               speaksFocuses: Bool = true, remindsToAllow: Bool = false,
+               speaksFocuses: Bool = true, focusCue: FocusCue = .default, focusParts: Int = FocusParts.standard,
+               remindsToAllow: Bool = false,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
                breathTones: BreathTones = BreathTones(),
@@ -205,10 +207,12 @@ final class SessionController {
                context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
-                               focuses: mode.focuses.count, continuesAfterBell: keepSitting, minuteBells: minuteBells,
+                               focuses: mode.focusCount(cue: focusCue, parts: focusParts), continuesAfterBell: keepSitting, minuteBells: minuteBells,
                                reminder: remindsToAllow && mode.allowingReminder != nil && !hapticsOnly,
                                countSeconds: mode.countsBreaths && counting.isOn ? Double(counting.seconds) : nil)
-        let namesFocuses = speaksFocuses && !hapticsOnly && !mode.focuses.isEmpty
+        // A practice with steps names them only when the voice marks them, rather than bells.
+        let focusBells = mode.hasSteps && focusCue == .bells
+        let namesFocuses = (mode.hasSteps ? focusCue == .voice : speaksFocuses) && !hapticsOnly && !mode.focuses.isEmpty
         let voice = voiceClips(for: mode, focuses: namesFocuses, reminder: plan.reminderAt != nil, volume: voiceVolume)
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
@@ -217,6 +221,7 @@ final class SessionController {
                             tones: breathTones,
                             breathHeard: breathSound.isHeard,
                             countBells: counting.bells,
+                            focusBells: focusBells,
                             audible: !hapticsOnly,
                             voice: namesFocuses ? voice.map { ($0.focuses, $0.level) } : nil,
                             reminder: plan.reminderAt != nil ? voice.map { ($0.reminder, $0.level) } : nil,

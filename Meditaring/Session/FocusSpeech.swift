@@ -19,11 +19,12 @@ final class FocusSpeech {
     /// Lets the focus tone swell in before the word, so the two don't step on each other.
     nonisolated static let delayAfterCue = 0.7
 
-    /// The first focus's name, as a sit would say it: a recording, from a different set each
-    /// time there's more than one, or the synthesized voice.
-    func sample(_ mode: SessionMode, bundle: Bundle = .main) {
-        guard let name = mode.focusClipNames.first, let words = mode.spokenFocuses.first else { return }
-        sample(line: name, words: words, bundle: bundle)
+    /// Focus `focus`'s name (the first by default), as a sit would say it: a recording, from a
+    /// different set each time there's more than one, or the synthesized voice.
+    func sample(_ mode: SessionMode, focus: Int = 0, bundle: Bundle = .main) {
+        let names = mode.focusClipNames, words = mode.spokenFocuses
+        guard names.indices.contains(focus), words.indices.contains(focus) else { return }
+        sample(line: names[focus], words: words[focus], bundle: bundle)
     }
 
     /// The practice's allowing reminder, as a sit would say it.

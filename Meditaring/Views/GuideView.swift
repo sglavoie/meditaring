@@ -235,8 +235,9 @@ private struct GuidePage: View {
             Text("Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell. At each part, feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change.")
         }
         GuideSection("Cues") {
-            Text("A soft tone and two gentle taps mark each move, and a quiet voice names the next part: \u{201C}feet\u{201D}, \u{201C}lower legs\u{201D}, and so on. The tone rises a little each time, so you know where you are even with the voice turned off in this practice's settings.")
-            Text("The \(SessionMode.bodyScan.focuses.count) parts share the sit equally, so a longer sit gives each more time.")
+            Text("A soft bell and two gentle taps mark each move. The bell rises a little each time, low at the feet and highest at the end, so you know where you are with your eyes closed.")
+            Text("You choose how many parts the scan moves through, from \(FocusParts.range.lowerBound) to \(FocusParts.range.upperBound), in this practice's settings. With fewer, take in more of the body at each. The parts share the sit equally, so a longer sit gives each more time.")
+            Text("If you'd rather hear each part named, choose the voice instead. It names the \(SessionMode.bodyScan.focuses.count) parts below, \u{201C}feet\u{201D}, \u{201C}lower legs\u{201D}, and so on.")
         }
         GuideSection("The parts, in order") {
             OrderedList(items: SessionMode.bodyScan.listedFocuses)
@@ -263,7 +264,8 @@ private struct GuidePage: View {
             OrderedList(items: SessionMode.lovingKindness.listedFocuses)
         }
         GuideSection("Cues") {
-            Text("Each person gets an equal share of the sit. When it's time to widen the circle, a soft tone and two taps say so, and a quiet voice names who comes next. The voice can be turned off in this practice's settings.")
+            Text("Each person gets an equal share of the sit. When it's time to widen the circle, a soft bell and two taps say so. The bell rises a little with each person, low for yourself and highest for all beings, so you can follow the circle with your eyes closed.")
+            Text("In this practice's settings you can hear each person's bell before you sit, or choose a quiet voice that names who comes next instead.")
         }
         GuideSection("Why this practice") {
             Text("Loving-kindness, mett\u{0101} in Pali, is one of the oldest practices in Buddhism. The circle it follows here, from yourself out to all beings, was set down about 1,500 years ago in a meditation manual called the Visuddhimagga.")

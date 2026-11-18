@@ -27,11 +27,19 @@ breathing**. Three train other capacities, still eyes-free:
   someone difficult, then all beings.
 - **Open awareness**: no anchor. One soft tone opens the sit, and the bell closes it.
 
-These split the sit equally between their focuses. A soft rising tone and two gentle taps mark
-the start of each one, so a body scan's cue climbs an octave from the feet to the crown. A soft
-voice then names it ("feet", "lower legs", "someone you love"), so it can be followed with eyes
-closed; **Speak each part** (or person, or step) in the practice's settings turns the voice off,
-**Voice volume** sets how loud it is, and **Hear the voice** plays a sample. The names are short
+These split the sit equally between their focuses, and two gentle taps mark the start of each
+one. Body scan and loving-kindness mark each move with **Rising bells** or the **Voice**, chosen
+under **Cues** in the practice's settings. Bells are the default: a soft struck bell at each move,
+its pitch climbing C major's pentatonic scale from the first focus to the last (the same ten bells
+Natural breath counts with, spread over however many focuses there are), so the sequence can be
+followed with eyes closed and no words. With bells, a body scan moves through as many parts as the
+meditator chooses, 2 to 10, the screen then reading "part 3 of 5" unless it's the usual ten, and
+**Hear the bells** plays them all; loving-kindness lists its circle so each person's bell can be
+heard on its own before sitting, and **Hear the whole circle** plays them in order. With the voice,
+a soft rising tone comes first and a voice then names the focus ("feet", "lower legs", "someone
+you love"), always the usual ten parts in a body scan; **Voice volume** sets how loud it is, and
+**Hear the voice** plays a sample. Open awareness has only the voice, saying its name once as the
+sit begins, which **Speak at the start** turns off. The names are short
 recordings mixed into the sit's own audio, so they pause with it and play with the phone locked; a
 sit with **Haptics only** on says nothing. Recordings come in sets, and each sit reads from a
 different set than the last one, so the same words don't always sound the same. Any name not yet recorded falls back to the system's synthesized voice. To record them,

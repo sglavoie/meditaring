@@ -182,10 +182,10 @@ struct SessionView: View {
         if session.catchCount > before { ripples.append(TapRipple(point: point)) }
     }
 
-    /// Names where attention rests now, in the practice's own words.
+    /// Names where attention rests now, in the practice's own words, or which of the meditator's
+    /// own parts it is.
     private var focusPrompt: String {
-        let prompts = session.mode.focusPrompts
-        return prompts.indices.contains(session.moment.focus) ? prompts[session.moment.focus] : ""
+        session.mode.focusPrompt(session.moment.focus, of: session.plan.focuses)
     }
 
     /// The meditator's own words, through the first seconds of the sit, if this sit offers them.
@@ -199,7 +199,7 @@ struct SessionView: View {
 
     private var prompt: String {
         switch session.moment.phase {
-        case .settling: String(localized: "settle in, close your eyes", comment: "The sit screen: the words under the breath ring, as the sit begins")
+        case .settling: String(localized: "settle in, eyes closed if you like", comment: "The sit screen: the words under the breath ring, as the sit begins. An invitation, not an instruction: some practices, like a body scan, may be followed with eyes open at first")
         case .open: session.moment.count > 0
             ? String(localized: "count \(session.moment.count)", comment: "The sit screen: the words under the breath ring, in Natural breath counting its breaths: the breath being counted, 1 to 10")
             : String(localized: "breathe naturally", comment: "The sit screen: the words under the breath ring, with no paced breath")

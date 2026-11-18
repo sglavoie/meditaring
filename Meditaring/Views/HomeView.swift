@@ -511,6 +511,8 @@ struct HomeView: View {
                               minuteBell: MinuteBell.saved(mode, defaults: defaults),
                               returnSound: ReturnSound.saved(defaults: defaults),
                               speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
+                              focusCue: FocusCue.saved(mode, defaults: defaults),
+                              focusParts: FocusParts.saved(defaults: defaults),
                               remindsToAllow: remindsToAllow && SessionController.remindsToAllow(mode, defaults: defaults),
                               voiceVolume: SessionController.voiceVolume(mode, defaults: defaults),
                               breathSound: BreathSound.saved(mode, defaults: defaults),

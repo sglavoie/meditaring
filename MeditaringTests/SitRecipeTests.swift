@@ -21,8 +21,13 @@ struct SitRecipeTests {
     @Test func onlyWhatASitDoesIsNamed() {
         #expect(SitRecipe(mode: .natural).line == "\u{201C}Let it be\u{201D} midway")
         #expect(SitRecipe(mode: .natural, remindsToAllow: false).line == "Quiet until the bell")
-        #expect(SitRecipe(mode: .bodyScan).line == "Each part named")
-        #expect(SitRecipe(mode: .lovingKindness, speaksFocuses: false).line == "Tones, no voice")
+        #expect(SitRecipe(mode: .bodyScan).line == "Rising bells, 10 parts")
+        #expect(SitRecipe(mode: .bodyScan, focusParts: 4).line == "Rising bells, 4 parts")
+        #expect(SitRecipe(mode: .bodyScan, focusCue: .voice, focusParts: 4).line == "Each part named")
+        #expect(SitRecipe(mode: .lovingKindness).line == "Rising bells")
+        #expect(SitRecipe(mode: .lovingKindness, focusCue: .voice).line == "Each person named")
+        // Open awareness keeps its own switch; a cue set for it changes nothing.
+        #expect(SitRecipe(mode: .openAwareness, speaksFocuses: false, focusCue: .voice, remindsToAllow: false).line == "Quiet until the bell")
     }
 
     @Test func aLineStartsWithACapitalEvenAfterAnOpeningQuote() {
@@ -33,7 +38,7 @@ struct SitRecipeTests {
     }
 
     @Test func aBackgroundThatFadesSaysForHowLong() {
-        let recipe = SitRecipe(mode: .bodyScan, background: BackgroundSound(kind: .bowlMeditation, fadeAfter: 5))
+        let recipe = SitRecipe(mode: .bodyScan, focusCue: .voice, background: BackgroundSound(kind: .bowlMeditation, fadeAfter: 5))
         #expect(recipe.line == "Each part named · bowl meditation for 5 min")
     }
 

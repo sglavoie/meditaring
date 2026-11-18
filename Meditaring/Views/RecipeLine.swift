@@ -12,6 +12,8 @@ struct RecipeLine: View {
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage private var breathSound: BreathSound
     @AppStorage private var speaksFocuses: Bool
+    @AppStorage private var focusCue: FocusCue
+    @AppStorage(FocusParts.storageKey) private var focusParts = FocusParts.standard
     @AppStorage private var remindsToAllow: Bool
     @AppStorage private var background: BackgroundSound
     @AppStorage private var minuteBells: Bool
@@ -22,6 +24,7 @@ struct RecipeLine: View {
         self.open = open
         _breathSound = AppStorage(wrappedValue: .tones, BreathSound.storageKey(mode))
         _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
+        _focusCue = AppStorage(wrappedValue: .default, FocusCue.storageKey(mode))
         _remindsToAllow = AppStorage(wrappedValue: true, SessionController.remindsToAllowKey(mode))
         _background = AppStorage(wrappedValue: BackgroundSound(), BackgroundSound.storageKey(mode))
         _minuteBells = AppStorage(wrappedValue: false, SessionController.minuteBellKey(mode))
@@ -30,6 +33,7 @@ struct RecipeLine: View {
 
     private var recipe: SitRecipe {
         SitRecipe(mode: mode, box: box, sigh: sigh, counting: counting, breathSound: breathSound, speaksFocuses: speaksFocuses,
+                  focusCue: focusCue, focusParts: FocusParts.clamped(focusParts),
                   remindsToAllow: remindsToAllow, background: background, minuteBells: minuteBells,
                   minuteBell: minuteBell, hapticsOnly: hapticsOnly)
     }

@@ -59,12 +59,15 @@ final class SessionAudio {
     /// `tones` holds the pitches the tones glide between; `breathHeard` false leaves the breath unheard,
     /// for a breath that is felt only, while everything else plays as usual.
     /// `countBells` rings a soft bell at each counted breath, when the plan counts them.
+    /// `focusBells` rings a rising bell at each focus in place of the soft tone, for a practice whose
+    /// moves are marked by bells rather than named.
     /// `reminder` holds the recorded allowing reminder (nil when there's none) and how loud to play it.
     /// `spatial` places the sounds around the listener when headphones are on; `followsHead` also
     /// keeps them still in the room as the head turns, with AirPods that can tell.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
                minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard,
                tones: BreathTones = BreathTones(), breathHeard: Bool = true, countBells: Bool = false,
+               focusBells: Bool = false,
                audible: Bool = true,
                voice: (urls: [URL?], level: Double)? = nil,
                reminder: (url: URL?, level: Double)? = nil,
@@ -98,6 +101,7 @@ final class SessionAudio {
                             tones: tones,
                             breathHeard: breathHeard,
                             countBells: countBells,
+                            focusBells: focusBells,
                             audible: audible,
                             startAt: startAt)
         // A silent sit has nothing to place, and a speaker can't place anything.
@@ -315,6 +319,8 @@ final class CueVoice: @unchecked Sendable {
     private let countBells: Bool
     /// How long each count's bell rings, by 60 dB.
     private let countRing: Double
+    /// Whether each focus is marked by a rising bell rather than the soft tone that comes before a name.
+    private let focusBells: Bool
     /// The minute bell, rendered once: empty when minute bells are off or the sit is silent.
     private let minuteBellSamples: [Float]
     /// The return sound, rendered once: empty when the sit is silent.
@@ -337,12 +343,13 @@ final class CueVoice: @unchecked Sendable {
          minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
          reminder: [Float] = [], reminderLevel: Double = 0,
          breathClips: BreathClips = .none, tones: BreathTones = BreathTones(), breathHeard: Bool = true,
-         countBells: Bool = false,
+         countBells: Bool = false, focusBells: Bool = false,
          audible: Bool = true, startAt: Double = 0, backgroundSeed: UInt64 = .random(in: .min ... .max)) {
         self.plan = plan
         self.breathHeard = breathHeard
         self.countBells = countBells && plan.countSeconds != nil
         countRing = CountBell.ringSeconds(pace: plan.countSeconds ?? 0)
+        self.focusBells = focusBells && plan.focuses > 0
         self.reminder = reminder
         self.reminderLevel = reminderLevel
         self.tones = tones
@@ -475,7 +482,7 @@ final class CueVoice: @unchecked Sendable {
         let background = background(t)
         return Stems(breath: breath(t),
                      voice: focusCue(t) + spokenFocus(t) + spokenReminder(),
-                     bells: minuteBell(t) + countBell(t) + bell(t),
+                     bells: minuteBell(t) + countBell(t) + focusBell(t) + bell(t),
                      returns: chime(),
                      background: background.center,
                      bowlsLeft: background.left,
@@ -596,7 +603,7 @@ final class CueVoice: @unchecked Sendable {
     /// invites attention to move without startling it. It climbs an octave across the sequence,
     /// so a body scan's cue rises with attention from the feet to the crown.
     private func focusCue(_ t: Double) -> Double {
-        guard let start = plan.focusStart(at: t) else { return 0 }
+        guard !focusBells, let start = plan.focusStart(at: t) else { return 0 }
         let dt = t - start
         guard dt < Self.focusCueSeconds else { return 0 }
         let frequency = Self.focusCueFrequency(index: plan.moment(at: t).focus, of: plan.focuses)
@@ -606,6 +613,25 @@ final class CueVoice: @unchecked Sendable {
     }
 
     static let focusCueSeconds = 4.0
+
+    /// The bell struck at the start of each focus when bells mark them, its pitch rising from the
+    /// first focus to the last. One may still be ringing when the next is struck, in a short sit
+    /// with many parts, so every bell still sounding is summed. The last rings out on its own
+    /// under the closing bell rather than being cut off by it.
+    private func focusBell(_ t: Double) -> Double {
+        guard focusBells, t >= plan.leadIn, plan.focusSeconds > 0 else { return 0 }
+        var index = min(plan.focuses - 1, Int((t - plan.leadIn) / plan.focusSeconds))
+        var struck = plan.leadIn + Double(index) * plan.focusSeconds
+        var sample = 0.0
+        while index >= 0 {
+            let dt = t - struck
+            guard dt < CountBell.focusRing else { break }
+            sample += CountBell.focusSample(index: index, of: plan.focuses, dt: dt)
+            index -= 1
+            struck -= plan.focusSeconds
+        }
+        return sample
+    }
 
     /// The recorded name of the focus, a moment after its tone has begun to swell.
     private func spokenFocus(_ t: Double) -> Double {
