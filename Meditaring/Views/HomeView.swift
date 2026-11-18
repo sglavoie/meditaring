@@ -625,8 +625,6 @@ private struct TreePage: View {
     @State private var settledLine: String?
     /// A hint being told, in place of the totals, for a few seconds.
     @State private var hintLine: TreeHint?
-    /// Plays a picked day's returns back as the tune its summary played.
-    @State private var chime = ReturnChime()
 
     static let mergeSeconds = 2.6
     /// The least height the tree keeps at the largest text sizes.
@@ -760,9 +758,6 @@ private struct TreePage: View {
             return frame.width > 0 ? frame.minX / frame.width : 0
         } action: { slide = reduceMotion ? 0 : min(max($0, -1), 1) }
         .onChange(of: data.rings.count) { selectedRing = nil }
-        // A day picked plays its returns back, as its summary did; letting go stops the tune.
-        .onChange(of: selectedRing) { _, pick in playTune(of: pick) }
-        .onDisappear { chime.stopTune() }
         .onChange(of: mergeSince, initial: true) { _, since in
             guard let since else { return }
             mergeShown()
@@ -883,20 +878,6 @@ private struct TreePage: View {
         selectedRing = pick == selectedRing ? nil : pick
         selectedFraction = TreeRingView.fraction(at: location, in: treeSize)
         if pick != nil { hintDone(.tapRing, false) }
-    }
-
-    /// The sits of a day picked, their returns played one sit after another, each note where it
-    /// fell round its ring. Months and years keep no single returns, so they stay quiet.
-    private func playTune(of pick: ClosedRange<Int>?) {
-        guard let pick, data.rings.indices.contains(pick.upperBound), abs(slide) < 0.02 else {
-            chime.stopTune()
-            return
-        }
-        let sits = data.rings[pick].filter { $0.kind == .growth && $0.span == .sit }
-        let marks = sits.enumerated().flatMap { index, ring in
-            ring.marks.map { (Double(index) + $0) / Double(sits.count) }
-        }
-        if marks.isEmpty { chime.stopTune() } else { chime.playTune(marks) }
     }
 
     /// Whether there's a day further in (negative) or further out (positive) to step to.

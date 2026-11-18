@@ -259,7 +259,7 @@ tapped. The current streak counts until a whole day goes by without a sit, whate
 The tree breathes, barely: it swells and settles by less than one percent, at its page's own breath
 (not with Reduce Motion). A cyclic sigh's tree swells through the inhale and top-up and settles
 through the long exhale, at the counts set for it; a box's holds hold still; the tree of all practice
-and the unpaced practices follow the sigh. So the home screen already moves at the pace the sit will. Tapping a ring plays its returns back as the tune its summary played (a day of several sits plays them one after another; a month or a year, which keeps no single returns, stays quiet, as does a phone on silent), and outlines its day in ink, with a light edge inside so it shows on the heartwood too, and a small label beside the
+and the unpaced practices follow the sigh. So the home screen already moves at the pace the sit will. Tapping a ring outlines its day in ink, with a light edge inside so it shows on the heartwood too, and a small label beside the
 spot says what it holds: a sit's date, length and returns, or a whole day's sits added up when there
 were several; a month's or year's sits, returns and time; or how many days a break lasted. A tap that
 just misses a thin ring takes the nearest one, and the arrows either side of the label step to the day
