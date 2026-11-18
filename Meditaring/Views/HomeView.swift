@@ -653,7 +653,7 @@ private struct TreePage: View {
     /// a longer translated line need the room.
     static let smallestCompactTree = 72.0
     /// Below this page height the rows close up (`compact`). An iPhone 18 Pro's page is about 760.
-    static let compactHeight = 680.0
+    nonisolated static let compactHeight = 680.0
 
     init(scope: TreeScope, data: TreeData, welcome: String?, openSettings: @escaping (SessionMode) -> Void,
          quickStart: QuickStart, goTo: @escaping (SessionMode) -> Void,
