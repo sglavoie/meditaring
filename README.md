@@ -45,11 +45,34 @@ it once, halfway through, with no tone before it, since a tone means attention m
 20 s after a minute bell rather than on one. It's on by default, since allowing is as much the
 practice as noticing, and the line is the only thing said in an otherwise quiet sit; it shares the practice's **Voice volume**, recording sets and synthesized fallback.
 
+## Counting breaths
+
+Natural breath can count its breaths, one to ten and back to one, a classic way in from Zen and
+Theravada: losing count is the drift to notice. **Count breaths** in its settings turns it on (off
+by default), **Each breath** sets the pace close to the meditator's own (3 to 15 s, 6 by default),
+**A bell at each count** rings a soft bell at each count, and **A tap at each count** taps it:
+bells, taps or both (both by default; the last one on can't be turned off). **Try this pace**
+plays the count there as a sit would, with its bells and taps as set, until it's stopped, showing the count as it
+goes; changing **Each breath** while it plays takes hold at once, so the pace can be set by
+breathing along (`CountPacePreview`). The bells climb C
+major's pentatonic scale from G3 at one to E5 at ten (196 to 659 Hz), so their pitch alone says
+where the count is with eyes closed. Each rings about until the next count (`CountBell`), peaking
+well under the minute bells. Taps are a hard, sharp tap at every count of one, so each round of ten
+is felt, and a soft, rounded tap at every other count. Chosen for the count, they come even when
+**Sits play** is **Sound only**. With taps off, the bells carry the count, unless they can't be
+heard (**Haptics only**, or the phone face down): the taps then come anyway, so the count is never
+lost. Like a paced breath, the count fades away over the release before the closing bell,
+and it stops at the bell. The sit screen shows the count ("count 3"), and the recipe line names it
+("Count to 10 with bells and taps, 6 s each"). The introduction's first minute never counts.
+
 ## Breath timing
 
 The cyclic sigh's settings set its two counts, at the top under **Timing**: the first inhale (2 to
 6 s) and the long exhale (3 to 15 s); a 1 s top-up always sits between them. Box breathing sets all
-four counts there. Each sit keeps the timing it was sat with. Neither stops a choice, but each gives a short note when a timing
+four counts there, or picks one of three **Presets** above them: **Box** (4 · 4 · 4 · 4, the
+default), **Resonance** (5 · 0 · 5 · 0, six breaths a minute, the pace slow-breathing research
+studies most) and **4-7-8** (4 · 7 · 8 · 0). A preset only sets the counts, which stay editable, and
+the one matching the counts shows a checkmark. Each sit keeps the timing it was sat with. Neither stops a choice, but each gives a short note when a timing
 works against calm: an exhale that doesn't outlast the inhale, or a box hold longer than its
 breaths. The guide for each practice ends with a short **Take care** section: what to do if
 you feel lightheaded, and that difficult feelings after a sit are worth talking about.

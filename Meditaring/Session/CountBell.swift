@@ -1,0 +1,92 @@
+import Accelerate
+import Foundation
+
+/// The soft bell that marks each counted breath in Natural breath. Its pitch climbs from one to
+/// ten, so with eyes closed the bell alone says where the count is: low near the start, high near
+/// the end, and back down to the lowest at one.
+///
+/// Made sample by sample from three decaying partials, as the focus cue is, rather than rendered
+/// ahead: it's cheap, and each count can ring for as long as its pace allows.
+enum CountBell {
+    /// G3 up to E5 through C major's pentatonic scale: every pitch in C, as every sound is, with no
+    /// half steps between neighbours to rub, and the top well short of shrill.
+    static let frequencies: [Double] = [196.00, 220.00, 261.63, 293.66, 329.63,
+                                        392.00, 440.00, 523.25, 587.33, 659.26]
+
+    /// The pitch of the count `number`, 1 to `BreathCounting.length`.
+    static func frequency(_ number: Int) -> Double {
+        frequencies[min(frequencies.count, max(1, number)) - 1]
+    }
+
+    /// How long each bell rings, by 60 dB, for a count every `pace` seconds: about until the
+    /// next one and a bit beyond, so neighbours overlap softly without piling up. These bells mark
+    /// a pace rather than being followed to silence, so they ring shorter than the struck sounds.
+    static func ringSeconds(pace: Double) -> Double {
+        min(maximumRing, max(minimumRing, pace * 1.2))
+    }
+
+    static let minimumRing = 3.5
+    static let maximumRing = 9.0
+
+    /// The loudest a bell gets, well under the minute bells (near 0.06) and the closing bell, since
+    /// it rings at every breath.
+    static let peak = 0.034
+
+    /// The bell for `number`, `dt` seconds after its strike, ringing for `ring` seconds.
+    static func sample(number: Int, dt: Double, ring: Double) -> Double {
+        guard dt >= 0, dt < ring else { return 0 }
+        let f = frequency(number)
+        // A soft mallet: the strike takes a few milliseconds to reach full strength.
+        let attack = min(1, dt / 0.006)
+        // Each partial fades by 60 dB over its own share of the ring: upper ones die first.
+        let decay = 3 * log(10) / ring
+        let body = sin(2 * .pi * f * dt) * exp(-dt * decay)
+            + 0.28 * sin(2 * .pi * 2 * f * dt) * exp(-dt * decay * 1.8)
+            + 0.08 * sin(2 * .pi * 3 * f * dt) * exp(-dt * decay * 3.5)
+        // The ear hears a low pitch as quieter, so the low counts are a little louder to match.
+        return peak / 1.36 * loudness(number) * attack * body
+    }
+
+    /// 1.15 for the lowest count down to 0.85 for the highest.
+    static func loudness(_ number: Int) -> Double {
+        let share = Double(min(frequencies.count, max(1, number)) - 1) / Double(frequencies.count - 1)
+        return 1.15 - 0.3 * share
+    }
+
+    /// One count's bell as a sit rings it at `pace`, for previewing that pace in settings: the bell
+    /// for `number`, with the rest of the previous count's bell still sounding under it: one struck
+    /// `since` seconds before at its own `pace`. Each plays as the next count begins, in the last one's place.
+    static func strike(number: Int, pace: Double, previous: (number: Int, pace: Double, since: Double)? = nil,
+                       sampleRate: Double) -> [Float] {
+        let ring = ringSeconds(pace: pace)
+        var samples = render(number: number, ring: ring, from: 0, frames: Int(ring * sampleRate), sampleRate: sampleRate)
+        if let previous {
+            let previousRing = ringSeconds(pace: previous.pace)
+            let left = Int((previousRing - previous.since) * sampleRate)
+            if left > 0 {
+                let tail = render(number: previous.number, ring: previousRing, from: previous.since,
+                                  frames: min(left, samples.count), sampleRate: sampleRate)
+                for i in tail.indices { samples[i] += tail[i] }
+            }
+        }
+        return vDSP.doubleToFloat(samples)
+    }
+
+    /// `frames` of the bell for `number` from `start` seconds after its strike: the same sum as
+    /// `sample`, built with Accelerate so a debug build doesn't hold up a tap in settings.
+    private static func render(number: Int, ring: Double, from start: Double, frames: Int,
+                               sampleRate: Double) -> [Double] {
+        guard frames > 0 else { return [] }
+        let dt = vDSP.add(start, vDSP.multiply(1 / sampleRate, vDSP.ramp(withInitialValue: 0.0, increment: 1, count: frames)))
+        let decay = 3 * log(10) / ring
+        let f = frequency(number)
+        var bell = [Double](repeating: 0, count: frames)
+        for (multiple, amplitude, fade) in [(1.0, 1.0, 1.0), (2, 0.28, 1.8), (3, 0.08, 3.5)] {
+            let tone = vForce.sin(vDSP.multiply(2 * .pi * f * multiple, dt))
+            let envelope = vForce.exp(vDSP.multiply(-decay * fade, dt))
+            bell = vDSP.add(bell, vDSP.multiply(amplitude, vDSP.multiply(tone, envelope)))
+        }
+        let attack = vDSP.clip(vDSP.multiply(1 / 0.006, dt), to: 0...1)
+        return vDSP.multiply(peak / 1.36 * loudness(number), vDSP.multiply(bell, attack))
+    }
+}

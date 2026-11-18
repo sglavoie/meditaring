@@ -77,7 +77,9 @@ Reduce Motion takes every movement that isn't needed to understand the screen.
 ## Sound and touch
 
 - Every sound is tuned to C, so nothing the app plays rubs against anything else.
-- Struck sounds are followed to silence (10 to 22 s natural decays), never cut off.
+- Struck sounds are followed to silence (10 to 22 s natural decays), never cut off. The one
+  exception is Natural breath's count bells: they mark a pace, one every few seconds, so each rings
+  about until the next (3.5 to 9 s) and still fades out on its own rather than being cut.
 - The sit carries itself: a paced sit hands the breath back before the bell
   (`SessionPlan.breathCue`) rather than asking for it in words afterwards. Say it in sound or
   touch before saying it on screen.

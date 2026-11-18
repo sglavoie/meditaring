@@ -135,6 +135,10 @@ final class SessionController {
     /// Whether the running sit's breath is felt only: no tone or recording, a tap at each step,
     /// even when the sit otherwise plays sound only.
     @ObservationIgnored private var feelsBreath = false
+    /// Whether the running sit rings a bell at each counted breath, if it counts them.
+    @ObservationIgnored private var countBells = true
+    /// Whether the running sit taps its counts even while their bells are heard.
+    @ObservationIgnored private var countTaps = true
     /// What a return sounds like in the running sit; a vibration is felt even when the sit isn't silent.
     @ObservationIgnored private var returnSound = ReturnSound.standard
     @ObservationIgnored private let haptics = SessionHaptics()
@@ -195,13 +199,15 @@ final class SessionController {
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
                breathTones: BreathTones = BreathTones(),
+               counting: BreathCounting = BreathCounting(),
                background: BackgroundSound = BackgroundSound(), spatial: Bool = false, followsHead: Bool = false,
                moodBefore: Mood? = nil, why: String? = nil,
                context: ModelContext) {
         guard stage == .idle else { return }
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
                                focuses: mode.focuses.count, continuesAfterBell: keepSitting, minuteBells: minuteBells,
-                               reminder: remindsToAllow && mode.allowingReminder != nil && !hapticsOnly)
+                               reminder: remindsToAllow && mode.allowingReminder != nil && !hapticsOnly,
+                               countSeconds: mode.countsBreaths && counting.isOn ? Double(counting.seconds) : nil)
         let namesFocuses = speaksFocuses && !hapticsOnly && !mode.focuses.isEmpty
         let voice = voiceClips(for: mode, focuses: namesFocuses, reminder: plan.reminderAt != nil, volume: voiceVolume)
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
@@ -210,6 +216,7 @@ final class SessionController {
             try audio.start(plan: plan, background: background, minuteBell: minuteBell, returnSound: returnSound,
                             tones: breathTones,
                             breathHeard: breathSound.isHeard,
+                            countBells: counting.bells,
                             audible: !hapticsOnly,
                             voice: namesFocuses ? voice.map { ($0.focuses, $0.level) } : nil,
                             reminder: plan.reminderAt != nil ? voice.map { ($0.reminder, $0.level) } : nil,
@@ -242,6 +249,8 @@ final class SessionController {
         self.hapticsOnly = hapticsOnly
         self.soundOnly = soundOnly && !hapticsOnly
         feelsBreath = breathSound == .haptics && plan.pattern != nil
+        countBells = counting.bells
+        countTaps = counting.taps
         self.returnSound = returnSound
         // Recordings play from the audio itself; the synthesized voice only fills in for missing ones.
         self.namesFocuses = namesFocuses
@@ -465,6 +474,7 @@ final class SessionController {
             guard let clock = audio?.clock else { return }
             let previous = moment.phase
             let previousFocus = moment.focus
+            let previousCount = moment.count
             let previousBell = plan.minuteBell(at: elapsed)?.minute
             let previousElapsed = elapsed
             elapsed = clock.elapsed
@@ -475,6 +485,7 @@ final class SessionController {
                 }
                 if moment.phase == .focus { speakFocus() }
             }
+            if moment.count != previousCount, moment.count > 0 { cueCount(moment.count) }
             if let at = plan.reminderAt, previousElapsed < at, elapsed >= at { speakReminder() }
             // The minute bell rings from the audio; a silent sit feels it instead.
             if silenced, let bell = plan.minuteBell(at: elapsed)?.minute, bell != previousBell {
@@ -507,6 +518,28 @@ final class SessionController {
             return
         }
         if ContinuousClock.now - lastSaved >= .seconds(10) { save() }
+    }
+
+    /// A counted breath begins. With taps on, a hard tap marks the count back at one, so the loop
+    /// is clear with eyes closed, and a soft tap every other count, so it can be followed by touch.
+    /// They're the meditator's own choice for this count, so they come even in a sit that plays
+    /// sound only. With taps off the bells carry the count, unless they can't be heard, the sit
+    /// silent or the phone face down: then the taps come anyway, so the count is never lost.
+    private func cueCount(_ number: Int) {
+        let strength = plan.breathCue(at: elapsed)
+        switch Self.countTap(number, taps: countTaps, bellHeard: countBells && !silenced) {
+        case .hard: haptics.countOne(strength: strength)
+        case .soft: haptics.count(strength: strength)
+        case nil: break
+        }
+    }
+
+    enum CountTap { case hard, soft }
+
+    /// The tap for the count `number`, as `cueCount` explains; nil for none.
+    nonisolated static func countTap(_ number: Int, taps: Bool, bellHeard: Bool) -> CountTap? {
+        guard taps || !bellHeard else { return nil }
+        return number == 1 ? .hard : .soft
     }
 
     private func finish(completed: Bool, endedWhilePaused: Bool = false, endedAtOvertimeLimit: Bool = false) {

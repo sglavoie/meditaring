@@ -43,6 +43,9 @@ struct PracticeSettingsView: View {
                     Section { silentSitsNotice }
                 }
                 BreathTimingSection(mode: mode)
+                if mode.countsBreaths {
+                    BreathCountSection(preview: preview, taps: breathTaps)
+                }
                 if !mode.focuses.isEmpty || mode.allowingReminder != nil {
                     Section {
                         if !mode.focuses.isEmpty {

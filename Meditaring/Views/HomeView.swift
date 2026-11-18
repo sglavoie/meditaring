@@ -482,7 +482,7 @@ struct HomeView: View {
     private func beginFirstSit() {
         page = TreeScope.all.storageKey
         beginSit(mode: IntroView.firstSitMode, box: boxTiming, sigh: sighTiming, minutes: IntroView.firstSitMinutes,
-                 asksMood: false, remindsToAllow: false)
+                 asksMood: false, remindsToAllow: false, countsBreaths: false)
     }
 
     private func startPlan() {
@@ -493,9 +493,9 @@ struct HomeView: View {
 
     /// Nil `minutes` begins an open-ended sit. `asksMood` false leaves out the rating either side,
     /// for the introduction's first minute, which is only slide and sit. `remindsToAllow` false
-    /// leaves out the practice's voice reminder whatever its setting.
+    /// leaves out the practice's voice reminder whatever its setting, and `countsBreaths` false its count.
     private func beginSit(mode: SessionMode, box: BoxTiming, sigh: SighTiming, minutes: Int?, asksMood: Bool = true,
-                          remindsToAllow: Bool = true) {
+                          remindsToAllow: Bool = true, countsBreaths: Bool = true) {
         guard !session.isPresented, !checkingSilentSwitch else { return }
         let defaults = UserDefaults.standard
         let background = defaults.string(forKey: BackgroundSound.storageKey(mode))
@@ -516,6 +516,7 @@ struct HomeView: View {
                               breathSound: BreathSound.saved(mode, defaults: defaults),
                               breathVolume: BreathSound.volume(mode, defaults: defaults),
                               breathTones: BreathTones.saved(defaults: defaults),
+                              counting: countsBreaths ? BreathCounting.saved(defaults: defaults) : BreathCounting(),
                               background: background,
                               spatial: SpatialSound.isOn(defaults: defaults),
                               followsHead: SpatialSound.followsHead(defaults: defaults),

@@ -1588,6 +1588,60 @@
         }
       }
     },
+    "4 · 4 · 4 · 4. Even and steady, with holds." : {
+      "comment" : "Box breathing settings, Presets: under Box; the counts in seconds, in, hold, out, hold",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 · 4 · 4 · 4. Pareja y constante, con retenciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 · 4 · 4 · 4. Égale et régulière, avec rétentions."
+          }
+        }
+      }
+    },
+    "4 · 7 · 8 · 0. A long hold and a longer breath out, to wind down." : {
+      "comment" : "Box breathing settings, Presets: under 4-7-8; the counts in seconds, in, hold, out, hold",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 · 7 · 8 · 0. Una retención larga y una exhalación aún más larga, para relajarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 · 7 · 8 · 0. Une longue rétention, puis une expiration plus longue, pour se détendre."
+          }
+        }
+      }
+    },
+    "4-7-8" : {
+      "comment" : "Box breathing settings, Presets: in 4, hold 7, out 8, as the technique is known; use the name it goes by in your language"
+    },
+    "5 · 0 · 5 · 0. Six slow breaths a minute, no holds." : {
+      "comment" : "Box breathing settings, Presets: under Resonance; the counts in seconds, in, hold, out, hold",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 · 0 · 5 · 0. Seis respiraciones lentas por minuto, sin retenciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 · 0 · 5 · 0. Six respirations lentes par minute, sans rétention."
+          }
+        }
+      }
+    },
     "7 days" : {
       "comment" : "Stats, period picker: the last 7 days",
       "localizations" : {
@@ -2239,6 +2293,22 @@
         }
       }
     },
+    "A bell at each count" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una campana en cada cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une cloche à chaque compte"
+          }
+        }
+      }
+    },
     "A bell can mark every whole minute from the first breath. A silent sit feels one soft tap instead." : {
       "comment" : "Practice settings, Minute bell: the footer, with the minute bell off",
       "localizations" : {
@@ -2451,6 +2521,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelques minutes de calme, les yeux fermés."
+          }
+        }
+      }
+    },
+    "A firm tap at one and a soft tap at every other count, so you can follow the count by touch." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque firme en el uno y un toque suave en cada una de las demás cuentas, para seguir la cuenta con el tacto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tapotement ferme à un et un tapotement léger à chaque autre compte, pour suivre le compte au toucher."
+          }
+        }
+      }
+    },
+    "A firm tap marks each count of one and a soft tap every other count, even when sits play sound only." : {
+      "comment" : "Natural breath settings, Counting: the footer, with counting and its taps on; follows the footer's first sentences",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque firme marca cada «uno» y un toque suave cada una de las demás cuentas, aunque las sesiones estén en Solo sonido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tapotement ferme marque chaque « un » et un tapotement léger chaque autre compte, même quand les assises jouent en Son seul."
           }
         }
       }
@@ -3013,6 +3116,39 @@
         }
       }
     },
+    "A soft bell rings at each count, from low at one to high at ten, so you know where you are with your eyes closed." : {
+      "comment" : "Natural breath settings, Counting: the footer, with counting and its bells on; follows the footer's first sentences",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una campana suave suena en cada cuenta, grave en el uno y aguda en el diez, para que sepas por dónde vas con los ojos cerrados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une cloche douce sonne à chaque compte, grave à un, aiguë à dix, pour que tu saches où tu en es les yeux fermés."
+          }
+        }
+      }
+    },
+    "A soft bell rings with each breath, rising in pitch from one to ten." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una campana suave suena con cada respiración, cada vez más aguda del uno al diez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une cloche douce sonne à chaque respiration, de plus en plus aiguë d’un à dix."
+          }
+        }
+      }
+    },
     "A soft tone and a quiet “open awareness” open the sit once you've settled, and the bell closes it. Nothing else sounds, unless you ask for a soft “let it be” halfway through. Both are in this practice's settings." : {
       "localizations" : {
         "fr" : {
@@ -3160,6 +3296,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une voix douce dit « présence ouverte » au début de l’assise, après le son d’ouverture."
+          }
+        }
+      }
+    },
+    "A tap at each count" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque en cada cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tapotement à chaque compte"
           }
         }
       }
@@ -4226,6 +4378,23 @@
         }
       }
     },
+    "Box" : {
+      "comment" : "Box breathing settings, Presets: the even four-part count, 4 · 4 · 4 · 4",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuadrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrée"
+          }
+        }
+      }
+    },
     "Box breathing" : {
       "comment" : "A practice's name, as a title: picker, page title, Last sit",
       "localizations" : {
@@ -4925,6 +5094,138 @@
         }
       }
     },
+    "Count breaths" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contar las respiraciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compter les respirations"
+          }
+        }
+      }
+    },
+    "Count each breath from one to ten, then start again at one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta cada respiración del uno al diez y luego vuelve a empezar en el uno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte chaque respiration d’un à dix, puis recommence à un."
+          }
+        }
+      }
+    },
+    "Count each breath from one to ten, then start again at one. Losing count is drifting: notice it, tap, and begin again at one." : {
+      "comment" : "Natural breath settings, Counting: the footer, with counting off",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta cada respiración del uno al diez y luego vuelve a empezar en el uno. Si pierdes la cuenta, tu mente se ha ido: nótalo, toca la pantalla y empieza desde el uno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte chaque respiration d’un à dix, puis recommence à un. Perdre le compte, c’est dériver : remarque-le, touche l’écran et recommence à un."
+          }
+        }
+      }
+    },
+    "Count to 10 with bells and taps, %lld s each" : {
+      "comment" : "Recipe line above Natural breath's lengths, at its start: breaths counted one to ten, a bell and a tap at each, every so many seconds",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta hasta 10 con campanas y toques, %lld s por respiración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte jusqu’à 10 avec cloches et tapotements, %lld s par respiration"
+          }
+        }
+      }
+    },
+    "Count to 10 with bells, %lld s each" : {
+      "comment" : "Recipe line above Natural breath's lengths, at its start: breaths counted one to ten, a bell at each, every so many seconds",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta hasta 10 con campanas, %lld s por respiración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte jusqu’à 10 avec cloches, %lld s par respiration"
+          }
+        }
+      }
+    },
+    "Count to 10 with taps, %lld s each" : {
+      "comment" : "Recipe line above Natural breath's lengths, at its start: breaths counted one to ten, felt as a tap at each, every so many seconds, with no bells",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta hasta 10 con toques, %lld s por respiración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte jusqu’à 10 avec tapotements, %lld s par respiration"
+          }
+        }
+      }
+    },
+    "Counting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compter"
+          }
+        }
+      }
+    },
+    "Counting breaths to ten is how Zen and Theravada teachers often start beginners. It makes drifting easy to notice: the count is lost." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contar las respiraciones hasta diez es como los maestros zen y theravada suelen iniciar a los principiantes. Así es fácil notar cuándo la mente se va: se pierde la cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compter les respirations jusqu’à dix, c’est souvent ainsi que les enseignants zen et theravada font commencer les débutants. La dérive devient facile à remarquer : le compte est perdu."
+          }
+        }
+      }
+    },
     "Crystal bowl" : {
       "comment" : "Settings, Return sound picker: a sound's name",
       "localizations" : {
@@ -5200,6 +5501,22 @@
         }
       }
     },
+    "Each breath" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada respiración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque respiration"
+          }
+        }
+      }
+    },
     "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one." : {
       "comment" : "Practice settings, Breath cue: the footer, with Human breath chosen",
       "localizations" : {
@@ -5324,6 +5641,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque mois"
+          }
+        }
+      }
+    },
+    "Each one sets the counts below, which you can then change." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno ajusta los tiempos de abajo, que luego puedes cambiar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacun règle les temps ci-dessous, que tu peux ensuite changer."
           }
         }
       }
@@ -9487,6 +9820,22 @@
         }
       }
     },
+    "Plays the count at this pace, as a sit would, until you stop it. Breathe along and change Each breath until it matches you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproduce la cuenta a este ritmo, como en una sesión, hasta que la detengas. Respira con ella y cambia Cada respiración hasta que encaje contigo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joue le compte à ce rythme, comme pendant une assise, jusqu’à ce que tu l’arrêtes. Respire avec lui et change Chaque respiration jusqu’à ce qu’il te corresponde."
+          }
+        }
+      }
+    },
     "Plays this sit's returns back as notes, a step higher each time, as its summary did." : {
       "localizations" : {
         "es" : {
@@ -9565,6 +9914,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pratiques"
+          }
+        }
+      }
+    },
+    "Presets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préréglages"
+          }
+        }
+      }
+    },
+    "Presets there set all four counts at once: Box, 4 in, 4 hold, 4 out, 4 hold; Resonance, 5 in and 5 out with no holds; and 4-7-8, 4 in, 7 hold, 8 out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allí, los preajustes fijan los cuatro tiempos de una vez: Cuadrada, 4 al inhalar, 4 de retención, 4 al exhalar, 4 de retención; Resonancia, 5 al inhalar y 5 al exhalar, sin retenciones; y 4-7-8, 4 al inhalar, 7 de retención, 8 al exhalar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des préréglages y règlent les quatre temps d’un coup : Carrée, 4 à l’inspiration, 4 de rétention, 4 à l’expiration, 4 de rétention ; Résonance, 5 à l’inspiration et 5 à l’expiration, sans rétention ; et 4-7-8, 4 à l’inspiration, 7 de rétention, 8 à l’expiration."
           }
         }
       }
@@ -9876,6 +10257,7 @@
       }
     },
     "Reset to 4 · 4 · 4 · 4" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -9887,6 +10269,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rétablir à 4 · 4 · 4 · 4"
+          }
+        }
+      }
+    },
+    "Resonance" : {
+      "comment" : "Box breathing settings, Presets: six slow breaths a minute with no holds, 5 · 0 · 5 · 0; the name slow-breathing research gives that pace",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resonancia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résonance"
+          }
+        }
+      }
+    },
+    "Resonance breathing slows the breath to about six a minute, with no holds. It's the pace slow-breathing research studies most often." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respiración en resonancia baja el ritmo a unas seis respiraciones por minuto, sin retenciones. Es el ritmo que más estudia la investigación sobre la respiración lenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respiration en résonance ralentit le souffle à environ six respirations par minute, sans rétention. C’est le rythme que la recherche sur la respiration lente étudie le plus souvent."
           }
         }
       }
@@ -10226,6 +10641,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dire « qu’il en soit ainsi » à mi-parcours"
+          }
+        }
+      }
+    },
+    "Sets the four counts below." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusta los cuatro tiempos de abajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle les quatre temps ci-dessous."
           }
         }
       }
@@ -11306,7 +11737,7 @@
       }
     },
     "Stop" : {
-      "comment" : "Settings, Breath tones: stops the breath playing",
+      "comment" : "Natural breath settings, Counting: stops the count playing at the chosen pace\nSettings, Breath tones: stops the breath playing",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -11831,6 +12262,22 @@
         }
       }
     },
+    "The 4-7-8 breath, a long hold and a longer breath out, is often taught for winding down before sleep." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respiración 4-7-8, una retención larga y una exhalación más larga, se suele enseñar para relajarse antes de dormir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respiration 4-7-8, une longue rétention puis une expiration plus longue, est souvent enseignée pour se détendre avant de dormir."
+          }
+        }
+      }
+    },
     "The average change from before a sit to after it, in steps of the seven from very unpleasant to very pleasant. Only sits rated both times count, and a handful says little: the average settles as they add up." : {
       "localizations" : {
         "es" : {
@@ -11991,6 +12438,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le cercle, dans l’ordre"
+          }
+        }
+      }
+    },
+    "The count moves on every %lld seconds, about %@ breaths a minute. Set it close to your own breath, then let the breath be." : {
+      "comment" : "Natural breath settings, Counting: the footer, with counting on; the seconds each count lasts, then how many counts a minute",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuenta avanza cada %1$lld segundos, unas %2$@ respiraciones por minuto. Ajústala cerca de tu propia respiración y luego deja que la respiración sea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le compte avance toutes les %1$lld secondes, soit environ %2$@ respirations par minute. Règle-le près de ta propre respiration, puis laisse la respiration se faire."
           }
         }
       }
@@ -12697,6 +13161,22 @@
         }
       }
     },
+    "To give the mind a little more to hold, count the breaths: one, two, up to ten, then start again at one. If you lose count or go past ten, you've drifted. That's fine: begin again at one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para darle a la mente algo más a lo que agarrarse, cuenta las respiraciones: uno, dos, hasta diez, y luego vuelve a empezar en el uno. Si pierdes la cuenta o pasas de diez, tu mente se ha ido. No pasa nada: empieza desde el uno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour donner à l’esprit un peu plus à quoi se tenir, compte les respirations : un, deux, jusqu’à dix, puis recommence à un. Si tu perds le compte ou dépasses dix, ton attention a dérivé. Ce n’est pas grave : recommence à un."
+          }
+        }
+      }
+    },
     "Today is a fresh start. Your tree is here." : {
       "comment" : "Home greeting, and reminder text, after several days without a sit",
       "localizations" : {
@@ -12827,6 +13307,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essaie de garder les yeux fermés jusqu’au bout. La cloche te dira quand le temps est écoulé."
+          }
+        }
+      }
+    },
+    "Try this pace" : {
+      "comment" : "Natural breath settings, Counting: plays the count at the chosen pace, as a sit would, until stopped",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar este ritmo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer ce rythme"
+          }
+        }
+      }
+    },
+    "Try this pace to breathe along, and change Each breath until it feels like your own." : {
+      "comment" : "Natural breath settings, Counting: the footer's last sentence, with counting on; 'Try this pace' and 'Each breath' name the controls above",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba este ritmo respirando con él y cambia Cada respiración hasta que lo sientas como el tuyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essaie ce rythme en respirant avec lui, et change Chaque respiration jusqu’à ce qu’il te ressemble."
+          }
+        }
+      }
+    },
+    "Turn on Count breaths in this practice's settings, and set each breath close to your own. A soft bell can ring at each count, low at one and climbing to ten, so you know where you are with your eyes closed. Taps can mark it too, with the bells or in their place: a firm one at one and a soft one at the others, so the count can be followed by touch. Over the last minute or so the count fades away before the closing bell, so the breath is yours again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Contar las respiraciones en los ajustes de esta práctica y ajusta cada respiración cerca de la tuya. Una campana suave puede sonar en cada cuenta, grave en el uno y cada vez más aguda hasta el diez, para que sepas por dónde vas con los ojos cerrados. Los toques también pueden marcarla, con las campanas o en su lugar: uno firme en el uno y uno suave en las demás, para seguir la cuenta con el tacto. En el último minuto, más o menos, la cuenta se desvanece antes de la campana final y la respiración vuelve a ser tuya."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active Compter les respirations dans les réglages de cette pratique, et règle chaque respiration près de la tienne. Une cloche douce peut sonner à chaque compte, grave à un puis de plus en plus aiguë jusqu’à dix, pour que tu saches où tu en es les yeux fermés. Des tapotements peuvent aussi le marquer, avec les cloches ou à leur place : un ferme à un et un léger aux autres, pour suivre le compte au toucher. Dans la dernière minute environ, le compte s’efface avant la cloche de fin, et la respiration te revient."
           }
         }
       }
@@ -13537,6 +14067,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec des écouteurs, les sons d’une assise se placent autour de toi au lieu d’être dans ta tête : la respiration juste devant, la voix à côté, les cloches devant à droite, un retour tout près à gauche, et un bol chantant derrière toi. Le haut-parleur du téléphone joue l’assise comme avant."
+          }
+        }
+      }
+    },
+    "With the phone face down, or with Haptics only on, taps stand in for the bells." : {
+      "comment" : "Natural breath settings, Counting: the footer, with counting on, its bells on and its taps off; follows the footer's first sentences",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el teléfono boca abajo, o con Solo vibración activado, unos toques sustituyen a las campanas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléphone posé face contre table, ou avec Vibrations seules activé, des tapotements remplacent les cloches."
           }
         }
       }
@@ -14384,6 +14931,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "carillon"
+          }
+        }
+      }
+    },
+    "count %lld" : {
+      "comment" : "The sit screen: the words under the breath ring, in Natural breath counting its breaths: the breath being counted, 1 to 10",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "compte %lld"
+          }
+        }
+      }
+    },
+    "count to 10 with bells and taps, %lld s each" : {
+      "comment" : "Recipe line above Natural breath's lengths, after a ' · ': breaths counted one to ten, a bell and a tap at each, every so many seconds",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta hasta 10 con campanas y toques, %lld s por respiración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "compte jusqu’à 10 avec cloches et tapotements, %lld s par respiration"
+          }
+        }
+      }
+    },
+    "count to 10 with bells, %lld s each" : {
+      "comment" : "Recipe line above Natural breath's lengths, after a ' · ': breaths counted one to ten, a bell at each, every so many seconds",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta hasta 10 con campanas, %lld s por respiración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "compte jusqu’à 10 avec cloches, %lld s par respiration"
+          }
+        }
+      }
+    },
+    "count to 10 with taps, %lld s each" : {
+      "comment" : "Recipe line above Natural breath's lengths, after a ' · ': breaths counted one to ten, felt as a tap at each, every so many seconds, with no bells",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta hasta 10 con toques, %lld s por respiración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "compte jusqu’à 10 avec tapotements, %lld s par respiration"
           }
         }
       }

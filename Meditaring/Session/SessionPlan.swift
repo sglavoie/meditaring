@@ -90,6 +90,97 @@ struct BoxTiming: Sendable, Equatable, RawRepresentable {
     var holdIsLong: Bool { max(holdIn, holdOut) > max(inhale, exhale) }
 }
 
+/// Counts box breathing is often set to, one tap away in its settings. Choosing one only sets the
+/// four counts, which stay the meditator's to change.
+enum BoxPreset: String, CaseIterable, Identifiable, Sendable {
+    /// Four equal sides: the app's own counts.
+    case box
+    /// Six slow breaths a minute with no holds, the pace slow-breathing research most often studies.
+    case resonance
+    /// In for 4, hold for 7, out for 8, as it's taught for winding down.
+    case fourSevenEight
+
+    var id: String { rawValue }
+
+    var timing: BoxTiming {
+        switch self {
+        case .box: BoxTiming()
+        case .resonance: BoxTiming(inhale: 5, holdIn: 0, exhale: 5, holdOut: 0)
+        case .fourSevenEight: BoxTiming(inhale: 4, holdIn: 7, exhale: 8, holdOut: 0)
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .box: String(localized: "Box", comment: "Box breathing settings, Presets: the even four-part count, 4 · 4 · 4 · 4")
+        case .resonance: String(localized: "Resonance", comment: "Box breathing settings, Presets: six slow breaths a minute with no holds, 5 · 0 · 5 · 0; the name slow-breathing research gives that pace")
+        case .fourSevenEight: String(localized: "4-7-8", comment: "Box breathing settings, Presets: in 4, hold 7, out 8, as the technique is known; use the name it goes by in your language")
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .box: String(localized: "4 · 4 · 4 · 4. Even and steady, with holds.", comment: "Box breathing settings, Presets: under Box; the counts in seconds, in, hold, out, hold")
+        case .resonance: String(localized: "5 · 0 · 5 · 0. Six slow breaths a minute, no holds.", comment: "Box breathing settings, Presets: under Resonance; the counts in seconds, in, hold, out, hold")
+        case .fourSevenEight: String(localized: "4 · 7 · 8 · 0. A long hold and a longer breath out, to wind down.", comment: "Box breathing settings, Presets: under 4-7-8; the counts in seconds, in, hold, out, hold")
+        }
+    }
+
+    /// The preset these counts are, if any.
+    static func matching(_ timing: BoxTiming) -> BoxPreset? {
+        allCases.first { $0.timing == timing }
+    }
+}
+
+/// Counting breaths in Natural breath: one to ten, then one again. The count moves on at a pace
+/// the meditator sets close to their own breath, so a soft bell can mark each count, rising from
+/// one to ten, and taps can mark them too: a hard one at one, a soft one at the rest. Bells, taps or
+/// both, never neither. Persisted as "on,seconds,bells,taps": "1,6,1,1".
+struct BreathCounting: Sendable, Equatable, RawRepresentable {
+    static let storageKey = "breathCounting"
+    /// How far the count goes before it starts again at one.
+    static let length = 10
+    static let secondsRange = 3...15
+
+    var isOn = false
+    /// Seconds each count lasts: one breath, in and out.
+    var seconds = 6
+    /// Whether a soft bell rings at each count.
+    var bells = true
+    /// Whether taps mark the count: a hard one at one, a soft one at every other count. Off, the
+    /// bells carry it, except when they can't be heard (a silent sit, the phone face down), when
+    /// the taps take over anyway, so the count is never lost.
+    var taps = true
+
+    init() {}
+
+    /// With neither bells nor taps asked for, the taps stay on: something has to mark the count.
+    init(isOn: Bool, seconds: Int, bells: Bool, taps: Bool = true) {
+        self.isOn = isOn
+        self.seconds = seconds
+        self.bells = bells
+        self.taps = taps || !bells
+    }
+
+    /// Reads the three-part form from before taps could be turned off too, with taps on.
+    init?(rawValue: String) {
+        let parts = rawValue.split(separator: ",").compactMap { Int($0) }
+        guard parts.count == 3 || parts.count == 4, (0...1).contains(parts[0]), Self.secondsRange.contains(parts[1]),
+              parts.dropFirst(2).allSatisfy((0...1).contains) else { return nil }
+        self.init(isOn: parts[0] == 1, seconds: parts[1], bells: parts[2] == 1, taps: parts.count == 3 || parts[3] == 1)
+    }
+
+    var rawValue: String { "\(isOn ? 1 : 0),\(seconds),\(bells ? 1 : 0),\(taps ? 1 : 0)" }
+
+    /// The setting as it's saved.
+    static func saved(defaults: UserDefaults = .standard) -> BreathCounting {
+        defaults.string(forKey: storageKey).flatMap(BreathCounting.init(rawValue:)) ?? BreathCounting()
+    }
+
+    /// How many counts a minute: 10 at 6 s each.
+    var perMinute: Double { 60 / Double(seconds) }
+}
+
 /// The two counts of a cyclic sigh, in whole seconds: the first inhale and the long exhale.
 /// The top-up between them is always a short sip. Persisted as "in,out".
 struct SighTiming: Sendable, Equatable, RawRepresentable {
@@ -131,6 +222,8 @@ struct BreathMoment: Sendable, Equatable {
     var progress: Double
     /// Zero-based index of the current focus while the phase is `focus`; 0 otherwise.
     var focus = 0
+    /// The breath being counted, 1 to `BreathCounting.length`, while a counted sit is `open`; 0 otherwise.
+    var count = 0
 }
 
 /// The whole session as a pure function of elapsed time, so the audio thread and the UI
@@ -154,6 +247,8 @@ struct SessionPlan: Sendable, Equatable {
     var isOpenEnded: Bool
     /// When the voice says the practice's `allowingReminder`, in seconds since the sit began; nil for none.
     var reminderAt: Double?
+    /// Seconds each counted breath lasts, when an unpaced sit with no focuses counts its breaths; nil otherwise.
+    var countSeconds: Double?
 
     /// The longest a sit carries on past the bell before it ends on its own and is kept.
     static let overtimeLimit = 60.0 * 60
@@ -168,10 +263,13 @@ struct SessionPlan: Sendable, Equatable {
     /// `focuses` only applies to an unpaced sit: a paced one follows its breath instead.
     /// `reminder` asks for the allowing reminder halfway through; only an unpaced sit has one.
     /// Nil `minutes` makes the sit open-ended: it has no midway, so no reminder, and nothing to sit past.
+    /// `countSeconds` counts the breaths at that pace; only an unpaced sit with no focuses counts them.
     init(minutes: Int?, pattern: BreathPattern?, focuses: Int = 0, leadIn: Double = 6,
-         continuesAfterBell: Bool = false, minuteBells: Bool = false, reminder: Bool = false) {
+         continuesAfterBell: Bool = false, minuteBells: Bool = false, reminder: Bool = false,
+         countSeconds: Double? = nil) {
         self.pattern = pattern
         self.focuses = pattern == nil ? max(0, focuses) : 0
+        self.countSeconds = pattern == nil && self.focuses == 0 ? countSeconds.flatMap { $0 > 0 ? $0 : nil } : nil
         self.leadIn = leadIn
         isOpenEnded = minutes == nil
         self.continuesAfterBell = continuesAfterBell && minutes != nil
@@ -212,11 +310,24 @@ struct SessionPlan: Sendable, Equatable {
     /// The most of a sit the release takes, so a short sit is still mostly paced.
     static let releaseShare = 0.25
 
-    /// The release's length in this sit: none for an unpaced sit, nor an open-ended one, which has
-    /// no bell to hand the breath back before.
+    /// The release's length in this sit: none for an unpaced sit that doesn't count its breaths,
+    /// nor an open-ended one, which has no bell to hand the breath back before. A counted sit lets
+    /// its count go the same way, so the bell lands on a breath nobody is counting.
     var releaseDuration: Double {
-        pattern == nil || isOpenEnded ? 0 : min(Self.releaseSeconds, breathingDuration * Self.releaseShare)
+        (pattern == nil && countSeconds == nil) || isOpenEnded ? 0
+            : min(Self.releaseSeconds, breathingDuration * Self.releaseShare)
     }
+
+    /// The count under way at `t`: its number, 1 to `BreathCounting.length`, its index since the
+    /// first breath, and when it began. Nil when the sit doesn't count, and outside its breathing.
+    func count(at t: Double) -> (number: Int, index: Int, start: Double)? {
+        guard let countSeconds, t >= leadIn, t < totalDuration else { return nil }
+        let index = Int((t - leadIn) / countSeconds)
+        return (Self.countNumber(index), index, leadIn + Double(index) * countSeconds)
+    }
+
+    /// The number said, or rung, for the count at `index` since the first breath: 1 to 10, then 1 again.
+    static func countNumber(_ index: Int) -> Int { index % BreathCounting.length + 1 }
 
     /// How strongly the breath is cued at `t`: 1 until the release begins, easing down to 0 at the bell.
     func breathCue(at t: Double) -> Double {
@@ -272,7 +383,8 @@ struct SessionPlan: Sendable, Equatable {
         }
         guard let pattern else {
             guard focuses > 0 else {
-                return BreathMoment(phase: .open, cycleIndex: 0, progress: breathing / breathingDuration)
+                return BreathMoment(phase: .open, cycleIndex: 0, progress: breathing / breathingDuration,
+                                    count: count(at: t)?.number ?? 0)
             }
             let index = min(focuses - 1, Int(breathing / focusSeconds))
             let within = breathing - Double(index) * focusSeconds

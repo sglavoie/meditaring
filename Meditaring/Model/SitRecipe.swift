@@ -8,6 +8,7 @@ struct SitRecipe: Equatable {
     var mode: SessionMode
     var box = BoxTiming()
     var sigh = SighTiming()
+    var counting = BreathCounting()
     var breathSound = BreathSound.tones
     var speaksFocuses = true
     var remindsToAllow = true
@@ -23,6 +24,7 @@ struct SitRecipe: Equatable {
             mode: mode,
             box: defaults.string(forKey: BoxTiming.storageKey).flatMap(BoxTiming.init(rawValue:)) ?? BoxTiming(),
             sigh: defaults.string(forKey: SighTiming.storageKey).flatMap(SighTiming.init(rawValue:)) ?? SighTiming(),
+            counting: BreathCounting.saved(defaults: defaults),
             breathSound: BreathSound.saved(mode, defaults: defaults),
             speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
             remindsToAllow: SessionController.remindsToAllow(mode, defaults: defaults),
@@ -112,6 +114,7 @@ struct SitRecipe: Equatable {
     }
 
     /// The paced breath's counts in seconds; a box hold set to 0 is skipped, as the sit skips it.
+    /// For Natural breath, its count to ten, when it counts.
     /// Every arrangement is its own sentence, so a language orders and words them as it likes.
     private var timing: Part? {
         switch mode {
@@ -136,7 +139,21 @@ struct SitRecipe: Equatable {
                 opening: String(localized: "In \(inhale), out \(exhale)", comment: "Recipe line above Box breathing's lengths, at its start: seconds in, out (no holds)"),
                 inLine: String(localized: "in \(inhale), out \(exhale)", comment: "Recipe line above Box breathing's lengths, after a ' · ': seconds in, out (no holds)"))
             }
-        case .natural, .bodyScan, .lovingKindness, .openAwareness:
+        case .natural:
+            guard counting.isOn else { return nil }
+            let seconds = counting.seconds
+            return switch (counting.bells, counting.taps) {
+            case (true, true): Part(
+                opening: String(localized: "Count to 10 with bells and taps, \(seconds) s each", comment: "Recipe line above Natural breath's lengths, at its start: breaths counted one to ten, a bell and a tap at each, every so many seconds"),
+                inLine: String(localized: "count to 10 with bells and taps, \(seconds) s each", comment: "Recipe line above Natural breath's lengths, after a ' · ': breaths counted one to ten, a bell and a tap at each, every so many seconds"))
+            case (true, false): Part(
+                opening: String(localized: "Count to 10 with bells, \(seconds) s each", comment: "Recipe line above Natural breath's lengths, at its start: breaths counted one to ten, a bell at each, every so many seconds"),
+                inLine: String(localized: "count to 10 with bells, \(seconds) s each", comment: "Recipe line above Natural breath's lengths, after a ' · ': breaths counted one to ten, a bell at each, every so many seconds"))
+            case (false, _): Part(
+                opening: String(localized: "Count to 10 with taps, \(seconds) s each", comment: "Recipe line above Natural breath's lengths, at its start: breaths counted one to ten, felt as a tap at each, every so many seconds, with no bells"),
+                inLine: String(localized: "count to 10 with taps, \(seconds) s each", comment: "Recipe line above Natural breath's lengths, after a ' · ': breaths counted one to ten, felt as a tap at each, every so many seconds, with no bells"))
+            }
+        case .bodyScan, .lovingKindness, .openAwareness:
             return nil
         }
     }

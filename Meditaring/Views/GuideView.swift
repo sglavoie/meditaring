@@ -150,9 +150,14 @@ private struct GuidePage: View {
             Text("Don't control the breath. Let it be fast or slow, deep or shallow, and feel it where it's clearest: the air at the nostrils, or the belly rising and falling.")
             Text("The sit is quiet, and a bell rings when the time is up. In this practice's settings, a soft voice can say \u{201C}let it be\u{201D} once, halfway through.")
         }
+        GuideSection("Counting") {
+            Text("To give the mind a little more to hold, count the breaths: one, two, up to ten, then start again at one. If you lose count or go past ten, you've drifted. That's fine: begin again at one.")
+            Text("Turn on Count breaths in this practice's settings, and set each breath close to your own. A soft bell can ring at each count, low at one and climbing to ten, so you know where you are with your eyes closed. Taps can mark it too, with the bells or in their place: a firm one at one and a soft one at the others, so the count can be followed by touch. Over the last minute or so the count fades away before the closing bell, so the breath is yours again.")
+        }
         GuideSection("Why this practice") {
             Text("Resting attention on the breath is one of the oldest meditations there is. The Buddha taught it as \u{0101}n\u{0101}p\u{0101}nasati, mindfulness of breathing, and most traditions still begin here.")
             Text("The breath goes wherever you go, so there's always something to come back to.")
+            Text("Counting breaths to ten is how Zen and Theravada teachers often start beginners. It makes drifting easy to notice: the count is lost.")
         }
         GuideSection("When you drift") {
             Text("One moment you're feeling the breath, the next you're halfway through planning tomorrow. Noticing that is the practice. Let the thought be there a moment, then tap the screen and feel the next breath.")
@@ -207,9 +212,12 @@ private struct GuidePage: View {
             Text(BreathSets.bundled.isAvailable
                  ? "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, with quiet holds, or for taps alone."
                  : "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for taps alone.")
+            Text("Presets there set all four counts at once: Box, 4 in, 4 hold, 4 out, 4 hold; Resonance, 5 in and 5 out with no holds; and 4-7-8, 4 in, 7 hold, 8 out.")
         }
         GuideSection("Why this practice") {
             Text("Box breathing is a plain, even count: four sides, four equal parts. It's taught to soldiers and first responders, who need something simple to hold on to when things get loud.")
+            Text("Resonance breathing slows the breath to about six a minute, with no holds. It's the pace slow-breathing research studies most often.")
+            Text("The 4-7-8 breath, a long hold and a longer breath out, is often taught for winding down before sleep.")
             Text("The holds come from yoga's breathing practice, pranayama, where a pause with full or empty lungs has a name of its own: kumbhaka.")
         }
         GuideSection("When you drift") {

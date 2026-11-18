@@ -58,12 +58,14 @@ final class SessionAudio {
     /// `breath` holds one set's breathing recordings, by kind, to breathe with instead of the tones.
     /// `tones` holds the pitches the tones glide between; `breathHeard` false leaves the breath unheard,
     /// for a breath that is felt only, while everything else plays as usual.
+    /// `countBells` rings a soft bell at each counted breath, when the plan counts them.
     /// `reminder` holds the recorded allowing reminder (nil when there's none) and how loud to play it.
     /// `spatial` places the sounds around the listener when headphones are on; `followsHead` also
     /// keeps them still in the room as the head turns, with AirPods that can tell.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
                minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard,
-               tones: BreathTones = BreathTones(), breathHeard: Bool = true, audible: Bool = true,
+               tones: BreathTones = BreathTones(), breathHeard: Bool = true, countBells: Bool = false,
+               audible: Bool = true,
                voice: (urls: [URL?], level: Double)? = nil,
                reminder: (url: URL?, level: Double)? = nil,
                breath: (urls: [BreathSets.Kind: [URL]], level: Double)? = nil, startAt: Double = 0, spatial: Bool = false, followsHead: Bool = false,
@@ -95,6 +97,7 @@ final class SessionAudio {
                             breathClips: breathClips,
                             tones: tones,
                             breathHeard: breathHeard,
+                            countBells: countBells,
                             audible: audible,
                             startAt: startAt)
         // A silent sit has nothing to place, and a speaker can't place anything.
@@ -308,6 +311,10 @@ final class CueVoice: @unchecked Sendable {
     private var timbres: BreathTimbres
     /// Whether the breath is heard at all; false when the practice's breath is felt only.
     private let breathHeard: Bool
+    /// Whether a soft bell rings at each counted breath; false when the sit doesn't count them.
+    private let countBells: Bool
+    /// How long each count's bell rings, by 60 dB.
+    private let countRing: Double
     /// The minute bell, rendered once: empty when minute bells are off or the sit is silent.
     private let minuteBellSamples: [Float]
     /// The return sound, rendered once: empty when the sit is silent.
@@ -330,9 +337,12 @@ final class CueVoice: @unchecked Sendable {
          minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
          reminder: [Float] = [], reminderLevel: Double = 0,
          breathClips: BreathClips = .none, tones: BreathTones = BreathTones(), breathHeard: Bool = true,
+         countBells: Bool = false,
          audible: Bool = true, startAt: Double = 0, backgroundSeed: UInt64 = .random(in: .min ... .max)) {
         self.plan = plan
         self.breathHeard = breathHeard
+        self.countBells = countBells && plan.countSeconds != nil
+        countRing = CountBell.ringSeconds(pace: plan.countSeconds ?? 0)
         self.reminder = reminder
         self.reminderLevel = reminderLevel
         self.tones = tones
@@ -465,7 +475,7 @@ final class CueVoice: @unchecked Sendable {
         let background = background(t)
         return Stems(breath: breath(t),
                      voice: focusCue(t) + spokenFocus(t) + spokenReminder(),
-                     bells: minuteBell(t) + bell(t),
+                     bells: minuteBell(t) + countBell(t) + bell(t),
                      returns: chime(),
                      background: background.center,
                      bowlsLeft: background.left,
@@ -561,6 +571,25 @@ final class CueVoice: @unchecked Sendable {
         let index = frame - Int((bell.time * sampleRate).rounded())
         guard index >= 0, index < minuteBellSamples.count else { return 0 }
         return Double(minuteBellSamples[index])
+    }
+
+    /// The soft bell of each counted breath, its pitch climbing from one to ten. One may still be
+    /// ringing as the next begins, so every bell still sounding is summed. Like the breath, the count
+    /// is handed back before the bell, each bell softer than the last over the release.
+    private func countBell(_ t: Double) -> Double {
+        guard countBells, let pace = plan.countSeconds, let latest = plan.count(at: t)?.index
+                ?? (t >= plan.totalDuration ? Int((plan.breathingDuration - 1e-9) / pace) : nil) else { return 0 }
+        var sample = 0.0
+        var index = latest
+        while index >= 0 {
+            let start = plan.leadIn + Double(index) * pace
+            let dt = t - start
+            guard dt < countRing else { break }
+            let cue = plan.breathCue(at: start)
+            if cue > 0 { sample += cue * CountBell.sample(number: SessionPlan.countNumber(index), dt: dt, ring: countRing) }
+            index -= 1
+        }
+        return sample
     }
 
     /// A soft, rounded tone at the start of each focus, swelling in rather than struck, so it

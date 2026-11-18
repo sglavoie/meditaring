@@ -8,6 +8,7 @@ struct RecipeLine: View {
     let open: () -> Void
     @AppStorage(BoxTiming.storageKey) private var box = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sigh = SighTiming()
+    @AppStorage(BreathCounting.storageKey) private var counting = BreathCounting()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage private var breathSound: BreathSound
     @AppStorage private var speaksFocuses: Bool
@@ -28,7 +29,7 @@ struct RecipeLine: View {
     }
 
     private var recipe: SitRecipe {
-        SitRecipe(mode: mode, box: box, sigh: sigh, breathSound: breathSound, speaksFocuses: speaksFocuses,
+        SitRecipe(mode: mode, box: box, sigh: sigh, counting: counting, breathSound: breathSound, speaksFocuses: speaksFocuses,
                   remindsToAllow: remindsToAllow, background: background, minuteBells: minuteBells,
                   minuteBell: minuteBell, hapticsOnly: hapticsOnly)
     }

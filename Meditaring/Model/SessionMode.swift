@@ -90,6 +90,10 @@ enum SessionMode: String, CaseIterable, Identifiable, Sendable, Codable {
         }
     }
 
+    /// Whether the practice can count its breaths, one to ten, in its settings: only Natural breath,
+    /// the one with nothing else to follow.
+    var countsBreaths: Bool { self == .natural }
+
     /// Whether the practice rests on the breath. The others never mention it, even after the bell.
     var isBreathPractice: Bool {
         switch self {

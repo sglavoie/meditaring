@@ -66,6 +66,37 @@ final class SessionHaptics {
         }
     }
 
+    /// The count back at one: a single hard, sharp tap, so the start of each round of ten is felt
+    /// as plainly as it's heard.
+    func countOne(strength: Double = 1) {
+        guard strength >= Self.faintest else { return }
+        play(Self.countOneTap.map { ($0.0, $0.1 * Float(strength), $0.2) })
+    }
+
+    /// The tap at one, felt in settings, where no sit has started the engine.
+    func feelCountOne() {
+        if engine == nil { start() }
+        countOne()
+    }
+
+    /// Every count but one, when no bell is heard for it: one light, rounded tap, so the count
+    /// can be followed in silence and the firm tap at one still stands out.
+    func count(strength: Double = 1) {
+        guard strength >= Self.faintest else { return }
+        play(Self.countTap.map { ($0.0, $0.1 * Float(strength), $0.2) })
+    }
+
+    /// The light tap of a count, felt in settings, where no sit has started the engine.
+    func feelCount() {
+        if engine == nil { start() }
+        count()
+    }
+
+    /// The count back at one: as firm as a tap gets, and sharp, so it can't be mistaken for the others.
+    nonisolated static let countOneTap: [(Double, Float, Float)] = [(0, 1, 0.6)]
+    /// The other counts: well under half as strong, and soft-edged.
+    nonisolated static let countTap: [(Double, Float, Float)] = [(0, 0.4, 0.15)]
+
     /// Two crisp taps, unlike any breath cue.
     func returned() {
         play([(0, 1, 0.7), (0.12, 1, 0.7)])

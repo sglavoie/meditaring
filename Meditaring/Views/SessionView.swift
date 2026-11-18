@@ -136,6 +136,7 @@ struct SessionView: View {
             )
             .animation(Motion.speak, value: session.moment.phase)
             .animation(Motion.speak, value: session.moment.focus)
+            .animation(Motion.speak, value: session.moment.count)
             // Over the text's own night, which is opaque; the glow is soft enough to read through.
             if breathLight && session.mode.pattern() != nil {
                 BreathGlow(level: session.isFaceDown ? 0
@@ -199,7 +200,9 @@ struct SessionView: View {
     private var prompt: String {
         switch session.moment.phase {
         case .settling: String(localized: "settle in, close your eyes", comment: "The sit screen: the words under the breath ring, as the sit begins")
-        case .open: String(localized: "breathe naturally", comment: "The sit screen: the words under the breath ring, with no paced breath")
+        case .open: session.moment.count > 0
+            ? String(localized: "count \(session.moment.count)", comment: "The sit screen: the words under the breath ring, in Natural breath counting its breaths: the breath being counted, 1 to 10")
+            : String(localized: "breathe naturally", comment: "The sit screen: the words under the breath ring, with no paced breath")
         case .inhale: String(localized: "in through the nose", comment: "The sit screen: the words under the breath ring, while breathing in (also in Fine-tuning's preview)")
         case .topUp: String(localized: "a little more", comment: "The sit screen: the words under the breath ring, the cyclic sigh's second, shorter sip in")
         case .holdIn: String(localized: "hold", comment: "The sit screen: the words under the breath ring, holding with full lungs")

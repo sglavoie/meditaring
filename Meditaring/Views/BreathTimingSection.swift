@@ -10,7 +10,9 @@ struct BreathTimingSection: View {
     var body: some View {
         switch mode {
         case .cyclicSigh: sighSection
-        case .box: boxSection
+        case .box:
+            presetSection
+            boxSection
         case .natural, .bodyScan, .lovingKindness, .openAwareness: EmptyView()
         }
     }
@@ -40,7 +42,6 @@ struct BreathTimingSection: View {
             step("Hold, full", systemImage: "pause", value: $box.holdIn, range: BoxTiming.holdRange)
             step("Breathe out", systemImage: "arrow.down", value: $box.exhale, range: BoxTiming.breathRange)
             step("Hold, empty", systemImage: "pause", value: $box.holdOut, range: BoxTiming.holdRange)
-            reset("Reset to 4 · 4 · 4 · 4", disabled: box == BoxTiming()) { box = BoxTiming() }
         } header: {
             Text("Timing")
         } footer: {
@@ -54,6 +55,42 @@ struct BreathTimingSection: View {
                     TimingNote("A hold longer than the breaths can leave you short of air. Shorten it if it feels like a strain.")
                 }
             }
+        }
+    }
+
+    /// Counts box breathing is often set to. Picking one sets the four counts below, which can then
+    /// be changed: it stands in for a reset, since Box is the app's own counts.
+    private var presetSection: some View {
+        Section {
+            ForEach(BoxPreset.allCases) { preset in
+                Button {
+                    withAnimation(Motion.respond) { box = preset.timing }
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(preset.title)
+                                .foregroundStyle(.primary)
+                            Text(preset.detail)
+                                .font(.sans(.footnote))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                        Spacer()
+                        if BoxPreset.matching(box) == preset {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(.tint)
+                                .fontWeight(.semibold)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .accessibilityAddTraits(BoxPreset.matching(box) == preset ? .isSelected : [])
+                .accessibilityHint("Sets the four counts below.")
+            }
+        } header: {
+            Text("Presets")
+        } footer: {
+            Text("Each one sets the counts below, which you can then change.")
         }
     }
 

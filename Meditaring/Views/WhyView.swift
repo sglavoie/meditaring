@@ -124,7 +124,7 @@ struct WhyView: View {
     /// No line in use until another is written; this one stays under Earlier, unless it was
     /// written moments ago.
     private func clear() {
-        withAnimation { Why.write("", entries: entries, context: context) }
+        withAnimation { _ = Why.write("", entries: entries, context: context) }
     }
 
     private func save() {
