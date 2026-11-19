@@ -193,9 +193,11 @@ ones above in `build/settings-audit/en/`.
    change, so a change made a page deeper, or synced from another phone, marks its row on the way
    back. Not marked: the line above a practice's lengths on home, which opens its settings but
    isn't a settings row; Why you sit's line of text and the starting plan, which have no default to
-   differ from; the Reminder's rows below its switch, which show only once it's on (its switch and
-   its row in Settings carry the mark); the box presets, which stand for the four counts marked
-   below them.
+   differ from; the Reminder's routine you write yourself, which has no default; the box presets,
+   which stand for the four counts marked below them. The Reminder's rows below its switch, shown
+   once it's on, are marked like any other: Linked to when a routine is chosen, Days when each day
+   has its own, the everyday Time away from 08:00, and in a day a Remind me switched off or a Time
+   away from 08:00, with the day's own row marked when either differs, so it shows while closed.
 2. **Reset this practice**, a red button at the foot of each practice's settings, enabled once
    something there differs. It asks first ("Reset Box breathing?"), with its footer saying what it
    does and that it reaches every phone that syncs. It removes the practice's own keys
