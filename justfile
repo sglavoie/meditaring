@@ -79,7 +79,7 @@ device-dev days="2555": gen
     echo "Building Meditaring Dev for device $udid with {{days}} days of sample sits…"
     xcodebuild build -project {{project}} -scheme {{scheme}} -configuration Debug \
         -destination "platform=iOS,id=$udid" -derivedDataPath {{dev_derived}} \
-        -allowProvisioningUpdates DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic \
+        -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic \
         {{dev_settings}} MEDITARING_SAMPLE_DAYS={{days}} -quiet
     # Start from an empty store so it reseeds with the current generator.
     xcrun devicectl device uninstall app --device "$udid" {{dev_bundle_id}} >/dev/null 2>&1 || true
