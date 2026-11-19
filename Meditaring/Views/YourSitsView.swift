@@ -33,10 +33,35 @@ struct YourSitsView: View {
             if HealthSync.isAvailable {
                 healthSection
             }
+            exportSection
             startOverSection
         }
         .navigationTitle("Your sits")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var exportSection: some View {
+        let snapshots = sits.map(\.snapshot)
+        let lines = whys.map { WhyJournal.Line(writtenAt: $0.writtenAt, text: $0.text) }
+        return Section {
+            ShareLink(items: [SitExportFile(kind: .csv, sits: snapshots, whys: lines),
+                              SitExportFile(kind: .json, sits: snapshots, whys: lines)]) { file in
+                SharePreview(file.fileName)
+            } label: {
+                Label("Export your sits", systemImage: "square.and.arrow.up")
+            }
+            .disabled(sits.isEmpty)
+        } footer: {
+            Text(exportFooter)
+        }
+    }
+
+    private var exportFooter: String {
+        if sits.isEmpty {
+            return String(localized: "Once you've sat, every sit can be saved here as a spreadsheet and as a complete copy.", comment: "Settings, Your sits: the export's footer, before any sit")
+        }
+        let count = Format.count(sits.count, .sit)
+        return String(localized: "Shares \(count), oldest first, as a spreadsheet (CSV) and as a complete copy (JSON) that also holds your lines on why you sit, to save in Files or open in Numbers.", comment: "Settings, Your sits: the export's footer; how many sits go out, e.g. '12 sits'")
     }
 
     private var startOverSection: some View {
@@ -143,6 +168,27 @@ struct YourSitsView: View {
             return String(localized: "Sign in to iCloud in the Settings app to back up your sits. Until then they're kept on this phone only.", comment: "Settings, Your sits: iCloud's footer: no iCloud account signed in")
         }
         return String(localized: "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Settings stay on each phone.", comment: "Settings, Your sits: iCloud's footer: iCloud backup is on")
+    }
+}
+
+/// The sits, shared as a CSV for spreadsheets or a JSON file as a complete copy with the lines
+/// on why you sit.
+struct SitExportFile: Transferable {
+    enum Kind { case csv, json }
+
+    let kind: Kind
+    let sits: [SitSnapshot]
+    let whys: [WhyJournal.Line]
+
+    var fileName: String { kind == .csv ? SitExport.csvFileName : SitExport.jsonFileName }
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { Data(SitExport.csv($0.sits).utf8) }
+            .suggestedFileName(SitExport.csvFileName)
+            .exportingCondition { $0.kind == .csv }
+        DataRepresentation(exportedContentType: .json) { SitExport.json($0.sits, whys: $0.whys) }
+            .suggestedFileName(SitExport.jsonFileName)
+            .exportingCondition { $0.kind == .json }
     }
 }
 

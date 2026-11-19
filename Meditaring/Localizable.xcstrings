@@ -6542,6 +6542,22 @@
         }
       }
     },
+    "Export your sits" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar tus sesiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter tes assises"
+          }
+        }
+      }
+    },
     "Export your words" : {
       "localizations" : {
         "es" : {
@@ -8668,6 +8684,23 @@
         }
       }
     },
+    "Meditaring sits" : {
+      "comment" : "Settings, Your sits: the exported sits' file name, before its .csv or .json ending",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones Meditaring"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assises Meditaring"
+          }
+        }
+      }
+    },
     "Meditation in progress. %@" : {
       "comment" : "VoiceOver, the sit screen: then what the screen says now ('feel the feet', or the breath's step)",
       "localizations" : {
@@ -9556,6 +9589,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur ce téléphone"
+          }
+        }
+      }
+    },
+    "Once you've sat, every sit can be saved here as a spreadsheet and as a complete copy." : {
+      "comment" : "Settings, Your sits: the export's footer, before any sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando hayas meditado, podrás guardar aquí todas tus sesiones, como hoja de cálculo y como copia completa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois que tu auras médité, tu pourras enregistrer ici toutes tes assises, en tableau et en copie complète."
           }
         }
       }
@@ -11177,6 +11227,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partager en affiche"
+          }
+        }
+      }
+    },
+    "Shares %@, oldest first, as a spreadsheet (CSV) and as a complete copy (JSON) that also holds your lines on why you sit, to save in Files or open in Numbers." : {
+      "comment" : "Settings, Your sits: the export's footer; how many sits go out, e.g. '12 sits'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte %@, de la más antigua a la más reciente, como hoja de cálculo (CSV) y como copia completa (JSON) que también incluye tus líneas sobre por qué meditas, para guardar en Archivos o abrir en Numbers."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partage %@, de la plus ancienne à la plus récente, en tableau (CSV) et en copie complète (JSON) qui garde aussi tes lignes sur pourquoi tu médites, à enregistrer dans Fichiers ou à ouvrir dans Numbers."
           }
         }
       }
