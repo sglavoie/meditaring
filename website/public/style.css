@@ -159,10 +159,12 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .lede { font-size: 1.3rem; line-height: 1.5; color: var(--night-muted); max-width: 34ch; margin: 32px 0 0; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 32px; }
 .badge {
-    display: inline-flex; align-items: center; padding: 11px 20px; border-radius: 12px; font: 700 1rem/1.15 var(--ui);
-    background: var(--night-ink); color: var(--night);
+    display: inline-flex; align-items: center; padding: 9px 22px 11px; border-radius: 12px; font: 700 1.35rem/1.1 var(--ui);
+    letter-spacing: -0.01em; background: var(--night-ink); color: var(--night);
 }
-.badge small { display: block; font-weight: 400; font-size: 0.78rem; opacity: 0.75; }
+.hero a.badge, .closing a.badge { color: var(--night); text-decoration: none; transition: background-color 0.2s; }
+.hero a.badge:hover, .closing a.badge:hover { background: var(--gold); }
+.badge small { display: block; margin-bottom: 1px; font-weight: 500; font-size: 0.75rem; letter-spacing: 0.01em; opacity: 0.75; }
 .status { color: var(--night-muted); font: 400 0.95rem/1.4 var(--ui); margin: 0; max-width: 30ch; }
 
 /* The sit, frameless: the hero's night is its screen. */
