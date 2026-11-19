@@ -24,14 +24,13 @@ struct SoundHapticsView: View {
                 } label: {
                     Label("Sits play", systemImage: "iphone.radiowaves.left.and.right")
                 }
+                .changedMark(hapticsOnly || soundOnly)
             } footer: {
                 Text("Sound and haptics plays each sit aloud and taps the breath under it. Sound only leaves those taps out, and the ones for pausing and carrying on, so nothing is felt but a Vibration return. Haptics only makes every sit silent: no tones, chime or bell. The phone taps the breath, each return, and three firm taps when the time is up. Haptics need the screen on, so keep the phone unlocked during a sit.")
             }
             Section {
                 NavigationLink {
-                    PaletteForm { ReturnSoundSection() }
-                        .navigationTitle("Return sound")
-                        .navigationBarTitleDisplayMode(.inline)
+                    returnSoundPage
                 } label: {
                     LabeledContent {
                         Text(returnSound.title)
@@ -39,15 +38,21 @@ struct SoundHapticsView: View {
                         Label("Return sound", systemImage: "speaker.wave.2")
                     }
                 }
+                .changedMark(returnSound != .standard)
             } footer: {
                 Text("What you hear each time you tap to come back, in every practice.")
             }
         }
         .navigationTitle("Sound & haptics")
         .navigationBarTitleDisplayMode(.inline)
+        .debugSettingsPage(depth: 1) { $0 == "returnSound" ? AnyView(returnSoundPage) : nil }
     }
 
-
+    private var returnSoundPage: some View {
+        PaletteForm { ReturnSoundSection() }
+            .navigationTitle("Return sound")
+            .navigationBarTitleDisplayMode(.inline)
+    }
 }
 
 #Preview {

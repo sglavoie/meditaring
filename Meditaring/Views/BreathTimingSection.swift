@@ -20,7 +20,9 @@ struct BreathTimingSection: View {
     private var sighSection: some View {
         Section {
             step("Breathe in", systemImage: "arrow.up", value: $sigh.inhale, range: SighTiming.inhaleRange)
+                .changedMark(sigh.inhale != SighTiming().inhale)
             step("Breathe out", systemImage: "arrow.down", value: $sigh.exhale, range: SighTiming.exhaleRange)
+                .changedMark(sigh.exhale != SighTiming().exhale)
             reset("Reset to \(SighTiming().inhale) in · \(SighTiming().exhale) out", disabled: sigh == SighTiming()) {
                 sigh = SighTiming()
             }
@@ -39,9 +41,13 @@ struct BreathTimingSection: View {
     private var boxSection: some View {
         Section {
             step("Breathe in", systemImage: "arrow.up", value: $box.inhale, range: BoxTiming.breathRange)
+                .changedMark(box.inhale != BoxTiming().inhale)
             step("Hold, full", systemImage: "pause", value: $box.holdIn, range: BoxTiming.holdRange)
+                .changedMark(box.holdIn != BoxTiming().holdIn)
             step("Breathe out", systemImage: "arrow.down", value: $box.exhale, range: BoxTiming.breathRange)
+                .changedMark(box.exhale != BoxTiming().exhale)
             step("Hold, empty", systemImage: "pause", value: $box.holdOut, range: BoxTiming.holdRange)
+                .changedMark(box.holdOut != BoxTiming().holdOut)
         } header: {
             Text("Timing")
         } footer: {

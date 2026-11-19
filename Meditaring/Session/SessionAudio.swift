@@ -338,6 +338,16 @@ final class CueVoice: @unchecked Sendable {
     /// Output level for muting, apart from `gain`: muted time is still sit time.
     private var muteGain = 1.0
     private let muteStep: Double
+    /// For tests only: the frame a minute bell is struck at, in place of the one the plan chooses.
+    /// Nil, as in every sit, leaves the choice to `SessionPlan.minuteBell(at:)`.
+    private var minuteBellStrike: Int?
+    #if DEBUG
+    /// For tests only: the loudest the mono mix got before it was clamped to -1...1.
+    private(set) var loudestMix = 0.0
+    #endif
+
+    /// For tests only: how many returns are ringing right now.
+    var ringingReturnCount: Int { chimeStarts.count }
 
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
          minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
@@ -380,6 +390,17 @@ final class CueVoice: @unchecked Sendable {
         }
     }
 
+    /// For tests only: rings the minute bell's ordinary samples from `minuteBellStrike` (a frame),
+    /// wherever the plan would have placed or left it out, so sounds the plan keeps apart can be
+    /// rendered together. Every sit is made with the initializer above, which never sets it.
+    convenience init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound,
+                     minuteBell: MinuteBell, returnSound: ReturnSound, startAt: Double,
+                     backgroundSeed: UInt64, minuteBellStrike: Int) {
+        self.init(plan: plan, clock: clock, background: background, minuteBell: minuteBell,
+                  returnSound: returnSound, startAt: startAt, backgroundSeed: backgroundSeed)
+        self.minuteBellStrike = minuteBellStrike
+    }
+
     /// Short, so a pause adds almost nothing to the sit's time while fading out.
     static let fadeSeconds = 0.25
     /// How long the background sound takes to swell in, at the start and after a pause.
@@ -400,7 +421,11 @@ final class CueVoice: @unchecked Sendable {
     /// The sit as one mono mix, the same in every channel.
     func render(frameCount: Int, into buffers: UnsafeMutableAudioBufferListPointer) {
         renderStems(frameCount: frameCount) { i, stems, level in
-            let sample = Float(max(-1, min(1, stems.sum * level)))
+            let mix = stems.sum * level
+            #if DEBUG
+            loudestMix = max(loudestMix, abs(mix))
+            #endif
+            let sample = Float(max(-1, min(1, mix)))
             for buffer in buffers {
                 buffer.mData?.assumingMemoryBound(to: Float.self)[i] = sample
             }
@@ -573,9 +598,16 @@ final class CueVoice: @unchecked Sendable {
     /// The chosen minute bell, quieter than the closing bell, so it marks the minute without
     /// pulling attention away from the breath.
     private func minuteBell(_ t: Double) -> Double {
-        guard !minuteBellSamples.isEmpty, let bell = plan.minuteBell(at: t) else { return 0 }
-        // Counted in whole frames, so every sample of the bell plays exactly once, in order.
-        let index = frame - Int((bell.time * sampleRate).rounded())
+        guard !minuteBellSamples.isEmpty else { return 0 }
+        let strike: Int
+        if let minuteBellStrike {
+            strike = minuteBellStrike
+        } else {
+            guard let bell = plan.minuteBell(at: t) else { return 0 }
+            // Counted in whole frames, so every sample of the bell plays exactly once, in order.
+            strike = Int((bell.time * sampleRate).rounded())
+        }
+        let index = frame - strike
         guard index >= 0, index < minuteBellSamples.count else { return 0 }
         return Double(minuteBellSamples[index])
     }

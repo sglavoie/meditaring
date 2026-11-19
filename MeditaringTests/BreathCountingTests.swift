@@ -85,7 +85,8 @@ struct BreathCountingTests {
         #expect(peak > 0.02 && peak < 0.05)
         #expect(CountBell.sample(number: 1, dt: 7, ring: 7) == 0)
         #expect(CountBell.ringSeconds(pace: 6) > 6)
-        #expect(CountBell.ringSeconds(pace: 3) == CountBell.minimumRing)
+        #expect(abs(CountBell.ringSeconds(pace: 3) - 3.6) < 1e-9)
+        #expect(CountBell.ringSeconds(pace: 2) == CountBell.minimumRing)
         #expect(CountBell.ringSeconds(pace: 15) == CountBell.maximumRing)
     }
 

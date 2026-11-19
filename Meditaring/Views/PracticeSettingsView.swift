@@ -4,6 +4,20 @@ import SwiftUI
 /// be. Each practice keeps its own.
 struct PracticeSettingsView: View {
     let mode: SessionMode
+    /// Counted up by **Reset this practice**, to build the page again: every view on it then reads
+    /// the removed settings' defaults afresh, wherever it keeps them.
+    @State private var resets = 0
+
+    var body: some View {
+        PracticeSettingsPage(mode: mode) { resets += 1 }
+            .id(resets)
+    }
+}
+
+/// The page itself, built again after a reset.
+private struct PracticeSettingsPage: View {
+    let mode: SessionMode
+    let didReset: () -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage private var sound: BackgroundSound
     @AppStorage private var minuteBells: Bool
@@ -23,9 +37,14 @@ struct PracticeSettingsView: View {
     @State private var preview = SoundPreview()
     /// Taps one breath when the breath cue is Haptics.
     @State private var breathTaps = SessionHaptics()
+    /// What's changed in this practice, for **Reset this practice**: its sections keep settings of
+    /// their own, so this reads them all from the defaults.
+    @State private var watch = SettingsWatch()
+    @State private var confirmingReset = false
 
-    init(mode: SessionMode) {
+    init(mode: SessionMode, didReset: @escaping () -> Void) {
         self.mode = mode
+        self.didReset = didReset
         _sound = AppStorage(wrappedValue: BackgroundSound(), BackgroundSound.storageKey(mode))
         _minuteBells = AppStorage(wrappedValue: false, SessionController.minuteBellKey(mode))
         _minuteBell = AppStorage(wrappedValue: MinuteBell.standard, MinuteBell.storageKey(mode))
@@ -55,6 +74,7 @@ struct PracticeSettingsView: View {
                                 Label(speakLabel, systemImage: "waveform")
                             }
                             .accessibilityHint(speakHint)
+                            .changedMark(!speaksFocuses)
                         }
                         // The words quoted are `SessionMode.allowingReminder`'s, the voice's line: keep them in step.
                         if mode.allowingReminder != nil {
@@ -62,6 +82,7 @@ struct PracticeSettingsView: View {
                                 Label("Say \u{201C}let it be\u{201D} midway", systemImage: "leaf")
                             }
                             .accessibilityHint("Once, halfway through the sit, a soft voice reminds you to let whatever is there be there.")
+                            .changedMark(!remindsToAllow)
                         }
                         Group {
                             HStack {
@@ -74,6 +95,7 @@ struct PracticeSettingsView: View {
                                 Image(systemName: "speaker.wave.3.fill")
                                     .foregroundStyle(.secondary)
                             }
+                            .changedMark(speaksAtAll && voiceVolume != CueVoice.defaultVoiceVolume)
                             Button("Hear the voice", systemImage: "play.fill", action: playSample)
                         }
                         .disabled(!speaksAtAll)
@@ -98,7 +120,9 @@ struct PracticeSettingsView: View {
                                 Image(systemName: "speaker.wave.3.fill")
                                     .foregroundStyle(.secondary)
                             }
+                            .changedMark(breathVolume != BreathSound.defaultVolume)
                         }
+                        tonesRow
                     } header: {
                         Text("Breath cue")
                     } footer: {
@@ -115,6 +139,7 @@ struct PracticeSettingsView: View {
                             Label("Background sound", systemImage: "waveform.path")
                         }
                     }
+                    .changedMark(sound.kind != .off)
                     NavigationLink {
                         MinuteBellView(mode: mode)
                     } label: {
@@ -124,12 +149,22 @@ struct PracticeSettingsView: View {
                             Label("Bell each minute", systemImage: "bell")
                         }
                     }
+                    .changedMark(minuteBells)
                 } header: {
                     Text("Sound")
                 }
+                resetSection
             }
             .wrappingInlineTitle(String(localized: "\(mode.title) settings", comment: "A practice's settings sheet: its title, 'Box breathing settings'"))
             .toolbar { Button("Done") { dismiss() } }
+            .debugSettingsPage(depth: 0) { name in
+                switch name {
+                case "background": AnyView(BackgroundSoundView(mode: mode))
+                case "minuteBell": AnyView(MinuteBellView(mode: mode))
+                case "tones": AnyView(tonesPage)
+                default: nil
+                }
+            }
         }
         .onDisappear {
             preview.stopAll()
@@ -165,7 +200,7 @@ struct PracticeSettingsView: View {
     private var breathFooter: String {
         switch breathSound {
         case .tones:
-            return String(localized: "Tap one to hear a breath with your counts, or feel one with Haptics. The tones' sound and pitches are set for both paced practices in Settings, on the tree of all practice.", comment: "Practice settings, Breath cue: the footer, with Tones chosen; 'Haptics' names a choice above")
+            return String(localized: "Tap one to hear a breath with your counts, or feel one with Haptics. Tones, below, sets their sound and pitches for both paced practices; it's also in Settings, under Fine-tuning.", comment: "Practice settings, Breath cue: the footer, with Tones chosen; 'Haptics' names a choice above, 'Tones' the row below that opens the breath tones, 'Fine-tuning' the Settings page that also holds them")
         case .haptics:
             return String(localized: "The breath makes no sound. A tap marks the start of each step, firmest for breathing in, softest for a hold, so you can follow it without listening. Bells, returns, the voice and the background sound play as set. The taps come even when sits play sound only. Haptics need the screen on, so keep the phone unlocked. Tap Haptics to feel one breath.", comment: "Practice settings, Breath cue: the footer, with Haptics chosen")
         case .human:
@@ -200,8 +235,59 @@ struct PracticeSettingsView: View {
             }
             .contentShape(Rectangle())
         }
+        .changedMark(breathSound == sound && sound != .tones)
         .accessibilityAddTraits(breathSound == sound ? .isSelected : [])
         .accessibilityHint(sound.isHeard ? "Chooses this breath cue and plays one breath." : "Chooses this breath cue and taps one breath.")
+    }
+
+    /// The breath tones, shared with the other paced practice, a row away from the cue they shape.
+    /// The same page as in Fine-tuning, whose footer says it's for both practices.
+    private var tonesRow: some View {
+        NavigationLink {
+            tonesPage
+        } label: {
+            LabeledContent {
+                Text(breathTones.sound.title)
+            } label: {
+                Label("Tones", systemImage: "tuningfork")
+            }
+        }
+        .changedMark(breathTones != BreathTones())
+    }
+
+    private var tonesPage: some View {
+        PaletteForm { BreathTonesSection() }
+            .navigationTitle("Breath tones")
+            .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Puts this practice's own settings back as the app has them, after asking. The breath tones
+    /// stay, since the other paced practice shares them, and so do the sit lengths.
+    private var resetSection: some View {
+        Section {
+            Button("Reset this practice", role: .destructive) { confirmingReset = true }
+                .disabled(!watch.changes.practice(mode))
+                .confirmationDialog(String(localized: "Reset \(mode.title)?", comment: "Practice settings: the question before resetting a practice's settings, 'Reset Box breathing?'"),
+                                    isPresented: $confirmingReset, titleVisibility: .visible) {
+                    Button("Reset this practice", role: .destructive) {
+                        preview.stopAll()
+                        breathTaps.stop()
+                        sampleVoice.stop()
+                        SettingChanges().resetPractice(mode)
+                        didReset()
+                    }
+                } message: {
+                    Text(resetMessage)
+                }
+        } footer: {
+            Text(resetMessage)
+        }
+    }
+
+    private var resetMessage: String {
+        mode.pattern() != nil
+            ? String(localized: "Puts this practice's settings on this page back as they first were, on every phone you sync. The breath tones stay as they are, since both paced practices share them.", comment: "Practice settings, Reset this practice: what it does, for the cyclic sigh and box breathing")
+            : String(localized: "Puts this practice's settings on this page back as they first were, on every phone you sync.", comment: "Practice settings, Reset this practice: what it does")
     }
 
     /// Whether the voice says anything in this practice's sits, for its volume and sample.

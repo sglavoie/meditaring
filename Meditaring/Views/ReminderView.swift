@@ -33,6 +33,7 @@ struct ReminderView: View {
             }) {
                 Label("Daily reminder", systemImage: "bell")
             }
+            .changedMark(remindsDaily && !remindersDenied)
             if remindsDaily && !remindersDenied {
                 Picker(selection: Binding { reminderAnchor } set: { anchor in
                     reminderAnchor = anchor
@@ -49,6 +50,7 @@ struct ReminderView: View {
                 } label: {
                     Label("Linked to", systemImage: "link")
                 }
+                .changedMark(reminderAnchor != .none)
                 if reminderAnchor == .custom {
                     TextField("Your routine", text: Binding { customRoutine } set: {
                         customRoutine = String($0.prefix(DailyReminder.customRoutineLimit))
@@ -71,6 +73,7 @@ struct ReminderView: View {
                 } label: {
                     Label("Days", systemImage: "calendar")
                 }
+                .changedMark(reminderWeek.perDay)
                 if reminderWeek.perDay {
                     ForEach(1...7, id: \.self) { weekday in
                         reminderDay(weekday)
@@ -82,6 +85,7 @@ struct ReminderView: View {
                     }, displayedComponents: .hourAndMinute) {
                         Label("Time", systemImage: "clock")
                     }
+                    .changedMark(reminderMinutes != DailyReminder.defaultMinutes)
                 }
             }
         } footer: {
@@ -111,16 +115,22 @@ struct ReminderView: View {
                 withAnimation { reminderWeek[weekday].isOn = on }
                 Reminders.reschedule()
             })
+            .changedMark(!day.isOn)
             if day.isOn {
                 DatePicker("Time", selection: Binding { DailyReminder.time(day.minutes) } set: { time in
                     reminderWeek[weekday].minutes = DailyReminder.minutes(of: time)
                     Reminders.reschedule()
                 }, displayedComponents: .hourAndMinute)
+                .changedMark(day.minutes != DailyReminder.defaultMinutes)
             }
         } label: {
-            LabeledContent(name) {
-                Text(day.isOn ? DailyReminder.time(day.minutes).formatted(date: .omitted, time: .shortened) : String(localized: "Off", comment: "A setting's value or choice: turned off, or none chosen"))
+            // The day's own row carries the mark, so a changed day shows while it's closed.
+            Group {
+                LabeledContent(name) {
+                    Text(day.isOn ? DailyReminder.time(day.minutes).formatted(date: .omitted, time: .shortened) : String(localized: "Off", comment: "A setting's value or choice: turned off, or none chosen"))
+                }
             }
+            .changedMark(!day.isOn || day.minutes != DailyReminder.defaultMinutes)
         }
     }
 

@@ -4451,22 +4451,6 @@
         }
       }
     },
-    "Bells" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Campanas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cloches"
-          }
-        }
-      }
-    },
     "Body scan" : {
       "comment" : "A practice's name, as a title: picker, page title, Last sit",
       "localizations" : {
@@ -5689,22 +5673,6 @@
         }
       }
     },
-    "Each breath" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada respiración"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque respiration"
-          }
-        }
-      }
-    },
     "Each breath is recorded for your counts and plays at its own pace. Holds are quiet, as a held breath is. Tap Human breath to hear one." : {
       "comment" : "Practice settings, Breath cue: the footer, with Human breath chosen",
       "localizations" : {
@@ -6443,19 +6411,19 @@
         }
       }
     },
-    "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Settings stay on each phone." : {
-      "comment" : "Settings, Your sits: iCloud's footer: iCloud backup is on",
+    "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Your settings come along too, apart from the reminder, Apple Health and those tied to this phone." : {
+      "comment" : "Settings, Your sits: iCloud's footer: iCloud backup is on; settings sync along with the sits",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada sesión se guarda en tu iCloud y aparece en cada iPhone con esa cuenta, así que un teléfono perdido o nuevo conserva tus árboles. Los ajustes se quedan en cada teléfono."
+            "value" : "Cada sesión se guarda en tu iCloud y aparece en cada iPhone con esa cuenta, así que un teléfono perdido o nuevo conserva tus árboles. Tus ajustes también te acompañan, salvo el recordatorio, Salud y los propios de este teléfono."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque assise est sauvegardée dans ton iCloud et apparaît sur chaque iPhone connecté à ce compte, si bien qu’un téléphone perdu ou nouveau garde tes arbres. Les réglages restent propres à chaque téléphone."
+            "value" : "Chaque assise est sauvegardée dans ton iCloud et apparaît sur chaque iPhone connecté à ce compte, si bien qu’un téléphone perdu ou nouveau garde tes arbres. Tes réglages suivent aussi, sauf le rappel, Santé et ceux propres à ce téléphone."
           }
         }
       }
@@ -6538,6 +6506,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Explorer cet arbre"
+          }
+        }
+      }
+    },
+    "Export your sits" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar tus sesiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter tes assises"
           }
         }
       }
@@ -8209,18 +8193,18 @@
         }
       }
     },
-    "Keep them still as you turn" : {
+    "Keep sounds still as you turn" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantenerlos quietos al girar la cabeza"
+            "value" : "Mantener los sonidos quietos al girar la cabeza"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les garder immobiles quand tu tournes la tête"
+            "value" : "Garder les sons immobiles quand tu tournes la tête"
           }
         }
       }
@@ -8664,6 +8648,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meditaring n’est pas autorisée à envoyer des notifications. Pour l’autoriser, ouvre l’app Réglages, puis Apps, puis Meditaring, puis Notifications."
+          }
+        }
+      }
+    },
+    "Meditaring sits" : {
+      "comment" : "Settings, Your sits: the exported sits' file name, before its .csv or .json ending",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones Meditaring"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assises Meditaring"
           }
         }
       }
@@ -9560,6 +9561,23 @@
         }
       }
     },
+    "Once you've sat, every sit can be saved here as a spreadsheet and as a complete copy." : {
+      "comment" : "Settings, Your sits: the export's footer, before any sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando hayas meditado, podrás guardar aquí todas tus sesiones, como hoja de cálculo y como copia completa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois que tu auras médité, tu pourras enregistrer ici toutes tes assises, en tableau et en copie complète."
+          }
+        }
+      }
+    },
     "Once, halfway through the sit, a soft voice reminds you to let whatever is there be there." : {
       "localizations" : {
         "es" : {
@@ -9755,22 +9773,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouverture"
-          }
-        }
-      }
-    },
-    "Opening sound" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonido inicial"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son d’ouverture"
           }
         }
       }
@@ -10190,18 +10192,18 @@
         }
       }
     },
-    "Plays the count at this pace, as a sit would, until you stop it. Breathe along and change Each breath until it matches you." : {
+    "Plays the count at this pace, as a sit would, until you stop it. Breathe along and change Seconds a count lasts until it matches you." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproduce la cuenta a este ritmo, como en una sesión, hasta que la detengas. Respira con ella y cambia Cada respiración hasta que encaje contigo."
+            "value" : "Reproduce la cuenta a este ritmo, como en una sesión, hasta que la detengas. Respira con ella y cambia Segundos por cuenta hasta que encaje contigo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Joue le compte à ce rythme, comme pendant une assise, jusqu’à ce que tu l’arrêtes. Respire avec lui et change Chaque respiration jusqu’à ce qu’il te corresponde."
+            "value" : "Joue le compte à ce rythme, comme pendant une assise, jusqu’à ce que tu l’arrêtes. Respire avec lui et change Secondes par compte jusqu’à ce qu’il te corresponde."
           }
         }
       }
@@ -10365,6 +10367,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
+    "Puts this practice's settings on this page back as they first were, on every phone you sync." : {
+      "comment" : "Practice settings, Reset this practice: what it does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devuelve los ajustes de esta práctica, en esta página, a como estaban al principio, en todos los teléfonos que sincronizas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remet les réglages de cette pratique, sur cette page, comme ils étaient au départ, sur tous les téléphones que tu synchronises."
+          }
+        }
+      }
+    },
+    "Puts this practice's settings on this page back as they first were, on every phone you sync. The breath tones stay as they are, since both paced practices share them." : {
+      "comment" : "Practice settings, Reset this practice: what it does, for the cyclic sigh and box breathing",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devuelve los ajustes de esta práctica, en esta página, a como estaban al principio, en todos los teléfonos que sincronizas. Los tonos de respiración se quedan como están, ya que las dos prácticas guiadas por la respiración los comparten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remet les réglages de cette pratique, sur cette page, comme ils étaient au départ, sur tous les téléphones que tu synchronises. Les sons de respiration restent tels quels, puisque les deux pratiques rythmées les partagent."
           }
         }
       }
@@ -10550,6 +10586,23 @@
         }
       }
     },
+    "Reset %@?" : {
+      "comment" : "Practice settings: the question before resetting a practice's settings, 'Reset Box breathing?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer los ajustes de %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : rétablir les réglages ?"
+          }
+        }
+      }
+    },
     "Reset order" : {
       "localizations" : {
         "es" : {
@@ -10562,6 +10615,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rétablir l’ordre"
+          }
+        }
+      }
+    },
+    "Reset this practice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer esta práctica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir les réglages de cette pratique"
           }
         }
       }
@@ -11065,6 +11134,22 @@
         }
       }
     },
+    "Seconds a count lasts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segundos por cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondes par compte"
+          }
+        }
+      }
+    },
     "Sets the four counts below." : {
       "localizations" : {
         "es" : {
@@ -11177,6 +11262,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partager en affiche"
+          }
+        }
+      }
+    },
+    "Shares %@, oldest first, as a spreadsheet (CSV) and as a complete copy (JSON) that also holds your lines on why you sit, to save in Files or open in Numbers." : {
+      "comment" : "Settings, Your sits: the export's footer; how many sits go out, e.g. '12 sits'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte %@, de la más antigua a la más reciente, como hoja de cálculo (CSV) y como copia completa (JSON) que también incluye tus líneas sobre por qué meditas, para guardar en Archivos o abrir en Numbers."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partage %@, de la plus ancienne à la plus récente, en tableau (CSV) et en copie complète (JSON) qui garde aussi tes lignes sur pourquoi tu médites, à enregistrer dans Fichiers ou à ouvrir dans Numbers."
           }
         }
       }
@@ -11991,6 +12093,22 @@
         }
       }
     },
+    "Sound as the app opens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonido al abrir la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son à l’ouverture de l’app"
+          }
+        }
+      }
+    },
     "Sound only" : {
       "comment" : "Settings, Sound & haptics: what marks a sit, sounds without taps",
       "localizations" : {
@@ -12437,19 +12555,19 @@
         }
       }
     },
-    "Tap one to hear a breath with your counts, or feel one with Haptics. The tones' sound and pitches are set for both paced practices in Settings, on the tree of all practice." : {
-      "comment" : "Practice settings, Breath cue: the footer, with Tones chosen; 'Haptics' names a choice above",
+    "Tap one to hear a breath with your counts, or feel one with Haptics. Tones, below, sets their sound and pitches for both paced practices; it's also in Settings, under Fine-tuning." : {
+      "comment" : "Practice settings, Breath cue: the footer, with Tones chosen; 'Haptics' names a choice above, 'Tones' the row below that opens the breath tones, 'Fine-tuning' the Settings page that also holds them",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca uno para oír una respiración con tus tiempos, o sentirla con Vibración. El sonido y las alturas de los tonos se ajustan para las dos prácticas guiadas por la respiración en Ajustes, en el árbol de toda la práctica."
+            "value" : "Toca uno para oír una respiración con tus tiempos, o sentirla con Vibración. Tonos, más abajo, ajusta su sonido y sus alturas para las dos prácticas guiadas por la respiración; también están en Ajustes, en Ajuste fino."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touche-en un pour entendre une respiration à tes comptes, ou en ressentir une avec Vibrations. Le son et les hauteurs des sons se règlent pour les deux pratiques rythmées dans Réglages, sur l’arbre de toute la pratique."
+            "value" : "Touche-en un pour entendre une respiration à tes comptes, ou en ressentir une avec Vibrations. Sons, plus bas, règle leur timbre et leurs hauteurs pour les deux pratiques rythmées ; on les trouve aussi dans Réglages, sous Réglages fins."
           }
         }
       }
@@ -13015,50 +13133,50 @@
         }
       }
     },
-    "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, or for taps alone." : {
+    "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for a person breathing calmly in time with you, or for taps alone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos y sustituir los tonos por una persona que respira con calma a tu ritmo, o solo por toques."
+            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos, ajustar cómo suenan los tonos o sustituirlos por una persona que respira con calma a tu ritmo, o solo por toques."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps et remplacer les sons par une personne qui respire calmement à ton rythme, ou par de simples tapotements."
+            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps, régler le timbre des sons ou les remplacer par une personne qui respire calmement à ton rythme, ou par de simples tapotements."
           }
         }
       }
     },
-    "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, with quiet holds, or for taps alone." : {
+    "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for a person breathing calmly in time with you, with quiet holds, or for taps alone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos y sustituir los tonos por una persona que respira con calma a tu ritmo, con retenciones en silencio, o solo por toques."
+            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos, ajustar cómo suenan los tonos o sustituirlos por una persona que respira con calma a tu ritmo, con retenciones en silencio, o solo por toques."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps et remplacer les sons par une personne qui respire calmement à ton rythme, avec des rétentions silencieuses, ou par de simples tapotements."
+            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps, régler le timbre des sons ou les remplacer par une personne qui respire calmement à ton rythme, avec des rétentions silencieuses, ou par de simples tapotements."
           }
         }
       }
     },
-    "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for taps alone." : {
+    "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for taps alone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos y sustituir los tonos solo por toques."
+            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos, ajustar cómo suenan los tonos o sustituirlos solo por toques."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps et remplacer les sons par de simples tapotements."
+            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps, régler le timbre des sons ou les remplacer par de simples tapotements."
           }
         }
       }
@@ -13752,19 +13870,19 @@
         }
       }
     },
-    "Try this pace to breathe along, and change Each breath until it feels like your own." : {
-      "comment" : "Natural breath settings, Counting: the footer's last sentence, with counting on; 'Try this pace' and 'Each breath' name the controls above",
+    "Try this pace to breathe along, and change Seconds a count lasts until it feels like your own." : {
+      "comment" : "Natural breath settings, Counting: the footer's last sentence, with counting on; 'Try this pace' and 'Seconds a count lasts' name the controls above",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prueba este ritmo respirando con él y cambia Cada respiración hasta que lo sientas como el tuyo."
+            "value" : "Prueba este ritmo respirando con él y cambia Segundos por cuenta hasta que lo sientas como el tuyo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essaie ce rythme en respirant avec lui, et change Chaque respiration jusqu’à ce qu’il te ressemble."
+            "value" : "Essaie ce rythme en respirant avec lui, et change Secondes par compte jusqu’à ce qu’il te ressemble."
           }
         }
       }
@@ -15362,6 +15480,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bruit brun"
+          }
+        }
+      }
+    },
+    "changed" : {
+      "comment" : "VoiceOver, Settings: said after a row whose setting differs from the app's own, or that opens a page holding one",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cambiado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modifié"
           }
         }
       }

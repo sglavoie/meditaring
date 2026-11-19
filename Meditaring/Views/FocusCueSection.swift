@@ -38,6 +38,7 @@ struct FocusCueSection: View {
                         }
                     }
                     .accessibilityHint("How many parts the scan moves through, each marked by a bell a little higher than the last.")
+                    .changedMark(FocusParts.clamped(parts) != FocusParts.standard)
                 } else {
                     ForEach(Array(mode.listedFocuses.enumerated()), id: \.offset) { index, name in
                         personBell(index: index, name: name)
@@ -57,6 +58,7 @@ struct FocusCueSection: View {
                     Image(systemName: "speaker.wave.3.fill")
                         .foregroundStyle(.secondary)
                 }
+                .changedMark(voiceVolume != CueVoice.defaultVoiceVolume)
                 Button { playVoice() } label: {
                     LabeledContent {
                         Text(spokenWords)
@@ -110,6 +112,7 @@ struct FocusCueSection: View {
             }
             .contentShape(Rectangle())
         }
+        .changedMark(cue == option && option != .default)
         .accessibilityAddTraits(cue == option ? .isSelected : [])
         .accessibilityHint(option == .bells ? "Chooses rising bells and plays them." : "Chooses the voice and plays a sample.")
     }

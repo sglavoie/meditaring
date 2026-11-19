@@ -17,12 +17,15 @@ enum SitStore {
 
     private static let log = Logger(subsystem: "com.sglavoie.meditaring", category: "store")
 
+    /// Today's model. Stores from earlier versions reach it through `SitMigrationPlan`.
+    static var schema: Schema { Schema(versionedSchema: SitSchemaV2.self) }
+
     static func open() throws -> ModelContainer {
-        let schema = Schema([Sit.self, WhyEntry.self])
+        let schema = Self.schema
         if let id = cloudKitContainer {
             do {
                 let container = try ModelContainer(
-                    for: schema,
+                    for: schema, migrationPlan: SitMigrationPlan.self,
                     configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .private(id)))
                 syncing = true
                 return container
@@ -33,7 +36,7 @@ enum SitStore {
             }
         }
         return try ModelContainer(
-            for: schema,
+            for: schema, migrationPlan: SitMigrationPlan.self,
             configurations: ModelConfiguration(schema: schema, cloudKitDatabase: .none))
     }
 

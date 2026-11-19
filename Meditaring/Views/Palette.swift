@@ -49,6 +49,7 @@ struct PaletteForm<Content: View>: View {
         Form { content.listRowBackground(Palette.surface) }
             .scrollContentBackground(.hidden)
             .background(Palette.background.ignoresSafeArea())
+            .debugScroll()
     }
 }
 

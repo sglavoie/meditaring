@@ -108,6 +108,21 @@ developer's, in this order:
 Not done in the app: Settings › About still opens the English support and privacy pages
 (`Meditaring/App/SiteLinks.swift`); they could follow the app's language in a later version.
 
+## Releasing 1.2 (a lasting ID for each sit)
+
+1.2 adds one field, `uuid`, to `Sit`: each sit's own ID, the same on every phone. The store now
+opens through a versioned schema (`Meditaring/Model/SitSchema.swift`), and a lightweight
+migration takes 1.0 and 1.1 stores to it. Older sits get their `uuid` on the first launch of 1.2.
+Before submitting the build that carries it:
+
+1. **Deploy the CloudKit development schema to production.** Run a development build (`just device`)
+   and sit once, so `CD_uuid` exists on the `CD_Sit` record type in the development environment, then
+   in the CloudKit Console deploy the development schema to production. A production build whose
+   field isn't deployed doesn't sync it.
+2. **The device check:** on an iPhone with 1.1 installed and real sits, install the `improvements`
+   build over it. Every sit is still there, each with a `uuid`, and sync still works with a second
+   phone or after deleting the app and installing it again.
+
 ## Before uploading a release build
 
 - **CloudKit schema:** deploy the development schema to production in the CloudKit Console (see the
@@ -124,7 +139,7 @@ Not done in the app: Settings › About still opens the English support and priv
   `project.yml` did nothing.)
 - **Rsync on PATH:** Homebrew's `rsync` breaks Xcode's packaging ("Copy failed"). The recipes put
   `/usr/bin` first; when exporting from Xcode's Organizer instead, it uses the GUI's PATH and is fine.
-- **Real-device checks:** the README's "Not yet verified" list. Review runs on a real iPhone: a sit
+- **Real-device checks:** the "Not yet verified" list in `docs/architecture.md`. Review runs on a real iPhone: a sit
   that plays no sound because of the silent switch, or a widget showing a seedling, reads as a bug.
 - **VoiceOver pass**, before ticking VoiceOver under App Accessibility (below). With VoiceOver on, on
   the TestFlight build, check that each of these can be done without getting stuck:
@@ -192,7 +207,7 @@ The accessibility website link is optional. A short accessibility section on the
 >
 > HealthKit: the app only writes Mindful Minutes and, if mood ratings are on, State of Mind samples,
 > after the user turns these on in Settings › Your sits › Apple Health. It reads nothing from HealthKit.
-> Motion & Fitness: asked for only when the user turns on Settings › Fine-tuning › "Keep them still
+> Motion & Fitness: asked for only when the user turns on Settings › Fine-tuning › "Keep sounds still
 > as you turn", to follow AirPods head tracking. Notifications: asked for only when a daily reminder
 > is turned on.
 > Background audio: the audio background mode keeps a sit's timing and cues running while the

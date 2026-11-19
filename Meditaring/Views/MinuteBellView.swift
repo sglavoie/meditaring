@@ -19,6 +19,7 @@ struct MinuteBellView: View {
                 Toggle(isOn: $minuteBells.animation()) {
                     Label("Bell each minute", systemImage: "bell")
                 }
+                .changedMark(minuteBells)
                 .accessibilityHint("Rings a bell at every minute of the sit, or taps gently when sits are silent.")
                 if minuteBells {
                     ForEach(MinuteBell.allCases) { bellChoice($0) }
@@ -27,7 +28,7 @@ struct MinuteBellView: View {
                 Text(footer)
             }
         }
-        .navigationTitle("Bells")
+        .navigationTitle("Bell each minute")
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { preview.stopAll() }
     }
@@ -61,6 +62,7 @@ struct MinuteBellView: View {
             }
             .contentShape(Rectangle())
         }
+        .changedMark(minuteBell == bell && bell != .standard)
         .accessibilityAddTraits(minuteBell == bell ? .isSelected : [])
         .accessibilityHint("Chooses this bell and plays it.")
     }

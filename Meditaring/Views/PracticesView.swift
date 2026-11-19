@@ -12,6 +12,7 @@ struct PracticesView: View {
                         Label(practice: mode)
                     }
                     .disabled(!practices.canDisable(mode))
+                    .changedMark(!practices.isEnabled(mode))
                 }
                 .onMove { practices.move(fromOffsets: $0, toOffset: $1) }
                 if practices.hasCustomOrder {

@@ -1,3 +1,4 @@
+import os
 import SwiftData
 import SwiftUI
 
@@ -13,6 +14,15 @@ struct MeditaringApp: App {
         } catch {
             fatalError("Couldn't open the sit store: \(error)")
         }
+        // Sits saved before 1.2 have no ID of their own yet. A failure here is tried again on the next launch.
+        do {
+            try SitIdentity.backfill(in: container.mainContext)
+        } catch {
+            Logger(subsystem: "com.sglavoie.meditaring", category: "store").error("Couldn't give older sits their IDs: \(error)")
+        }
+        // Settings follow the meditator through iCloud, in the builds whose sits do. The dev
+        // variant has neither, so its settings stay on the device with its sample history.
+        if SitStore.cloudKitContainer != nil { SettingsSync.startShared() }
         Typography.applySerifTitles()
         #if DEBUG
         SampleSits.seedIfConfigured(container)

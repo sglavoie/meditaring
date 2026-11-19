@@ -69,6 +69,8 @@ targets:
       properties:
         com.apple.developer.icloud-services: [CloudKit]
         com.apple.developer.icloud-container-identifiers: [iCloud.com.sglavoie.meditaring]
+        # Settings follow the meditator to each iPhone through iCloud's key-value store (App/SettingsSync.swift).
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
         # CloudKit wakes the app with silent pushes when another device saves a sit.
         aps-environment: development
         # Saves sits as Mindful Minutes and ratings as State of Mind, when turned on in Settings.

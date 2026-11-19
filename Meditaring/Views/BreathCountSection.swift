@@ -14,25 +14,29 @@ struct BreathCountSection: View {
             Toggle(isOn: $counting.isOn.animation(Motion.change)) {
                 Label("Count breaths", systemImage: "number")
             }
+            .changedMark(counting.isOn)
             .accessibilityHint("Count each breath from one to ten, then start again at one.")
             if counting.isOn {
                 Stepper(value: $counting.seconds, in: BreathCounting.secondsRange) {
                     LabeledContent {
                         Text("\(counting.seconds) s").monospacedDigit()
                     } label: {
-                        Label("Each breath", systemImage: "metronome")
+                        Label("Seconds a count lasts", systemImage: "metronome")
                     }
                 }
+                .changedMark(counting.seconds != BreathCounting().seconds)
                 Toggle(isOn: $counting.bells) {
                     Label("A bell at each count", systemImage: "bell")
                 }
                 // The last of the two left on can't be turned off: something has to mark the count.
                 .disabled(!counting.taps)
+                .changedMark(!counting.bells)
                 .accessibilityHint("A soft bell rings with each breath, rising in pitch from one to ten.")
                 Toggle(isOn: $counting.taps) {
                     Label("A tap at each count", systemImage: "hand.tap")
                 }
                 .disabled(!counting.bells)
+                .changedMark(!counting.taps)
                 .accessibilityHint("A firm tap at one and a soft tap at every other count, so you can follow the count by touch.")
                 tryPace
             }
@@ -44,7 +48,7 @@ struct BreathCountSection: View {
     }
 
     /// Counts at the chosen pace, as a sit would, until stopped, so the pace can be set by breathing
-    /// along: a change to Each breath takes hold at once.
+    /// along: a change to Seconds a count lasts takes hold at once.
     private var tryPace: some View {
         Button {
             if pace.isRunning {
@@ -71,7 +75,7 @@ struct BreathCountSection: View {
             }
         }
         .accessibilityValue(pace.isRunning ? Text(pace.count, format: .number) : Text(""))
-        .accessibilityHint("Plays the count at this pace, as a sit would, until you stop it. Breathe along and change Each breath until it matches you.")
+        .accessibilityHint("Plays the count at this pace, as a sit would, until you stop it. Breathe along and change Seconds a count lasts until it matches you.")
         .onDisappear { pace.stop() }
     }
 
@@ -87,7 +91,7 @@ struct BreathCountSection: View {
         text += " " + (counting.taps
             ? String(localized: "A firm tap marks each count of one and a soft tap every other count, even when sits play sound only.", comment: "Natural breath settings, Counting: the footer, with counting and its taps on; follows the footer's first sentences")
             : String(localized: "With the phone face down, or with Haptics only on, taps stand in for the bells.", comment: "Natural breath settings, Counting: the footer, with counting on, its bells on and its taps off; follows the footer's first sentences"))
-        text += " " + String(localized: "Try this pace to breathe along, and change Each breath until it feels like your own.", comment: "Natural breath settings, Counting: the footer's last sentence, with counting on; 'Try this pace' and 'Each breath' name the controls above")
+        text += " " + String(localized: "Try this pace to breathe along, and change Seconds a count lasts until it feels like your own.", comment: "Natural breath settings, Counting: the footer's last sentence, with counting on; 'Try this pace' and 'Seconds a count lasts' name the controls above")
         return text
     }
 }

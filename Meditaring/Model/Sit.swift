@@ -35,6 +35,11 @@ final class Sit {
     /// A word or a line carved into the ring after the sit, in the meditator's own words. Empty
     /// for most sits: it's offered, never asked for.
     var note: String = ""
+    /// The sit's own lasting ID, the same on every phone it syncs to. Optional rather than
+    /// defaulted: a default would be evaluated once by a migration and shared by every older sit,
+    /// so new sits get one when they're made and older ones are given theirs on launch
+    /// (`SitIdentity.backfill`). Not `id`, which `@Model` already uses for the store's identifier.
+    var uuid: UUID?
 
     var mode: SessionMode {
         SessionMode(rawValue: modeRawValue) ?? .default
@@ -48,6 +53,7 @@ final class Sit {
         sitSeconds = 0
         catchOffsets = []
         completed = false
+        uuid = UUID()
     }
 
     /// Every time the sit was paused, in order.
@@ -76,7 +82,7 @@ final class Sit {
         SitSnapshot(startedAt: startedAt, plannedSeconds: plannedSeconds, sitSeconds: sitSeconds,
                     catchOffsets: catchOffsets, completed: completed, mode: mode, timing: timing,
                     pauses: pauses, extraSeconds: extraSeconds, moodBefore: moodBefore, moodAfter: moodAfter,
-                    note: note)
+                    note: note, uuid: uuid)
     }
 
     /// `group` is what the ring can be highlighted by on the tree it's drawn in.
@@ -104,6 +110,9 @@ struct SitSnapshot: Equatable {
     var moodBefore: Int?
     var moodAfter: Int?
     var note: String = ""
+    /// The sit's ID, so a redone sit is the same sit. Nil only for a snapshot made by hand, whose
+    /// sit gets a new one.
+    var uuid: UUID?
 
     /// A new sit with these values, ready to insert.
     func makeSit() -> Sit {
@@ -116,6 +125,7 @@ struct SitSnapshot: Equatable {
         sit.moodBefore = moodBefore
         sit.moodAfter = moodAfter
         sit.note = note
+        if let uuid { sit.uuid = uuid }
         return sit
     }
 }
