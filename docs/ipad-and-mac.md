@@ -95,11 +95,10 @@ and two Fine-tuning footers. An iPad keeps the touch wording, minus haptics and 
 
 ## Before the first iPad and Mac release
 
-1. Sign this Mac's Xcode in to the team (Xcode › Settings › Accounts), then `just mac` once, so
-   automatic signing registers the Mac, makes a development certificate here, and adds Mac
-   Catalyst to the App IDs with iCloud, the App Group and push. Until Xcode has an account,
-   `just mac` fails with "No Accounts". Check that signing accepts HealthKit for Mac Catalyst; if
-   it doesn't, the entitlement needs a Mac-only entitlements file without it.
+1. Done November 19, 2026: this Mac's Xcode is signed in to the team, and `just mac` registered
+   the Mac (`-allowProvisioningDeviceRegistration`, which `xcodebuild` needs to add a device) and
+   signed the app and widgets with iCloud, the App Group, push (as `com.apple.developer.aps-environment`)
+   and HealthKit, which Apple accepts for Mac Catalyst.
 2. In App Store Connect, add the macOS platform to the existing record (Mac Catalyst apps share
    the iOS app's record), then upload with `just mac-upload` beside `just upload`.
 3. Screenshots: `just screenshots` makes the iPad's and the Mac's too, with captions of their own
@@ -111,7 +110,6 @@ and two Fine-tuning footers. An iPad keeps the touch wording, minus haptics and 
 - Dragging the trees and clicking the arrows on the Mac: laid out and seen, but not clicked.
 - The space bar, Esc, Return and a secondary click in a sit: built and laid out, but not pressed,
   since driving the Mac app's keyboard from a script takes focus away from the desktop.
-- Signing for the Mac, with the iCloud container, App Group, push and HealthKit entitlements.
 - Sits syncing between an iPhone and an iPad or a Mac, and settings following.
 - The Mac's media keys and AirPods marking returns, and whether the Mac's display stays awake
   through a long sit (`isIdleTimerDisabled`).

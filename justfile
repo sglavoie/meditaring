@@ -66,7 +66,7 @@ device: gen
     echo "Building for device $udid…"
     xcodebuild build -project {{project}} -scheme {{scheme}} -configuration Debug \
         -destination "platform=iOS,id=$udid" -derivedDataPath {{derived}} \
-        -allowProvisioningUpdates DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic -quiet
+        -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic -quiet
     xcrun devicectl device install app --device "$udid" {{derived}}/Build/Products/Debug-iphoneos/Meditaring.app
     xcrun devicectl device process launch --terminate-existing --device "$udid" {{bundle_id}} \
         || echo "Installed, but couldn't launch it. Unlock your iPhone and open Meditaring."
@@ -104,12 +104,13 @@ sim-dev days="2555": gen
 mac-build: gen
     xcodebuild build -project {{project}} -scheme {{scheme}} -destination "{{mac_destination}}" -derivedDataPath {{mac_derived}} CODE_SIGNING_ALLOWED=NO -quiet
 
-# Build, sign and open the Mac app (Mac Catalyst) on this Mac; the first run registers it for signing
+# Build, sign and open the Mac app (Mac Catalyst) on this Mac; the first run registers this Mac with the team
 mac: gen
     #!/usr/bin/env bash
     set -euo pipefail
     xcodebuild build -project {{project}} -scheme {{scheme}} -configuration Debug -destination "{{mac_destination}}" \
-        -derivedDataPath {{mac_derived}} -allowProvisioningUpdates DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic -quiet
+        -derivedDataPath {{mac_derived}} -allowProvisioningUpdates -allowProvisioningDeviceRegistration \
+        DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic -quiet
     open {{mac_derived}}/Build/Products/Debug-maccatalyst/Meditaring.app
 
 # Build and open "Meditaring Dev" on this Mac, signed to run locally and seeded with `days` of sample history
