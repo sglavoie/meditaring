@@ -6443,19 +6443,19 @@
         }
       }
     },
-    "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Settings stay on each phone." : {
-      "comment" : "Settings, Your sits: iCloud's footer: iCloud backup is on",
+    "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Your settings come along too, apart from the reminder, Apple Health and those tied to this phone." : {
+      "comment" : "Settings, Your sits: iCloud's footer: iCloud backup is on; settings sync along with the sits",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada sesión se guarda en tu iCloud y aparece en cada iPhone con esa cuenta, así que un teléfono perdido o nuevo conserva tus árboles. Los ajustes se quedan en cada teléfono."
+            "value" : "Cada sesión se guarda en tu iCloud y aparece en cada iPhone con esa cuenta, así que un teléfono perdido o nuevo conserva tus árboles. Tus ajustes también te acompañan, salvo el recordatorio, Salud y los propios de este teléfono."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque assise est sauvegardée dans ton iCloud et apparaît sur chaque iPhone connecté à ce compte, si bien qu’un téléphone perdu ou nouveau garde tes arbres. Les réglages restent propres à chaque téléphone."
+            "value" : "Chaque assise est sauvegardée dans ton iCloud et apparaît sur chaque iPhone connecté à ce compte, si bien qu’un téléphone perdu ou nouveau garde tes arbres. Tes réglages suivent aussi, sauf le rappel, Santé et ceux propres à ce téléphone."
           }
         }
       }

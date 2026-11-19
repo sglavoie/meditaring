@@ -20,6 +20,9 @@ struct MeditaringApp: App {
         } catch {
             Logger(subsystem: "com.sglavoie.meditaring", category: "store").error("Couldn't give older sits their IDs: \(error)")
         }
+        // Settings follow the meditator through iCloud, in the builds whose sits do. The dev
+        // variant has neither, so its settings stay on the device with its sample history.
+        if SitStore.cloudKitContainer != nil { SettingsSync.startShared() }
         Typography.applySerifTitles()
         #if DEBUG
         SampleSits.seedIfConfigured(container)

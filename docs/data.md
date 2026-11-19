@@ -8,7 +8,77 @@ Every sit is mirrored to your private iCloud database as it's saved, so a lost o
 iPhone keeps every ring, and each iPhone signed in to the same account grows the same trees.
 Sits saved before sync existed upload on the first launch with it. Without an iCloud account
 they're kept on the phone and upload once you sign in. **Settings → Your sits** shows whether
-sync is on. Settings themselves stay on each phone.
+sync is on. Settings come along too, apart from a few that belong to each phone: see
+**Settings in iCloud**.
+
+## Settings in iCloud
+
+Choices about how sits play follow you to each iPhone signed in to the same iCloud, through
+iCloud's key-value store (`App/SettingsSync.swift`), so a new phone sits the way the old one did.
+A change on one phone reaches the others; the last change wins, and nothing is merged. On a phone's
+first launch with sync, a choice already in iCloud replaces the phone's default, but one the phone
+had already made itself is kept and sent up instead. The dev variant has no iCloud, so its settings
+stay on the device.
+
+Some stay on each phone: the reminder (a notification on this phone, so two phones would both
+ring), Apple Health (only the phone a sit was sat on saves it), face down for silence, sounds
+placed around you and kept still (they depend on the headphones), following the seasons (iOS asks
+on each phone), and what the screens remember rather than what you chose. A key added later
+follows the same split: a choice about how sits play syncs; anything tied to this phone's
+hardware, permissions or notifications, or a screen's own state, stays.
+
+Every key the app keeps in `UserDefaults`, and in the App Group it shares with the widgets.
+*Per practice* keys end in the practice's name (`natural`, `cyclicSigh`, `bodyScan`,
+`lovingKindness`, `openAwareness`, `box`); *per tree* ones in `all` or a practice's name.
+
+| Key | Default | Sync or stays |
+| --- | --- | --- |
+| `hiddenPractices` (practices shown and their order) | every practice, in the app's order | sync |
+| `sitLengths` (the four lengths) | `3,5,10,15` | sync |
+| `sitLengthChoice.`*tree* (length chosen) | the second length, or the old `sessionMinutes.`*tree* | sync |
+| `sitLengthCustom.`*tree* (custom length) | 20 minutes | sync |
+| `boxTiming` | `4,4,4,4` | sync |
+| `sighTiming` | `3,6` | sync |
+| `breathCounting` (count breaths) | off, 6 s, bells and taps | sync |
+| `bodyScanParts` | 10 | sync |
+| `focusCue.`*practice* (rising bells or voice) | bells | sync |
+| `speaksFocuses.`*practice* | on | sync |
+| `voiceVolume.`*practice* | 0.6 | sync |
+| `remindsToAllow.`*practice* ("let it be" midway) | on | sync |
+| `minuteBell.`*practice* (a bell each minute) | off | sync |
+| `minuteBellSound.`*practice* | soft bell | sync |
+| `backgroundSound.`*practice* | off, volume 0.5 | sync |
+| `breathSound.`*practice* (breath cue) | tones | sync |
+| `breathVolume.`*practice* | 0.6 | sync |
+| `breathTones` | G3 to D4, shh | sync |
+| `breathLight` | on | sync |
+| `returnSound` | chime | sync |
+| `hapticsOnly`, `soundOnly` (sits play) | off | sync |
+| `keepSittingAfterBell` | off | sync |
+| `moodRatings` (rate how you feel) | off | sync |
+| `launchSound` (opening sound) | on | sync |
+| `showSessionHint` (show tap hint) | on | sync |
+| `dimSessionText`, `sessionDimLevel` (the sit's text dims) | on, 0.22 | sync |
+| `whyShowsBeforeSit` | on | sync |
+| `reminder.on`, `reminder.minutes`, `reminder.anchor`, `reminder.customRoutine`, `reminder.week` | off, 8:00, no routine, every day | stays |
+| `health.mindfulMinutes`, `health.stateOfMind` | off | stays |
+| `faceDownSilences` | on | stays |
+| `spatialSound`, `spatialFollowsHead` | on, off | stays |
+| `iconFollowsSeasons` | off | stays |
+| `homePage` | `natural` | stays |
+| `statsPeriod` | month | stays |
+| `treeSeenAt` | never | stays |
+| `treeHintsSeen`, `treeHintShownAt` (hints told) | none, never | stays |
+| `sessionHintRetired` (the tap hint retired) | no | stays |
+| `introSeen` | no | stays |
+| `startingPlanStartedAt` | not started | stays |
+| `whyLastShownAt` | never | stays |
+| `yearsCelebrated` | 0 | stays |
+| `voiceSet.last.`*practice*, `breathSet.last.`*practice* (the recording last used, so the next sit picks another) | none | stays |
+| `sessionMinutes.`*tree* (lengths saved before 1.0's dials, read once) | none | stays |
+| `settingsSync.started` (sync has run on this phone) | no | stays |
+| `treeSummary` (App Group: the widgets' totals) | none | stays |
+| `pendingSit` (App Group: a sit asked for from Siri or Control Center) | none | stays |
 
 ## Apple Health
 

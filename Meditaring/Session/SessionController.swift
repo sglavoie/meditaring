@@ -51,7 +51,7 @@ final class SessionController {
     /// `@AppStorage` key for replacing every sound with haptics.
     static let hapticsOnlyKey = SitCues.hapticsOnlyKey
     /// `@AppStorage` key for carrying on past the bell until the meditator ends the sit.
-    static let keepSittingKey = "keepSittingAfterBell"
+    nonisolated static let keepSittingKey = "keepSittingAfterBell"
     /// `@AppStorage` key for letting a sit fall silent while the phone lies face down. On unless turned off.
     static let faceDownSilencesKey = "faceDownSilences"
     /// `@AppStorage` key for a practice's bell each minute, kept per practice.

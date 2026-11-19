@@ -167,7 +167,7 @@ struct YourSitsView: View {
         if !SitStore.hasAccount {
             return String(localized: "Sign in to iCloud in the Settings app to back up your sits. Until then they're kept on this phone only.", comment: "Settings, Your sits: iCloud's footer: no iCloud account signed in")
         }
-        return String(localized: "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Settings stay on each phone.", comment: "Settings, Your sits: iCloud's footer: iCloud backup is on")
+        return String(localized: "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Your settings come along too, apart from the reminder, Apple Health and those tied to this phone.", comment: "Settings, Your sits: iCloud's footer: iCloud backup is on; settings sync along with the sits")
     }
 }
 

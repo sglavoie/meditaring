@@ -15,6 +15,13 @@ How the code is laid out, and what still needs a real device. Back to the [READM
   default: new sits get one when they're made, `SitSnapshot` carries it through undo and redo, and
   `SitIdentity.backfill` gives older sits theirs on launch. Apple Health still finds a sit's
   samples by its start time.
+- `App/SettingsSync.swift` mirrors the settings that follow the meditator (`SettingsSync.syncedKeys`)
+  between `UserDefaults` and `NSUbiquitousKeyValueStore`, behind a `SettingsCloud` protocol so
+  tests use a store kept in memory. It watches `UserDefaults.didChangeNotification` and sends the
+  synced keys that changed; another phone's change is written into `UserDefaults`, where
+  `@AppStorage` picks it up. `MeditaringApp` starts it only when the build has a CloudKit
+  container. A new setting is added to `syncedKeys` or left out by the rule in
+  [Your sits](data.md#settings-in-icloud), and listed in its table.
 - `Session/SessionPlan.swift` describes the whole session as a pure function of elapsed time.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
 - `Session/NoiseGenerator.swift` synthesizes the background noises and tones, and

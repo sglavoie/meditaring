@@ -1,0 +1,190 @@
+import Foundation
+
+/// The few calls `SettingsSync` makes on iCloud's key-value store, so tests can hand it one kept
+/// in memory.
+protocol SettingsCloud: AnyObject {
+    func object(forKey key: String) -> Any?
+    func set(_ value: Any?, forKey key: String)
+    func removeObject(forKey key: String)
+    @discardableResult func synchronize() -> Bool
+}
+
+extension NSUbiquitousKeyValueStore: SettingsCloud {}
+
+/// Carries the meditator's choices about how sits play to each iPhone signed in to the same
+/// iCloud, through `NSUbiquitousKeyValueStore`: last change wins, nothing is merged. Only the keys
+/// in `syncedKeys` go. The reminder, Apple Health, anything tied to this phone's headphones or
+/// permissions, and the screens' own state stay on each phone (`docs/data.md` lists them all).
+///
+/// A change made here is written through to iCloud; one from another phone is written into
+/// `UserDefaults`, so every `@AppStorage` view shows it. On the first launch with sync, a value
+/// already in iCloud wins over a default, but one this phone set itself is uploaded instead.
+final class SettingsSync: @unchecked Sendable {
+    /// Every key that follows the meditator, per practice and per tree where it's kept that way.
+    static let syncedKeys: [String] = {
+        var keys = [
+            PracticeSet.storageKey,
+            SitLengths.storageKey,
+            BoxTiming.storageKey,
+            SighTiming.storageKey,
+            BreathCounting.storageKey,
+            FocusParts.storageKey,
+            ReturnSound.storageKey,
+            SitCues.hapticsOnlyKey,
+            SitCues.soundOnlyKey,
+            BreathTones.storageKey,
+            BreathLight.key,
+            SessionController.keepSittingKey,
+            Mood.ratingsKey,
+            LaunchSound.key,
+            SitTextBrightness.showHintKey,
+            SitTextBrightness.dimKey,
+            SitTextBrightness.levelKey,
+            Why.showsKey,
+        ]
+        for mode in SessionMode.allCases {
+            keys += [
+                FocusCue.storageKey(mode),
+                SessionController.speaksFocusesKey(mode),
+                SessionController.voiceVolumeKey(mode),
+                SessionController.remindsToAllowKey(mode),
+                SessionController.minuteBellKey(mode),
+                MinuteBell.storageKey(mode),
+                BackgroundSound.storageKey(mode),
+                BreathSound.storageKey(mode),
+                BreathSound.volumeKey(mode),
+            ]
+        }
+        for scope in ["all"] + SessionMode.allCases.map(\.rawValue) {
+            keys += [LengthChoice.storageKey(scope), LengthChoice.customKey(scope)]
+        }
+        return keys
+    }()
+
+    /// Kept on this phone: whether sync has run here before, so the first-launch rule runs once.
+    static let startedKey = "settingsSync.started"
+
+    private let defaults: UserDefaults
+    private let cloud: SettingsCloud
+    private let keys: [String]
+    /// Recursive: writing into `UserDefaults` posts `didChangeNotification` on the same thread.
+    private let lock = NSRecursiveLock()
+    /// Set while this writes into `UserDefaults` itself, so the change isn't taken for the meditator's.
+    private var applying = false
+    /// What each synced key held when last mirrored, to tell which ones a change touched.
+    private var known: [String: Any] = [:]
+    /// Keys this phone set itself before it first synced. iCloud may not have answered yet on the
+    /// first launch, and then drops what was written meanwhile, so these go up again when it does.
+    private var ownBeforeSync: Set<String> = []
+    private var observers: [NSObjectProtocol] = []
+
+    init(defaults: UserDefaults = .standard, cloud: SettingsCloud = NSUbiquitousKeyValueStore.default,
+         keys: [String] = SettingsSync.syncedKeys) {
+        self.defaults = defaults
+        self.cloud = cloud
+        self.keys = keys
+    }
+
+    deinit { stop() }
+
+    /// The one sync the app runs, started at launch in builds with iCloud.
+    nonisolated(unsafe) private static var shared: SettingsSync?
+
+    static func startShared() {
+        guard shared == nil else { return }
+        let sync = SettingsSync()
+        sync.start()
+        shared = sync
+    }
+
+    /// Reconciles this phone with iCloud, then follows changes both ways.
+    func start() {
+        guard observers.isEmpty else { return }
+        cloud.synchronize()
+        reconcile()
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: UserDefaults.didChangeNotification,
+                                            object: defaults, queue: nil) { [weak self] _ in
+            self?.localChanged()
+        })
+        if let store = cloud as? NSUbiquitousKeyValueStore {
+            observers.append(center.addObserver(
+                forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+                object: store, queue: nil) { [weak self] note in
+                    let info = note.userInfo
+                    self?.cloudChanged(
+                        keys: info?[NSUbiquitousKeyValueStoreChangedKeysKey] as? [String],
+                        reason: info?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int)
+                })
+        }
+    }
+
+    func stop() {
+        observers.forEach(NotificationCenter.default.removeObserver)
+        observers = []
+    }
+
+    /// At launch: a value in iCloud wins, except on this phone's first launch with sync, where one
+    /// this phone set itself goes up instead. A value only this phone has goes up.
+    func reconcile() {
+        lock.lock(); defer { lock.unlock() }
+        applying = true; defer { applying = false }
+        let first = !defaults.bool(forKey: Self.startedKey)
+        for key in keys {
+            let local = defaults.object(forKey: key)
+            if first, local != nil { ownBeforeSync.insert(key) }
+            if let remote = cloud.object(forKey: key), !(first && local != nil) {
+                write(remote, forKey: key)
+            } else if let local {
+                cloud.set(local, forKey: key)
+            }
+            known[key] = defaults.object(forKey: key)
+        }
+        // Set after the loop and outside `keys`, so it never reaches iCloud itself.
+        defaults.set(true, forKey: Self.startedKey)
+    }
+
+    /// Something changed in `UserDefaults`: sends whichever synced keys now hold something new.
+    func localChanged() {
+        lock.lock(); defer { lock.unlock() }
+        guard !applying else { return }
+        for key in keys {
+            let value = defaults.object(forKey: key)
+            guard !Self.same(value, known[key]) else { continue }
+            known[key] = value
+            if let value { cloud.set(value, forKey: key) } else { cloud.removeObject(forKey: key) }
+        }
+    }
+
+    /// iCloud brought changes from another phone, or its first answer on this one.
+    func cloudChanged(keys changed: [String]?, reason: Int?) {
+        lock.lock(); defer { lock.unlock() }
+        applying = true; defer { applying = false }
+        let initial = reason == NSUbiquitousKeyValueStoreInitialSyncChange
+        for key in changed ?? keys where keys.contains(key) {
+            // iCloud's first answer drops what this phone wrote before it, so its own choices go up again.
+            if initial, ownBeforeSync.contains(key), let local = defaults.object(forKey: key) {
+                cloud.set(local, forKey: key)
+            } else {
+                write(cloud.object(forKey: key), forKey: key)
+            }
+            ownBeforeSync.remove(key)
+            known[key] = defaults.object(forKey: key)
+        }
+    }
+
+    /// Writes into `UserDefaults` only what differs, so an unchanged value never wakes the views.
+    private func write(_ value: Any?, forKey key: String) {
+        let current = defaults.object(forKey: key)
+        guard !Self.same(value, current) else { return }
+        if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+    }
+
+    private static func same(_ a: Any?, _ b: Any?) -> Bool {
+        switch (a, b) {
+        case (nil, nil): true
+        case let (a as NSObject, b as NSObject): a.isEqual(b)
+        default: false
+        }
+    }
+}
