@@ -36,7 +36,8 @@ struct SettingsSyncTests {
         SitTextBrightness.hintRetiredKey, StartingPlan.introSeenKey, StartingPlan.startedKey,
         Why.lastShownKey, YearOfRings.celebratedKey,
         VoiceSets.lastSetKey(.bodyScan), BreathSets.lastSetKey(.cyclicSigh), "sessionMinutes.natural",
-        TreeSummary.key, PendingSit.key, SettingsSync.startedKey,
+        TreeSummary.key, PendingSit.key, SettingsSync.startedKey, SettingsSync.pendingKey,
+        SettingsSync.awaitingKey,
     ]
 
     private func sync() -> SettingsSync { SettingsSync(defaults: defaults, cloud: cloud) }
@@ -102,6 +103,55 @@ struct SettingsSyncTests {
         #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
 
         // From then on another phone's change is taken.
+        cloud.values[ReturnSound.storageKey] = ReturnSound.chime.rawValue
+        sync.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.chime.rawValue)
+    }
+
+    @Test func iCloudsFirstAnswerOnALaterLaunchKeepsThisPhonesChoice() {
+        defaults.set(ReturnSound.bowl.rawValue, forKey: ReturnSound.storageKey)
+        var first: SettingsSync? = sync()
+        first?.start()
+        first?.stop()
+        first = nil
+
+        // iCloud first answers only on the next launch, having dropped what was sent before it.
+        cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
+        let next = sync()
+        next.start()
+        defer { next.stop() }
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
+        cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
+        next.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreInitialSyncChange)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
+        #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
+        #expect(defaults.object(forKey: SettingsSync.pendingKey) == nil)
+        #expect(defaults.object(forKey: SettingsSync.awaitingKey) == nil)
+
+        // Answered: another phone's change is taken from now on, on this launch and the next.
+        cloud.values[ReturnSound.storageKey] = ReturnSound.chime.rawValue
+        next.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.chime.rawValue)
+        next.stop()
+        cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
+        let third = sync()
+        third.start()
+        defer { third.stop() }
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.tingsha.rawValue)
+    }
+
+    @Test func aChoiceMadeBeforeICloudFirstAnswersIsKept() {
+        let sync = sync()
+        sync.start()
+        defer { sync.stop() }
+        defaults.set(ReturnSound.bowl.rawValue, forKey: ReturnSound.storageKey)
+        #expect(defaults.stringArray(forKey: SettingsSync.pendingKey) == [ReturnSound.storageKey])
+
+        cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
+        sync.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreInitialSyncChange)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
+        #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
+
         cloud.values[ReturnSound.storageKey] = ReturnSound.chime.rawValue
         sync.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
         #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.chime.rawValue)

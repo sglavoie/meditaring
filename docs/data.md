@@ -17,7 +17,8 @@ Choices about how sits play follow you to each iPhone signed in to the same iClo
 iCloud's key-value store (`App/SettingsSync.swift`), so a new phone sits the way the old one did.
 A change on one phone reaches the others; the last change wins, and nothing is merged. On a phone's
 first launch with sync, a choice already in iCloud replaces the phone's default, but one the phone
-had already made itself is kept and sent up instead. The dev variant has no iCloud, so its settings
+had already made itself is kept and sent up instead. So is one made before iCloud first answers,
+even when that answer comes on a later launch; after it, a change from another phone wins. The dev variant has no iCloud, so its settings
 stay on the device.
 
 Some stay on each phone: the reminder (a notification on this phone, so two phones would both
@@ -77,6 +78,8 @@ Every key the app keeps in `UserDefaults`, and in the App Group it shares with t
 | `voiceSet.last.`*practice*, `breathSet.last.`*practice* (the recording last used, so the next sit picks another) | none | stays |
 | `sessionMinutes.`*tree* (lengths saved before 1.0's dials, read once) | none | stays |
 | `settingsSync.started` (sync has run on this phone) | no | stays |
+| `settingsSync.pending` (choices to send up when iCloud first answers) | none | stays |
+| `settingsSync.awaitingServer` (iCloud hasn't first answered yet) | no | stays |
 | `treeSummary` (App Group: the widgets' totals) | none | stays |
 | `pendingSit` (App Group: a sit asked for from Siri or Control Center) | none | stays |
 
