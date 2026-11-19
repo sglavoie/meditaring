@@ -37,7 +37,7 @@ struct SettingsSyncTests {
         Why.lastShownKey, YearOfRings.celebratedKey,
         VoiceSets.lastSetKey(.bodyScan), BreathSets.lastSetKey(.cyclicSigh), "sessionMinutes.natural",
         TreeSummary.key, PendingSit.key, SettingsSync.startedKey, SettingsSync.pendingKey,
-        SettingsSync.awaitingKey,
+        SettingsSync.awaitingKey, SettingsSync.mirroredKey,
     ]
 
     private func sync() -> SettingsSync { SettingsSync(defaults: defaults, cloud: cloud) }
@@ -168,6 +168,43 @@ struct SettingsSyncTests {
         #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.tingsha.rawValue)
         // A value only this phone has goes up.
         #expect(cloud.values[BreathLight.key] as? Bool == true)
+    }
+
+    @Test func aRemovalFromAnotherPhoneWhileThisOneWasClosedIsKept() {
+        defaults.set(ReturnSound.bowl.rawValue, forKey: ReturnSound.storageKey)
+        var first: SettingsSync? = sync()
+        first?.start()
+        first?.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreInitialSyncChange)
+        #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
+        first?.stop()
+        first = nil
+
+        // Another phone resets the practice while this one is closed.
+        cloud.values[ReturnSound.storageKey] = nil
+        let writes = cloud.writes.count
+        let next = sync()
+        next.start()
+        defer { next.stop() }
+        #expect(defaults.object(forKey: ReturnSound.storageKey) == nil)
+        #expect(cloud.values[ReturnSound.storageKey] == nil)
+        #expect(cloud.writes.count == writes)
+
+        // A choice made here afterwards still goes up.
+        defaults.set(ReturnSound.chime.rawValue, forKey: ReturnSound.storageKey)
+        #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.chime.rawValue)
+    }
+
+    @Test func aValueThatNeverWentThroughICloudStillGoesUpOnALaterLaunch() {
+        // Synced on an earlier launch, but this key never reached iCloud (an install from before
+        // keys were tracked, or a key newly synced).
+        defaults.set(true, forKey: SettingsSync.startedKey)
+        defaults.set([PracticeSet.storageKey], forKey: SettingsSync.mirroredKey)
+        defaults.set(ReturnSound.bowl.rawValue, forKey: ReturnSound.storageKey)
+        let sync = sync()
+        sync.start()
+        defer { sync.stop() }
+        #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
     }
 
     @Test func staysKeysAreNeverSent() {

@@ -80,6 +80,7 @@ Every key the app keeps in `UserDefaults`, and in the App Group it shares with t
 | `settingsSync.started` (sync has run on this phone) | no | stays |
 | `settingsSync.pending` (choices to send up when iCloud first answers) | none | stays |
 | `settingsSync.awaitingServer` (iCloud hasn't first answered yet) | no | stays |
+| `settingsSync.mirrored` (settings that have been through iCloud, so one gone from it was removed by another phone) | none | stays |
 | `treeSummary` (App Group: the widgets' totals) | none | stays |
 | `pendingSit` (App Group: a sit asked for from Siri or Control Center) | none | stays |
 

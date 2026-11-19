@@ -20,6 +20,8 @@ extension NSUbiquitousKeyValueStore: SettingsCloud {}
 /// `UserDefaults`, so every `@AppStorage` view shows it. On the first launch with sync, a value
 /// already in iCloud wins over a default, but one this phone set itself is uploaded instead, and so
 /// is one set here before iCloud first answers, even if that answer comes on a later launch.
+/// Once a key has gone through iCloud, finding it gone there at launch means another phone removed
+/// it (a reset, say), so it's removed here too rather than sent up again.
 final class SettingsSync: @unchecked Sendable {
     /// Every key that follows the meditator, per practice and per tree where it's kept that way.
     static let syncedKeys: [String] = {
@@ -69,6 +71,9 @@ final class SettingsSync: @unchecked Sendable {
     static let pendingKey = "settingsSync.pending"
     /// Kept on this phone: set from the first launch with sync until iCloud first answers.
     static let awaitingKey = "settingsSync.awaitingServer"
+    /// Kept on this phone: the synced keys whose value has gone up to or come down from iCloud, so
+    /// one missing there later reads as removed by another phone, not as never sent.
+    static let mirroredKey = "settingsSync.mirrored"
 
     private let defaults: UserDefaults
     private let cloud: SettingsCloud
@@ -82,6 +87,8 @@ final class SettingsSync: @unchecked Sendable {
     /// Keys this phone set itself before iCloud first answered. iCloud drops what was written
     /// meanwhile, so these go up again when it does; mirrored in `pendingKey` to outlast a relaunch.
     private var ownBeforeSync: Set<String> = []
+    /// Keys whose value has passed through iCloud; mirrored in `mirroredKey`.
+    private var mirrored: Set<String> = []
     private var observers: [NSObjectProtocol] = []
 
     init(defaults: UserDefaults = .standard, cloud: SettingsCloud = NSUbiquitousKeyValueStore.default,
@@ -132,27 +139,37 @@ final class SettingsSync: @unchecked Sendable {
 
     /// At launch: a value in iCloud wins, except one this phone set itself before iCloud first
     /// answered (on its first launch with sync, or since), which goes up instead. A value only this
-    /// phone has goes up.
+    /// phone has goes up, unless it went through iCloud before: then another phone removed it, and
+    /// it's removed here too.
     func reconcile() {
         lock.lock(); defer { lock.unlock() }
         applying = true; defer { applying = false }
         let first = !defaults.bool(forKey: Self.startedKey)
+        let awaiting = first || defaults.bool(forKey: Self.awaitingKey)
         ownBeforeSync = first ? [] : Set(defaults.stringArray(forKey: Self.pendingKey) ?? [])
+        mirrored = first ? [] : Set(defaults.stringArray(forKey: Self.mirroredKey) ?? [])
         for key in keys {
             let local = defaults.object(forKey: key)
             if first, local != nil { ownBeforeSync.insert(key) }
             if ownBeforeSync.contains(key) {
                 upload(local, forKey: key)
+                if local != nil { mirrored.insert(key) }
             } else if let remote = cloud.object(forKey: key) {
                 write(remote, forKey: key)
+                mirrored.insert(key)
+            } else if local != nil, !awaiting, mirrored.contains(key) {
+                // Gone from iCloud since this phone last saw it there: another phone removed it.
+                write(nil, forKey: key)
             } else if let local {
                 cloud.set(local, forKey: key)
+                mirrored.insert(key)
             }
             known[key] = defaults.object(forKey: key)
         }
         // Set after the loop and outside `keys`, so they never reach iCloud themselves.
         if first { defaults.set(true, forKey: Self.awaitingKey) }
         savePending()
+        saveMirrored()
         defaults.set(true, forKey: Self.startedKey)
     }
 
@@ -167,12 +184,14 @@ final class SettingsSync: @unchecked Sendable {
             guard !Self.same(value, known[key]) else { continue }
             known[key] = value
             upload(value, forKey: key)
+            if value != nil, mirrored.insert(key).inserted { owned = true }
             // Until iCloud first answers, a choice made here is this phone's own and goes up again.
             if awaiting, ownBeforeSync.insert(key).inserted { owned = true }
         }
         if owned {
             applying = true; defer { applying = false }
             savePending()
+            saveMirrored()
         }
     }
 
@@ -184,22 +203,28 @@ final class SettingsSync: @unchecked Sendable {
         for key in changed ?? keys where keys.contains(key) {
             // iCloud's first answer drops what this phone wrote before it, so its own choices go up again.
             if initial, ownBeforeSync.contains(key) { continue }
-            write(cloud.object(forKey: key), forKey: key)
+            let remote = cloud.object(forKey: key)
+            write(remote, forKey: key)
+            if remote != nil { mirrored.insert(key) }
             ownBeforeSync.remove(key)
             known[key] = defaults.object(forKey: key)
         }
+        saveMirrored()
         // iCloud has answered: this phone's own choices go up one last time, and from now on a
         // change from iCloud wins.
         guard initial || reason == NSUbiquitousKeyValueStoreServerChange,
               defaults.bool(forKey: Self.awaitingKey) || !ownBeforeSync.isEmpty else { return }
         if initial {
             for key in ownBeforeSync where keys.contains(key) {
-                upload(defaults.object(forKey: key), forKey: key)
-                known[key] = defaults.object(forKey: key)
+                let local = defaults.object(forKey: key)
+                upload(local, forKey: key)
+                if local != nil { mirrored.insert(key) }
+                known[key] = local
             }
         }
         ownBeforeSync = []
         savePending()
+        saveMirrored()
         defaults.removeObject(forKey: Self.awaitingKey)
     }
 
@@ -215,6 +240,13 @@ final class SettingsSync: @unchecked Sendable {
         } else {
             defaults.set(ownBeforeSync.sorted(), forKey: Self.pendingKey)
         }
+    }
+
+    /// Mirrors `mirrored` into `UserDefaults` when it changed, so it outlasts a relaunch.
+    private func saveMirrored() {
+        let saved = defaults.stringArray(forKey: Self.mirroredKey) ?? []
+        guard Set(saved) != mirrored else { return }
+        defaults.set(mirrored.sorted(), forKey: Self.mirroredKey)
     }
 
     /// Writes into `UserDefaults` only what differs, so an unchanged value never wakes the views.
