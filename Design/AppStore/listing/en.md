@@ -32,7 +32,7 @@ meditation,mindfulness,breathing,breathwork,cyclic sigh,box breathing,body scan,
 ## Promotional text (170)
 
 ```
-Meditate with your eyes closed. Sound and gentle taps carry the breath, a tap marks each return, and every sit grows a ring on your tree.
+Meditate with your eyes closed, on iPhone, iPad and Mac. Sound carries the breath, a tap or a click marks each return, and every sit grows a ring on your tree.
 ```
 
 ## Description (4000)
@@ -40,7 +40,7 @@ Meditate with your eyes closed. Sound and gentle taps carry the breath, a tap ma
 The last paragraph matches the website's note on AI.
 
 ```
-Meditaring is an eyes-free meditation companion. Sound and gentle taps carry each breath, so your eyes can stay closed and the screen can stay dark. When you notice your mind has wandered, tap anywhere to mark a return. Noticing is the practice: a return is a success, never a mistake.
+Meditaring is an eyes-free meditation companion for iPhone, iPad and Mac. Sound carries each breath, with gentle taps under it on iPhone, so your eyes can stay closed and the screen can stay dark. When you notice your mind has wandered, tap anywhere to mark a return, or click or press the space bar on a Mac. Noticing is the practice: a return is a success, never a mistake.
 
 Every sit grows a ring on your tree. Wide rings for long sits, thin ones for short. After four weeks, rings settle into the heartwood. Missed days leave only a thin dormant line: the tree never withers.
 
@@ -53,12 +53,12 @@ SIX PRACTICES
 • Open awareness
 
 EYES-FREE
-• Tones and haptics pace the breath, or haptics alone
+• Tones pace the breath; on iPhone, haptics can join them or carry it alone
 • Sit for a set time, or open-ended until you choose to end
-• Tap anywhere to mark a return, or press your AirPods or the Lock Screen control
-• Lay the phone face down to sit in silence
-• Two-finger tap to pause
-• A bell each minute, background noise, tones or singing bowls, all synthesized on your iPhone
+• Tap anywhere to mark a return, or press your AirPods; on iPhone, the Lock Screen control too, and on a Mac, a click or the space bar
+• On iPhone, lay it face down to sit in silence
+• Pause with a two-finger tap, or with Esc on a Mac
+• A bell each minute, background noise, tones or singing bowls, all synthesized on your device
 
 GENTLE BY DESIGN
 • A four-week starting plan that moves on with the days you sit
@@ -66,11 +66,11 @@ GENTLE BY DESIGN
 • Carve a word in a ring
 • A daily reminder that never scolds
 
-AROUND YOUR IPHONE
+ON IPHONE, IPAD AND MAC
+• Your sits and settings follow you through your own private iCloud, so every device grows the same trees
 • With headphones, sounds placed around you, held still as you turn your head with AirPods
-• Widgets, a Live Activity, Control Center and Siri
-• Works with Apple Health: save sits as Mindful Minutes and ratings as State of Mind, if you choose
-• Sits kept in your own private iCloud
+• Widgets, Control Center and Siri, and a Live Activity on iPhone
+• Works with Apple Health on iPhone and iPad: save sits as Mindful Minutes and ratings as State of Mind, if you choose
 • In English, French and Spanish
 
 No account, no ads, no tracking, no purchases. Meditaring is not a medical device and makes no medical claims.
@@ -80,8 +80,8 @@ Most of Meditaring was written with AI (Claude, by Anthropic). The app contains 
 
 ## What's new (4000)
 
-For version 1.1.
+For version 1.2, the first on iPad and Mac. The same text goes on the iOS and the macOS versions.
 
 ```
-Meditaring now speaks French and Spanish. The app, the guide, the voice of the guided practices, the widgets and the reminders follow your iPhone's language. To choose another language for Meditaring alone, go to Settings › Apps › Meditaring › Language.
+Meditaring now runs on iPad and Mac. Your sits and settings follow you through iCloud, so every device grows the same trees. On a Mac, click or press the space bar to mark a return, press Esc to pause, and drag a tree or use the arrows beside it to move between practices.
 ```

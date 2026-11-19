@@ -498,16 +498,16 @@
     "%@. Now press Esc." : {
       "comment" : "Intro, the practice area for trying a return, on a Mac: after more than one click; how many returns, '2 returns'",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. Appuie maintenant sur Échap."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@. Ahora pulsa Esc."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Appuie maintenant sur Échap."
           }
         }
       }
@@ -5185,19 +5185,36 @@
         }
       }
     },
-    "Click or press Space to see your ring" : {
-      "comment" : "After the bell, at the foot of the dark screen on a Mac",
+    "Click a ring to see what it holds. Drag across the tree for a magnifier, or hold the click once you've zoomed in. Pinch on the trackpad or double-click to zoom." : {
+      "comment" : "Explore, under the tree on a Mac: how to pick a ring, bring out the magnifier and zoom",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clique ou appuie sur la barre d’espace pour voir ton cerne"
+            "value" : "Clique sur un cerne pour voir ce qu’il contient. Fais glisser le pointeur sur l’arbre pour une loupe, ou maintiens le clic une fois zoomé. Pince sur le trackpad ou double-clique pour zoomer."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Haz clic en un anillo para ver lo que guarda. Arrastra por el árbol para una lupa, o mantén pulsado el clic tras acercar. Pellizca en el trackpad o haz doble clic para acercar."
+          }
+        }
+      }
+    },
+    "Click or press Space to see your ring" : {
+      "comment" : "After the bell, at the foot of the dark screen on a Mac",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Haz clic o pulsa la barra espaciadora para ver tu anillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique ou appuie sur la barre d’espace pour voir ton cerne"
           }
         }
       }
@@ -5205,16 +5222,16 @@
     "Click or press Space when you notice you've drifted\nPress Esc to pause" : {
       "comment" : "The sit screen's hint on a Mac: a click or the space bar marks a return, the Escape key pauses",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clique ou appuie sur la barre d’espace quand tu remarques que ton attention a dérivé\nAppuie sur Échap pour mettre en pause"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haz clic o pulsa la barra espaciadora cuando notes que tu mente se ha ido\nPulsa Esc para pausar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique ou appuie sur la barre d’espace quand tu remarques que ton attention a dérivé\nAppuie sur Échap pour mettre en pause"
           }
         }
       }
@@ -5222,16 +5239,16 @@
     "Click or press Space when you notice your mind has wandered. Press Escape to pause." : {
       "comment" : "VoiceOver, the sit screen on a Mac: how to mark a return and pause",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clique ou appuie sur la barre d’espace quand tu remarques que ton attention a dérivé. Appuie sur Échap pour mettre en pause."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haz clic o pulsa la barra espaciadora cuando notes que tu mente se ha ido. Pulsa Esc para pausar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique ou appuie sur la barre d’espace quand tu remarques que ton attention a dérivé. Appuie sur Échap pour mettre en pause."
           }
         }
       }
@@ -7862,6 +7879,23 @@
         }
       }
     },
+    "If your mind wanders, click anywhere or press Space and come back." : {
+      "comment" : "Intro, the welcome, on a Mac",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu mente se va, haz clic en cualquier sitio o pulsa la barra espaciadora, y vuelve."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si ton attention dérive, clique n’importe où ou appuie sur la barre d’espace, et reviens."
+          }
+        }
+      }
+    },
     "If your mind wanders, tap anywhere and come back." : {
       "localizations" : {
         "es" : {
@@ -9231,16 +9265,16 @@
     "No bell. Sit as long as you like, then press Esc and End sit." : {
       "comment" : "Home, under the lengths with Open chosen, on a Mac: how an open-ended sit ends; 'End sit' names the paused screen's button",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas de cloche. Reste aussi longtemps que tu veux, puis appuie sur Échap et Terminer l’assise."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin campana. Quédate todo el tiempo que quieras, luego pulsa Esc y Terminar la sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de cloche. Reste aussi longtemps que tu veux, puis appuie sur Échap et Terminer l’assise."
           }
         }
       }
@@ -10410,16 +10444,16 @@
     "Press Esc, or right-click, to pause a sit." : {
       "comment" : "Intro, practising a return, on a Mac: how to pause",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur Échap, ou fais un clic droit, pour mettre une assise en pause."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulsa Esc, o haz clic derecho, para pausar una sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuie sur Échap, ou fais un clic droit, pour mettre une assise en pause."
           }
         }
       }
@@ -10427,16 +10461,16 @@
     "Press Esc, or right-click, to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. Disconnected headphones pause it too, and each pause is kept with the sit." : {
       "comment" : "Guide, Eyes-free, on a Mac: pausing",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appuie sur Échap, ou fais un clic droit, pour mettre en pause, en cas d’interruption. L’assise s’arrête là où elle en est ; reprends-la quand tu veux, ou termine-la là. Des écouteurs déconnectés la mettent aussi en pause, et chaque pause est gardée avec l’assise."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulsa Esc, o haz clic derecho, para pausar, si hay una interrupción. La sesión se detiene donde está; reanúdala cuando quieras, o termínala ahí. Unos auriculares desconectados también la pausan, y cada pausa se guarda con la sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuie sur Échap, ou fais un clic droit, pour mettre en pause, en cas d’interruption. L’assise s’arrête là où elle en est ; reprends-la quand tu veux, ou termine-la là. Des écouteurs déconnectés la mettent aussi en pause, et chaque pause est gardée avec l’assise."
           }
         }
       }
@@ -12228,6 +12262,23 @@
         }
       }
     },
+    "Sound carries the breath, so you can close your eyes." : {
+      "comment" : "Intro, the welcome as the guide shows it, on an iPad or a Mac, which have no haptics",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sonido lleva la respiración, para que puedas cerrar los ojos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le son porte la respiration, pour que tu puisses fermer les yeux."
+          }
+        }
+      }
+    },
     "Sound only" : {
       "comment" : "Settings, Sound & haptics: what marks a sit, sounds without taps",
       "localizations" : {
@@ -12694,16 +12745,16 @@
     "Tap one to hear a breath with your counts. Tones, below, sets their sound and pitches for both paced practices; it's also in Settings, under Fine-tuning." : {
       "comment" : "Practice settings, Breath cue: the footer, with Tones chosen, on a device with no haptics; 'Tones' names the row below that opens the breath tones, 'Fine-tuning' the Settings page that also holds them",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touche-en un pour entendre une respiration à tes comptes. Sons, plus bas, règle leur timbre et leurs hauteurs pour les deux pratiques rythmées ; on les trouve aussi dans Réglages, sous Réglages fins."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca uno para oír una respiración con tus tiempos. Tonos, más abajo, ajusta su sonido y sus alturas para las dos prácticas guiadas por la respiración; también están en Ajustes, en Ajuste fino."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche-en un pour entendre une respiration à tes comptes. Sons, plus bas, règle leur timbre et leurs hauteurs pour les deux pratiques rythmées ; on les trouve aussi dans Réglages, sous Réglages fins."
           }
         }
       }
@@ -12711,16 +12762,16 @@
     "Tap to see your ring" : {
       "comment" : "After the bell, at the foot of the dark screen on an iPad",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touche l’écran pour voir ton cerne"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca para ver tu anillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche l’écran pour voir ton cerne"
           }
         }
       }
@@ -12893,16 +12944,16 @@
     "That's a return. A sit marks it with a soft chime." : {
       "comment" : "Intro, the practice area for trying a return, on an iPad or a Mac, which have no haptics: after the first tap",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça, c’est un retour. Une assise le marque d’un doux carillon."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eso es un regreso. Una sesión lo marca con un carillón suave."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça, c’est un retour. Une assise le marque d’un doux carillon."
           }
         }
       }
@@ -12927,16 +12978,16 @@
     "That's expected. When you notice, let whatever you find be there for a moment, then click anywhere on the screen, or press Space, and come back. That click is a return, and every return is a success: noticing is the skill being trained." : {
       "comment" : "Intro, practising a return, on a Mac",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C’est normal. Quand tu le remarques, laisse ce que tu trouves être là un instant, puis clique n’importe où sur l’écran, ou appuie sur la barre d’espace, et reviens. Ce clic est un retour, et chaque retour est une réussite : remarquer, c’est la compétence qui s’entraîne."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es normal. Cuando lo notes, deja que lo que encuentres esté ahí un momento, luego haz clic en cualquier sitio de la pantalla, o pulsa la barra espaciadora, y vuelve. Ese clic es un regreso, y cada regreso es un acierto: notar es la habilidad que se entrena."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est normal. Quand tu le remarques, laisse ce que tu trouves être là un instant, puis clique n’importe où sur l’écran, ou appuie sur la barre d’espace, et reviens. Ce clic est un retour, et chaque retour est une réussite : remarquer, c’est la compétence qui s’entraîne."
           }
         }
       }
@@ -13026,16 +13077,16 @@
     "The bell still rings, then the sit carries on unpaced for as long as you like: the cues stop and you breathe naturally. After a cyclic sigh or box breathing, this is a good way to sit longer than the breathwork itself. Clicks still mark returns. To end it, press Esc, then End sit. The extra time is counted in the sit and grows its ring. A sit carries on for up to %lld minutes past the bell, then ends on its own and is kept." : {
       "comment" : "Settings, Fine-tuning, When time is up: the footer, on a Mac; 'End sit' names the paused screen's button",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La cloche sonne quand même, puis l’assise continue sans rythme aussi longtemps que tu veux : les signaux s’arrêtent et tu respires naturellement. Après un soupir cyclique ou une respiration carrée, c’est une bonne façon de méditer plus longtemps que l’exercice respiratoire lui-même. Les clics marquent toujours les retours. Pour terminer, appuie sur Échap, puis Terminer l’assise. Le temps en plus compte dans l’assise et élargit son cerne. Une assise continue jusqu’à %lld minutes après la cloche, puis se termine d’elle-même et est gardée."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La campana suena igualmente, y luego la sesión sigue sin ritmo guiado todo el tiempo que quieras: las señales se detienen y respiras con naturalidad. Tras un suspiro cíclico o una respiración cuadrada, es una buena forma de meditar más tiempo que el propio ejercicio de respiración. Los clics siguen marcando regresos. Para terminar, pulsa Esc y luego Terminar la sesión. El tiempo extra cuenta en la sesión y hace crecer su anillo. Una sesión sigue hasta %lld minutos después de la campana, y luego termina sola y se guarda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cloche sonne quand même, puis l’assise continue sans rythme aussi longtemps que tu veux : les signaux s’arrêtent et tu respires naturellement. Après un soupir cyclique ou une respiration carrée, c’est une bonne façon de méditer plus longtemps que l’exercice respiratoire lui-même. Les clics marquent toujours les retours. Pour terminer, appuie sur Échap, puis Terminer l’assise. Le temps en plus compte dans l’assise et élargit son cerne. Une assise continue jusqu’à %lld minutes après la cloche, puis se termine d’elle-même et est gardée."
           }
         }
       }
@@ -13476,16 +13527,16 @@
             "value" : "The preview shows the screen as it looks for most of a sit. The text starts bright for the first %1$lld seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The hint (\"Click or press Space… Press Esc to pause\") goes on its own after %2$lld sits; turn it back on here if you'd like it.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’aperçu montre l’écran tel qu’il apparaît pendant la plus grande partie d’une assise. Le texte est lumineux pendant les %1$lld premières secondes, puis s’atténue jusqu’au niveau réglé ici. Désactive l’atténuation si ton écran est déjà sombre. L’aide (« Clique ou appuie sur la barre d’espace… Appuie sur Échap pour mettre en pause ») disparaît d’elle-même après %2$lld assises ; réactive-la ici si tu veux la garder.\n\nLa lumière de respiration, qu’on voit respirer dans l’aperçu, remplit l’écran d’une douce lueur chaude à chaque inspiration et la laisse refluer à chaque expiration, pour le soupir cyclique et la respiration carrée. Dans une pièce sombre, elle se voit à travers les paupières fermées, pour suivre la respiration sans aucun son."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La vista previa muestra la pantalla como se ve durante casi toda una sesión. El texto empieza brillante durante los primeros %1$lld segundos, y luego se atenúa hasta el nivel ajustado aquí. Desactiva la atenuación si tu pantalla ya es tenue. La ayuda («Haz clic o pulsa la barra espaciadora… Pulsa Esc para pausar») desaparece sola tras %2$lld sesiones; vuelve a activarla aquí si quieres.\n\nLa luz de respiración, que se ve respirar en la vista previa, llena la pantalla de un brillo cálido y suave en cada inhalación y lo deja menguar en cada exhalación, para el suspiro cíclico y la respiración cuadrada. En una habitación con poca luz se ve a través de los párpados cerrados, así que la respiración se puede seguir sin sonido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aperçu montre l’écran tel qu’il apparaît pendant la plus grande partie d’une assise. Le texte est lumineux pendant les %1$lld premières secondes, puis s’atténue jusqu’au niveau réglé ici. Désactive l’atténuation si ton écran est déjà sombre. L’aide (« Clique ou appuie sur la barre d’espace… Appuie sur Échap pour mettre en pause ») disparaît d’elle-même après %2$lld assises ; réactive-la ici si tu veux la garder.\n\nLa lumière de respiration, qu’on voit respirer dans l’aperçu, remplit l’écran d’une douce lueur chaude à chaque inspiration et la laisse refluer à chaque expiration, pour le soupir cyclique et la respiration carrée. Dans une pièce sombre, elle se voit à travers les paupières fermées, pour suivre la respiration sans aucun son."
           }
         }
       }
@@ -13499,16 +13550,16 @@
             "value" : "The preview shows the screen as it looks for most of a sit. The text starts bright for the first %1$lld seconds, then fades to the level set here. Turn dimming off if your screen is already dim. The tap hint (\"Tap anywhere… Two-finger tap to pause\") goes on its own after %2$lld sits; turn it back on here if you'd like it.\n\nBreath light, shown breathing in the preview, fills the screen with a soft warm glow on each inhale and lets it ebb on each exhale, for the cyclic sigh and box breathing. In a dim room it shows through closed eyelids, so the breath can be followed without a sound."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’aperçu montre l’écran tel qu’il apparaît pendant la plus grande partie d’une assise. Le texte est lumineux pendant les %1$lld premières secondes, puis s’atténue jusqu’au niveau réglé ici. Désactive l’atténuation si ton écran est déjà sombre. L’aide au toucher (« Touche n’importe où… Touche avec deux doigts pour mettre en pause ») disparaît d’elle-même après %2$lld assises ; réactive-la ici si tu veux la garder.\n\nLa lumière de respiration, qu’on voit respirer dans l’aperçu, remplit l’écran d’une douce lueur chaude à chaque inspiration et la laisse refluer à chaque expiration, pour le soupir cyclique et la respiration carrée. Dans une pièce sombre, elle se voit à travers les paupières fermées, pour suivre la respiration sans aucun son."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La vista previa muestra la pantalla como se ve durante casi toda una sesión. El texto empieza brillante durante los primeros %1$lld segundos, y luego se atenúa hasta el nivel ajustado aquí. Desactiva la atenuación si tu pantalla ya es tenue. La ayuda del toque («Toca en cualquier sitio… Toca con dos dedos para pausar») desaparece sola tras %2$lld sesiones; vuelve a activarla aquí si quieres.\n\nLa luz de respiración, que se ve respirar en la vista previa, llena la pantalla de un brillo cálido y suave en cada inhalación y lo deja menguar en cada exhalación, para el suspiro cíclico y la respiración cuadrada. En una habitación con poca luz se ve a través de los párpados cerrados, así que la respiración se puede seguir sin sonido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aperçu montre l’écran tel qu’il apparaît pendant la plus grande partie d’une assise. Le texte est lumineux pendant les %1$lld premières secondes, puis s’atténue jusqu’au niveau réglé ici. Désactive l’atténuation si ton écran est déjà sombre. L’aide au toucher (« Touche n’importe où… Touche avec deux doigts pour mettre en pause ») disparaît d’elle-même après %2$lld assises ; réactive-la ici si tu veux la garder.\n\nLa lumière de respiration, qu’on voit respirer dans l’aperçu, remplit l’écran d’une douce lueur chaude à chaque inspiration et la laisse refluer à chaque expiration, pour le soupir cyclique et la respiration carrée. Dans une pièce sombre, elle se voit à travers les paupières fermées, pour suivre la respiration sans aucun son."
           }
         }
       }
@@ -13586,16 +13637,16 @@
     "The screen stays awake during a sit. Press your AirPods stem or the play/pause button on your headphones to mark a return." : {
       "comment" : "Guide, Eyes-free, on a Mac",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’écran reste allumé pendant une assise. Appuie sur la tige de tes AirPods ou sur le bouton lecture/pause de tes écouteurs pour marquer un retour."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La pantalla no se apaga durante una sesión. Pulsa la patilla de tus AirPods o el botón reproducir/pausa de tus auriculares para marcar un regreso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’écran reste allumé pendant une assise. Appuie sur la tige de tes AirPods ou sur le bouton lecture/pause de tes écouteurs pour marquer un retour."
           }
         }
       }
@@ -14089,16 +14140,16 @@
     "Try it: click here." : {
       "comment" : "Intro, the practice area for trying a return, on a Mac: before any click",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essaie : clique ici."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pruébalo: haz clic aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essaie : clique ici."
           }
         }
       }
@@ -15438,16 +15489,16 @@
     "Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then click anywhere on the screen, or press Space, and return to what the practice rests on. You'll hear a soft chime." : {
       "comment" : "Guide, Coming back, on a Mac",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton attention va dériver. C’est normal. Quand tu le remarques, laisse ce que tu trouves être là un instant, une pensée, une douleur, de l’agitation, sans le corriger ni le repousser. Puis clique n’importe où sur l’écran, ou appuie sur la barre d’espace, et reviens à ce sur quoi repose la pratique. Tu entendras un doux carillon."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu mente se irá. Es normal. Cuando lo notes, deja que lo que encuentres esté ahí un momento, un pensamiento, un dolor, inquietud, sin arreglarlo ni apartarlo. Luego haz clic en cualquier sitio de la pantalla, o pulsa la barra espaciadora, y vuelve a aquello en lo que se apoya la práctica. Oirás un carillón suave."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton attention va dériver. C’est normal. Quand tu le remarques, laisse ce que tu trouves être là un instant, une pensée, une douleur, de l’agitation, sans le corriger ni le repousser. Puis clique n’importe où sur l’écran, ou appuie sur la barre d’espace, et reviens à ce sur quoi repose la pratique. Tu entendras un doux carillon."
           }
         }
       }

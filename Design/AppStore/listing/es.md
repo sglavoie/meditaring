@@ -30,13 +30,13 @@ meditación,mindfulness,atención plena,respiración,suspiro cíclico,cuadrada,e
 ## Promotional text (170)
 
 ```
-Medita con los ojos cerrados. El sonido y unas suaves vibraciones guían la respiración, un toque marca cada regreso y cada sesión hace crecer un anillo en tu árbol.
+Medita con los ojos cerrados, en iPhone, iPad y Mac. El sonido guía la respiración, un toque o un clic marca cada regreso y cada sesión hace crecer un anillo en tu árbol.
 ```
 
 ## Description (4000)
 
 ```
-Meditaring es un compañero de meditación que no necesita tus ojos. El sonido y unas suaves vibraciones guían cada respiración, así que tus ojos pueden seguir cerrados y la pantalla, apagada. Cuando notes que tu mente se ha ido, toca en cualquier parte para marcar un regreso. Darte cuenta es la práctica: un regreso es un acierto, nunca un error.
+Meditaring es un compañero de meditación que no necesita tus ojos, en iPhone, iPad y Mac. El sonido guía cada respiración, con suaves vibraciones en el iPhone, así que tus ojos pueden seguir cerrados y la pantalla, apagada. Cuando notes que tu mente se ha ido, toca en cualquier parte para marcar un regreso o, en el Mac, haz clic o pulsa la barra espaciadora. Darte cuenta es la práctica: un regreso es un acierto, nunca un error.
 
 Cada sesión hace crecer un anillo en tu árbol. Anillos anchos para las sesiones largas, finos para las cortas. A las cuatro semanas, los anillos se asientan en el corazón de la madera. Los días sin sesión solo dejan una fina línea de reposo: el árbol nunca se marchita.
 
@@ -49,12 +49,12 @@ SEIS PRÁCTICAS
 • Conciencia abierta
 
 SIN MIRAR
-• Tonos y vibraciones marcan el ritmo de la respiración, o solo vibraciones
+• Los tonos marcan el ritmo de la respiración; en el iPhone, las vibraciones pueden sumarse o guiarla solas
 • Una duración fija, o una sesión abierta hasta que decidas terminar
-• Toca en cualquier parte para marcar un regreso, o pulsa tus AirPods o el control de la pantalla bloqueada
-• Pon el teléfono boca abajo para meditar en silencio
-• Toca con dos dedos para pausar
-• Una campana cada minuto, ruido de fondo, tonos o cuencos cantores, todo sintetizado en tu iPhone
+• Toca en cualquier parte para marcar un regreso, o pulsa tus AirPods; en el iPhone, también el control de la pantalla bloqueada, y en el Mac, un clic o la barra espaciadora
+• En el iPhone, ponlo boca abajo para meditar en silencio
+• Toca con dos dedos para pausar, o pulsa Esc en el Mac
+• Una campana cada minuto, ruido de fondo, tonos o cuencos cantores, todo sintetizado en tu dispositivo
 
 AMABLE POR DISEÑO
 • Un plan inicial de cuatro semanas que avanza con los días que practicas
@@ -62,11 +62,11 @@ AMABLE POR DISEÑO
 • Graba una palabra en un anillo
 • Un recordatorio diario que nunca regaña
 
-ALREDEDOR DE TU IPHONE
+EN IPHONE, IPAD Y MAC
+• Tus sesiones y ajustes te siguen a través de tu propio iCloud privado, así que cada dispositivo hace crecer los mismos árboles
 • Con auriculares, sonidos colocados a tu alrededor, que se quedan quietos cuando giras la cabeza con los AirPods
-• Widgets, Actividad en directo, Centro de control y Siri
-• Funciona con la app Salud: guarda tus sesiones como Minutos de atención plena y tus valoraciones como Estado de ánimo, si quieres
-• Tus sesiones se guardan en tu propio iCloud privado
+• Widgets, Centro de control y Siri, y Actividad en directo en el iPhone
+• Funciona con la app Salud en el iPhone y el iPad: guarda tus sesiones como Minutos de atención plena y tus valoraciones como Estado de ánimo, si quieres
 • En español, inglés y francés
 
 Sin cuenta, sin anuncios, sin rastreo, sin compras. Meditaring no es un dispositivo médico y no hace ninguna promesa médica.
@@ -76,8 +76,8 @@ Gran parte de Meditaring se escribió con IA (Claude, de Anthropic). La app no c
 
 ## What's new (4000)
 
-For version 1.1.
+For version 1.2, the first on iPad and Mac. The same text goes on the iOS and the macOS versions.
 
 ```
-Meditaring ahora habla español y francés. La app, la guía, la voz de las prácticas guiadas, los widgets y los recordatorios siguen el idioma de tu iPhone. Para elegir otro idioma solo para Meditaring, ve a Ajustes › Apps › Meditaring › Idioma.
+Meditaring ya funciona en iPad y Mac. Tus sesiones y ajustes te siguen a través de iCloud, así que cada dispositivo hace crecer los mismos árboles. En el Mac, haz clic o pulsa la barra espaciadora para marcar un regreso, pulsa Esc para pausar, y arrastra un árbol o usa las flechas a sus lados para pasar de una práctica a otra.
 ```

@@ -303,7 +303,9 @@ struct ExploreView: View {
                 .frame(height: min(factsHeight, max(160, treeSize.height * 0.42)))
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
-                Text("Tap a ring to see what it holds. Drag across the tree for a magnifier, or hold once you've zoomed in. Pinch or double-tap to zoom.")
+                (Hardware.isMac
+                    ? Text("Click a ring to see what it holds. Drag across the tree for a magnifier, or hold the click once you've zoomed in. Pinch on the trackpad or double-click to zoom.", comment: "Explore, under the tree on a Mac: how to pick a ring, bring out the magnifier and zoom")
+                    : Text("Tap a ring to see what it holds. Drag across the tree for a magnifier, or hold once you've zoomed in. Pinch or double-tap to zoom."))
                     .font(.sans(.footnote))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
