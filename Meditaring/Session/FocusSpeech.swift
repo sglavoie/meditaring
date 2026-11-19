@@ -41,7 +41,7 @@ final class FocusSpeech {
            let player = try? AVAudioPlayer(contentsOf: url) {
             lastSampleSet = set
             activatePlayback()
-            player.volume = Float(CueVoice.voiceLevel(volume: volume))
+            player.volume = DebugAudio.level(Float(CueVoice.voiceLevel(volume: volume)))
             player.play()
             self.player = player
         } else {
@@ -56,7 +56,7 @@ final class FocusSpeech {
         utterance.voice = Self.voice
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.82
         utterance.pitchMultiplier = 0.95
-        utterance.volume = Float(min(1, 0.4 + volume * 0.6))
+        utterance.volume = DebugAudio.level(Float(min(1, 0.4 + volume * 0.6)))
         utterance.preUtteranceDelay = delay
         synthesizer.speak(utterance)
     }

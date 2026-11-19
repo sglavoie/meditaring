@@ -60,6 +60,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        # The Mac App Store requires a category of every Mac app; it matches the store's own choice.
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
         # The app's typefaces, from Shared/Fonts (Shared/Typography.swift): Literata speaks,
         # Atkinson Hyperlegible Next explains. Latin subsets, SIL Open Font License 1.1.
         UIAppFonts: [Literata.ttf, Literata-Italic.ttf, AtkinsonHyperlegibleNext.ttf]

@@ -8,6 +8,7 @@ about three minutes a device and language. `just screenshots fr` makes one langu
 | `iphone/NN-<scene>.png` | 1206×2622 | iPhone with Dynamic Island (medium display), required |
 | `duo/NN-<scene>.png` | 1398×2034 | iPhone Duo, outer display; optional until April 2027 |
 | `ipad/NN-<scene>.png` | 2064×2752 | iPad 13-inch display, required for an iPad app; smaller iPads get scaled copies |
+| `mac/NN-<scene>.png` | 2880×1800 (16:10) | Mac, required for the Mac app: the window under its caption |
 | `header.png` | 3840×1646 (21:9) | Product page header, optional |
 | `search.png` | 3840×2560 (3:2) | Search results, optional |
 
@@ -24,7 +25,12 @@ against App Store Connect's limits).
    Simulator.app never opens, with a 9:41 status bar, and shut down when it's done. Each scene is
    launched in each language with `-AppleLanguages` and `-AppleLocale` (en_US, fr_FR, es_ES), so
    the simulator itself stays in English. Raw captures land in `build/app-store/raw/<lang>/`.
-2. `scripts/app-store-compose.py` puts each capture in a phone under its caption, on paper or night,
+   The Mac's come from the Mac Catalyst build on this Mac instead: launched in the background with
+   `open -g` (it never takes focus) and muted (`MEDITARING_DEBUG_MUTE`), it sizes its own window,
+   sets the scene's appearance and saves the window, sheets included, after the scene's `wait`
+   (`App/DebugMacCapture.swift`), since capturing a window from outside needs Screen Recording.
+   Its sample sits live in the sandbox container of the screenshot bundle ID, reset each run.
+2. `scripts/app-store-compose.py` puts each capture in a phone (on the Mac, a window) under its caption, on paper or night,
    and builds the header and search images from the `hero` scenes, with the name and subtitle
    from `listing/<lang>.md`. It first looks up every character of every language's captions,
    name and subtitle in each font in `fonts/`, and stops if one is missing, rather than
@@ -36,6 +42,8 @@ against App Store Connect's limits).
 - **A caption:** edit `scenes.json` (every scene has a caption in `en`, `fr` and `es`), then
   `just screenshots-compose` (seconds, no simulators; `just screenshots-compose fr` for one
   language). Captions wrap onto even lines by themselves; `\n` forces a break.
+- **A caption that isn't true on a device:** give the scene `deviceCaptions` with that device's
+  line in every language, as the sit scene has for the iPad and Mac (they have no haptics).
 - **One scene:** `just screenshots fr iphone summary` captures that scene on that device in that
   language only; `just screenshots "" iphone summary` in every language.
 - **A language:** add it to `languages` in `scripts/app-store-capture.sh`, a caption for it to

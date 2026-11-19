@@ -88,21 +88,22 @@ and two Fine-tuning footers. An iPad keeps the touch wording, minus haptics and 
 | `just mac-dev` | Build and open Meditaring Dev on the Mac, signed to run locally (no Apple account, no iCloud), sandboxed with `scripts/mac-dev.entitlements` so its sample history stays in its container, fresh each time |
 | `just mac-archive` / `just mac-upload` | Archive the Mac app and export it to `build/export-mac`, or upload it; the export check looks for the production push environment under its macOS name |
 | `just screenshots "" ipad` | The 13-inch iPad's App Store images (2064 × 2752), as for the iPhone |
+| `just screenshots "" mac` | The Mac's App Store images (2880 × 1800), from the Mac build launched in the background, muted ([how](../Design/AppStore/README.md)) |
 
 `just sim` and `just test` use the iPhone simulator as before; `MEDITARING_SIMULATOR="iPad Pro
 13-inch (M5)" just sim` runs the iPad.
 
 ## Before the first iPad and Mac release
 
-1. `just mac` once, signed in to the team in Xcode, so automatic signing adds Mac Catalyst to the
-   App ID, the iCloud container, the App Group and push. Check that signing accepts HealthKit for
-   Mac Catalyst; if it doesn't, the entitlement needs a Mac-only entitlements file without it.
+1. Sign this Mac's Xcode in to the team (Xcode › Settings › Accounts), then `just mac` once, so
+   automatic signing registers the Mac, makes a development certificate here, and adds Mac
+   Catalyst to the App IDs with iCloud, the App Group and push. Until Xcode has an account,
+   `just mac` fails with "No Accounts". Check that signing accepts HealthKit for Mac Catalyst; if
+   it doesn't, the entitlement needs a Mac-only entitlements file without it.
 2. In App Store Connect, add the macOS platform to the existing record (Mac Catalyst apps share
    the iOS app's record), then upload with `just mac-upload` beside `just upload`.
-3. Screenshots: `just screenshots` now makes the iPad's, under the iPhone's captions; the sit
-   scene's "Sound and taps carry the breath" needs an iPad caption of its own (the iPad has no
-   haptics), which `scenes.json` and `app-store-compose.py` don't yet allow per device. The Mac's (16:10, such as 2880 × 1800)
-   are taken by hand from `just mac-dev`, since capturing a window needs Screen Recording.
+3. Screenshots: `just screenshots` makes the iPad's and the Mac's too, with captions of their own
+   where the iPhone's wouldn't be true (`deviceCaptions` in `Design/AppStore/scenes.json`).
 4. Nothing changes in the CloudKit schema: the Mac and iPad read and write the same records.
 
 ## Not yet verified

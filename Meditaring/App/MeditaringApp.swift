@@ -49,6 +49,9 @@ struct MeditaringApp: App {
             .tint(Palette.accent)
             #if targetEnvironment(macCatalyst)
             .onAppear(perform: MacWindow.restrict)
+            #if DEBUG
+            .onAppear(perform: DebugMacCapture.start)
+            #endif
             #endif
         }
         .modelContainer(container)

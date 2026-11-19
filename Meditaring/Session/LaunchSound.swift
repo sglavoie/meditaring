@@ -34,7 +34,7 @@ final class LaunchSound {
             try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
             try? AVAudioSession.sharedInstance().setActive(true)
             player = try? AVAudioPlayer(data: data)
-            player?.volume = 0.5
+            player?.volume = DebugAudio.level(0.5)
             player?.prepareToPlay()
         }
     }

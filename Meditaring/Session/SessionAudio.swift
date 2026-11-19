@@ -116,6 +116,7 @@ final class SessionAudio {
         } else {
             playUnplaced(cues, format: format)
         }
+        engine.mainMixerNode.outputVolume = DebugAudio.level(1)
         engine.prepare()
         do {
             try engine.start()

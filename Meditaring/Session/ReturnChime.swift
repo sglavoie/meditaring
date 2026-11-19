@@ -31,12 +31,12 @@ final class ReturnChime {
             }.value
             players = notes.compactMap { data in
                 let player = try? AVAudioPlayer(data: data)
-                player?.volume = 0.32
+                player?.volume = DebugAudio.level(0.32)
                 player?.prepareToPlay()
                 return player
             }
             home = try? AVAudioPlayer(data: tonic)
-            home?.volume = 0.3
+            home?.volume = DebugAudio.level(0.3)
             home?.prepareToPlay()
         }
     }

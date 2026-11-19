@@ -181,6 +181,28 @@ def phone(image, x, y, width, height, night=False, uid="p"):
   <image href="{image}" x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height:.1f}" clip-path="url(#screen-{uid})" preserveAspectRatio="xMidYMid slice"/>"""
 
 
+def mac_window(image, x, y, width, height, night=False, uid="m"):
+    """A screenshot in a plain Mac window: a title bar with its three lights over the content."""
+    bar = width * 0.028
+    radius = width * 0.012
+    frame = "#2a3027" if night else "#e9e4d8"
+    lights = "".join(
+        f'<circle cx="{x + bar * (0.75 + 0.62 * i):.1f}" cy="{y + bar / 2:.1f}" r="{bar * 0.2:.1f}" fill="{c}"/>'
+        for i, c in enumerate(["#ec6a5e", "#f4bf4f", "#61c554"]))
+    return f"""
+  <defs>
+    <clipPath id="window-{uid}"><rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height + bar:.1f}" rx="{radius:.1f}"/></clipPath>
+    <filter id="shadow-{uid}" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="{width * 0.01:.1f}" stdDeviation="{width * 0.018:.1f}" flood-color="#000" flood-opacity="{0.5 if night else 0.22}"/>
+    </filter>
+  </defs>
+  <rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height + bar:.1f}" rx="{radius:.1f}" fill="{frame}" filter="url(#shadow-{uid})"/>
+  <g clip-path="url(#window-{uid})">
+    <image href="{image}" x="{x:.1f}" y="{y + bar:.1f}" width="{width:.1f}" height="{height:.1f}" preserveAspectRatio="xMidYMid slice"/>
+  </g>
+  {lights}"""
+
+
 def png_size(path):
     with open(path, "rb") as f:
         head = f.read(24)
@@ -205,6 +227,36 @@ def render(svg, width, height, dest):
                        check=True, capture_output=True)
         subprocess.run(["sips", "-s", "format", "png", str(jpeg), "--out", str(dest)], check=True, capture_output=True)
         jpeg.unlink()
+
+
+# The Mac's images: App Store Connect takes 16:10, and this is its largest size.
+MAC_SIZE = (2880, 1800)
+
+
+def mac_screenshot(scene, caption, raw, dest):
+    """The window under its caption, on a 16:10 canvas."""
+    width, height = MAC_SIZE
+    background, ink = BACKDROPS[scene.get("backdrop", "paper")]
+    night = scene.get("backdrop") == "night"
+    raw_w, raw_h = png_size(raw)
+    top = height * 0.17
+    size = height * 0.045
+    lines = wrap(caption, size, width * 0.8)
+    block = size * 1.18 * (len(lines) - 1)
+    first = (top - block) / 2 + size * 0.36
+    # The window fills the room below the caption, keeping its proportions, and stops short of the foot.
+    room_h = height - top - height * 0.06
+    h = min(room_h / (1 + 0.028 * raw_w / raw_h), width * 0.86 * raw_h / raw_w)
+    w = h * raw_w / raw_h
+    svg = (f'<rect width="100%" height="100%" fill="{background}"/>'
+           + text_block(lines, width / 2, first, size, ink)
+           + mac_window(raw, (width - w) / 2, top, w, h, night=night))
+    render(svg, width, height, dest)
+
+
+def caption_for(scene, device, lang):
+    """The scene's caption for `device`, where it has one of its own, or its usual one."""
+    return scene.get("deviceCaptions", {}).get(device, {}).get(lang) or scene["caption"][lang]
 
 
 def screenshot(scene, caption, raw, dest):
@@ -279,7 +331,8 @@ def compose(lang, scenes):
             raw = device / f"{scene['id']}.png"
             if raw.exists():
                 dest = target / f"{n:02d}-{scene['id']}.png"
-                screenshot(scene, scene["caption"][lang], raw, dest)
+                caption = caption_for(scene, device.name, lang)
+                (mac_screenshot if device.name == "mac" else screenshot)(scene, caption, raw, dest)
                 made.append(dest)
     # The header and search images use the iPhone's captures, the closest to what most people hold.
     heroes = [raw_dir / "iphone" / f"{s['id']}.png" for s in scenes if s.get("hero")]
@@ -309,6 +362,7 @@ def main():
             if lang not in scene["caption"]:
                 sys.exit(f"Scene '{scene['id']}' has no '{lang}' caption in {SCENES.relative_to(ROOT)}")
             texts.append(scene["caption"][lang])
+            texts += [captions[lang] for captions in scene.get("deviceCaptions", {}).values() if lang in captions]
     check_fonts([(font.name, text) for font in sorted(FONTS.glob("*.ttf")) for text in texts])
     made = []
     for lang in langs:

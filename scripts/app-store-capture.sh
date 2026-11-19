@@ -6,12 +6,16 @@
 #
 #   scripts/app-store-capture.sh                     every language, every device, every scene
 #   scripts/app-store-capture.sh fr                  one language: en, fr or es
-#   scripts/app-store-capture.sh fr iphone           one language on one device: iphone, duo or ipad
+#   scripts/app-store-capture.sh fr iphone           one language on one device: iphone, duo, ipad or mac
 #   scripts/app-store-capture.sh fr iphone summary   one scene
 #   scripts/app-store-capture.sh "" iphone           every language on one device
 #
 # The app is a Debug build with its own bundle ID, no iCloud and seven years of sample sits, so the
 # MEDITARING_DEBUG_* hooks can stage each scene and nothing reaches a real store.
+#
+# The Mac's are taken from the Mac Catalyst build on this Mac, launched in the background (it never
+# takes focus) and muted, each scene saving its own window (App/DebugMacCapture.swift), since a
+# window can't be captured from outside without Screen Recording.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -43,14 +47,25 @@ devices=(
     "iphone|iPhone-18-Pro|LCD"
     "duo|iPhone-Duo|LCD"
     "ipad|iPad-Pro-13-inch-M5-12GB|LCD"
+    "mac|Mac Catalyst|"
 )
+# The Mac's window, in its points: wide enough for a landscape page, framed by app-store-compose.py
+# on a 2880×1800 canvas.
+mac_window=1000x700
 
 xcodegen generate --quiet
+wants_ios=0
+for entry in "${devices[@]}"; do
+    key=${entry%%|*}
+    if [[ "$key" != mac && ( -z "$only_device" || "$key" == "$only_device" ) ]]; then wants_ios=1; fi
+done
+if (( wants_ios )); then
 echo "Building the screenshot variant…"
 xcodebuild build -project Meditaring.xcodeproj -scheme Meditaring \
     -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" \
     MEDITARING_BUNDLE_ID=$bundle MEDITARING_DISPLAY_NAME=Meditaring \
     MEDITARING_CLOUDKIT_CONTAINER='' CODE_SIGN_ENTITLEMENTS='' MEDITARING_SAMPLE_DAYS=2555 -quiet
+fi
 
 # The newest available runtime that runs this device type.
 runtime_for() {
@@ -119,9 +134,66 @@ capture_device() {
     done
 }
 
+# The scenes on the Mac: the same hooks, through `open --env`, with the window sized and saved by the
+# app itself. Its data lives in the sandbox container of the screenshot bundle ID, so it's reset there.
+capture_mac() {
+    mac_derived=$derived-mac
+    echo "▸ mac (Mac Catalyst)"
+    echo "  Building…"
+    xcodebuild build -project Meditaring.xcodeproj -scheme Meditaring \
+        -destination 'platform=macOS,variant=Mac Catalyst' -derivedDataPath "$mac_derived" \
+        MEDITARING_BUNDLE_ID=$bundle MEDITARING_DISPLAY_NAME=Meditaring MEDITARING_CLOUDKIT_CONTAINER='' \
+        MEDITARING_SAMPLE_DAYS=2555 CODE_SIGN_ENTITLEMENTS="$PWD/scripts/mac-dev.entitlements" \
+        CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -quiet
+    local mac_app=$PWD/$mac_derived/Build/Products/Debug-maccatalyst/Meditaring.app
+    local data=~/Library/Containers/$bundle/Data
+    local prefs=$data/Library/Preferences/$bundle snapshot=$data/tmp/snapshot.png
+    quit_mac() { pkill -f "$mac_derived/Build/Products/Debug-maccatalyst/Meditaring.app" 2>/dev/null || true; sleep 1; }
+    mac_running=quit_mac
+
+    # Seeded on a first launch, then told everything's been seen, as on the simulators.
+    quit_mac
+    rm -rf "$data/Library/Application Support"
+    defaults delete "$prefs" 2>/dev/null || true
+    open -g -n --env MEDITARING_DEBUG_MUTE=1 "$mac_app"
+    sleep 15
+    quit_mac
+    defaults write "$prefs" introSeen -bool YES
+    defaults write "$prefs" yearsCelebrated -int 99
+    defaults write "$prefs" treeHintsSeen -string "tapRing,replay,explore"
+
+    local count i id wait appearance lang locale entry deadline
+    count=$(jq '.scenes | length' "$scenes")
+    for entry in "${langs[@]}"; do
+        IFS='|' read -r lang locale <<< "$entry"
+        echo "  $lang"
+        mkdir -p "$out/$lang/mac"
+        for ((i = 0; i < count; i++)); do
+            id=$(jq -r ".scenes[$i].id" "$scenes")
+            [[ -z "$only_scene" || "$id" == "$only_scene" ]] || continue
+            wait=$(jq -r ".scenes[$i].wait" "$scenes")
+            appearance=$(jq -r ".scenes[$i].appearance // \"light\"" "$scenes")
+            local envs=(--env MEDITARING_DEBUG_MUTE=1 --env "MEDITARING_DEBUG_WINDOW=$mac_window"
+                        --env "MEDITARING_DEBUG_APPEARANCE=$appearance" --env "MEDITARING_DEBUG_SNAPSHOT=$wait")
+            while IFS= read -r line; do envs+=(--env "$line"); done \
+                < <(jq -r ".scenes[$i].env // {} | to_entries[] | \"\(.key)=\(.value)\"" "$scenes")
+            echo "    $id (${wait}s)"
+            rm -f "$snapshot"
+            open -g -n "${envs[@]}" "$mac_app" --args -AppleLanguages "($lang)" -AppleLocale "$locale"
+            deadline=$((SECONDS + ${wait%.*} + 30))
+            until [[ -s "$snapshot" ]] || (( SECONDS > deadline )); do sleep 1; done
+            sleep 1
+            if [[ -s "$snapshot" ]]; then cp "$snapshot" "$out/$lang/mac/$id.png"; else echo "    ✗ no snapshot for $id" >&2; fi
+            quit_mac
+        done
+    done
+}
+
 # Every simulator booted here is shut down again, however the script ends.
 booted=()
+mac_running=:
 cleanup() {
+    $mac_running
     for udid in ${booted[@]+"${booted[@]}"}; do
         xcrun simctl status_bar "$udid" clear 2>/dev/null || true
         xcrun simctl shutdown "$udid" 2>/dev/null || true
@@ -134,7 +206,7 @@ for entry in "${devices[@]}"; do
     IFS='|' read -r key type display <<< "$entry"
     [[ -z "$only_device" || "$key" == "$only_device" ]] || continue
     found=1
-    capture_device "$key" "$type" "$display"
+    if [[ "$key" == mac ]]; then capture_mac; else capture_device "$key" "$type" "$display"; fi
 done
-(( found )) || { echo "No device named '$only_device': iphone, duo or ipad." >&2; exit 1; }
+(( found )) || { echo "No device named '$only_device': iphone, duo, ipad or mac." >&2; exit 1; }
 echo "✓ Raw screenshots in $out"
