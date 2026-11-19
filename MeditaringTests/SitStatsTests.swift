@@ -32,7 +32,6 @@ struct SitStatsTests {
         #expect(s.sits == 0)
         #expect(s.buckets.isEmpty)
         #expect(s.averageMinutes == 0)
-        #expect(s.currentStreak == 0)
     }
 
     @Test func totalsTheSitsOfThePeriod() {
@@ -70,28 +69,9 @@ struct SitStatsTests {
         #expect(all.byMode.map(\.sits) == [2, 1])
     }
 
-    @Test func aStreakSurvivesUntilAWholeDayIsMissed() {
-        #expect(stats([sit(0), sit(1), sit(2), sit(4)]).currentStreak == 3)
-        #expect(stats([sit(1), sit(2)]).currentStreak == 2)
-        #expect(stats([sit(2), sit(3)]).currentStreak == 0)
-    }
-
-    @Test func theCurrentStreakIgnoresThePeriod() {
-        let records = (0..<10).map { sit($0) }
-        let s = stats(records, .week)
-        #expect(s.currentStreak == 10)
-        #expect(s.longestStreak == 7)
-    }
-
-    @Test func findsTheLongestStreak() {
-        let records = [sit(0), sit(5), sit(6), sit(7), sit(8), sit(20), sit(21)]
-        #expect(stats(records).longestStreak == 4)
-    }
-
     @Test func twoSitsOnADayCountAsOneDay() {
         let s = stats([sit(0, hour: 7), sit(0, hour: 19)])
         #expect(s.daysSat == 1)
-        #expect(s.currentStreak == 1)
     }
 
     @Test func groupsSitsByTimeOfDay() {

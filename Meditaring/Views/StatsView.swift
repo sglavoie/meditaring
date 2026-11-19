@@ -123,13 +123,12 @@ struct StatsView: View {
                 StatTile(title: "Longest sit", value: Format.sitLength(seconds: stats.longestSeconds))
                 StatTile(title: "Returns per 10 min", value: stats.returnsPerTenMinutes.formatted(.number.precision(.fractionLength(1))))
                 StatTile(title: "Reached the bell", value: stats.completedShare.formatted(.percent.precision(.fractionLength(0))))
-                if stats.extraMinutes >= 1 {
-                    StatTile(title: "After the bell", value: Format.practiceTime(minutes: stats.extraMinutes))
-                } else {
-                    StatTile(title: "Pauses", value: Format.number(stats.pauses))
-                }
-                StatTile(title: "Streak, now · longest",
-                         value: "\(Format.number(stats.currentStreak)) · \(Format.count(stats.longestStreak, .day))")
+            }
+            // Across the row: days sat are already in the overview, and no streak is counted.
+            if stats.extraMinutes >= 1 {
+                StatTile(title: "After the bell", value: Format.practiceTime(minutes: stats.extraMinutes))
+            } else {
+                StatTile(title: "Pauses", value: Format.number(stats.pauses))
             }
             Text("Returns aren't a score. They count the moments you noticed a drift, and more or fewer is neither better nor worse.")
                 .font(.sans(.footnote))

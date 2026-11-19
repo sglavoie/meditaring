@@ -20,6 +20,8 @@ struct SettingsView: View {
     @AppStorage(ReminderWeek.storageKey) private var reminderWeek = ReminderWeek()
     /// Set when the meditator said no to notifications, so the reminder row reads Off.
     @State private var remindersDenied = false
+    /// Set as a plan starts here with no reminder on, to offer one.
+    @State private var offeringReminder = false
 
     var body: some View {
         NavigationStack {
@@ -65,6 +67,17 @@ struct SettingsView: View {
             .toolbar { Button("Done") { dismiss() } }
         }
         .task {
+            let denied = await Reminders.isDenied()
+            remindersDenied = remindsDaily && denied
+        }
+        .sheet(isPresented: $offeringReminder, onDismiss: refreshDenied) {
+            ReminderOfferSheet()
+                .presentationDetents([.large])
+        }
+    }
+
+    private func refreshDenied() {
+        Task {
             let denied = await Reminders.isDenied()
             remindersDenied = remindsDaily && denied
         }
@@ -126,6 +139,8 @@ struct SettingsView: View {
                     withAnimation { planStarted = Date.now.timeIntervalSince1970 }
                     // Its card is on the tree of all practice, so that's where the app opens next.
                     homePage = TreeScope.all.storageKey
+                    // A plan is kept by sitting most days, so a reminder is offered with it.
+                    if !remindsDaily || remindersDenied { offeringReminder = true }
                 } label: {
                     Label("Start the starting plan", systemImage: "leaf")
                 }

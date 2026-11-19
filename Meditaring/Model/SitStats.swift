@@ -151,11 +151,6 @@ struct SitStats: Sendable, Equatable {
     var daysSat = 0
     /// Days in the period, from its start (or the first sit, for all time) to today.
     var daysInPeriod = 0
-    /// Consecutive days with a sit, ending today or yesterday. Counts every sit of the practice,
-    /// whatever the period, since a streak is about now.
-    var currentStreak = 0
-    /// The longest run of consecutive days within the period.
-    var longestStreak = 0
     var bucketSize = BucketSize.day
     var buckets: [Bucket] = []
     /// Practices in the order they were first sat in the period.
@@ -203,9 +198,6 @@ struct SitStats: Sendable, Equatable {
 
         let periodDays = Self.days(of: inPeriod, calendar: calendar)
         daysSat = periodDays.count
-        longestStreak = Self.longestRun(periodDays, calendar: calendar)
-        currentStreak = Self.run(endingAtOrBefore: today, in: Self.days(of: practice, calendar: calendar),
-                                 calendar: calendar)
 
         let firstDay = start ?? inPeriod.first.map { calendar.startOfDay(for: $0.date) }
         if let firstDay {
@@ -217,39 +209,6 @@ struct SitStats: Sendable, Equatable {
 
     private static func days(of records: [SitRecord], calendar: Calendar) -> Set<Date> {
         Set(records.map { calendar.startOfDay(for: $0.date) })
-    }
-
-    private static func longestRun(_ days: Set<Date>, calendar: Calendar) -> Int {
-        var longest = 0
-        for day in days {
-            // Only count from the first day of each run.
-            guard let before = calendar.date(byAdding: .day, value: -1, to: day), !days.contains(before) else { continue }
-            var length = 1
-            var next = day
-            while let following = calendar.date(byAdding: .day, value: 1, to: next), days.contains(following) {
-                length += 1
-                next = following
-            }
-            longest = max(longest, length)
-        }
-        return longest
-    }
-
-    /// A streak still counts until a whole day goes by without a sit, so it starts from
-    /// today if there's a sit today, from yesterday otherwise.
-    private static func run(endingAtOrBefore today: Date, in days: Set<Date>, calendar: Calendar) -> Int {
-        var day = today
-        if !days.contains(day) {
-            guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today) else { return 0 }
-            day = yesterday
-        }
-        var length = 0
-        while days.contains(day) {
-            length += 1
-            guard let before = calendar.date(byAdding: .day, value: -1, to: day) else { break }
-            day = before
-        }
-        return length
     }
 
     /// Daily bars up to a month, monthly up to three years, yearly beyond.

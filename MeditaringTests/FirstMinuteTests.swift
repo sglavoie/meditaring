@@ -203,7 +203,7 @@ struct FirstMinuteTests {
         #expect(!SitTextBrightness.retiresHint(sitsKept: 40, retired: true))
     }
 
-    @Test func howYouFeelIsAskedFromTheStart() {
-        #expect(Mood.ratingsDefault)
+    @Test func howYouFeelWaitsUntilItIsTurnedOn() {
+        #expect(!Mood.ratingsDefault)
     }
 }

@@ -23,6 +23,9 @@ struct IntroView: View {
     /// Started once with the introduction rather than when the practice page appears, since
     /// bringing up the haptic engine blocks for a moment and would stall the swipe onto that page.
     @State private var haptics = SessionHaptics()
+    /// Set once the plan is chosen, when no reminder is on yet: the last page then offers one.
+    @State private var offeringReminder = false
+    @AppStorage(DailyReminder.enabledKey) private var remindsDaily = false
     private static let pages = 3
 
     /// The length of the first sit, in minutes.
@@ -92,7 +95,21 @@ struct IntroView: View {
         }
     }
 
-    private var start: some View {
+    @ViewBuilder private var start: some View {
+        if offeringReminder {
+            IntroPage(symbol: "bell", title: ReminderOffer.title) {
+                ReminderOffer.lines
+            } footer: {
+                ReminderOffer { onFinish(true) }
+                    .padding(.bottom, 16)
+            }
+            .transition(.opacity)
+        } else {
+            planOffer.transition(.opacity)
+        }
+    }
+
+    private var planOffer: some View {
         IntroPage(symbol: "leaf", title: String(localized: "A gentle start", comment: "Intro, a page's title: the starting plan")) {
             Text("Begin with five minutes a day for a week, with a different practice to try each day. Then a little longer each week: seven minutes, then ten, then twelve.")
             Text("The plan moves on with the days you sit, not the calendar, so a day off simply waits for you.")
@@ -105,7 +122,10 @@ struct IntroView: View {
                         .multilineTextAlignment(.center)
                     wideButton("Done") { onFinish(false) }
                 } else {
-                    wideButton("Start the first week") { onFinish(true) }
+                    wideButton("Start the first week") {
+                        // A plan is kept by sitting most days, so a reminder is offered with it, once.
+                        if remindsDaily { onFinish(true) } else { withAnimation(Motion.change) { offeringReminder = true } }
+                    }
                     Button("I'll find my own way") { onFinish(false) }
                 }
             }
@@ -133,7 +153,7 @@ struct IntroView: View {
 }
 
 /// One page of the introduction: a symbol, a title, a few lines, and its buttons at the bottom.
-private struct IntroPage<Content: View, Footer: View>: View {
+struct IntroPage<Content: View, Footer: View>: View {
     let symbol: String
     let title: String
     @ViewBuilder let content: Content

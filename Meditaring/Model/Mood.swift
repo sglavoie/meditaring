@@ -15,9 +15,11 @@ enum Mood: Int, CaseIterable, Identifiable, Sendable {
 
     /// `@AppStorage` key for asking how the meditator feels before and after each sit.
     static let ratingsKey = "moodRatings"
-    /// On from the start: one tap either side of a sit is what the stats' "How you felt" is made of,
-    /// and without it the change a sit makes is never seen. Skipping is always one tap.
-    static let ratingsDefault = true
+    /// Off until turned on. Asked after every sit, the rating teaches that a sit should leave
+    /// you feeling better, when the practice is to let whatever is there be there; a before and
+    /// after also mixes in expectation and the pull back to the middle. Anyone who wants to
+    /// watch it can turn it on in Fine-tuning.
+    static let ratingsDefault = false
 
     /// Ratings from a later version, or out of range, read as nothing rated.
     init?(stored: Int?) {

@@ -2744,6 +2744,23 @@
         }
       }
     },
+    "A moment each day" : {
+      "comment" : "Intro and Settings, the offer of a daily reminder as the starting plan begins: its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un momento cada día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un moment chaque jour"
+          }
+        }
+      }
+    },
     "A moment to sit" : {
       "comment" : "Reminder notification title",
       "localizations" : {
@@ -4887,6 +4904,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gravé dans le cerne"
+          }
+        }
+      }
+    },
+    "Change its time or days, or write your own routine, in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia la hora o los días, o escribe tu propia rutina, en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change l’heure ou les jours, ou écris ta propre habitude, dans Réglages."
           }
         }
       }
@@ -9344,6 +9377,22 @@
         }
       }
     },
+    "Not now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant"
+          }
+        }
+      }
+    },
     "Not rated" : {
       "comment" : "Last sit, How you felt: no rating given",
       "localizations" : {
@@ -12192,22 +12241,6 @@
         }
       }
     },
-    "Streak, now · longest" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seguidos, ahora · récord"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "D’affilée, actuel · record"
-          }
-        }
-      }
-    },
     "Struck softly, then left to ring until it fades to silence, and struck again." : {
       "comment" : "Practice settings, Background sound picker: how the Singing bowl sounds",
       "localizations" : {
@@ -13076,6 +13109,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les parties, dans l’ordre"
+          }
+        }
+      }
+    },
+    "The plan moves on as you sit, and a sit comes most easily after something you already do each day. Pick that moment, and a gentle note will come then." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El plan avanza a medida que meditas, y meditar resulta más fácil después de algo que ya haces cada día. Elige ese momento y un aviso suave llegará entonces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plan avance à mesure que tu médites, et méditer vient plus facilement après une chose que tu fais déjà chaque jour. Choisis ce moment, et un doux rappel viendra à ce moment-là."
           }
         }
       }

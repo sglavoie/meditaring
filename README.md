@@ -250,9 +250,10 @@ silent.
 
 Tapping the line of totals under a tree opens its numbers full screen: practice time, days sat, sits and returns first,
 then the average and longest sit, returns per 10 minutes (with a reminder that returns aren't a
-score), how often a sit reached the bell, the streaks, a chart of time sat, the split by practice and the time of day you sit. Filter by period
+score), how often a sit reached the bell, a chart of time sat, the split by practice and the time of day you sit. Filter by period
 (7 days, 30 days, a year or all time) and by practice. It opens on the practice of the tree you
-tapped. The current streak counts until a whole day goes by without a sit, whatever the period.
+tapped. Days sat are counted against the days in the period ("Sat on 12 of 30 days"); no streak is
+kept, since a run that breaks reads as something lost.
 
 ## The tree up close
 
@@ -505,9 +506,10 @@ small cross-section, larger and with more rings towards either end; the one chos
 sends one ripple out. One tap
 rates it and begins the sit; **Skip and begin** begins without it. The summary asks again. The
 stats then show **How you felt**: the average change from before to after, in steps, over the
-sits rated both times, and in **All practice** the same for each practice. It's on by default,
-since the change a sit makes is one of the best things the app can show, and skipping is one tap;
-the introduction's one-minute first sit leaves it out, so that first minute is only slide and sit.
+sits rated both times, and in **All practice** the same for each practice. It's off by default
+(**Settings → Fine-tuning**): asked after every sit, it teaches that a sit should leave you feeling
+better, when the practice is to let whatever is there be there, and a before and after mixes in
+expectation and the pull back to the middle. The introduction's one-minute first sit always leaves it out.
 **Last sit** shows both ratings.
 
 ## A gentle start
@@ -535,6 +537,7 @@ It moves on by days sat, never by the calendar: any sit that grows a ring counts
 whatever its practice or length, more sits in a day count once, and a day off simply waits. A
 practice that's turned off leaves that day's choice open. Once a day is sat, the card says what the
 next one holds. **Settings → Starting plan** starts it later, shows where it stands, or leaves it.
+Starting it offers a daily reminder linked to a routine (see **A daily reminder**).
 
 ## Why you sit
 
@@ -557,6 +560,12 @@ meditate.txt*: a title, then each line under its date, oldest first, ready for F
 never scolds: nothing about streaks, missed days or falling behind, and the wording changes a
 little from day to day. It stays quiet on a day you've already sat, here or on another iPhone.
 It's off by default, and asking to send notifications happens when it's turned on.
+
+Starting the plan offers it once, in the introduction or from **Settings → Starting plan**, unless a
+reminder is already on: **A moment each day** lists waking up, morning coffee, lunch, getting home
+and going to bed, each with its usual time, and one tap links the reminder to it, every day at that
+time, then asks to send notifications. **Not now** leaves it off. Its time, its days or a routine in
+your own words wait in **Settings → Reminder** (`Views/ReminderOffer.swift`).
 
 **Days** sets one time for **Every day**, or **Each day its own**: Sunday through Saturday each
 open to a **Remind me** switch and a time, so a day can be left out or come at another hour. The
