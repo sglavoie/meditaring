@@ -42,6 +42,8 @@ struct HomeView: View {
     /// Where each page's tree sits on screen, so a sit's summary can carry its tree back to it.
     /// Kept out of observation: it changes with every frame of a swipe.
     @State private var treeFrames = TreeFrames()
+    /// Where the tree on screen is centred, in global coordinates, for the Mac's arrows to sit beside it.
+    @State private var treeMidY: CGFloat?
     /// When the trees were last looked at, so a new day can show the rings that went into the heartwood since.
     @AppStorage("treeSeenAt") private var treeSeenAt = 0.0
     /// The last look before today's, while the page on screen has yet to show its merge.
@@ -106,7 +108,15 @@ struct HomeView: View {
                         neighbours: neighbours,
                         frames: treeFrames,
                         showStats: { statsScope = scope }, explore: { exploreScope = scope },
-                        plan: home.planToday.map(planCard), begin: { beginSit(mode: $0, box: $1, sigh: $2, minutes: $3) })
+                        plan: home.planToday.map(planCard), begin: { beginSit(mode: $0, box: $1, sigh: $2, minutes: $3) },
+                        turnPage: { step in
+                            let next = index + step
+                            guard pages.indices.contains(next) else { return }
+                            withAnimation(Motion.change) { self.scope.wrappedValue = pages[next] }
+                        },
+                        treeCentred: { y in
+                            if onScreen, Hardware.isMac, treeMidY != y { treeMidY = y }
+                        })
     }
 
     private func tree(_ scope: TreeScope) -> TreeData {
@@ -151,6 +161,17 @@ struct HomeView: View {
             .background(Palette.background.ignoresSafeArea())
             // The dots sit down in the home indicator's strip rather than above it.
             .ignoresSafeArea(edges: .bottom)
+            // A mouse can't swipe the pages on a Mac: arrows at the sides, and the tree can be
+            // dragged (TreePage's `turnPage`).
+            .overlay {
+                if Hardware.isMac {
+                    GeometryReader { proxy in
+                        let frame = proxy.frame(in: .global)
+                        PageArrows(pages: pages, selection: scope)
+                            .position(x: frame.width / 2, y: (treeMidY ?? frame.midY) - frame.minY)
+                    }
+                }
+            }
             .overlay(alignment: .bottom) {
                 // Down in the home indicator's strip, where the system's dots would be.
                 TrunkDots(pages: pages, selection: scope)

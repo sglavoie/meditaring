@@ -24,6 +24,11 @@ struct TreePage: View {
     let hint: TreeHint?
     /// Called as a hint is told (true), or as its gesture is found without it (false).
     let hintDone: (TreeHint, Bool) -> Void
+    /// Goes to the page before (-1) or after (1), for dragging the tree with a mouse on a Mac,
+    /// where the pages don't follow one.
+    let turnPage: (Int) -> Void
+    /// Told where the tree's centre is, in global coordinates, once the page is at rest.
+    let treeCentred: (CGFloat) -> Void
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
     @AppStorage private var customMinutes: Int
@@ -46,6 +51,8 @@ struct TreePage: View {
     @State private var treeSize = CGSize.zero
     /// How far the page is swiped off centre, as a fraction of its width: negative to the left.
     @State private var slide = 0.0
+    /// How far a mouse has dragged the tree, which follows it a little before the page turns.
+    @State private var dragNudge = 0.0
     /// A short page, as on iPhone Duo's outer display or a small iPhone: the rows close up so the
     /// title, the tree's line and the controls all keep their room.
     @State private var compact = false
@@ -69,8 +76,11 @@ struct TreePage: View {
          mergeSince: Date?, mergeShown: @escaping () -> Void,
          hint: TreeHint? = nil, hintDone: @escaping (TreeHint, Bool) -> Void = { _, _ in },
          neighbours: (left: TrunkShape?, right: TrunkShape?), frames: TreeFrames, showStats: @escaping () -> Void,
-         explore: @escaping () -> Void, plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int?) -> Void) {
+         explore: @escaping () -> Void, plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int?) -> Void,
+         turnPage: @escaping (Int) -> Void = { _ in }, treeCentred: @escaping (CGFloat) -> Void = { _ in }) {
         self.scope = scope
+        self.turnPage = turnPage
+        self.treeCentred = treeCentred
         self.data = data
         self.plan = plan
         self.mergeSince = mergeSince
@@ -254,6 +264,23 @@ struct TreePage: View {
         }
     }
 
+    /// Dragging the tree sideways with a mouse turns the page as a swipe does on glass: far enough,
+    /// or flung, it goes to the next tree that way; short of it, the tree settles back.
+    private var mouseDrag: some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { drag in
+                guard abs(drag.translation.width) > abs(drag.translation.height) else { return }
+                dragNudge = drag.translation.width * 0.25
+            }
+            .onEnded { drag in
+                let width = drag.translation.width, flung = drag.predictedEndTranslation.width
+                let sideways = abs(width) > abs(drag.translation.height)
+                withAnimation(Motion.respond) { dragNudge = 0 }
+                guard sideways, abs(width) > 60 || abs(flung) > 160 else { return }
+                turnPage(width < 0 ? 1 : -1)
+            }
+    }
+
     private func treeRings(_ rings: [TreeRing]) -> some View {
         TreeRingView(rings: rings, highlight: highlight, fadingHighlight: fadingGroup,
                      highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape,
@@ -265,12 +292,17 @@ struct TreePage: View {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 treeSize = frame.size
                 // Only at rest, where a summary would carry its tree back to.
-                if abs(slide) < 0.001 { frames[scope] = frame }
+                if abs(slide) < 0.001 {
+                    frames[scope] = frame
+                    treeCentred(frame.midY)
+                }
             }
             .modifier(Breathing(active: !reduceMotion,
                                 steps: TreeBreath.steps(mode: scope.mode, sigh: sighTiming, box: boxTiming)))
+            .offset(x: dragNudge)
             .contentShape(Circle())
             .onTapGesture { location in select(at: location) }
+            .simultaneousGesture(mouseDrag, isEnabled: Hardware.isMac)
             .onLongPressGesture(minimumDuration: 0.45) { replay() }
             .accessibilityAddTraits(.isButton)
             .accessibilityValue(selectionText ?? "")

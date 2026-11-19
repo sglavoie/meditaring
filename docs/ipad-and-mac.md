@@ -39,6 +39,13 @@ The sit screen is still one big catch button. On a Mac, or an iPad with a keyboa
 | Pause | Two-finger tap | Esc, or a secondary click |
 | Resume (paused screen) | Resume | Return |
 | See the ring after the bell | Pick up or tap | Click, space bar or Esc |
+| Another tree (Mac) | Swipe | Drag the tree sideways, or click the arrow at either side |
+
+The home pages are a page-style `TabView`, which on a Mac follows a trackpad's two-finger scroll but
+not a click and drag. So on the Mac, dragging the tree 60 points sideways, or flinging it, turns
+the page (`mouseDrag` in `Views/Home/TreePage.swift`), the tree following the pointer a little
+first; and `PageArrows` (in `Views/WoodControls.swift`) puts an arrow at each side, level with the
+tree, named and titled after the tree it goes to.
 
 `SitKeys` (in `Views/SitTouchSurface.swift`) holds the keyboard shortcuts; the secondary click is a
 tap recognizer on `SitTouchSurface` with `buttonMaskRequired = .secondary`. The Mac's own text says
@@ -100,6 +107,7 @@ and two Fine-tuning footers. An iPad keeps the touch wording, minus haptics and 
 
 ## Not yet verified
 
+- Dragging the trees and clicking the arrows on the Mac: laid out and seen, but not clicked.
 - The space bar, Esc, Return and a secondary click in a sit: built and laid out, but not pressed,
   since driving the Mac app's keyboard from a script takes focus away from the desktop.
 - Signing for the Mac, with the iCloud container, App Group, push and HealthKit entitlements.

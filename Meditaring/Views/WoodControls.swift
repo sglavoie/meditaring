@@ -160,6 +160,47 @@ struct TrunkDots: View {
     }
 }
 
+/// The Mac's way between trees, where a mouse can't swipe: an arrow at each side of the page, each
+/// naming the tree it goes to, gone at the first and last.
+struct PageArrows: View {
+    let pages: [TreeScope]
+    @Binding var selection: TreeScope
+
+    var body: some View {
+        let index = pages.firstIndex(of: selection) ?? 0
+        HStack {
+            arrow("chevron.left", to: index > 0 ? pages[index - 1] : nil)
+            Spacer()
+            arrow("chevron.right", to: index + 1 < pages.count ? pages[index + 1] : nil)
+        }
+        .padding(.horizontal, 16)
+        .animation(Motion.place, value: selection)
+    }
+
+    @ViewBuilder
+    private func arrow(_ symbol: String, to page: TreeScope?) -> some View {
+        if let page {
+            Button {
+                withAnimation(Motion.change) { selection = page }
+            } label: {
+                Image(systemName: symbol)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Palette.surface))
+                    .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .help(page.title)
+            .accessibilityLabel(page.title)
+            .transition(.opacity)
+        } else {
+            Color.clear.frame(width: 44, height: 44)
+        }
+    }
+}
+
 /// One trunk's outline, its lobes exaggerated so the shape still shows at the size of a dot.
 struct TrunkGlyph: View {
     let shape: TrunkShape
