@@ -1,3 +1,5 @@
+// Live Activities don't exist on the Mac, where ActivityKit is unavailable.
+#if !targetEnvironment(macCatalyst)
 import ActivityKit
 import Foundation
 
@@ -24,3 +26,4 @@ struct SitActivityAttributes: ActivityAttributes {
     /// An SF Symbol name for the practice.
     var symbol: String
 }
+#endif

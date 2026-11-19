@@ -155,6 +155,7 @@ struct SessionView: View {
                 OpeningRipple { opened = true }
             }
             TapRipplesView(ripples: $ripples)
+            SitKeys(onReturn: session.screenTapped, onPause: session.screenPaused)
             SitTouchSurface(onTap: tapped, onTwoFingerTap: session.screenPaused)
                 .ignoresSafeArea()
         }
@@ -168,7 +169,9 @@ struct SessionView: View {
         .accessibilityElement()
         .accessibilityLabel(shownWhy.map { String(localized: "Meditation in progress. You wrote: \($0). \(prompt)", comment: "VoiceOver, the sit screen: while the meditator's own reason for sitting shows, then what the screen says now ('feel the feet', or the breath's step)") }
                             ?? String(localized: "Meditation in progress. \(prompt)", comment: "VoiceOver, the sit screen: then what the screen says now ('feel the feet', or the breath's step)"))
-        .accessibilityHint("Tap when you notice your mind has wandered. Tap with two fingers to pause.")
+        .accessibilityHint(Hardware.isMac
+            ? Text("Click or press Space when you notice your mind has wandered. Press Escape to pause.", comment: "VoiceOver, the sit screen on a Mac: how to mark a return and pause")
+            : Text("Tap when you notice your mind has wandered. Tap with two fingers to pause."))
         .accessibilityAddTraits(.allowsDirectInteraction)
         .accessibilityAction(.magicTap) { session.pause() }
         .accessibilityAction(.escape) { session.pause() }
@@ -260,13 +263,14 @@ private struct RestingAfterBell: View {
                     .font(.serif(.title2, weight: .light))
                     .foregroundStyle(.white.opacity(shown ? level : 0))
                 Spacer()
-                Text("Pick up the phone or tap to see your ring")
+                openHint
                     .font(.sans(.footnote))
                     .foregroundStyle(.white.opacity(shown ? SitTextBrightness.hint(forPrompt: level) : 0))
                     .padding(.bottom, 24)
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 32)
+            SitKeys(onReturn: onOpen, onPause: onOpen)
             SitTouchSurface(onTap: { _ in onOpen() }, onTwoFingerTap: onOpen)
                 .ignoresSafeArea()
         }
@@ -287,5 +291,17 @@ private struct RestingAfterBell: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(.default, onOpen)
         .accessibilityAction(.magicTap, onOpen)
+    }
+
+    /// An iPhone can be picked up to bring the summary; an iPad is more often on a stand, and a Mac
+    /// can't tell.
+    private var openHint: Text {
+        if Hardware.isMac {
+            Text("Click or press Space to see your ring", comment: "After the bell, at the foot of the dark screen on a Mac")
+        } else if Hardware.isPad {
+            Text("Tap to see your ring", comment: "After the bell, at the foot of the dark screen on an iPad")
+        } else {
+            Text("Pick up the phone or tap to see your ring")
+        }
     }
 }

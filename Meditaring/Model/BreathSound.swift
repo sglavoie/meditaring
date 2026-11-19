@@ -8,7 +8,13 @@ enum BreathSound: String, CaseIterable, Identifiable, Sendable {
     static func storageKey(_ mode: SessionMode) -> String { "breathSound.\(mode.rawValue)" }
 
     static func saved(_ mode: SessionMode, defaults: UserDefaults = .standard) -> BreathSound {
-        defaults.string(forKey: storageKey(mode)).flatMap(BreathSound.init(rawValue:)) ?? .tones
+        playable(defaults.string(forKey: storageKey(mode)).flatMap(BreathSound.init(rawValue:)) ?? .tones)
+    }
+
+    /// `sound`, or the tones in place of Haptics synced from an iPhone to a device with none, so the
+    /// breath is never left with nothing to follow.
+    static func playable(_ sound: BreathSound, haptics: Bool = Hardware.hasHaptics) -> BreathSound {
+        sound.isHeard || haptics ? sound : .tones
     }
 
     /// `@AppStorage` key for how loud the breathing is, 0...1, kept per practice.
@@ -45,8 +51,9 @@ enum BreathSound: String, CaseIterable, Identifiable, Sendable {
     /// Whether the breath is heard. Felt only, it leaves the bells, returns and voice as they are.
     var isHeard: Bool { self != .haptics }
 
-    /// The choices a practice offers: the human breath only once the app has recordings for it.
-    static func offered(recordings: Bool) -> [BreathSound] {
-        allCases.filter { $0 != .human || recordings }
+    /// The choices a practice offers: the human breath only once the app has recordings for it,
+    /// and Haptics only where the device has them.
+    static func offered(recordings: Bool, haptics: Bool = Hardware.hasHaptics) -> [BreathSound] {
+        allCases.filter { ($0 != .human || recordings) && ($0 != .haptics || haptics) }
     }
 }

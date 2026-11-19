@@ -42,6 +42,15 @@ struct ReturnSoundTests {
         #expect(ReturnSound.saved(defaults: defaults) == .chime)
     }
 
+    /// With no haptics, Vibration isn't offered, and one synced from an iPhone rings the chime.
+    @Test func noHapticsMeansAHeardReturn() {
+        #expect(!ReturnSound.available(haptics: false).contains(.vibration))
+        #expect(ReturnSound.available(haptics: true) == ReturnSound.allCases)
+        #expect(ReturnSound.playable(.vibration, haptics: false) == .standard)
+        #expect(ReturnSound.playable(.tingsha, haptics: false) == .tingsha)
+        #expect(ReturnSound.playable(.vibration, haptics: true) == .vibration)
+    }
+
     /// The chime is still the one every return rang before: A5 and E6, struck and gone in 1.5 s.
     @Test func theChimeSoundsAsItAlwaysDid() {
         let samples = ReturnSound.chime.samples(sampleRate: 48_000)

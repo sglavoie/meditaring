@@ -53,6 +53,12 @@ targets:
           UIImageName: LaunchDrop
         UIBackgroundModes: [audio, remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # An iPad turns every way, and shares its screen with other apps in windows of any size.
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
         # The app's typefaces, from Shared/Fonts (Shared/Typography.swift): Literata speaks,
         # Atkinson Hyperlegible Next explains. Latin subsets, SIL Open Font License 1.1.
@@ -80,6 +86,10 @@ targets:
         # this literal value and leaves a build setting in it unexpanded. The dev variant signs
         # without entitlements, so it has no group and its widget shows a seedling.
         com.apple.security.application-groups: [group.com.sglavoie.meditaring]
+        # The Mac app (Mac Catalyst) runs in the App Sandbox, as the Mac App Store requires, and
+        # reaches iCloud over the network. iOS builds leave these two out.
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(MEDITARING_BUNDLE_ID)
@@ -87,7 +97,11 @@ targets:
         MEDITARING_SAMPLE_DAYS: "0"
         MEDITARING_FAST_FINISH_SECONDS: "0"
         MEDITARING_CLOUDKIT_CONTAINER: iCloud.com.sglavoie.meditaring
-        TARGETED_DEVICE_FAMILY: "1"
+        # iPhone and iPad, and the Mac through Mac Catalyst, under the one bundle identifier so a
+        # single App Store record covers all three.
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: YES
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The seasons' icons, for Settings → App icon → Follow the seasons (`just icon` renders them).
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-Spring AppIcon-Summer AppIcon-Autumn AppIcon-Winter
@@ -113,10 +127,14 @@ targets:
       path: Widgets/Widgets.entitlements
       properties:
         com.apple.security.application-groups: [group.com.sglavoie.meditaring]
+        # A Mac extension must be sandboxed too.
+        com.apple.security.app-sandbox: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(MEDITARING_BUNDLE_ID).widgets
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: YES
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
         SKIP_INSTALL: YES
   MeditaringTests:
     type: bundle.unit-test

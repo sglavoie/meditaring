@@ -172,9 +172,12 @@ struct BreathCounting: Sendable, Equatable, RawRepresentable {
 
     var rawValue: String { "\(isOn ? 1 : 0),\(seconds),\(bells ? 1 : 0),\(taps ? 1 : 0)" }
 
-    /// The setting as it's saved.
-    static func saved(defaults: UserDefaults = .standard) -> BreathCounting {
-        defaults.string(forKey: storageKey).flatMap(BreathCounting.init(rawValue:)) ?? BreathCounting()
+    /// The setting as it's saved. With no haptics on this device, the bells always mark the count,
+    /// even if an iPhone left them off for taps alone.
+    static func saved(defaults: UserDefaults = .standard, haptics: Bool = Hardware.hasHaptics) -> BreathCounting {
+        var counting = defaults.string(forKey: storageKey).flatMap(BreathCounting.init(rawValue:)) ?? BreathCounting()
+        if !haptics { counting.bells = true }
+        return counting
     }
 
     /// How many counts a minute: 10 at 6 s each.

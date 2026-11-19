@@ -39,7 +39,7 @@ struct SitRecipe: Equatable {
                 ?? BackgroundSound(),
             minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
             minuteBell: MinuteBell.saved(mode, defaults: defaults),
-            hapticsOnly: defaults.bool(forKey: SitCues.hapticsOnlyKey))
+            hapticsOnly: defaults.bool(forKey: SitCues.hapticsOnlyKey) && Hardware.hasHaptics)
     }
 
     /// One part of the line, said two ways: as it opens the line and as it reads after a " · ".

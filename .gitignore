@@ -5,3 +5,5 @@ DerivedData/
 build/
 build-dev/
 build-shots/
+build-mac/
+build-mac-dev/

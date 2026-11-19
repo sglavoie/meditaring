@@ -23,6 +23,9 @@ what is already done, and what is left. Apple's rules change: re-read the
   November 9, 2026: 1.0 (1), production push and CloudKit environments, App Group on both targets.
 - What's left: the App Store Connect record and paperwork, the CloudKit schema, screenshots, and the
   real-device checks.
+- **iPad and Mac:** the app now also runs on iPad and, through Mac Catalyst, on the Mac, under the
+  same record. What they add before release (Mac signing, the macOS platform in App Store Connect,
+  iPad and Mac screenshots) is in [iPad and Mac](ipad-and-mac.md#before-the-first-ipad-and-mac-release).
 - **1.1 adds French and Spanish.** `MARKETING_VERSION` is 1.1 in `project.yml`; the listing,
   screenshots and website exist in all three languages. What's left for it is in
   [Releasing 1.1](#releasing-11-french-and-spanish).
@@ -160,7 +163,7 @@ Before submitting the build that carries it:
 | Price | Free; no Paid Apps agreement needed |
 | Category | Health & Fitness; Lifestyle as secondary |
 | Name, subtitle, keywords, promotional text, description, what's new | **`Design/AppStore/listing/<lang>.md`**, one file per language (en, fr, es), each field with its limit; `just listing-check` checks them. Add French and Spanish as localizations in App Store Connect and paste each language's text into its own |
-| Screenshots | **`just screenshots`** makes every image, per language, into `build/app-store/<lang>`; see `Design/AppStore/README.md`. Required: iPhone with Dynamic Island, medium display (1206×2622, from the iPhone 18 Pro simulator), up to 10. Optional: iPhone Duo (outer display 1398×2034; inner 2007×2853, which `simctl` can't capture), required from April 2027 for apps built with the iOS 27.1 SDK; the larger iPhones get scaled copies. Header (3840×1646) and search results (3840×2560) images are optional and only shown on iOS 27. Lead with the tree: a sit's dark screen says little on its own |
+| Screenshots | **`just screenshots`** makes every image, per language, into `build/app-store/<lang>`; see `Design/AppStore/README.md`. Required: iPhone with Dynamic Island, medium display (1206×2622, from the iPhone 18 Pro simulator), up to 10. Optional: iPhone Duo (outer display 1398×2034; inner 2007×2853, which `simctl` can't capture), required from April 2027 for apps built with the iOS 27.1 SDK; the larger iPhones get scaled copies. Header (3840×1646) and search results (3840×2560) images are optional and only shown on iOS 27. Lead with the tree: a sit's dark screen says little on its own. iPad: 13-inch display (2064×2752), required now the app runs on iPad; `just screenshots "" ipad` makes them. Mac: 16:10 (such as 2880×1800), taken by hand from `just mac-dev` |
 | App Privacy | Data Not Collected. Sits go to the person's own private CloudKit database, which the developer can't read, and to HealthKit on the device; neither reaches the developer. If review disagrees, declare Health & Fitness and User Content as collected, linked to the user, not used for tracking, for App Functionality only |
 | Age rating | Answer the questionnaire; every answer is "none" or "no" (no user-generated content shared with others, no web access, no messaging, no ads). Apple's 2025 questionnaire also asks about medical or wellness topics: meditation without treatment claims is "none" there; it should come out 4+ |
 | EU trader status | Required to be available in the EU (Digital Services Act). A free hobby app may qualify as non-trader; otherwise the address, phone and email given to Apple are shown on the EU product page |

@@ -1,3 +1,5 @@
+// Live Activities don't exist on the Mac, where ActivityKit is unavailable.
+#if !targetEnvironment(macCatalyst)
 import ActivityKit
 import SwiftUI
 import WidgetKit
@@ -116,3 +118,4 @@ private struct SitProgress: View {
         }
     }
 }
+#endif

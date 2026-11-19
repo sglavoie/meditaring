@@ -170,4 +170,14 @@ struct BreathCountingTests {
         // Resonance is six breaths a minute.
         #expect(BreathPattern.box(BoxPreset.resonance.timing).cycle == 10)
     }
+
+    /// Counting with taps alone, synced from an iPhone, rings its bells where there are no haptics,
+    /// so the count is never lost.
+    @Test func noHapticsKeepsTheBells() {
+        let defaults = UserDefaults(suiteName: #function)!
+        defaults.removePersistentDomain(forName: #function)
+        defaults.set(BreathCounting(isOn: true, seconds: 6, bells: false, taps: true).rawValue, forKey: BreathCounting.storageKey)
+        #expect(!BreathCounting.saved(defaults: defaults, haptics: true).bells)
+        #expect(BreathCounting.saved(defaults: defaults, haptics: false).bells)
+    }
 }

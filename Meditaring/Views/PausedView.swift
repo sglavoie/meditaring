@@ -27,6 +27,7 @@ struct PausedView: View {
                     Text("Resume").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.wood)
+                .keyboardShortcut(.defaultAction)
                 .accessibilityHint("Carries on the sit where it left off.")
                 Button(action: session.end) {
                     Text("End sit").frame(maxWidth: .infinity)
@@ -39,6 +40,7 @@ struct PausedView: View {
                     .multilineTextAlignment(.center)
                     .padding(.top, 4)
             }
+            .controlWidth()
             .padding(.horizontal, 32)
             .padding(.bottom, 24)
         }

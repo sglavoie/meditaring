@@ -71,6 +71,7 @@ struct YearRingView: View {
                 }
                 .buttonStyle(.wood)
             }
+            .controlWidth()
             .padding(.horizontal, 32)
             .padding(.bottom, 24)
             .opacity(settled || reduceMotion ? 1 : 0)

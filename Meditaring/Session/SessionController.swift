@@ -206,6 +206,12 @@ final class SessionController {
                moodBefore: Mood? = nil, why: String? = nil,
                context: ModelContext) {
         guard stage == .idle else { return }
+        // Choices synced from an iPhone that this device can't carry out: with no haptics, a sit
+        // plays its sounds and a return its chime. Nor does it go silent face down, since nothing
+        // would carry the breath on.
+        let hapticsOnly = hapticsOnly && Hardware.hasHaptics
+        let returnSound = ReturnSound.playable(returnSound)
+        let faceDownSilences = faceDownSilences && Hardware.hasHaptics
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
                                focuses: mode.focusCount(cue: focusCue, parts: focusParts), continuesAfterBell: keepSitting, minuteBells: minuteBells,
                                reminder: remindsToAllow && mode.allowingReminder != nil && !hapticsOnly,

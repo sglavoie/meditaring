@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreAudio
 import Synchronization
 
 /// Plays a background sound on its own, so it can be heard while it's being chosen.

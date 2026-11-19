@@ -178,7 +178,9 @@ struct FocusCueSection: View {
         if cue == .voice, VoiceSets().lines.count > 1 {
             text += " " + String(localized: "Each sit uses a different recording than the last.", comment: "Practice settings, Voice: the footer, when there are several recordings of the voice; follows the footer's other sentences")
         }
-        text += " " + String(localized: "Two gentle taps mark each move too, unless sits play sound only. With the phone face down or Haptics only on, the taps stand in for the sound.", comment: "Practice settings, Body scan and Loving-kindness, Cues: the footer's last sentence; 'Haptics only' names a setting")
+        if Hardware.hasHaptics {
+            text += " " + String(localized: "Two gentle taps mark each move too, unless sits play sound only. With the phone face down or Haptics only on, the taps stand in for the sound.", comment: "Practice settings, Body scan and Loving-kindness, Cues: the footer's last sentence; 'Haptics only' names a setting")
+        }
         return text
     }
 }

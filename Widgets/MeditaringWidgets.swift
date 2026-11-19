@@ -6,6 +6,8 @@ struct MeditaringWidgets: WidgetBundle {
     var body: some Widget {
         TreeWidget()
         BeginSitControl()
+        #if !targetEnvironment(macCatalyst)
         SitActivityWidget()
+        #endif
     }
 }

@@ -349,8 +349,10 @@ struct TreePage: View {
                 // Extra room so a thumb picking a length doesn't land on Begin.
                 .padding(.top, compact ? 10 : 20)
             }
+            .controlWidth()
         } else if let plan {
             plan
+                .controlWidth()
         }
         // Otherwise the tree of all practice begins nothing: it's every practice together, not a
         // sit of its own. A sit begins on a practice's page.

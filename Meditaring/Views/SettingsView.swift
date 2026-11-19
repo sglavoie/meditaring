@@ -15,6 +15,7 @@ struct SettingsView: View {
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
     @AppStorage(SitCues.soundOnlyKey) private var soundOnly = false
+    @AppStorage(ReturnSound.storageKey) private var returnSound = ReturnSound.standard
     @AppStorage(DailyReminder.enabledKey) private var remindsDaily = false
     @AppStorage(DailyReminder.minutesKey) private var reminderMinutes = DailyReminder.defaultMinutes
     @AppStorage(ReminderWeek.storageKey) private var reminderWeek = ReminderWeek()
@@ -47,8 +48,14 @@ struct SettingsView: View {
                 Section {
                     row("Practices", systemImage: "square.stack", value: practicesValue, changed: changes.practices) { PracticesView() }
                     row("Sit lengths", systemImage: "timer", value: lengthsValue, changed: changes.sitLengths) { SitLengthsView() }
-                    row("Sound & haptics", systemImage: "iphone.radiowaves.left.and.right",
-                        value: SitCues(hapticsOnly: hapticsOnly, soundOnly: soundOnly).title, changed: changes.soundHaptics) { SoundHapticsView() }
+                    if Hardware.hasHaptics {
+                        row("Sound & haptics", systemImage: "iphone.radiowaves.left.and.right",
+                            value: SitCues(hapticsOnly: hapticsOnly, soundOnly: soundOnly).title, changed: changes.soundHaptics) { SoundHapticsView() }
+                    } else {
+                        // With nothing to feel, all that's left to choose is how a return sounds.
+                        row("Return sound", systemImage: "speaker.wave.2", value: ReturnSound.playable(returnSound).title,
+                            changed: ReturnSound.playable(returnSound) != .standard) { ReturnSoundPage() }
+                    }
                     row("Reminder", systemImage: "bell", value: reminderValue, changed: changes.reminder && !remindersDenied) { ReminderView() }
                 }
                 fineTuningSection

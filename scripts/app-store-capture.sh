@@ -6,7 +6,7 @@
 #
 #   scripts/app-store-capture.sh                     every language, every device, every scene
 #   scripts/app-store-capture.sh fr                  one language: en, fr or es
-#   scripts/app-store-capture.sh fr iphone           one language on one device: iphone or duo
+#   scripts/app-store-capture.sh fr iphone           one language on one device: iphone, duo or ipad
 #   scripts/app-store-capture.sh fr iphone summary   one scene
 #   scripts/app-store-capture.sh "" iphone           every language on one device
 #
@@ -37,10 +37,12 @@ done
 (( ${#langs[@]} )) || { echo "No language named '$only_lang': en, fr or es." >&2; exit 1; }
 
 # name|device type|display to capture. The Duo is captured folded, on its outer display (LCD):
-# simctl can't unfold it, so its inner display (LCD-1, 2007×2853) stays black.
+# simctl can't unfold it, so its inner display (LCD-1, 2007×2853) stays black. The 13-inch iPad
+# gives the 2064×2752 that App Store Connect asks of every iPad app; smaller iPads get scaled copies.
 devices=(
     "iphone|iPhone-18-Pro|LCD"
     "duo|iPhone-Duo|LCD"
+    "ipad|iPad-Pro-13-inch-M5-12GB|LCD"
 )
 
 xcodegen generate --quiet
@@ -134,5 +136,5 @@ for entry in "${devices[@]}"; do
     found=1
     capture_device "$key" "$type" "$display"
 done
-(( found )) || { echo "No device named '$only_device': iphone or duo." >&2; exit 1; }
+(( found )) || { echo "No device named '$only_device': iphone, duo or ipad." >&2; exit 1; }
 echo "✓ Raw screenshots in $out"

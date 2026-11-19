@@ -176,7 +176,10 @@ struct IntroPage<Content: View, Footer: View>: View {
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
             footer
+                .controlWidth()
         }
+        .readingWidth()
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 28)
         // Room for the page dots, which sit at the very bottom of the screen.
         .padding(.bottom, 48)
@@ -197,8 +200,13 @@ private struct TryAReturn: View {
 
     var body: some View {
         IntroPage(symbol: "hand.tap", title: String(localized: "Your mind will wander", comment: "Intro, a page's title: practising a return")) {
-            Text("That's expected. When you notice, let whatever you find be there for a moment, then tap anywhere on the screen and come back. That tap is a return, and every return is a success: noticing is the skill being trained.")
-            Text("Tap with two fingers to pause a sit.")
+            if Hardware.isMac {
+                Text("That's expected. When you notice, let whatever you find be there for a moment, then click anywhere on the screen, or press Space, and come back. That click is a return, and every return is a success: noticing is the skill being trained.", comment: "Intro, practising a return, on a Mac")
+                Text("Press Esc, or right-click, to pause a sit.", comment: "Intro, practising a return, on a Mac: how to pause")
+            } else {
+                Text("That's expected. When you notice, let whatever you find be there for a moment, then tap anywhere on the screen and come back. That tap is a return, and every return is a success: noticing is the skill being trained.")
+                Text("Tap with two fingers to pause a sit.")
+            }
         } footer: {
             surface
         }
@@ -216,6 +224,9 @@ private struct TryAReturn: View {
                 .contentTransition(.opacity)
                 .animation(Motion.change, value: message)
             TapRipplesView(ripples: $ripples)
+            if Hardware.isMac {
+                SitKeys(onReturn: tapped, onPause: twoFingerTapped)
+            }
             SitTouchSurface(onTap: { point in
                 tapped()
                 ripples.append(TapRipple(point: point))
@@ -233,8 +244,11 @@ private struct TryAReturn: View {
     private var message: String {
         if paused { return String(localized: "That's a pause. In a sit, Resume carries on where you left off.", comment: "Intro, the practice area for trying a return: after a two-finger tap; 'Resume' names the paused screen's button") }
         switch returns {
+        case 0 where Hardware.isMac: return String(localized: "Try it: click here.", comment: "Intro, the practice area for trying a return, on a Mac: before any click")
         case 0: return String(localized: "Try it: tap here with one finger.", comment: "Intro, the practice area for trying a return: before any tap")
+        case 1 where !Hardware.hasHaptics: return String(localized: "That's a return. A sit marks it with a soft chime.", comment: "Intro, the practice area for trying a return, on an iPad or a Mac, which have no haptics: after the first tap")
         case 1: return String(localized: "That's a return. Feel the two taps? A sit gives the same ones, with a soft chime.", comment: "Intro, the practice area for trying a return: after the first tap")
+        case _ where Hardware.isMac: return String(localized: "\(Format.count(returns, .return)). Now press Esc.", comment: "Intro, the practice area for trying a return, on a Mac: after more than one click; how many returns, '2 returns'")
         default: return String(localized: "\(Format.count(returns, .return)). Now try two fingers.", comment: "Intro, the practice area for trying a return: after more than one tap; how many returns, '2 returns'")
         }
     }
@@ -261,6 +275,13 @@ private struct IntroWelcome: View {
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// How to come back, by touch or, on a Mac, by click and keyboard.
+    private var wanderLine: Text {
+        Hardware.isMac
+            ? Text("If your mind wanders, click anywhere or press Space and come back.", comment: "Intro, the welcome, on a Mac")
+            : Text("If your mind wanders, tap anywhere and come back.")
+    }
+
     var body: some View {
         ZStack {
             Palette.night.ignoresSafeArea()
@@ -282,13 +303,17 @@ private struct IntroWelcome: View {
                 Spacer(minLength: 0)
                 VStack(spacing: 12) {
                     if begin == nil {
-                        Text("Sound and gentle taps carry the breath, so you can close your eyes.")
-                        Text("If your mind wanders, tap anywhere and come back.")
+                        if Hardware.hasHaptics {
+                            Text("Sound and gentle taps carry the breath, so you can close your eyes.")
+                        } else {
+                            Text("Sound carries the breath, so you can close your eyes.", comment: "Intro, the welcome as the guide shows it, on an iPad or a Mac, which have no haptics")
+                        }
+                        wanderLine
                         Text("A bell rings when the time is up.")
                     } else {
                         // Everything the first minute holds, said here: once the eyes close, nothing new comes.
                         Text("Close your eyes and breathe as you normally do. There\u{2019}s nothing to follow.")
-                        Text("If your mind wanders, tap anywhere and come back.")
+                        wanderLine
                         Text("A bell rings when the minute is up. Open your eyes when you\u{2019}re ready.")
                     }
                 }
@@ -312,6 +337,7 @@ private struct IntroWelcome: View {
                             .foregroundStyle(.white.opacity(0.7))
                     }
                 }
+                .controlWidth()
                 .opacity(shown ? 1 : 0)
             }
             .padding(.horizontal, 28)

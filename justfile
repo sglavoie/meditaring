@@ -9,6 +9,9 @@ derived := "build"
 # The dev variant installs beside the real app, with its own data.
 dev_bundle_id := bundle_id + ".dev"
 dev_derived := "build-dev"
+mac_derived := "build-mac"
+# The Mac app is the iPad app built with Mac Catalyst.
+mac_destination := "platform=macOS,variant=Mac Catalyst"
 # A 3-minute sit in the dev variant starts this many seconds before its end, to test the finish quickly.
 # Its sits stay on the device: sample history reseeded on every install must never reach iCloud.
 # So it also signs without entitlements: its App IDs carry neither iCloud nor an App Group, and the
@@ -97,6 +100,35 @@ sim-dev days="2555": gen
     xcrun simctl install "$udid" {{dev_derived}}/Build/Products/Debug-iphonesimulator/Meditaring.app
     xcrun simctl launch "$udid" {{dev_bundle_id}}
 
+# Compile the Mac app (Mac Catalyst) without signing it
+mac-build: gen
+    xcodebuild build -project {{project}} -scheme {{scheme}} -destination "{{mac_destination}}" -derivedDataPath {{mac_derived}} CODE_SIGNING_ALLOWED=NO -quiet
+
+# Build, sign and open the Mac app (Mac Catalyst) on this Mac; the first run registers it for signing
+mac: gen
+    #!/usr/bin/env bash
+    set -euo pipefail
+    xcodebuild build -project {{project}} -scheme {{scheme}} -configuration Debug -destination "{{mac_destination}}" \
+        -derivedDataPath {{mac_derived}} -allowProvisioningUpdates DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic -quiet
+    open {{mac_derived}}/Build/Products/Debug-maccatalyst/Meditaring.app
+
+# Build and open "Meditaring Dev" on this Mac, signed to run locally and seeded with `days` of sample history
+mac-dev days="2555": gen
+    #!/usr/bin/env bash
+    set -euo pipefail
+    xcodebuild build -project {{project}} -scheme {{scheme}} -destination "{{mac_destination}}" \
+        -derivedDataPath {{mac_derived}}-dev MEDITARING_BUNDLE_ID={{dev_bundle_id}} MEDITARING_DISPLAY_NAME='Meditaring Dev' \
+        MEDITARING_FAST_FINISH_SECONDS=5 MEDITARING_CLOUDKIT_CONTAINER='' CODE_SIGN_ENTITLEMENTS="$PWD/scripts/mac-dev.entitlements" \
+        CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
+        MEDITARING_SAMPLE_DAYS={{days}} -quiet
+    # A fresh start each time, as `just sim-dev`'s reinstall gives: the sandbox keeps the history
+    # and the settings in this container.
+    pkill -f "{{mac_derived}}-dev/Build/Products/Debug-maccatalyst/Meditaring.app" || true
+    data=~/Library/Containers/{{dev_bundle_id}}/Data/Library
+    rm -rf "$data/Application Support"
+    defaults delete "$data/Preferences/{{dev_bundle_id}}" 2>/dev/null || true
+    open -n {{mac_derived}}-dev/Build/Products/Debug-maccatalyst/Meditaring.app
+
 # Build, then add the strings the code shows to the String Catalogs (as building in Xcode does)
 l10n-sync: build
     #!/usr/bin/env bash
@@ -181,22 +213,36 @@ upload bumped="false":
     git commit -q -m "chore: bump build to $next" -- project.yml
     echo "✓ Committed the bump to build $next."
 
-# Archives with automatic signing, then exports to `destination` ("export" or "upload"). Uses the
-# Apple Account signed in under Xcode › Settings › Accounts, as `just device` does.
+# Archive the Mac app (Mac Catalyst) and export it for App Store Connect into build/export-mac, without uploading it
+mac-archive: gen
+    @{{just_executable()}} _release export mac
+
+# Archive the Mac app and upload it to App Store Connect, with the build number the iPhone and iPad app last went up with
+mac-upload: gen
+    @{{just_executable()}} _release upload mac
+
+# Archives with automatic signing, then exports to `destination` ("export" or "upload"), for `platform`
+# ("ios" for iPhone and iPad, "mac" for Mac Catalyst). Uses the Apple Account signed in under
+# Xcode › Settings › Accounts, as `just device` does.
 [private]
-_release destination:
+_release destination platform="ios":
     #!/usr/bin/env bash
     set -euo pipefail
-    archive={{derived}}/Meditaring.xcarchive
-    out={{derived}}/export
-    options={{derived}}/ExportOptions.plist
+    if [[ "{{platform}}" == mac ]]; then
+        suffix=-mac; generic="generic/platform=macOS,variant=Mac Catalyst"
+    else
+        suffix=; generic=generic/platform=iOS
+    fi
+    archive={{derived}}/Meditaring$suffix.xcarchive
+    out={{derived}}/export$suffix
+    options={{derived}}/ExportOptions$suffix.plist
     rm -rf "$archive" "$out"
     mkdir -p {{derived}}
     version=$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' project.yml)
     build=$(sed -n 's/^ *CURRENT_PROJECT_VERSION: *"\(.*\)"/\1/p' project.yml)
     echo "Archiving Meditaring $version ($build)…"
     xcodebuild archive -project {{project}} -scheme {{scheme}} -configuration Release \
-        -destination generic/platform=iOS -archivePath "$archive" -derivedDataPath {{derived}} \
+        -destination "$generic" -archivePath "$archive" -derivedDataPath {{derived}} \
         -allowProvisioningUpdates DEVELOPMENT_TEAM={{team}} CODE_SIGN_STYLE=Automatic -quiet
     plutil -create xml1 "$options"
     plutil -insert method -string app-store-connect "$options"
@@ -215,13 +261,22 @@ _release destination:
         exit 0
     fi
     # CloudKit's silent pushes need the production environment in the build that ships.
-    app=$(mktemp -d)
-    trap 'rm -rf "$app"' EXIT
-    unzip -q "$out"/*.ipa -d "$app"
-    env=$(codesign -d --entitlements - --xml "$app/Payload/Meditaring.app" 2>/dev/null \
-        | plutil -extract aps-environment raw -o - - 2>/dev/null || echo missing)
-    [[ "$env" == production ]] || { echo "aps-environment is '$env', not production: don't upload this build." >&2; exit 1; }
-    echo "✓ $out/Meditaring.ipa: $version ($build), signed for distribution, push environment production."
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    if [[ "{{platform}}" == mac ]]; then
+        # The Mac's package holds the app; its push entitlement goes by the macOS name.
+        pkgutil --expand-full "$out"/*.pkg "$tmp/pkg"
+        app=$(find "$tmp/pkg" -type d -name Meditaring.app | head -1)
+        key=com.apple.developer.aps-environment; file=Meditaring.pkg
+    else
+        unzip -q "$out"/*.ipa -d "$tmp"
+        app=$tmp/Payload/Meditaring.app
+        key=aps-environment; file=Meditaring.ipa
+    fi
+    env=$(codesign -d --entitlements - --xml "$app" 2>/dev/null \
+        | plutil -extract "$key" raw -o - - 2>/dev/null || echo missing)
+    [[ "$env" == production ]] || { echo "$key is '$env', not production: don't upload this build." >&2; exit 1; }
+    echo "✓ $out/$file: $version ($build), signed for distribution, push environment production."
 
 # Render the app icon and launch screen PNGs from the SVG sources in Design/Logo
 icon:
@@ -235,6 +290,11 @@ icon:
     sips -s format jpeg -s formatOptions 100 "$out/AppIcon.png" --out "$out/AppIcon.jpg" >/dev/null
     sips -s format png "$out/AppIcon.jpg" --out "$out/AppIcon.png" >/dev/null
     rm "$out/AppIcon.jpg"
+    # The Mac's own sizes, drawn with their rounded tile and shadow, since macOS doesn't mask icons.
+    for size in 16 32 128 256 512; do
+        resvg -w $size -h $size Design/Logo/app-icon-mac.svg "$out/AppIcon-Mac-$size.png"
+        resvg -w $((size * 2)) -h $((size * 2)) Design/Logo/app-icon-mac.svg "$out/AppIcon-Mac-$size@2x.png"
+    done
     # The seasons' icons, for Settings → App icon → Follow the seasons. Tinted shares the main one's.
     for season in spring summer autumn winter; do
         name="AppIcon-$(tr '[:lower:]' '[:upper:]' <<< "${season:0:1}")${season:1}"
@@ -246,7 +306,8 @@ icon:
         rm "$set_dir/$name.jpg"
         resvg -w 1024 -h 1024 Design/Logo/seasons/app-icon-$season-dark.svg "$set_dir/$name-Dark.png"
         cp "$out/AppIcon-Tinted.png" "$set_dir/$name-Tinted.png"
-        sed "s/AppIcon/$name/g" "$out/Contents.json" > "$set_dir/Contents.json"
+        # The Mac keeps the one icon, so the seasons' sets list only the iOS images.
+        jq '.images |= map(select(.platform == "ios"))' "$out/Contents.json" | sed "s/AppIcon/$name/g" > "$set_dir/Contents.json"
     done
     # The launch screen's drop, the first frame of the opening ripple.
     drop=Meditaring/Assets.xcassets/LaunchDrop.imageset
@@ -415,7 +476,7 @@ website-deploy:
 
 # Remove build output and the generated project
 clean:
-    rm -rf {{derived}} {{dev_derived}} {{project}}
+    rm -rf {{derived}} {{dev_derived}} {{mac_derived}} {{mac_derived}}-dev {{project}}
 
 [private]
 _sim-udid:

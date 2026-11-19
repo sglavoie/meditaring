@@ -41,6 +41,19 @@ enum Palette {
     static let pickPaper = MarkColor.paper
 }
 
+extension View {
+    /// Rows of buttons, the lengths and the slide to begin span a phone's width, but on an iPad or
+    /// in a wide Mac window they stop at about a large phone's, centred, so a hand needn't travel.
+    func controlWidth() -> some View {
+        frame(maxWidth: 520)
+    }
+
+    /// Pages of text read best at a phone's measure, on any screen.
+    func readingWidth() -> some View {
+        frame(maxWidth: 560)
+    }
+}
+
 /// A `Form` on the app's background, its rows on the app's surface.
 struct PaletteForm<Content: View>: View {
     @ViewBuilder let content: Content

@@ -26,14 +26,18 @@ private struct PracticeSettingsPage: View {
     @AppStorage private var remindsToAllow: Bool
     @AppStorage private var voiceVolume: Double
     @State private var sampleVoice = FocusSpeech()
-    @AppStorage private var breathSound: BreathSound
+    @AppStorage private var storedBreathSound: BreathSound
+    /// The breath cue chosen, as this device plays it.
+    private var breathSound: BreathSound { BreathSound.playable(storedBreathSound) }
     @AppStorage private var breathVolume: Double
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
     @AppStorage(BreathTones.storageKey) private var breathTones = BreathTones()
     /// Which set the next "hear it" plays, so tapping again hears another.
     @State private var sampleBreathSet = 0
-    @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
+    @AppStorage(SessionController.hapticsOnlyKey) private var storedHapticsOnly = false
+    /// Haptics only, where the device has haptics to carry it.
+    private var hapticsOnly: Bool { storedHapticsOnly && Hardware.hasHaptics }
     @State private var preview = SoundPreview()
     /// Taps one breath when the breath cue is Haptics.
     @State private var breathTaps = SessionHaptics()
@@ -51,7 +55,7 @@ private struct PracticeSettingsPage: View {
         _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
         _remindsToAllow = AppStorage(wrappedValue: true, SessionController.remindsToAllowKey(mode))
         _voiceVolume = AppStorage(wrappedValue: CueVoice.defaultVoiceVolume, SessionController.voiceVolumeKey(mode))
-        _breathSound = AppStorage(wrappedValue: .tones, BreathSound.storageKey(mode))
+        _storedBreathSound = AppStorage(wrappedValue: .tones, BreathSound.storageKey(mode))
         _breathVolume = AppStorage(wrappedValue: BreathSound.defaultVolume, BreathSound.volumeKey(mode))
     }
 
@@ -199,6 +203,8 @@ private struct PracticeSettingsPage: View {
 
     private var breathFooter: String {
         switch breathSound {
+        case .tones where !Hardware.hasHaptics:
+            return String(localized: "Tap one to hear a breath with your counts. Tones, below, sets their sound and pitches for both paced practices; it's also in Settings, under Fine-tuning.", comment: "Practice settings, Breath cue: the footer, with Tones chosen, on a device with no haptics; 'Tones' names the row below that opens the breath tones, 'Fine-tuning' the Settings page that also holds them")
         case .tones:
             return String(localized: "Tap one to hear a breath with your counts, or feel one with Haptics. Tones, below, sets their sound and pitches for both paced practices; it's also in Settings, under Fine-tuning.", comment: "Practice settings, Breath cue: the footer, with Tones chosen; 'Haptics' names a choice above, 'Tones' the row below that opens the breath tones, 'Fine-tuning' the Settings page that also holds them")
         case .haptics:
@@ -215,7 +221,7 @@ private struct PracticeSettingsPage: View {
 
     private func breathChoice(_ sound: BreathSound) -> some View {
         Button {
-            breathSound = sound
+            storedBreathSound = sound
             playBreath()
         } label: {
             HStack {
@@ -345,7 +351,7 @@ private struct PracticeSettingsPage: View {
                     .foregroundStyle(.orange)
             }
             Button("Play sounds during sits") {
-                withAnimation { hapticsOnly = false }
+                withAnimation { storedHapticsOnly = false }
             }
             .fontWeight(.semibold)
             // Only the button turns it off, not a tap anywhere on the notice.
@@ -353,7 +359,7 @@ private struct PracticeSettingsPage: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-        .accessibilityAction(named: "Play sounds during sits") { hapticsOnly = false }
+        .accessibilityAction(named: "Play sounds during sits") { storedHapticsOnly = false }
     }
 
 }

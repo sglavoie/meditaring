@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreAudio
 import Synchronization
 
 /// The bridge between the main actor and the audio render thread. Only atomics cross it.

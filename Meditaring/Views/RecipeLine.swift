@@ -9,7 +9,9 @@ struct RecipeLine: View {
     @AppStorage(BoxTiming.storageKey) private var box = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sigh = SighTiming()
     @AppStorage(BreathCounting.storageKey) private var counting = BreathCounting()
-    @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
+    @AppStorage(SessionController.hapticsOnlyKey) private var storedHapticsOnly = false
+    /// Haptics only, where the device has haptics to carry it.
+    private var hapticsOnly: Bool { storedHapticsOnly && Hardware.hasHaptics }
     @AppStorage private var breathSound: BreathSound
     @AppStorage private var speaksFocuses: Bool
     @AppStorage private var focusCue: FocusCue

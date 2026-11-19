@@ -1,6 +1,7 @@
-import ActivityKit
 import Foundation
 import os
+#if !targetEnvironment(macCatalyst)
+import ActivityKit
 
 /// Keeps the sit's Live Activity in step with the sit: counting down to the bell, held while
 /// paused, counting up past it. Turned off for the app in Settings, it simply does nothing.
@@ -61,3 +62,14 @@ final class SitLiveActivity {
         return ActivityContent(state: state, staleDate: nil)
     }
 }
+#else
+/// The Mac has no Live Activities, so a sit there keeps none.
+@MainActor
+final class SitLiveActivity {
+    func start(practice: String, symbol: String, elapsed: Double, total: Double?) {}
+    func sitting(elapsed: Double, total: Double?) {}
+    func paused(elapsed: Double, total: Double?) {}
+    func overtime(elapsed: Double, total: Double) {}
+    func end() {}
+}
+#endif

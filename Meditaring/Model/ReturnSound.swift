@@ -22,6 +22,17 @@ enum ReturnSound: String, CaseIterable, Identifiable, Sendable {
         defaults.string(forKey: storageKey).flatMap(ReturnSound.init(rawValue:)) ?? standard
     }
 
+    /// The choices this device can play: Vibration only where there are haptics to feel it.
+    static func available(haptics: Bool = Hardware.hasHaptics) -> [ReturnSound] {
+        haptics ? allCases : allCases.filter(\.isHeard)
+    }
+
+    /// `sound`, or the standard one in place of a Vibration synced from an iPhone to a device with
+    /// no haptics.
+    static func playable(_ sound: ReturnSound, haptics: Bool = Hardware.hasHaptics) -> ReturnSound {
+        sound.isHeard || haptics ? sound : standard
+    }
+
     var id: String { rawValue }
 
     var title: String {

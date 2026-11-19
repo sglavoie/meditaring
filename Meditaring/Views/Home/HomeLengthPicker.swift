@@ -26,7 +26,9 @@ struct HomeLengthPicker: View {
             }
             LengthPicker(slot: slot, lengths: lengths, custom: customMinutes.wrappedValue, offersOpen: offersOpen)
             if choice == .open {
-                Text("No bell. Sit as long as you like, then tap with two fingers and End sit.")
+                (Hardware.isMac
+                    ? Text("No bell. Sit as long as you like, then press Esc and End sit.", comment: "Home, under the lengths with Open chosen, on a Mac: how an open-ended sit ends; 'End sit' names the paused screen's button")
+                    : Text("No bell. Sit as long as you like, then tap with two fingers and End sit."))
                     .font(.sans(.footnote))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

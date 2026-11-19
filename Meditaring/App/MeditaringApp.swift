@@ -47,7 +47,25 @@ struct MeditaringApp: App {
             .font(.sans(.body))
             // The moss, set as the tint so system controls, links and symbols take it too.
             .tint(Palette.accent)
+            #if targetEnvironment(macCatalyst)
+            .onAppear(perform: MacWindow.restrict)
+            #endif
         }
         .modelContainer(container)
     }
 }
+
+#if targetEnvironment(macCatalyst)
+/// The Mac's window: free to be any size from about a phone's up, so a tree and its lengths, a sit
+/// and Settings always have room.
+@MainActor
+enum MacWindow {
+    static let minimumSize = CGSize(width: 400, height: 640)
+
+    static func restrict() {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.sizeRestrictions?.minimumSize = minimumSize
+        }
+    }
+}
+#endif

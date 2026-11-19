@@ -50,7 +50,7 @@ struct SitScreenText: View {
                     .foregroundStyle(.white.opacity(promptOpacity))
                 Spacer()
                 if showHint {
-                    Text("Tap anywhere when you notice you've drifted\nTwo-finger tap to pause")
+                    hint
                         .font(.sans(.footnote))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.white.opacity(hintOpacity))
@@ -58,6 +58,13 @@ struct SitScreenText: View {
                 }
             }
         }
+    }
+
+    /// How a return and a pause are made here: by touch, or on a Mac by click and keyboard.
+    private var hint: Text {
+        Hardware.isMac
+            ? Text("Click or press Space when you notice you've drifted\nPress Esc to pause", comment: "The sit screen's hint on a Mac: a click or the space bar marks a return, the Escape key pauses")
+            : Text("Tap anywhere when you notice you've drifted\nTwo-finger tap to pause")
     }
 }
 

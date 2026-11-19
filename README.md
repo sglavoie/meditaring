@@ -1,6 +1,6 @@
 # Meditaring
 
-An eyes-free meditation companion for iOS. Each sit is paced by **cyclic sighing**: a nasal
+An eyes-free meditation companion for iPhone, iPad and Mac. Each sit is paced by **cyclic sighing**: a nasal
 inhale, a short top-up inhale, then a long exhale through the mouth. When you notice your mind
 has wandered, you tap to mark a **return**. Every sit grows a ring on your tree.
 
@@ -42,6 +42,8 @@ Six practices, each with its own tree in its own wood:
 - [Your sits](docs/data.md): kept in iCloud, Apple Health and starting over.
 - [Languages](docs/languages.md): what's translated, how the language is chosen and the `l10n`
   recipes; [docs/localization.md](docs/localization.md) has how it was done.
+- [iPad and Mac](docs/ipad-and-mac.md): what each device has, clicks and keys in a sit, the layout
+  on larger screens, and building and releasing the Mac app.
 - [Architecture](docs/architecture.md): how the code is laid out, and what still needs a real device.
 - [App Store submission](docs/app-store-submission.md) and the
   [localization style](docs/localization-style.md).
@@ -59,6 +61,9 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just build` | Compile for the simulator |
 | `just open` | Open the generated project in Xcode |
 | `just devices` | List paired iPhones and simulators |
+| `just mac` | Build, sign and open the Mac app (Mac Catalyst) |
+| `just mac-dev` | Build and open Meditaring Dev on the Mac, with sample history and no iCloud |
+| `just mac-build` | Compile the Mac app without signing it |
 | `just voice` | Clean, trim, level and bundle each language's sets of spoken focus names in `Design/Voice/raw/<lang>` |
 | `just website` | Serve the website (`website/`, meditaring.sglavoie.com) locally |
 | `just website-deploy` | Check and publish the website; a push to `main` that changes it does this too |

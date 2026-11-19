@@ -82,11 +82,19 @@ How the code is laid out, and what still needs a real device. Back to the [READM
   `Views/ExploreView.swift` shows them beside the zoomable tree and its magnifier.
 - `Views/SessionView.swift` lays the sit over the home screen (`SessionLayer`) rather than presenting
   it, so it can fade in as night and out as dawn, and the summary can carry its tree home.
+- `App/Hardware.swift` says what this device has that an iPhone's sits count on: haptics, a motion
+  sensor, changeable icons. Settings needing one are left out on an iPad or a Mac, and synced
+  choices needing one are read as the nearest that works (`ReturnSound.playable`,
+  `BreathSound.playable`, `BreathCounting.saved`, and the gates at the top of
+  `SessionController.begin`). See [iPad and Mac](ipad-and-mac.md).
 - `Shared/` is compiled into the app and the `MeditaringWidgets` extension: the App Group, the
   `StartSitIntent` and the Live Activity's attributes. `App/TreeSnapshot.swift` draws the tree for
   the widget; `Session/SitLiveActivity.swift` keeps the Live Activity in step with the sit.
 
 ## Not yet verified (needs a real device)
+
+- iPad and Mac: signing for the Mac, sync between devices, media keys, landscape and Split View on
+  an iPad; the list is in [iPad and Mac](ipad-and-mac.md#not-yet-verified).
 
 - iPhone Duo: the outer display is checked in the simulator (home pages, a sit, the summary, Explore,
   the introduction), where short pages close up their rows; Settings, Last sit and the custom

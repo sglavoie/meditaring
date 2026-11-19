@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- The Mac's icon: macOS doesn't round corners itself, so the tile is drawn on Apple's icon grid,
+       824 points square with a 185-point corner on a 1024 canvas, over a soft shadow. The mark fills
+       84% of the tile's side, as it fills the iOS icon's. -->
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#161B15" filter="url(#shadow)"/>
+  <g transform="translate(165.92 165.92) scale(6.9216)">
+    <path d="M61.11 13.66 A38 38 0 1 1 38.89 13.66" fill="none" stroke="#D5E2C6" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="19" fill="none" stroke="#DEBD8F" stroke-width="4.4"/>
+    <circle cx="50" cy="12" r="5.4" fill="#DEBD8F"/>
+  </g>
+</svg>

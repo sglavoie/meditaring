@@ -195,6 +195,7 @@ struct SummaryView: View {
                     more
                 }
             }
+            .controlWidth()
             .padding(.horizontal, 32)
             .padding(.bottom, 24)
             .opacity(leaving == nil ? 1 : 0)

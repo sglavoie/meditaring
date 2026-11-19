@@ -19,7 +19,9 @@ struct HomeView: View {
     /// Whether the key to the wood is open.
     @State private var showingKey = false
     @AppStorage(PracticeSet.storageKey) private var practices = PracticeSet()
-    @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
+    @AppStorage(SessionController.hapticsOnlyKey) private var storedHapticsOnly = false
+    /// Haptics only, where the device has haptics to carry it.
+    private var hapticsOnly: Bool { storedHapticsOnly && Hardware.hasHaptics }
     @AppStorage(SessionController.keepSittingKey) private var keepSitting = false
     @AppStorage(SessionController.faceDownSilencesKey) private var faceDownSilences = true
     @AppStorage(Mood.ratingsKey) private var ratesMood = Mood.ratingsDefault
@@ -416,8 +418,9 @@ struct HomeView: View {
             }
             if ratesMood && asksMood { session.checkIn(then: begin) } else { begin(nil) }
         }
-        // On silent, the sit would still play aloud: it offers to keep to haptics this once.
-        guard !hapticsOnly else { return start(true) }
+        // On silent, the sit would still play aloud: it offers to keep to haptics this once. With no
+        // haptics to offer, or no silent switch, it just begins.
+        guard !hapticsOnly, Hardware.hasHaptics else { return start(hapticsOnly) }
         checkingSilentSwitch = true
         Task {
             let silent = await SilentSwitch.isOn()

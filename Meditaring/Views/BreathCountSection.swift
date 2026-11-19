@@ -25,19 +25,22 @@ struct BreathCountSection: View {
                     }
                 }
                 .changedMark(counting.seconds != BreathCounting().seconds)
-                Toggle(isOn: $counting.bells) {
-                    Label("A bell at each count", systemImage: "bell")
+                // With no haptics, the bells are all there is to mark the count, so there's no choice.
+                if Hardware.hasHaptics {
+                    Toggle(isOn: $counting.bells) {
+                        Label("A bell at each count", systemImage: "bell")
+                    }
+                    // The last of the two left on can't be turned off: something has to mark the count.
+                    .disabled(!counting.taps)
+                    .changedMark(!counting.bells)
+                    .accessibilityHint("A soft bell rings with each breath, rising in pitch from one to ten.")
+                    Toggle(isOn: $counting.taps) {
+                        Label("A tap at each count", systemImage: "hand.tap")
+                    }
+                    .disabled(!counting.bells)
+                    .changedMark(!counting.taps)
+                    .accessibilityHint("A firm tap at one and a soft tap at every other count, so you can follow the count by touch.")
                 }
-                // The last of the two left on can't be turned off: something has to mark the count.
-                .disabled(!counting.taps)
-                .changedMark(!counting.bells)
-                .accessibilityHint("A soft bell rings with each breath, rising in pitch from one to ten.")
-                Toggle(isOn: $counting.taps) {
-                    Label("A tap at each count", systemImage: "hand.tap")
-                }
-                .disabled(!counting.bells)
-                .changedMark(!counting.taps)
-                .accessibilityHint("A firm tap at one and a soft tap at every other count, so you can follow the count by touch.")
                 tryPace
             }
         } header: {
@@ -85,12 +88,14 @@ struct BreathCountSection: View {
         }
         let perMinute = counting.perMinute.formatted(.number.precision(.fractionLength(0...1)))
         var text = String(localized: "The count moves on every \(counting.seconds) seconds, about \(perMinute) breaths a minute. Set it close to your own breath, then let the breath be.", comment: "Natural breath settings, Counting: the footer, with counting on; the seconds each count lasts, then how many counts a minute")
-        if counting.bells {
+        if counting.bells || !Hardware.hasHaptics {
             text += " " + String(localized: "A soft bell rings at each count, from low at one to high at ten, so you know where you are with your eyes closed.", comment: "Natural breath settings, Counting: the footer, with counting and its bells on; follows the footer's first sentences")
         }
-        text += " " + (counting.taps
-            ? String(localized: "A firm tap marks each count of one and a soft tap every other count, even when sits play sound only.", comment: "Natural breath settings, Counting: the footer, with counting and its taps on; follows the footer's first sentences")
-            : String(localized: "With the phone face down, or with Haptics only on, taps stand in for the bells.", comment: "Natural breath settings, Counting: the footer, with counting on, its bells on and its taps off; follows the footer's first sentences"))
+        if Hardware.hasHaptics {
+            text += " " + (counting.taps
+                ? String(localized: "A firm tap marks each count of one and a soft tap every other count, even when sits play sound only.", comment: "Natural breath settings, Counting: the footer, with counting and its taps on; follows the footer's first sentences")
+                : String(localized: "With the phone face down, or with Haptics only on, taps stand in for the bells.", comment: "Natural breath settings, Counting: the footer, with counting on, its bells on and its taps off; follows the footer's first sentences"))
+        }
         text += " " + String(localized: "Try this pace to breathe along, and change Seconds a count lasts until it feels like your own.", comment: "Natural breath settings, Counting: the footer's last sentence, with counting on; 'Try this pace' and 'Seconds a count lasts' name the controls above")
         return text
     }

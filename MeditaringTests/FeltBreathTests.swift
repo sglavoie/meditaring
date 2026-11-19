@@ -37,6 +37,15 @@ struct FeltBreathTests {
         #expect(!BreathSound.haptics.isHeard)
     }
 
+    /// An iPad or a Mac has nothing to feel a breath with: Haptics isn't offered, and one synced
+    /// from an iPhone breathes with the tones instead of in silence.
+    @Test func noHapticsMeansAHeardBreath() {
+        #expect(BreathSound.offered(recordings: true, haptics: false) == [.tones, .human])
+        #expect(BreathSound.playable(.haptics, haptics: false) == .tones)
+        #expect(BreathSound.playable(.human, haptics: false) == .human)
+        #expect(BreathSound.playable(.haptics, haptics: true) == .haptics)
+    }
+
     @Test func hapticsIsOfferedWithoutRecordings() {
         #expect(BreathSound.offered(recordings: false) == [.tones, .haptics])
         #expect(BreathSound.offered(recordings: true) == [.tones, .human, .haptics])

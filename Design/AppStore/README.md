@@ -7,6 +7,7 @@ about three minutes a device and language. `just screenshots fr` makes one langu
 | --- | --- | --- |
 | `iphone/NN-<scene>.png` | 1206×2622 | iPhone with Dynamic Island (medium display), required |
 | `duo/NN-<scene>.png` | 1398×2034 | iPhone Duo, outer display; optional until April 2027 |
+| `ipad/NN-<scene>.png` | 2064×2752 | iPad 13-inch display, required for an iPad app; smaller iPads get scaled copies |
 | `header.png` | 3840×1646 (21:9) | Product page header, optional |
 | `search.png` | 3840×2560 (3:2) | Search results, optional |
 
@@ -18,7 +19,7 @@ against App Store Connect's limits).
 
 1. `scripts/app-store-capture.sh` builds a Debug variant with its own bundle ID, no iCloud and seven
    years of sample sits, installs it on simulators kept for this ("Meditaring Shots iPhone 18 Pro",
-   "Meditaring Shots iPhone Duo", created on first use), and stages each scene in `scenes.json`
+   "Meditaring Shots iPhone Duo", "Meditaring Shots iPad Pro 13 inch M5 12GB", created on first use), and stages each scene in `scenes.json`
    with the app's `MEDITARING_DEBUG_*` hooks (README, Build). The simulators boot headless, so
    Simulator.app never opens, with a 9:41 status bar, and shut down when it's done. Each scene is
    launched in each language with `-AppleLanguages` and `-AppleLocale` (en_US, fr_FR, es_ES), so

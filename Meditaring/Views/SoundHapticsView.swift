@@ -48,7 +48,13 @@ struct SoundHapticsView: View {
         .debugSettingsPage(depth: 1) { $0 == "returnSound" ? AnyView(returnSoundPage) : nil }
     }
 
-    private var returnSoundPage: some View {
+    private var returnSoundPage: some View { ReturnSoundPage() }
+}
+
+/// The return sounds on a page of their own: under Sound & haptics, or straight from Settings on a
+/// device with no haptics, where it's all that page would hold.
+struct ReturnSoundPage: View {
+    var body: some View {
         PaletteForm { ReturnSoundSection() }
             .navigationTitle("Return sound")
             .navigationBarTitleDisplayMode(.inline)

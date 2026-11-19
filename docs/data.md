@@ -33,6 +33,12 @@ on each phone), and what the screens remember rather than what you chose. A key 
 follows the same split: a choice about how sits play syncs; anything tied to this phone's
 hardware, permissions or notifications, or a screen's own state, stays.
 
+An iPad or a Mac signed in to the same iCloud gets the same choices, and reads the ones it can't
+carry out as the nearest it can (`App/Hardware.swift`, [iPad and Mac](ipad-and-mac.md)): with no
+haptics, Haptics only plays the sit aloud, a Haptics breath cue plays the tones, a Vibration return
+rings the chime, and a count marked by taps alone rings its bells too. The choice itself is left as
+it is, so the iPhone still sits the way it was set.
+
 Every key the app keeps in `UserDefaults`, and in the App Group it shares with the widgets.
 *Per practice* keys end in the practice's name (`natural`, `cyclicSigh`, `bodyScan`,
 `lovingKindness`, `openAwareness`, `box`); *per tree* ones in `all` or a practice's name.

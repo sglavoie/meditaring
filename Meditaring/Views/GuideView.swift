@@ -110,13 +110,22 @@ private struct GuidePage: View {
                 .buttonStyle(.woodQuietSmall)
         }
         GuideSection("Coming back") {
-            Text("Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then tap anywhere on the screen and return to what the practice rests on. You'll hear a soft chime, or feel a tap if the sit is silent.")
+            if Hardware.isMac {
+                Text("Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then click anywhere on the screen, or press Space, and return to what the practice rests on. You'll hear a soft chime.", comment: "Guide, Coming back, on a Mac")
+            } else {
+                Text("Your mind will wander. That's expected. When you notice, let whatever you find be there for a moment, a thought, an ache, restlessness, without fixing it or pushing it away. Then tap anywhere on the screen and return to what the practice rests on. You'll hear a soft chime, or feel a tap if the sit is silent.")
+            }
             Text("The same goes for whatever you feel while you sit, pleasant or not. It doesn't have to change for the sit to go well.")
             Text("Noticing is the skill being trained, so every return is a success, not a mistake. Each practice's own guide says what drifting tends to look like there.")
         }
         GuideSection("Eyes-free") {
-            Text("The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return.")
-            Text("Tap with two fingers to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. A call, Siri or disconnected headphones pause it too, and each pause is kept with the sit.")
+            if Hardware.isMac {
+                Text("The screen stays awake during a sit. Press your AirPods stem or the play/pause button on your headphones to mark a return.", comment: "Guide, Eyes-free, on a Mac")
+                Text("Press Esc, or right-click, to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. Disconnected headphones pause it too, and each pause is kept with the sit.", comment: "Guide, Eyes-free, on a Mac: pausing")
+            } else {
+                Text("The screen stays awake during a sit. If the phone locks anyway, the session keeps going: press your AirPods stem or the Lock Screen play/pause button to mark a return.")
+                Text("Tap with two fingers to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. A call, Siri or disconnected headphones pause it too, and each pause is kept with the sit.")
+            }
         }
         GuideSection("Take care") {
             Text("You can open your eyes, pause or end a sit at any time.")

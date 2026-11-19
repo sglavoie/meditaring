@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// The sit screen's touch surface: one finger marks a return, two fingers pause.
+/// The sit screen's touch surface: one finger marks a return, two fingers pause. With a mouse or
+/// trackpad, on a Mac or an iPad, a click marks a return and a secondary click pauses.
 ///
 /// The two taps are told apart by how many fingers touch, not by timing, so a return lands
 /// the moment the finger lifts and a pause can't be half-triggered the way a long press can.
@@ -21,6 +22,10 @@ struct SitTouchSurface: UIViewRepresentable {
             tap.numberOfTouchesRequired = touches
             view.addGestureRecognizer(tap)
         }
+        // A right click, or a two-finger click on a trackpad, which no tap recognizer sees.
+        let secondary = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.secondaryClicked(_:)))
+        secondary.buttonMaskRequired = .secondary
+        view.addGestureRecognizer(secondary)
         return view
     }
 
@@ -40,6 +45,11 @@ struct SitTouchSurface: UIViewRepresentable {
             self.surface = surface
         }
 
+        @objc func secondaryClicked(_ recognizer: UITapGestureRecognizer) {
+            guard recognizer.state == .ended else { return }
+            surface.onTwoFingerTap()
+        }
+
         @objc func tapped(_ recognizer: UITapGestureRecognizer) {
             guard recognizer.state == .ended else { return }
             if recognizer.numberOfTouchesRequired == 2 {
@@ -48,5 +58,23 @@ struct SitTouchSurface: UIViewRepresentable {
                 surface.onTap(recognizer.location(in: recognizer.view))
             }
         }
+    }
+}
+
+/// The sit screen from a keyboard, on a Mac or an iPad with one: the space bar marks a return and
+/// Escape pauses. Buttons nobody sees, there only for their shortcuts.
+struct SitKeys: View {
+    let onReturn: () -> Void
+    let onPause: () -> Void
+
+    var body: some View {
+        ZStack {
+            Button("", action: onReturn).keyboardShortcut(.space, modifiers: [])
+            Button("", action: onPause).keyboardShortcut(.cancelAction)
+        }
+        .buttonStyle(.plain)
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
     }
 }

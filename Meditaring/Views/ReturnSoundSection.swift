@@ -3,14 +3,18 @@ import SwiftUI
 /// The sound a return makes, for every practice. Tapping one chooses it and plays it, so it can
 /// be chosen by ear, and tapping it again plays it again.
 struct ReturnSoundSection: View {
-    @AppStorage(ReturnSound.storageKey) private var returnSound = ReturnSound.standard
-    @AppStorage(SessionController.hapticsOnlyKey) private var hapticsOnly = false
+    @AppStorage(ReturnSound.storageKey) private var storedReturnSound = ReturnSound.standard
+    /// The sound chosen, as this device plays it.
+    private var returnSound: ReturnSound { ReturnSound.playable(storedReturnSound) }
+    @AppStorage(SessionController.hapticsOnlyKey) private var storedHapticsOnly = false
+    /// Haptics only, where the device has haptics to carry it.
+    private var hapticsOnly: Bool { storedHapticsOnly && Hardware.hasHaptics }
     @State private var preview = SoundPreview()
     @State private var haptics: SessionHaptics?
 
     var body: some View {
         Section {
-            ForEach(ReturnSound.allCases) { choice($0) }
+            ForEach(ReturnSound.available()) { choice($0) }
         } header: {
             Text("Return sound").sectionTitle()
         } footer: {
@@ -35,7 +39,7 @@ struct ReturnSoundSection: View {
 
     private func choice(_ sound: ReturnSound) -> some View {
         Button {
-            returnSound = sound
+            storedReturnSound = sound
             if sound.isHeard {
                 preview.playOnce { sound.samples(sampleRate: $0) }
             } else {
