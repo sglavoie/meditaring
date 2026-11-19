@@ -124,7 +124,7 @@ Not done in the app: Settings › About still opens the English support and priv
   `project.yml` did nothing.)
 - **Rsync on PATH:** Homebrew's `rsync` breaks Xcode's packaging ("Copy failed"). The recipes put
   `/usr/bin` first; when exporting from Xcode's Organizer instead, it uses the GUI's PATH and is fine.
-- **Real-device checks:** the README's "Not yet verified" list. Review runs on a real iPhone: a sit
+- **Real-device checks:** the "Not yet verified" list in `docs/architecture.md`. Review runs on a real iPhone: a sit
   that plays no sound because of the silent switch, or a widget showing a seedling, reads as a bug.
 - **VoiceOver pass**, before ticking VoiceOver under App Accessibility (below). With VoiceOver on, on
   the TestFlight build, check that each of these can be done without getting stuck:
