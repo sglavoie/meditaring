@@ -206,6 +206,8 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 /* Each section's heading is centred on the page's axis, as rings are on the pith. */
 .intro { max-width: 40rem; margin: 0 auto clamp(32px, 5vw, 56px); text-align: center; }
 .intro p { margin: 18px auto 0; color: var(--muted); font-size: 1.25rem; max-width: 36ch; }
+/* Someone sitting with eyes closed, on wood, above the section about not looking at the screen. */
+.sitter { display: block; width: clamp(180px, 24vw, 260px); margin: 0 auto clamp(20px, 3vw, 32px); }
 
 .features { list-style: none; margin: 0; padding: 0; }
 .features li { break-inside: avoid; margin: 0 0 30px; }
