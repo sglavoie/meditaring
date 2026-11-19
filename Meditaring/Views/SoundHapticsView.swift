@@ -29,9 +29,7 @@ struct SoundHapticsView: View {
             }
             Section {
                 NavigationLink {
-                    PaletteForm { ReturnSoundSection() }
-                        .navigationTitle("Return sound")
-                        .navigationBarTitleDisplayMode(.inline)
+                    returnSoundPage
                 } label: {
                     LabeledContent {
                         Text(returnSound.title)
@@ -45,9 +43,14 @@ struct SoundHapticsView: View {
         }
         .navigationTitle("Sound & haptics")
         .navigationBarTitleDisplayMode(.inline)
+        .debugSettingsPage(depth: 1) { $0 == "returnSound" ? AnyView(returnSoundPage) : nil }
     }
 
-
+    private var returnSoundPage: some View {
+        PaletteForm { ReturnSoundSection() }
+            .navigationTitle("Return sound")
+            .navigationBarTitleDisplayMode(.inline)
+    }
 }
 
 #Preview {

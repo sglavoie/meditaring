@@ -65,6 +65,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Done") { dismiss() } }
+            .debugSettingsPage(depth: 0, debugPage)
         }
         .task {
             let denied = await Reminders.isDenied()
@@ -73,6 +74,21 @@ struct SettingsView: View {
         .sheet(isPresented: $offeringReminder, onDismiss: refreshDenied) {
             ReminderOfferSheet()
                 .presentationDetents([.large])
+        }
+    }
+
+    /// The pages MEDITARING_DEBUG_SETTINGS can open, by the names `scripts/settings-capture.sh` uses.
+    private func debugPage(_ name: String) -> AnyView? {
+        switch name {
+        case "why": AnyView(WhyView())
+        case "practices": AnyView(PracticesView())
+        case "sitLengths": AnyView(SitLengthsView())
+        case "soundHaptics": AnyView(SoundHapticsView())
+        case "reminder": AnyView(ReminderView())
+        case "fineTuning": AnyView(FineTuningView())
+        case "yourSits": AnyView(YourSitsView())
+        case "about": AnyView(AboutView())
+        default: nil
         }
     }
 

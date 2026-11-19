@@ -12,3 +12,5 @@ that each open a page of their own. **Practices** holds which practices have a p
 the sit screen, the app icon, rating how you feel and the opening sound. **Your sits** holds iCloud,
 Apple Health and starting over, and **About** the support page and privacy policy. Each row shows
 what it's set to, such as how many practices are on or the reminder's time.
+
+The [Settings audit](settings-audit.md) lists every setting, where it lives and what could be lighter.

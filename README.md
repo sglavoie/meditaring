@@ -79,7 +79,11 @@ lamplit summary go by. `MEDITARING_DEBUG_YEAR=1` tells that year of rings at lau
 calendar says. `MEDITARING_DEBUG_SIT="mood=1,10:return,24:return,open"` sits the sit it begins: it
 answers the check-in with that rating (-3 to 3), marks a return at each time (seconds into the
 sit), and opens the summary a moment after the bell instead of waiting for the phone to be picked
-up. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
+up. `MEDITARING_DEBUG_SETTINGS="soundHaptics/returnSound"`, with the tree's `open=settings` or
+`open=practice`, opens a page inside Settings or a practice's settings, and
+`MEDITARING_DEBUG_SCROLL=bottom` (or `center`, or a fraction) scrolls a form that far down;
+`scripts/settings-capture.sh` uses both to screenshot every Settings page into
+`build/settings-audit/`. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
 
 Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
 `MEDITARING_SIMULATOR` (simulator name).

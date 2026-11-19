@@ -130,6 +130,13 @@ struct PracticeSettingsView: View {
             }
             .wrappingInlineTitle(String(localized: "\(mode.title) settings", comment: "A practice's settings sheet: its title, 'Box breathing settings'"))
             .toolbar { Button("Done") { dismiss() } }
+            .debugSettingsPage(depth: 0) { name in
+                switch name {
+                case "background": AnyView(BackgroundSoundView(mode: mode))
+                case "minuteBell": AnyView(MinuteBellView(mode: mode))
+                default: nil
+                }
+            }
         }
         .onDisappear {
             preview.stopAll()
