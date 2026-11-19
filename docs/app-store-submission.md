@@ -108,6 +108,21 @@ developer's, in this order:
 Not done in the app: Settings › About still opens the English support and privacy pages
 (`Meditaring/App/SiteLinks.swift`); they could follow the app's language in a later version.
 
+## Releasing 1.2 (a lasting ID for each sit)
+
+1.2 adds one field, `uuid`, to `Sit`: each sit's own ID, the same on every phone. The store now
+opens through a versioned schema (`Meditaring/Model/SitSchema.swift`), and a lightweight
+migration takes 1.0 and 1.1 stores to it. Older sits get their `uuid` on the first launch of 1.2.
+Before submitting the build that carries it:
+
+1. **Deploy the CloudKit development schema to production.** Run a development build (`just device`)
+   and sit once, so `CD_uuid` exists on the `CD_Sit` record type in the development environment, then
+   in the CloudKit Console deploy the development schema to production. A production build whose
+   field isn't deployed doesn't sync it.
+2. **The device check:** on an iPhone with 1.1 installed and real sits, install the `improvements`
+   build over it. Every sit is still there, each with a `uuid`, and sync still works with a second
+   phone or after deleting the app and installing it again.
+
 ## Before uploading a release build
 
 - **CloudKit schema:** deploy the development schema to production in the CloudKit Console (see the

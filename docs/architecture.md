@@ -6,7 +6,15 @@ How the code is laid out, and what still needs a real device. Back to the [READM
 
 - `App/SitStore.swift` opens the SwiftData store with CloudKit mirroring to
   `iCloud.com.sglavoie.meditaring`. If CloudKit can't be set up it opens the same local store
-  without sync, so no sit is lost.
+  without sync, so no sit is lost. It opens through a versioned schema (`Model/SitSchema.swift`):
+  `SitSchemaV1` is the frozen 1.0 and 1.1 model, `SitSchemaV2` today's, and `SitMigrationPlan`
+  takes one to the other in a lightweight stage. A later change to `Sit` or `WhyEntry` adds a
+  version and a stage; fields are only ever added, never renamed, retyped or removed.
+- Each sit has a stable ID of its own, `Sit.uuid` (not `id`, which `@Model` already uses for the
+  store's identifier). It's optional because a migration would give every older sit the same
+  default: new sits get one when they're made, `SitSnapshot` carries it through undo and redo, and
+  `SitIdentity.backfill` gives older sits theirs on launch. Apple Health still finds a sit's
+  samples by its start time.
 - `Session/SessionPlan.swift` describes the whole session as a pure function of elapsed time.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
 - `Session/NoiseGenerator.swift` synthesizes the background noises and tones, and
