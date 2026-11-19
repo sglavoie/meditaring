@@ -98,7 +98,7 @@ unplaced. **Settings → Fine-tuning → Place sounds around you** turns it off.
 the sit as before, and a sit that began on the speaker stays as it was; headphones taken off or put
 on partway through switch between placed and unplaced.
 
-**Keep them still as you turn**, with AirPods that follow the head, turns the listener with the head
+**Keep sounds still as you turn**, with AirPods that follow the head, turns the listener with the head
 (`CMHeadphoneMotionManager`), so the sounds stay where they were in the room when the sit began. It
 asks for Motion & Fitness once, when turned on, so a sit never stops to ask; it's off by default.
 

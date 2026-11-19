@@ -168,3 +168,58 @@ None of these changes how a sit sounds or behaves, or takes a setting away.
 The developer's answer, on November 19, 2026, in their words:
 
 > Build 1, 2, 4 and 5. Not 3: rarely-changed rows stay where they are, and the Fine-tuning footers stay as they are.
+
+## Built
+
+On November 19, 2026, the four proposals chosen, and nothing else. No setting's key or stored
+value changed: the renames are labels only, the reset removes keys rather than writing new
+ones, and `SettingsSync.syncedKeys` is untouched. The screenshots after the change are in
+`build/settings-audit/after/` (not committed), made with
+`SETTINGS_CAPTURE_OUT=build/settings-audit/after scripts/settings-capture.sh`, beside the
+ones above in `build/settings-audit/en/`.
+
+1. **The mark on a changed row.** A small moss dot in the row's left margin, like an unread
+   message's, and "changed" after the row's label for VoiceOver (`changedMark`). It's on every
+   switch, stepper, slider and picker in Settings and a practice's settings whose value differs
+   from the app's own; on a chosen sound, bell or cue that isn't the app's own; and on each row
+   that opens a page holding one: all of Settings' rows but About, Return sound, and a practice's
+   Background sound, Bell each minute and Tones. The rule for a setting that depends on another,
+   left open by the audit: it counts only while it shows, since hidden it changes nothing a sit
+   does (Ratings as State of Mind only with Rate how you feel on, Keep sounds still only with
+   Place sounds around you on, the dimmed level only with dimming on, a background sound's volume
+   and Plays for only with a sound chosen, the minute bell's sound only with the bell on,
+   counting's pace and marks only with counting on, the voice's volume only while the voice speaks).
+   `SettingChanges` holds the rules for rows that open pages, read again whenever the defaults
+   change, so a change made a page deeper, or synced from another phone, marks its row on the way
+   back. Not marked: the line above a practice's lengths on home, which opens its settings but
+   isn't a settings row; Why you sit's line of text and the starting plan, which have no default to
+   differ from; the Reminder's rows below its switch, which show only once it's on (its switch and
+   its row in Settings carry the mark); the box presets, which stand for the four counts marked
+   below them.
+2. **Reset this practice**, a red button at the foot of each practice's settings, enabled once
+   something there differs. It asks first ("Reset Box breathing?"), with its footer saying what it
+   does and that it reaches every phone that syncs. It removes the practice's own keys
+   (`SettingChanges.practiceKeys`): its cue, voice switches and volume, breath cue and breathing
+   volume, background sound and minute bell, plus box timing for box breathing, sigh timing for the
+   cyclic sigh, counting for natural breath and the parts for body scan. The breath tones stay
+   (both paced practices share them, and the footer says so in those two), and so do the sit
+   lengths and the practice's chosen length, which belong to its tree. The page is built again
+   after a reset, so every section reads the defaults afresh.
+3. **Clearer names**, in English, French and Spanish: the minute bell's page is titled **Bell each
+   minute** (fr *Cloche à chaque minute*, es *Campana cada minuto*), as its row is; **Opening
+   sound** became **Sound as the app opens** (*Son à l'ouverture de l'app*, *Sonido al abrir la
+   app*); **Keep them still as you turn** became **Keep sounds still as you turn** (*Garder les
+   sons immobiles quand tu tournes la tête*, *Mantener los sonidos quietos al girar la cabeza*);
+   **Each breath** became **Seconds a count lasts** (*Secondes par compte*, *Segundos por cuenta*),
+   with the Counting footer and the Try this pace hint that name it; and the Breath cue's footer
+   now says the tones are set from **Tones** just below, and also in Settings, under Fine-tuning.
+   The Fine-tuning section header **Opening** and every Fine-tuning footer stay word for word, as
+   chosen. The docs that quoted the old names (practices, sound and haptics, sitting, data, the App
+   Store review notes) follow.
+4. **The breath tones beside the Breath cue** (proposal 5): a **Tones** row at the end of the cyclic
+   sigh's and box breathing's Breath cue section, showing the tones' sound and opening the same
+   Breath tones page as Fine-tuning, whose footer already says it's for both practices. Fine-tuning
+   keeps it too, so nobody who knows it there loses it; the guide's paced-practice pages now say
+   the tones' sound is set in the practice's settings.
+
+Nothing chosen turned out impossible.

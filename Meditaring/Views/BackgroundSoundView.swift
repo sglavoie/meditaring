@@ -39,6 +39,7 @@ struct BackgroundSoundView: View {
                         Image(systemName: "speaker.wave.3.fill")
                             .foregroundStyle(.secondary)
                     }
+                    .changedMark(sound.kind != .off && sound.volume != BackgroundSound.defaultVolume)
                     Picker(selection: $sound.fadeAfter) {
                         Text("The whole sit").tag(Int?.none)
                         ForEach(BackgroundSound.fadeChoices, id: \.self) { minutes in
@@ -47,6 +48,7 @@ struct BackgroundSoundView: View {
                     } label: {
                         Label("Plays for", systemImage: "timer")
                     }
+                    .changedMark(sound.kind != .off && sound.fadeAfter != nil)
                     .accessibilityHint("Lets the sound fall silent partway through, so the rest of the sit is quiet.")
                     Button {
                         listening.toggle()
@@ -135,6 +137,7 @@ struct BackgroundSoundView: View {
             }
             .contentShape(Rectangle())
         }
+        .changedMark(sound.kind == kind && kind != .off)
         .accessibilityAddTraits(sound.kind == kind ? .isSelected : [])
         .accessibilityValue(playing ? "Playing" : "")
         .accessibilityHint(kind == .off ? "Chooses no background sound."

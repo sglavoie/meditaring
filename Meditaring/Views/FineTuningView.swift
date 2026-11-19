@@ -42,6 +42,7 @@ struct FineTuningView: View {
             Toggle(isOn: $spatial.animation()) {
                 Label("Place sounds around you", systemImage: "person.wave.2")
             }
+            .changedMark(spatial != SpatialSound.defaultOn)
             if spatial {
                 Toggle(isOn: Binding { followsHead && !motionDenied } set: { on in
                     guard on else { return followsHead = false }
@@ -50,8 +51,9 @@ struct FineTuningView: View {
                         followsHead = allowed
                     }
                 }) {
-                    Label("Keep them still as you turn", systemImage: "airpods")
+                    Label("Keep sounds still as you turn", systemImage: "airpods")
                 }
+                .changedMark(followsHead && !motionDenied)
             }
         } header: {
             Text("Headphones").sectionTitle()
@@ -68,6 +70,7 @@ struct FineTuningView: View {
                 Label("Face down for silence", systemImage: "iphone.slash")
             }
             .disabled(hapticsOnly)
+            .changedMark(!faceDownSilences)
         } header: {
             Text("Face down").sectionTitle()
         } footer: {
@@ -79,6 +82,7 @@ struct FineTuningView: View {
             Toggle(isOn: $keepSitting) {
                 Label("Keep sitting after the bell", systemImage: "hourglass")
             }
+            .changedMark(keepSitting)
         } header: {
             Text("When time is up").sectionTitle()
         } footer: {
@@ -105,12 +109,15 @@ struct FineTuningView: View {
             Toggle(isOn: $showHint) {
                 Label("Show tap hint", systemImage: "hand.tap")
             }
+            .changedMark(!showHint)
             Toggle(isOn: $breathLight.animation()) {
                 Label("Breath light", systemImage: "sun.haze")
             }
+            .changedMark(breathLight != BreathLight.defaultOn)
             Toggle(isOn: $dims.animation()) {
                 Label("Dim text during a sit", systemImage: "moon")
             }
+            .changedMark(!dims)
             if dims {
                 HStack {
                     Image(systemName: "sun.min")
@@ -120,6 +127,7 @@ struct FineTuningView: View {
                     Image(systemName: "sun.max")
                         .foregroundStyle(.secondary)
                 }
+                .changedMark(level != SitTextBrightness.defaultLevel)
             }
         } header: {
             Text("Sit screen").sectionTitle()
@@ -130,6 +138,7 @@ struct FineTuningView: View {
             Toggle(isOn: $iconFollowsSeasons) {
                 Label("Follow the seasons", systemImage: "leaf")
             }
+            .changedMark(iconFollowsSeasons)
             .onChange(of: iconFollowsSeasons) { _, follows in SeasonalIcon.apply(following: follows) }
         } header: {
             Text("App icon").sectionTitle()
@@ -140,6 +149,7 @@ struct FineTuningView: View {
             Toggle(isOn: $ratesMood) {
                 Label("Rate how you feel", systemImage: "face.smiling")
             }
+            .changedMark(ratesMood != Mood.ratingsDefault)
         } header: {
             Text("How you feel").sectionTitle()
         } footer: {
@@ -147,8 +157,9 @@ struct FineTuningView: View {
         }
         Section {
             Toggle(isOn: $launchSound) {
-                Label("Opening sound", systemImage: "drop")
+                Label("Sound as the app opens", systemImage: "drop")
             }
+            .changedMark(launchSound != LaunchSound.defaultOn)
         } header: {
             Text("Opening").sectionTitle()
         } footer: {

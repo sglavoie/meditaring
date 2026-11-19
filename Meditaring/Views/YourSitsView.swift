@@ -117,6 +117,7 @@ struct YourSitsView: View {
             }) {
                 Label("Mindful Minutes", systemImage: "heart")
             }
+            .changedMark(savesMindful)
             Toggle(isOn: Binding { savesStateOfMind && ratesMood } set: { on in
                 savesStateOfMind = on
                 if on { askHealth() }
@@ -124,6 +125,7 @@ struct YourSitsView: View {
                 Label("Ratings as State of Mind", systemImage: "heart.text.square")
             }
             .disabled(!ratesMood)
+            .changedMark(savesStateOfMind && ratesMood)
         } header: {
             Text("Apple Health").sectionTitle()
         } footer: {

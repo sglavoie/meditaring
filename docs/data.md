@@ -56,7 +56,7 @@ Every key the app keeps in `UserDefaults`, and in the App Group it shares with t
 | `hapticsOnly`, `soundOnly` (sits play) | off | sync |
 | `keepSittingAfterBell` | off | sync |
 | `moodRatings` (rate how you feel) | off | sync |
-| `launchSound` (opening sound) | on | sync |
+| `launchSound` (sound as the app opens) | on | sync |
 | `showSessionHint` (show tap hint) | on | sync |
 | `dimSessionText`, `sessionDimLevel` (the sit's text dims) | on, 0.22 | sync |
 | `whyShowsBeforeSit` | on | sync |

@@ -59,6 +59,7 @@ struct ReturnSoundSection: View {
             }
             .contentShape(Rectangle())
         }
+        .changedMark(returnSound == sound && sound != .standard)
         .accessibilityAddTraits(returnSound == sound ? .isSelected : [])
         .accessibilityHint(sound.isHeard ? "Chooses this return sound and plays it." : "Chooses a vibration with no sound and plays it.")
     }

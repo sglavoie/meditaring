@@ -39,7 +39,7 @@ from the background goes straight to where you were. It's heard too: as the drop
 bubble, then a soft low C, with its fifth and octave, ripples out from it and wavers as the rings
 spread, gone in about three seconds. It plays as an ambient sound, so it stays quiet with the phone on
 silent, and it isn't played over other audio, with **Haptics only**, or with Reduce Motion, where no
-drop falls. **Settings → Fine-tuning → Opening sound** turns it off.
+drop falls. **Settings → Fine-tuning → Sound as the app opens** turns it off.
 
 **One thing beside the ring.** A summary always shows the ring, its name and its returns, and at
 most one thing more, the one that matters most: what ended the sit on its own (an open sit's 3

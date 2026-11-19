@@ -4451,22 +4451,6 @@
         }
       }
     },
-    "Bells" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Campanas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cloches"
-          }
-        }
-      }
-    },
     "Body scan" : {
       "comment" : "A practice's name, as a title: picker, page title, Last sit",
       "localizations" : {
@@ -5685,22 +5669,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ici, la dérive est différente, puisqu’il n’y a rien à quitter. C’est plutôt être happé : une pensée t’attire, et la vue large se resserre sur elle. Quand tu le remarques, touche l’écran et élargis à nouveau l’attention. La pensée peut rester, comme une chose de plus dont tu as conscience."
-          }
-        }
-      }
-    },
-    "Each breath" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada respiración"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque respiration"
           }
         }
       }
@@ -8225,18 +8193,18 @@
         }
       }
     },
-    "Keep them still as you turn" : {
+    "Keep sounds still as you turn" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantenerlos quietos al girar la cabeza"
+            "value" : "Mantener los sonidos quietos al girar la cabeza"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les garder immobiles quand tu tournes la tête"
+            "value" : "Garder les sons immobiles quand tu tournes la tête"
           }
         }
       }
@@ -9809,22 +9777,6 @@
         }
       }
     },
-    "Opening sound" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonido inicial"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son d’ouverture"
-          }
-        }
-      }
-    },
     "Opens Meditaring and begins a sit." : {
       "localizations" : {
         "es" : {
@@ -10240,18 +10192,18 @@
         }
       }
     },
-    "Plays the count at this pace, as a sit would, until you stop it. Breathe along and change Each breath until it matches you." : {
+    "Plays the count at this pace, as a sit would, until you stop it. Breathe along and change Seconds a count lasts until it matches you." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reproduce la cuenta a este ritmo, como en una sesión, hasta que la detengas. Respira con ella y cambia Cada respiración hasta que encaje contigo."
+            "value" : "Reproduce la cuenta a este ritmo, como en una sesión, hasta que la detengas. Respira con ella y cambia Segundos por cuenta hasta que encaje contigo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Joue le compte à ce rythme, comme pendant une assise, jusqu’à ce que tu l’arrêtes. Respire avec lui et change Chaque respiration jusqu’à ce qu’il te corresponde."
+            "value" : "Joue le compte à ce rythme, comme pendant une assise, jusqu’à ce que tu l’arrêtes. Respire avec lui et change Secondes par compte jusqu’à ce qu’il te corresponde."
           }
         }
       }
@@ -10415,6 +10367,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
+    "Puts this practice's settings on this page back as they first were, on every phone you sync." : {
+      "comment" : "Practice settings, Reset this practice: what it does",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devuelve los ajustes de esta práctica, en esta página, a como estaban al principio, en todos los teléfonos que sincronizas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remet les réglages de cette pratique, sur cette page, comme ils étaient au départ, sur tous les téléphones que tu synchronises."
+          }
+        }
+      }
+    },
+    "Puts this practice's settings on this page back as they first were, on every phone you sync. The breath tones stay as they are, since both paced practices share them." : {
+      "comment" : "Practice settings, Reset this practice: what it does, for the cyclic sigh and box breathing",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devuelve los ajustes de esta práctica, en esta página, a como estaban al principio, en todos los teléfonos que sincronizas. Los tonos de respiración se quedan como están, ya que las dos prácticas guiadas por la respiración los comparten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remet les réglages de cette pratique, sur cette page, comme ils étaient au départ, sur tous les téléphones que tu synchronises. Les sons de respiration restent tels quels, puisque les deux pratiques rythmées les partagent."
           }
         }
       }
@@ -10600,6 +10586,23 @@
         }
       }
     },
+    "Reset %@?" : {
+      "comment" : "Practice settings: the question before resetting a practice's settings, 'Reset Box breathing?'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer los ajustes de %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : rétablir les réglages ?"
+          }
+        }
+      }
+    },
     "Reset order" : {
       "localizations" : {
         "es" : {
@@ -10612,6 +10615,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rétablir l’ordre"
+          }
+        }
+      }
+    },
+    "Reset this practice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer esta práctica"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rétablir les réglages de cette pratique"
           }
         }
       }
@@ -11111,6 +11130,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit la phrase suivante qu’une assise dirait, dans l’ordre. Touche encore pour la suivante."
+          }
+        }
+      }
+    },
+    "Seconds a count lasts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segundos por cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondes par compte"
           }
         }
       }
@@ -12058,6 +12093,22 @@
         }
       }
     },
+    "Sound as the app opens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonido al abrir la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son à l’ouverture de l’app"
+          }
+        }
+      }
+    },
     "Sound only" : {
       "comment" : "Settings, Sound & haptics: what marks a sit, sounds without taps",
       "localizations" : {
@@ -12504,19 +12555,19 @@
         }
       }
     },
-    "Tap one to hear a breath with your counts, or feel one with Haptics. The tones' sound and pitches are set for both paced practices in Settings, on the tree of all practice." : {
-      "comment" : "Practice settings, Breath cue: the footer, with Tones chosen; 'Haptics' names a choice above",
+    "Tap one to hear a breath with your counts, or feel one with Haptics. Tones, below, sets their sound and pitches for both paced practices; it's also in Settings, under Fine-tuning." : {
+      "comment" : "Practice settings, Breath cue: the footer, with Tones chosen; 'Haptics' names a choice above, 'Tones' the row below that opens the breath tones, 'Fine-tuning' the Settings page that also holds them",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca uno para oír una respiración con tus tiempos, o sentirla con Vibración. El sonido y las alturas de los tonos se ajustan para las dos prácticas guiadas por la respiración en Ajustes, en el árbol de toda la práctica."
+            "value" : "Toca uno para oír una respiración con tus tiempos, o sentirla con Vibración. Tonos, más abajo, ajusta su sonido y sus alturas para las dos prácticas guiadas por la respiración; también están en Ajustes, en Ajuste fino."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touche-en un pour entendre une respiration à tes comptes, ou en ressentir une avec Vibrations. Le son et les hauteurs des sons se règlent pour les deux pratiques rythmées dans Réglages, sur l’arbre de toute la pratique."
+            "value" : "Touche-en un pour entendre une respiration à tes comptes, ou en ressentir une avec Vibrations. Sons, plus bas, règle leur timbre et leurs hauteurs pour les deux pratiques rythmées ; on les trouve aussi dans Réglages, sous Réglages fins."
           }
         }
       }
@@ -13082,50 +13133,50 @@
         }
       }
     },
-    "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, or for taps alone." : {
+    "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for a person breathing calmly in time with you, or for taps alone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos y sustituir los tonos por una persona que respira con calma a tu ritmo, o solo por toques."
+            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos, ajustar cómo suenan los tonos o sustituirlos por una persona que respira con calma a tu ritmo, o solo por toques."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps et remplacer les sons par une personne qui respire calmement à ton rythme, ou par de simples tapotements."
+            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps, régler le timbre des sons ou les remplacer par une personne qui respire calmement à ton rythme, ou par de simples tapotements."
           }
         }
       }
     },
-    "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, with quiet holds, or for taps alone." : {
+    "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for a person breathing calmly in time with you, with quiet holds, or for taps alone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos y sustituir los tonos por una persona que respira con calma a tu ritmo, con retenciones en silencio, o solo por toques."
+            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos, ajustar cómo suenan los tonos o sustituirlos por una persona que respira con calma a tu ritmo, con retenciones en silencio, o solo por toques."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps et remplacer les sons par une personne qui respire calmement à ton rythme, avec des rétentions silencieuses, ou par de simples tapotements."
+            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps, régler le timbre des sons ou les remplacer par une personne qui respire calmement à ton rythme, avec des rétentions silencieuses, ou par de simples tapotements."
           }
         }
       }
     },
-    "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for taps alone." : {
+    "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for taps alone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos y sustituir los tonos solo por toques."
+            "value" : "La línea sobre las duraciones abre los ajustes de esta práctica, donde puedes cambiar los tiempos, ajustar cómo suenan los tonos o sustituirlos solo por toques."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps et remplacer les sons par de simples tapotements."
+            "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps, régler le timbre des sons ou les remplacer par de simples tapotements."
           }
         }
       }
@@ -13819,19 +13870,19 @@
         }
       }
     },
-    "Try this pace to breathe along, and change Each breath until it feels like your own." : {
-      "comment" : "Natural breath settings, Counting: the footer's last sentence, with counting on; 'Try this pace' and 'Each breath' name the controls above",
+    "Try this pace to breathe along, and change Seconds a count lasts until it feels like your own." : {
+      "comment" : "Natural breath settings, Counting: the footer's last sentence, with counting on; 'Try this pace' and 'Seconds a count lasts' name the controls above",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prueba este ritmo respirando con él y cambia Cada respiración hasta que lo sientas como el tuyo."
+            "value" : "Prueba este ritmo respirando con él y cambia Segundos por cuenta hasta que lo sientas como el tuyo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essaie ce rythme en respirant avec lui, et change Chaque respiration jusqu’à ce qu’il te ressemble."
+            "value" : "Essaie ce rythme en respirant avec lui, et change Secondes par compte jusqu’à ce qu’il te ressemble."
           }
         }
       }
@@ -15429,6 +15480,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bruit brun"
+          }
+        }
+      }
+    },
+    "changed" : {
+      "comment" : "VoiceOver, Settings: said after a row whose setting differs from the app's own, or that opens a page holding one",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cambiado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modifié"
           }
         }
       }

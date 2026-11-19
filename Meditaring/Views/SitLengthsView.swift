@@ -13,6 +13,7 @@ struct SitLengthsView: View {
                             Text(SitLengths.label(lengths[slot])).monospacedDigit()
                         }
                     }
+                    .changedMark(lengths[slot] != SitLengths.standard[slot])
                 }
                 Button("Reset to \(SitLengths.standard.map(String.init).joined(separator: " · ")) min") {
                     lengths = SitLengths()

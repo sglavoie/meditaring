@@ -182,8 +182,8 @@ private struct GuidePage: View {
                 Text("Each breath takes \(sighTiming.cycle) seconds: \(sighTiming.inhale) in, \(SighTiming.topUp) more in, \(sighTiming.exhale) out. A sit rounds up to a whole breath, so it never ends partway through an out-breath. Over the last minute or so the tones soften and fade before the bell, so the breath can find its own pace again.", comment: "Guide, Cyclic sigh, Pacing, once the meditator has changed the counts: the whole breath in seconds, then in, the top-up sip, and out")
             }
             Text(BreathSets.bundled.isAvailable
-                 ? "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, or for taps alone."
-                 : "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for taps alone.")
+                 ? "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for a person breathing calmly in time with you, or for taps alone."
+                 : "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for taps alone.")
         }
         GuideSection("Why this practice") {
             Text("Your body already does this on its own. Every few minutes, without your noticing, you sigh: a breath in, a second sip on top, a long breath out. Babies do it, sleepers do it, and so do most mammals.")
@@ -210,8 +210,8 @@ private struct GuidePage: View {
         GuideSection("Timing") {
             Text("Your box is \(boxTiming.inhale) s in, \(boxTiming.holdIn) s hold, \(boxTiming.exhale) s out, \(boxTiming.holdOut) s hold. A hold set to 0 is skipped. Over the last minute or so the cues soften and fade before the bell, so the breath can find its own pace again.", comment: "Guide, Box breathing, Timing: the meditator's own counts, in, hold, out, hold")
             Text(BreathSets.bundled.isAvailable
-                 ? "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for a person breathing calmly in time with you, with quiet holds, or for taps alone."
-                 : "The line above the lengths opens this practice's settings, where you can change the counts and swap the tones for taps alone.")
+                 ? "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for a person breathing calmly in time with you, with quiet holds, or for taps alone."
+                 : "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for taps alone.")
             Text("Presets there set all four counts at once: Box, 4 in, 4 hold, 4 out, 4 hold; Resonance, 5 in and 5 out with no holds; and 4-7-8, 4 in, 7 hold, 8 out.")
         }
         GuideSection("Why this practice") {

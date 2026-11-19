@@ -43,11 +43,11 @@ practice as noticing, and the line is the only thing said in an otherwise quiet 
 
 Natural breath can count its breaths, one to ten and back to one, a classic way in from Zen and
 Theravada: losing count is the drift to notice. **Count breaths** in its settings turns it on (off
-by default), **Each breath** sets the pace close to the meditator's own (3 to 15 s, 6 by default),
+by default), **Seconds a count lasts** sets the pace close to the meditator's own (3 to 15 s, 6 by default),
 **A bell at each count** rings a soft bell at each count, and **A tap at each count** taps it:
 bells, taps or both (both by default; the last one on can't be turned off). **Try this pace**
 plays the count there as a sit would, with its bells and taps as set, until it's stopped, showing the count as it
-goes; changing **Each breath** while it plays takes hold at once, so the pace can be set by
+goes; changing **Seconds a count lasts** while it plays takes hold at once, so the pace can be set by
 breathing along (`CountPacePreview`). The bells climb C
 major's pentatonic scale from G3 at one to E5 at ten (196 to 659 Hz), so their pitch alone says
 where the count is with eyes closed. Each rings about until the next count (`CountBell`), peaking
@@ -74,12 +74,16 @@ you feel lightheaded, and that difficult feelings after a sit are worth talking 
 ## Breath cue
 
 Each paced practice's settings choose how its breath is carried: **Tones** (the default, gliding as a
-soft **Shh** unless Settings chooses the wave, a hum or a flute), a
+soft **Shh** unless the breath tones choose the wave, a hum or a flute), a
 **Human breath** once the app has recordings, or **Haptics**, which gives the breath no sound at
 all. The phone taps the start of each step instead, firmest for breathing in and softest for a
 hold, so the breath can be followed without listening. Only the breath goes quiet: bells, returns,
 the voice and the background sound play as set, and the taps come even when **Sits play** is set
 to **Sound only**. Choosing Haptics taps one breath with the practice's counts.
+
+The **Tones** row under the breath cue opens the breath tones: their sound and the two pitches
+they glide between. It's the same page as **Settings → Fine-tuning → Breath tones**, one setting
+shared by the cyclic sigh and box breathing, so a change made from either practice is heard in both.
 
 ## Open-ended sits
 

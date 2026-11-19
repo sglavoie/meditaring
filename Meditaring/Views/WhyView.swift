@@ -65,6 +65,7 @@ struct WhyView: View {
                     Toggle(isOn: $shows) {
                         Label("Show it before a sit", systemImage: "quote.opening")
                     }
+                    .changedMark(!shows)
                 } footer: {
                     Text("It comes on the sit screen as the sit settles in: on your first sit after you write it, then every few days, never twice in a day. It fades after the first \(Int(Why.showsForSeconds)) seconds.")
                 }

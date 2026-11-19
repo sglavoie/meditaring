@@ -33,6 +33,7 @@ struct ReminderView: View {
             }) {
                 Label("Daily reminder", systemImage: "bell")
             }
+            .changedMark(remindsDaily && !remindersDenied)
             if remindsDaily && !remindersDenied {
                 Picker(selection: Binding { reminderAnchor } set: { anchor in
                     reminderAnchor = anchor

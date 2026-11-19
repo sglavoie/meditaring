@@ -7,10 +7,12 @@
 #   scripts/settings-capture.sh                         every scene, in English
 #   scripts/settings-capture.sh fr                      in French (or es)
 #   scripts/settings-capture.sh en fine-tuning,about    only those scenes
+#   SETTINGS_CAPTURE_OUT=build/settings-audit/after scripts/settings-capture.sh
+#                                                       into another folder, to compare with an earlier run
 #
 # A Debug build with its own bundle ID, no iCloud and sample sits, as for the App Store images.
 # MEDITARING_DEBUG_TREE opens Settings or a practice's settings, MEDITARING_DEBUG_SETTINGS the page
-# inside it, and MEDITARING_DEBUG_SCROLL (center, bottom or a fraction) shows the rest of a long page.
+# inside it (in a practice's settings: background, minuteBell or tones), and MEDITARING_DEBUG_SCROLL (center, bottom or a fraction) shows the rest of a long page.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,7 +24,7 @@ case "$lang" in
     es) locale=es_ES ;;
     *) echo "No language named '$lang': en, fr or es." >&2; exit 1 ;;
 esac
-out=build/settings-audit/$lang
+out=${SETTINGS_CAPTURE_OUT:-build/settings-audit/$lang}
 derived=build-shots
 bundle=com.sglavoie.meditaring.audit
 app=$derived/Build/Products/Debug-iphonesimulator/Meditaring.app
@@ -34,6 +36,7 @@ practice() { echo "MEDITARING_DEBUG_TREE=1:page=$1,3:open=practice"; }
 scenes=(
     "settings|$settings|"
     "settings-bottom|$settings;MEDITARING_DEBUG_SCROLL=bottom|"
+    "settings-changed|$settings|returnSound|-string|bowl"
     "why|$settings;MEDITARING_DEBUG_SETTINGS=why|"
     "practices|$settings;MEDITARING_DEBUG_SETTINGS=practices|"
     "sit-lengths|$settings;MEDITARING_DEBUG_SETTINGS=sitLengths|"
@@ -58,6 +61,9 @@ scenes=(
     "practice-box|$(practice box)|"
     "practice-box-center|$(practice box);MEDITARING_DEBUG_SCROLL=center|"
     "practice-box-bottom|$(practice box);MEDITARING_DEBUG_SCROLL=bottom|"
+    "practice-box-changed|$(practice box)|boxTiming|-string|5,0,5,0"
+    "practice-box-changed-bottom|$(practice box);MEDITARING_DEBUG_SCROLL=bottom|boxTiming|-string|5,0,5,0"
+    "practice-cyclicSigh-tones|$(practice cyclicSigh);MEDITARING_DEBUG_SETTINGS=tones|"
     "practice-bodyScan|$(practice bodyScan)|"
     "practice-bodyScan-voice|$(practice bodyScan)|focusCue.bodyScan|-string|voice"
     "practice-lovingKindness|$(practice lovingKindness)|"

@@ -28,8 +28,11 @@ struct BreathTonesSection: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
+            .changedMark(tones.sound != BreathTones().sound)
             pitch(String(localized: "Starts at", comment: "Settings, Breath tones: the pitch the tone starts from as the breath comes in"), systemImage: "arrow.down.to.line", value: $tones.start, end: .start)
+                .changedMark(tones.start != BreathTones().start)
             pitch(String(localized: "Ends at", comment: "Settings, Breath tones: the pitch the tone reaches at the top of the breath"), systemImage: "arrow.up.to.line", value: $tones.end, end: .end)
+                .changedMark(tones.end != BreathTones().end)
             hearButton(String(localized: "Hear a cyclic sigh", comment: "Settings, Breath tones: plays one cyclic sigh with these tones"), stop: String(localized: "Stop the cyclic sigh", comment: "VoiceOver, Settings, Breath tones: stops the cyclic sigh playing"), practice: .sigh, pattern: .cyclicSigh(sighTiming))
             hearButton(String(localized: "Hear a box breath", comment: "Settings, Breath tones: plays one box breath with these tones"), stop: String(localized: "Stop the box breath", comment: "VoiceOver, Settings, Breath tones: stops the box breath playing"), practice: .box, pattern: .box(boxTiming))
             // Only the pitches: the sound is its own choice, made just above.

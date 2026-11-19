@@ -22,6 +22,11 @@ How the code is laid out, and what still needs a real device. Back to the [READM
   `@AppStorage` picks it up. `MeditaringApp` starts it only when the build has a CloudKit
   container. A new setting is added to `syncedKeys` or left out by the rule in
   [Your sits](data.md#settings-in-icloud), and listed in its table.
+- `Model/SettingChanges.swift` says which settings differ from the app's own, for the mark on a
+  changed row (`changedMark`, in `Views/ChangedMark.swift`) and on the rows that open its page,
+  and which keys **Reset this practice** removes. Rows marking another page's settings read it
+  through `SettingsWatch`, which follows `UserDefaults.didChangeNotification`. A new setting gets
+  its rule there beside its row's mark.
 - `Session/SessionPlan.swift` describes the whole session as a pure function of elapsed time.
   The audio thread and the UI both derive the breath from it. `CatchLog` holds the debounced returns.
 - `Session/NoiseGenerator.swift` synthesizes the background noises and tones, and

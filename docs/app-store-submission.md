@@ -207,7 +207,7 @@ The accessibility website link is optional. A short accessibility section on the
 >
 > HealthKit: the app only writes Mindful Minutes and, if mood ratings are on, State of Mind samples,
 > after the user turns these on in Settings › Your sits › Apple Health. It reads nothing from HealthKit.
-> Motion & Fitness: asked for only when the user turns on Settings › Fine-tuning › "Keep them still
+> Motion & Fitness: asked for only when the user turns on Settings › Fine-tuning › "Keep sounds still
 > as you turn", to follow AirPods head tracking. Notifications: asked for only when a daily reminder
 > is turned on.
 > Background audio: the audio background mode keeps a sit's timing and cues running while the

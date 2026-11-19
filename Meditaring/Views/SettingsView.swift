@@ -22,6 +22,8 @@ struct SettingsView: View {
     @State private var remindersDenied = false
     /// Set as a plan starts here with no reminder on, to offer one.
     @State private var offeringReminder = false
+    /// What's changed on the pages these rows open, for their marks.
+    @State private var watch = SettingsWatch()
 
     var body: some View {
         NavigationStack {
@@ -37,23 +39,25 @@ struct SettingsView: View {
                             Label("Why you sit", systemImage: "quote.opening")
                         }
                     }
+                    .changedMark(changes.why)
                 } footer: {
                     Text("One line on why you meditate, in your own words, shown now and then as a sit begins. Each one you write is kept, and can be exported.")
                 }
                 planSection
                 Section {
-                    row("Practices", systemImage: "square.stack", value: practicesValue) { PracticesView() }
-                    row("Sit lengths", systemImage: "timer", value: lengthsValue) { SitLengthsView() }
+                    row("Practices", systemImage: "square.stack", value: practicesValue, changed: changes.practices) { PracticesView() }
+                    row("Sit lengths", systemImage: "timer", value: lengthsValue, changed: changes.sitLengths) { SitLengthsView() }
                     row("Sound & haptics", systemImage: "iphone.radiowaves.left.and.right",
-                        value: SitCues(hapticsOnly: hapticsOnly, soundOnly: soundOnly).title) { SoundHapticsView() }
-                    row("Reminder", systemImage: "bell", value: reminderValue) { ReminderView() }
+                        value: SitCues(hapticsOnly: hapticsOnly, soundOnly: soundOnly).title, changed: changes.soundHaptics) { SoundHapticsView() }
+                    row("Reminder", systemImage: "bell", value: reminderValue, changed: changes.reminder && !remindersDenied) { ReminderView() }
                 }
                 fineTuningSection
                 Section {
                     row("Your sits", systemImage: SitStore.syncing && SitStore.hasAccount ? "checkmark.icloud" : "icloud.slash",
                         value: SitStore.syncing && SitStore.hasAccount
                             ? String(localized: "In iCloud", comment: "Settings, a row's value: Your sits, backed up to iCloud")
-                            : String(localized: "On this phone", comment: "Settings, a row's value: Your sits, kept on this phone only")) {
+                            : String(localized: "On this phone", comment: "Settings, a row's value: Your sits, kept on this phone only"),
+                        changed: changes.yourSits) {
                         YourSitsView(erased: {
                             dismiss()
                             startedOver()
@@ -99,8 +103,12 @@ struct SettingsView: View {
         }
     }
 
-    /// A row that opens a page of its own, with what it's set to on the right, like iOS Settings.
+    private var changes: SettingChanges { watch.changes }
+
+    /// A row that opens a page of its own, with what it's set to on the right, like iOS Settings,
+    /// marked when something on that page differs from the app's own.
     private func row<Destination: View>(_ title: LocalizedStringKey, systemImage: String, value: String,
+                                        changed: Bool = false,
                                         @ViewBuilder destination: @escaping () -> Destination) -> some View {
         NavigationLink(destination: destination) {
             LabeledContent {
@@ -109,6 +117,7 @@ struct SettingsView: View {
                 Label(title, systemImage: systemImage)
             }
         }
+        .changedMark(changed)
     }
 
     private var practicesValue: String {
@@ -137,6 +146,7 @@ struct SettingsView: View {
             } label: {
                 Label("Fine-tuning", systemImage: "slider.horizontal.3")
             }
+            .changedMark(changes.fineTuning)
         } footer: {
             Text("Each is already set as most people like it.")
         }
