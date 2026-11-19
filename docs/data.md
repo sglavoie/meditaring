@@ -21,8 +21,9 @@ had already made itself is kept and sent up instead. So is one made before iClou
 finishes: iCloud's initial-sync notices say that download is still going and drop what was written
 meanwhile, so the choice stays pending and goes up again at each notice and each launch, until a
 server change shows the download is over; after that, a change from another phone wins. A pending
-choice found missing from iCloud on a later launch, after iCloud has answered, counts as removed by
-another phone. The dev variant has no iCloud, so its settings
+choice found missing from iCloud on a later launch counts as removed by another phone only if iCloud
+was seen holding it: one whose upload iCloud dropped stays pending and goes up once writes stick.
+The dev variant has no iCloud, so its settings
 stay on the device.
 
 Some stay on each phone: the reminder (a notification on this phone, so two phones would both

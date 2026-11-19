@@ -6,15 +6,17 @@ import Testing
 final class MemoryCloud: SettingsCloud {
     var values: [String: Any] = [:]
     private(set) var writes: [String] = []
+    /// Drops every write, as iCloud does while its first download is still going.
+    var dropsWrites = false
 
     func object(forKey key: String) -> Any? { values[key] }
     func set(_ value: Any?, forKey key: String) {
-        values[key] = value
         writes.append(key)
+        if !dropsWrites { values[key] = value }
     }
     func removeObject(forKey key: String) {
-        values[key] = nil
         writes.append(key)
+        if !dropsWrites { values[key] = nil }
     }
     func synchronize() -> Bool { true }
 }
@@ -212,6 +214,47 @@ struct SettingsSyncTests {
         cloud.values[ReturnSound.storageKey] = ReturnSound.chime.rawValue
         next.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
         #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.chime.rawValue)
+    }
+
+    @Test(arguments: [false, true])
+    func aDroppedChoiceOutlastsARelaunchWhenICloudHasNoValue(madeWhileWaiting: Bool) {
+        // iCloud holds nothing for this key and drops every write until its first download ends.
+        cloud.dropsWrites = true
+        if !madeWhileWaiting { defaults.set(ReturnSound.bowl.rawValue, forKey: ReturnSound.storageKey) }
+        var first: SettingsSync? = sync()
+        first?.start()
+        if madeWhileWaiting { defaults.set(ReturnSound.bowl.rawValue, forKey: ReturnSound.storageKey) }
+        for _ in 0..<3 {
+            first?.cloudChanged(keys: [Mood.ratingsKey], reason: NSUbiquitousKeyValueStoreInitialSyncChange)
+        }
+        #expect(cloud.values[ReturnSound.storageKey] == nil)
+        first?.stop()
+        first = nil
+
+        // Relaunched: the choice never reached iCloud, so it isn't read as removed by another phone.
+        let next = sync()
+        next.start()
+        defer { next.stop() }
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
+        #expect(defaults.stringArray(forKey: SettingsSync.pendingKey) == [ReturnSound.storageKey])
+        next.cloudChanged(keys: [Mood.ratingsKey], reason: NSUbiquitousKeyValueStoreInitialSyncChange)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
+        #expect(defaults.stringArray(forKey: SettingsSync.pendingKey) == [ReturnSound.storageKey])
+
+        // The download ends and writes stick: the choice goes up at last.
+        cloud.dropsWrites = false
+        cloud.values[Mood.ratingsKey] = true
+        next.cloudChanged(keys: [Mood.ratingsKey], reason: NSUbiquitousKeyValueStoreServerChange)
+        #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
+        #expect(defaults.object(forKey: SettingsSync.pendingKey) == nil)
+
+        // From then on another phone's change and removal are taken.
+        cloud.values[ReturnSound.storageKey] = ReturnSound.chime.rawValue
+        next.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.chime.rawValue)
+        cloud.values[ReturnSound.storageKey] = nil
+        next.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
+        #expect(defaults.object(forKey: ReturnSound.storageKey) == nil)
     }
 
     @Test func onLaterLaunchesICloudWins() {

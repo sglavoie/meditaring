@@ -22,7 +22,9 @@ extension NSUbiquitousKeyValueStore: SettingsCloud {}
 /// is one set here before iCloud's first download finishes, even across launches: iCloud's
 /// initial-sync answers say that download is still going and drop writes, so they don't end it.
 /// Once a key has gone through iCloud, finding it gone there at launch means another phone removed
-/// it (a reset, say), so it's removed here too rather than sent up again.
+/// it (a reset, say), so it's removed here too rather than sent up again. Until that download ends,
+/// a choice sent up only counts as gone through once iCloud is seen holding it, since the write may
+/// have been dropped.
 final class SettingsSync: @unchecked Sendable {
     /// Every key that follows the meditator, per practice and per tree where it's kept that way.
     static let syncedKeys: [String] = {
@@ -76,8 +78,9 @@ final class SettingsSync: @unchecked Sendable {
     /// Kept on this phone: set once iCloud has answered at all (an initial-sync notice), so on a
     /// later launch a pending key missing from iCloud reads as removed by another phone.
     static let answeredKey = "settingsSync.firstAnswered"
-    /// Kept on this phone: the synced keys whose value has gone up to or come down from iCloud, so
-    /// one missing there later reads as removed by another phone, not as never sent.
+    /// Kept on this phone: the synced keys whose value has come down from iCloud, or gone up to it
+    /// and stuck (seen there, or sent once the first download is over), so one missing there later
+    /// reads as removed by another phone, not as never sent.
     static let mirroredKey = "settingsSync.mirrored"
 
     private let defaults: UserDefaults
@@ -165,8 +168,9 @@ final class SettingsSync: @unchecked Sendable {
                 ownBeforeSync.remove(key)
                 write(nil, forKey: key)
             } else if ownBeforeSync.contains(key) {
+                // Still pending, so iCloud may have dropped it: it has gone through only if it's there.
+                if local != nil, Self.same(cloud.object(forKey: key), local) { mirrored.insert(key) }
                 upload(local, forKey: key)
-                if local != nil { mirrored.insert(key) }
             } else if let remote = cloud.object(forKey: key) {
                 write(remote, forKey: key)
                 mirrored.insert(key)
@@ -200,10 +204,13 @@ final class SettingsSync: @unchecked Sendable {
             guard !Self.same(value, known[key]) else { continue }
             known[key] = value
             upload(value, forKey: key)
-            if value != nil, mirrored.insert(key).inserted { owned = true }
-            // Until iCloud's first download finishes, a choice made here is this phone's own and goes
-        // up again.
-            if awaiting, ownBeforeSync.insert(key).inserted { owned = true }
+            if awaiting {
+                // Until iCloud's first download finishes, a choice made here is this phone's own and
+                // goes up again; the write may be dropped, so it hasn't gone through yet.
+                if ownBeforeSync.insert(key).inserted { owned = true }
+            } else if value != nil, mirrored.insert(key).inserted {
+                owned = true
+            }
         }
         if owned {
             applying = true; defer { applying = false }
@@ -234,8 +241,10 @@ final class SettingsSync: @unchecked Sendable {
         // be dropped too (so they stay pending), after a server change because writes now stick.
         for key in ownBeforeSync where keys.contains(key) {
             let local = defaults.object(forKey: key)
+            // Still downloading, a choice has gone through only if iCloud kept it; after a server
+            // change the write sticks.
+            if local != nil, !initial || Self.same(cloud.object(forKey: key), local) { mirrored.insert(key) }
             upload(local, forKey: key)
-            if local != nil { mirrored.insert(key) }
             known[key] = local
         }
         saveMirrored()
