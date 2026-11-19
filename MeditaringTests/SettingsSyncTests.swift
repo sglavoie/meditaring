@@ -37,7 +37,7 @@ struct SettingsSyncTests {
         Why.lastShownKey, YearOfRings.celebratedKey,
         VoiceSets.lastSetKey(.bodyScan), BreathSets.lastSetKey(.cyclicSigh), "sessionMinutes.natural",
         TreeSummary.key, PendingSit.key, SettingsSync.startedKey, SettingsSync.pendingKey,
-        SettingsSync.awaitingKey, SettingsSync.mirroredKey,
+        SettingsSync.awaitingKey, SettingsSync.answeredKey, SettingsSync.mirroredKey,
     ]
 
     private func sync() -> SettingsSync { SettingsSync(defaults: defaults, cloud: cloud) }
@@ -125,13 +125,18 @@ struct SettingsSyncTests {
         next.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreInitialSyncChange)
         #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
         #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
-        #expect(defaults.object(forKey: SettingsSync.pendingKey) == nil)
-        #expect(defaults.object(forKey: SettingsSync.awaitingKey) == nil)
+        // An initial-sync notice means the download is still going, so the choice stays pending.
+        #expect(defaults.stringArray(forKey: SettingsSync.pendingKey) == [ReturnSound.storageKey])
+        #expect(defaults.bool(forKey: SettingsSync.awaitingKey))
 
-        // Answered: another phone's change is taken from now on, on this launch and the next.
+        // A server change ends it: another phone's change is taken from now on, on this launch
+        // and the next.
         cloud.values[ReturnSound.storageKey] = ReturnSound.chime.rawValue
         next.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
         #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.chime.rawValue)
+        #expect(defaults.object(forKey: SettingsSync.pendingKey) == nil)
+        #expect(defaults.object(forKey: SettingsSync.awaitingKey) == nil)
+        #expect(defaults.object(forKey: SettingsSync.answeredKey) == nil)
         next.stop()
         cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
         let third = sync()
@@ -154,6 +159,58 @@ struct SettingsSyncTests {
 
         cloud.values[ReturnSound.storageKey] = ReturnSound.chime.rawValue
         sync.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.chime.rawValue)
+    }
+
+    @Test func aChoiceOutlastsRepeatedInitialSyncNotices() {
+        defaults.set(ReturnSound.bowl.rawValue, forKey: ReturnSound.storageKey)
+        let sync = sync()
+        sync.start()
+        defer { sync.stop() }
+        // Each notice says the first download is still going and the retry was dropped again.
+        for _ in 0..<3 {
+            cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
+            sync.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreInitialSyncChange)
+            #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
+            #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
+        }
+
+        // A server change for another key ends the download: the choice goes up for good.
+        cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
+        cloud.values[Mood.ratingsKey] = true
+        sync.cloudChanged(keys: [Mood.ratingsKey], reason: NSUbiquitousKeyValueStoreServerChange)
+        #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
+        #expect(defaults.object(forKey: SettingsSync.pendingKey) == nil)
+
+        cloud.values[ReturnSound.storageKey] = ReturnSound.chime.rawValue
+        sync.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.chime.rawValue)
+    }
+
+    @Test func aChoiceOutlastsARelaunchBetweenInitialSyncNotices() {
+        defaults.set(ReturnSound.bowl.rawValue, forKey: ReturnSound.storageKey)
+        var first: SettingsSync? = sync()
+        first?.start()
+        cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
+        first?.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreInitialSyncChange)
+        first?.stop()
+        first = nil
+
+        // The retry was dropped too: iCloud still holds its own value at the next launch.
+        cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
+        let next = sync()
+        next.start()
+        defer { next.stop() }
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
+        #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
+
+        cloud.values[ReturnSound.storageKey] = ReturnSound.tingsha.rawValue
+        next.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreInitialSyncChange)
+        #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.bowl.rawValue)
+        #expect(cloud.values[ReturnSound.storageKey] as? String == ReturnSound.bowl.rawValue)
+
+        cloud.values[ReturnSound.storageKey] = ReturnSound.chime.rawValue
+        next.cloudChanged(keys: [ReturnSound.storageKey], reason: NSUbiquitousKeyValueStoreServerChange)
         #expect(defaults.string(forKey: ReturnSound.storageKey) == ReturnSound.chime.rawValue)
     }
 

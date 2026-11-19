@@ -17,8 +17,12 @@ Choices about how sits play follow you to each iPhone signed in to the same iClo
 iCloud's key-value store (`App/SettingsSync.swift`), so a new phone sits the way the old one did.
 A change on one phone reaches the others; the last change wins, and nothing is merged. On a phone's
 first launch with sync, a choice already in iCloud replaces the phone's default, but one the phone
-had already made itself is kept and sent up instead. So is one made before iCloud first answers,
-even when that answer comes on a later launch; after it, a change from another phone wins. The dev variant has no iCloud, so its settings
+had already made itself is kept and sent up instead. So is one made before iCloud's first download
+finishes: iCloud's initial-sync notices say that download is still going and drop what was written
+meanwhile, so the choice stays pending and goes up again at each notice and each launch, until a
+server change shows the download is over; after that, a change from another phone wins. A pending
+choice found missing from iCloud on a later launch, after iCloud has answered, counts as removed by
+another phone. The dev variant has no iCloud, so its settings
 stay on the device.
 
 Some stay on each phone: the reminder (a notification on this phone, so two phones would both
@@ -78,8 +82,9 @@ Every key the app keeps in `UserDefaults`, and in the App Group it shares with t
 | `voiceSet.last.`*practice*, `breathSet.last.`*practice* (the recording last used, so the next sit picks another) | none | stays |
 | `sessionMinutes.`*tree* (lengths saved before 1.0's dials, read once) | none | stays |
 | `settingsSync.started` (sync has run on this phone) | no | stays |
-| `settingsSync.pending` (choices to send up when iCloud first answers) | none | stays |
-| `settingsSync.awaitingServer` (iCloud hasn't first answered yet) | no | stays |
+| `settingsSync.pending` (choices to send up until iCloud's first download finishes) | none | stays |
+| `settingsSync.awaitingServer` (iCloud's first download hasn't finished yet) | no | stays |
+| `settingsSync.firstAnswered` (iCloud has sent an initial-sync notice) | no | stays |
 | `settingsSync.mirrored` (settings that have been through iCloud, so one gone from it was removed by another phone) | none | stays |
 | `treeSummary` (App Group: the widgets' totals) | none | stays |
 | `pendingSit` (App Group: a sit asked for from Siri or Control Center) | none | stays |
