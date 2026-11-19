@@ -55,6 +55,12 @@ How the code is laid out, and what still needs a real device. Back to the [READM
 - `Model/TreeHint.swift` decides which hint the trees tell, and when; `Model/YearOfRings.swift`
   decides when a year is told and what it held, and `Views/YearRingView.swift` tells it;
   `Model/SeasonalIcon.swift` picks the season's icon.
+- `Model/HomeState.swift` holds what the home screen decides from the sits, the date and the
+  settings: the welcome, the hint to tell, the year to offer, today's plan day, whether undo is
+  offered and the line under the tree. `Views/Home/` holds the home screen: `HomeView.swift` (the
+  pages, sheets and how a sit begins), `TreePage.swift` (one tree and what's under it),
+  `TreeMenu.swift`, `HomeLengthPicker.swift`, `GroupChips.swift`, `RingCallout.swift`,
+  `Breathing.swift`, `TreeScope.swift` and the Debug `DebugTree.swift`.
 - `Rings/RingLayout.swift` is the pure layout (one ring per sit, a dormant line for gaps of two
   or more days). `Rings/TreeRingView.swift` draws it with `Canvas`, animating highlights, replays
   and the newest ring's growth, and finds the ring under a tap. `Rings/Forest.swift` lays every
