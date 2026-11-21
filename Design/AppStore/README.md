@@ -58,6 +58,10 @@ against App Store Connect's limits).
 - **iPhone Duo inner display:** `simctl` can't unfold the Duo and this Xcode has no Simulator.app
   to do it by hand, so only the outer display is captured. The inner display (2007×2853) would need
   a real device or a Simulator with a Fold menu.
+- **iPad resize grip:** iPadOS draws a window-resize grip in the bottom-right corner of every
+  capture, and the simulator won't leave windowed apps mode (SpringBoard's `SBFlexibleWindowingEnabled`
+  and `UIRequiresFullScreen` don't change it). The composer covers it with the background just left of
+  it (`IPAD_GRIP`), which only works while every scene's corner is plain background.
 - **The sit scene** is caught mid-breath, so the breath light's glow varies a little between runs.
 - **Fonts:** `fonts/` holds the app's and the website's Literata and Atkinson Hyperlegible Next as
   TTF for `resvg` (Latin subsets, SIL Open Font License 1.1, as in `website/public/fonts`).

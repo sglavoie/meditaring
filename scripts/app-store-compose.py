@@ -261,6 +261,26 @@ def mac_screenshot(scene, caption, raw, dest):
     render(svg, width, height, dest)
 
 
+# iPadOS draws a window-resize grip in the screen's bottom-right corner, and the simulator gives no
+# way to turn windowed apps off (neither SpringBoard's defaults nor UIRequiresFullScreen do it). That
+# corner is plain background in every scene, so the grip is covered with the background just left of it:
+# a square this many pixels wide, copied from one square over.
+IPAD_GRIP = 110
+
+
+def without_grip(raw, dest):
+    """A copy of an iPad capture with the window-resize grip covered; the capture itself if ImageMagick is missing."""
+    if not shutil.which("magick"):
+        print(f"! magick is missing, so {raw.relative_to(ROOT)} keeps iPadOS's resize grip", file=sys.stderr)
+        return raw
+    width, height = png_size(raw)
+    g = IPAD_GRIP
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["magick", str(raw), "(", "+clone", "-crop", f"{g}x{g}+{width - 2 * g}+{height - g}", "+repage", ")",
+                    "-geometry", f"+{width - g}+{height - g}", "-composite", str(dest)], check=True)
+    return dest
+
+
 def caption_for(scene, device, lang):
     """The scene's caption for `device`, where it has one of its own, or its usual one."""
     return scene.get("deviceCaptions", {}).get(device, {}).get(lang) or scene["caption"][lang]
@@ -344,6 +364,8 @@ def compose(lang, scenes):
             if raw.exists():
                 dest = target / f"{n:02d}-{scene['id']}.png"
                 caption = caption_for(scene, device.name, lang)
+                if device.name == "ipad":
+                    raw = without_grip(raw, OUT / "clean" / lang / "ipad" / raw.name)
                 if device.name == "mac":
                     mac_screenshot(scene, caption, raw, dest)
                 else:
