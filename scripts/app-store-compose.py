@@ -164,10 +164,17 @@ def text_block(lines, x, y, size, fill, family=DISPLAY, anchor="middle", leading
             f'fill="{fill}" text-anchor="{anchor}">{spans}</text>')
 
 
-def phone(image, x, y, width, height, night=False, uid="p"):
-    """A screenshot in a simple phone body: a dark bezel round a screen with the device's corners."""
-    bezel = width * 0.022
-    radius = width * 0.135
+# Each device's body, as fractions of its screen's width: the bezel, and the screen's corner radius.
+# An iPhone's corners are deep; an iPad's are shallow, and its bezel a touch wider.
+BODIES = {"ipad": (0.026, 0.034)}
+PHONE_BODY = (0.022, 0.135)
+
+
+def phone(image, x, y, width, height, night=False, uid="p", device="iphone"):
+    """A screenshot in a simple device body: a dark bezel round a screen with the device's corners."""
+    bezel_ratio, radius_ratio = BODIES.get(device, PHONE_BODY)
+    bezel = width * bezel_ratio
+    radius = width * radius_ratio
     body = "#2f382c" if night else "#1f211c"
     w, h = width + 2 * bezel, height + 2 * bezel
     return f"""
@@ -259,14 +266,19 @@ def caption_for(scene, device, lang):
     return scene.get("deviceCaptions", {}).get(device, {}).get(lang) or scene["caption"][lang]
 
 
-def screenshot(scene, caption, raw, dest):
+def screenshot(scene, caption, raw, dest, device="iphone"):
     """The capture under its caption, on a canvas of the capture's own size."""
     width, height = png_size(raw)
     background, ink = BACKDROPS[scene.get("backdrop", "paper")]
     night = scene.get("backdrop") == "night"
-    # The phone takes the lower 82% and runs off the bottom edge, keeping its proportions.
     top = height * 0.185
-    scale = 0.84
+    if device == "ipad":
+        # The iPad sits whole below the caption, short of the foot: its shallow corners would leave
+        # the bottom of the screen (the summary's Done button) cut off at the edge if it ran off.
+        scale = (height * 0.955 - top) / height
+    else:
+        # The phone takes the lower 82% and runs off the bottom edge, keeping its proportions.
+        scale = 0.84
     w, h = width * scale, height * scale
     size = height * 0.034
     lines = wrap(caption, size, width * 0.84)
@@ -274,7 +286,7 @@ def screenshot(scene, caption, raw, dest):
     first = (top - block) / 2 + size * 0.36
     svg = (f'<rect width="100%" height="100%" fill="{background}"/>'
            + text_block(lines, width / 2, first, size, ink)
-           + phone(raw, (width - w) / 2, top, w, h, night=night))
+           + phone(raw, (width - w) / 2, top, w, h, night=night, device=device))
     render(svg, width, height, dest)
 
 
@@ -332,7 +344,10 @@ def compose(lang, scenes):
             if raw.exists():
                 dest = target / f"{n:02d}-{scene['id']}.png"
                 caption = caption_for(scene, device.name, lang)
-                (mac_screenshot if device.name == "mac" else screenshot)(scene, caption, raw, dest)
+                if device.name == "mac":
+                    mac_screenshot(scene, caption, raw, dest)
+                else:
+                    screenshot(scene, caption, raw, dest, device=device.name)
                 made.append(dest)
     # The header and search images use the iPhone's captures, the closest to what most people hold.
     heroes = [raw_dir / "iphone" / f"{s['id']}.png" for s in scenes if s.get("hero")]
