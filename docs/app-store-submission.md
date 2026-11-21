@@ -26,7 +26,7 @@ what is already done, and what is left. Apple's rules change: re-read the
 - **iPad and Mac:** the app now also runs on iPad and, through Mac Catalyst, on the Mac, under the
   same record. What they add before release (Mac signing, the macOS platform in App Store Connect,
   iPad and Mac screenshots) is in [iPad and Mac](ipad-and-mac.md#before-the-first-ipad-and-mac-release).
-- **1.1 adds French and Spanish.** `MARKETING_VERSION` is 1.1 in `project.yml`; the listing,
+- **1.1 adds French and Spanish, iPad and Mac, and the lasting sit ID.** `MARKETING_VERSION` is 1.1 in `project.yml`; the listing,
   screenshots and website exist in all three languages. What's left for it is in
   [Releasing 1.1](#releasing-11-french-and-spanish).
 
@@ -106,23 +106,26 @@ developer's, in this order:
    French takes `https://meditaring.sglavoie.com/fr/privacy/`, `/fr/support/` and `/fr/`;
    Spanish the `/es/` ones. A language left without screenshots shows the English ones.
 6. Pick the build, keep the review notes (English is fine for App Review), and **Add for Review**
-   with a manual release.
+   with a manual release. Submit the macOS 1.1 version (after **+ Add platform › macOS** and
+   `just mac-upload`) at the same time, with the `mac/` screenshots; see
+   [iPad and Mac](ipad-and-mac.md#before-the-first-ipad-and-mac-release).
 
 Not done in the app: Settings › About still opens the English support and privacy pages
 (`Meditaring/App/SiteLinks.swift`); they could follow the app's language in a later version.
 
-## Releasing 1.2 (a lasting ID for each sit)
+## The lasting ID for each sit (ships in 1.1)
 
-1.2 adds one field, `uuid`, to `Sit`: each sit's own ID, the same on every phone. The store now
+**1.1 carries it** (decided November 20, 2026: only 1.0 is live, so 1.1 goes out with French and
+Spanish, iPad and Mac, and everything merged since). It adds one field, `uuid`, to `Sit`: each sit's own ID, the same on every phone. The store now
 opens through a versioned schema (`Meditaring/Model/SitSchema.swift`), and a lightweight
-migration takes 1.0 and 1.1 stores to it. Older sits get their `uuid` on the first launch of 1.2.
+migration takes 1.0 stores to it. Older sits get their `uuid` on the first launch of 1.1.
 Before submitting the build that carries it:
 
 1. **Deploy the CloudKit development schema to production.** Run a development build (`just device`)
    and sit once, so `CD_uuid` exists on the `CD_Sit` record type in the development environment, then
    in the CloudKit Console deploy the development schema to production. A production build whose
    field isn't deployed doesn't sync it.
-2. **The device check:** on an iPhone with 1.1 installed and real sits, install the `improvements`
+2. **The device check:** on an iPhone with 1.0 installed and real sits, install the 1.1
    build over it. Every sit is still there, each with a `uuid`, and sync still works with a second
    phone or after deleting the app and installing it again.
 

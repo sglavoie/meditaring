@@ -80,8 +80,23 @@ Most of Meditaring was written with AI (Claude, by Anthropic). The app contains 
 
 ## What's new (4000)
 
-For version 1.2, the first on iPad and Mac. The same text goes on the iOS and the macOS versions.
+For version 1.1, the first update since 1.0: what people updating from 1.0 get. It goes on the
+iOS version. The macOS version is the Mac's first, so App Store Connect may not ask for it there;
+if it does, paste the same text.
 
 ```
-Meditaring now runs on iPad and Mac. Your sits and settings follow you through iCloud, so every device grows the same trees. On a Mac, click or press the space bar to mark a return, press Esc to pause, and drag a tree or use the arrows beside it to move between practices.
+Meditaring now speaks French and Spanish, and runs on iPad and Mac. Your sits and settings follow you through your own iCloud, so every device grows the same trees.
+
+• In English, French and Spanish, the voice included
+• On a Mac, click or press the space bar to mark a return and press Esc to pause; drag a tree or use the arrows beside it to move between practices
+• Practice and sound settings follow you between devices. A dot marks each setting you've changed, and each practice can be reset to how it first was
+• Natural breath can count breaths from one to ten
+• Box breathing has three presets
+• Body scan and loving-kindness now mark each move with rising bells; the voice is still a choice under Cues in the practice's settings
+• The tree of all practice grows as one wood, and Explore opens up close
+• Each practice has its own page in the guide
+• Starting the plan offers a daily reminder tied to something you already do each day
+• Export every sit as a spreadsheet and a complete copy, under Settings › Your sits
+• Streaks are gone: no sit is ever lost
+• New typefaces: Literata and Atkinson Hyperlegible Next
 ```

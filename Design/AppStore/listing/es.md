@@ -76,8 +76,23 @@ Gran parte de Meditaring se escribió con IA (Claude, de Anthropic). La app no c
 
 ## What's new (4000)
 
-For version 1.2, the first on iPad and Mac. The same text goes on the iOS and the macOS versions.
+For version 1.1, the first update since 1.0: what people updating from 1.0 get. It goes on the
+iOS version. The macOS version is the Mac's first, so App Store Connect may not ask for it there;
+if it does, paste the same text.
 
 ```
-Meditaring ya funciona en iPad y Mac. Tus sesiones y ajustes te siguen a través de iCloud, así que cada dispositivo hace crecer los mismos árboles. En el Mac, haz clic o pulsa la barra espaciadora para marcar un regreso, pulsa Esc para pausar, y arrastra un árbol o usa las flechas a sus lados para pasar de una práctica a otra.
+Meditaring ya habla francés y español, y funciona en iPad y Mac. Tus sesiones y ajustes te siguen a través de tu propio iCloud, así que cada dispositivo hace crecer los mismos árboles.
+
+• En español, inglés y francés, con la voz incluida
+• En el Mac, haz clic o pulsa la barra espaciadora para marcar un regreso, y Esc para pausar; arrastra un árbol o usa las flechas a sus lados para pasar de una práctica a otra
+• Los ajustes de las prácticas y los sonidos te siguen de un dispositivo a otro. Un punto marca cada ajuste que has cambiado, y cada práctica puede volver a sus ajustes de origen
+• La respiración natural puede contar las respiraciones del uno al diez
+• La respiración cuadrada tiene tres ajustes predefinidos
+• El escaneo corporal y la bondad amorosa ahora marcan cada paso con campanas ascendentes; la voz sigue siendo una opción, en Señales dentro de los ajustes de la práctica
+• El árbol de toda la práctica crece como una sola madera, y Explorar se abre de cerca
+• Cada práctica tiene su propia página en la guía
+• Al empezar el plan, se ofrece un recordatorio diario unido a algo que ya haces cada día
+• Exporta todas tus sesiones como hoja de cálculo y como copia completa, en Ajustes › Tus sesiones
+• Ya no hay rachas: ninguna sesión se pierde nunca
+• Nuevas tipografías: Literata y Atkinson Hyperlegible Next
 ```
