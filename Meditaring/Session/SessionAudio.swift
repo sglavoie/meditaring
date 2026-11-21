@@ -181,6 +181,7 @@ final class SessionAudio {
         let node = Self.makeSourceNode(format: format, voice: cues)
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
+        DebugSoundtrack.record(node)
     }
 
     /// Takes the placed parts out again.

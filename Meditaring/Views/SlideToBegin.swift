@@ -37,6 +37,16 @@ struct SlideToBegin: View {
     /// towards the end, so the thumb feels the wood it slides over.
     @State private var grain = 0
     @Environment(\.layoutDirection) private var layoutDirection
+    #if DEBUG
+    /// Bumped by `MEDITARING_DEBUG_TREE`'s `slide`: the knob slides itself to the end, as a thumb would.
+    private var debugSlide = 0
+
+    func debugSliding(_ count: Int) -> Self {
+        var copy = self
+        copy.debugSlide = count
+        return copy
+    }
+    #endif
 
     /// Grows with the text, a little, so a large prompt still has a track to sit in.
     @ScaledMetric(relativeTo: .title3) private var scaledHeight: CGFloat = 56
@@ -98,6 +108,9 @@ struct SlideToBegin: View {
                     .gesture(drag(travel: travel))
             }
             .clipShape(Capsule())
+            #if DEBUG
+            .onChange(of: debugSlide) { slideItself(travel: travel) }
+            #endif
         }
         .frame(height: height)
         .sensoryFeedback(.impact(weight: .medium, intensity: 0.8), trigger: began)
@@ -144,6 +157,28 @@ struct SlideToBegin: View {
                 }
             }
     }
+
+    #if DEBUG
+    /// The knob taken to the end as a thumb takes it, the grain ticking as it goes, then let go.
+    private func slideItself(travel: CGFloat) {
+        let seconds = 0.9
+        withAnimation(.spring(duration: 0.2)) { dragging = true }
+        withAnimation(.easeInOut(duration: seconds)) { offset = travel }
+        Task {
+            for line in 1...Self.grainLines {
+                try? await Task.sleep(for: .seconds(seconds / Double(Self.grainLines + 1)))
+                grain = line
+            }
+            try? await Task.sleep(for: .seconds(seconds / Double(Self.grainLines + 1) + 0.15))
+            withAnimation(.spring(duration: 0.2)) { dragging = false }
+            grain = 0
+            began += 1
+            action()
+            try? await Task.sleep(for: .milliseconds(600))
+            offset = 0
+        }
+    }
+    #endif
 
     /// A tap shows the way: the knob leans forward and settles back.
     private func nudge() {

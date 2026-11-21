@@ -92,7 +92,7 @@ struct ExploreView: View {
             case .select(let fromOutside): selected = max(0, data.rings.count - 1 - fromOutside)
             case .zoom(let level): zoom(to: viewport.zoomed(to: level, about: point ?? CGPoint(x: treeSize.width / 2, y: treeSize.height / 2), in: treeSize))
             case .loupe: loupe = point
-            case .replay, .highlight, .page, .explore: break
+            case .replay, .highlight, .page, .explore, .slide: break
             }
         }
         #endif

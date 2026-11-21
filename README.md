@@ -69,6 +69,8 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just website-deploy` | Check and publish the website; a push to `main` that changes it does this too |
 | `just screenshots [lang] [device] [scene]` | Capture and caption the App Store images into `build/app-store/<lang>`, in English, French and Spanish or the one language named (see `Design/AppStore/README.md`) |
 | `just screenshots-compose [lang]` | Re-caption the last captures, after editing captions, without the simulators |
+| `just preview [lang]` | Record and cut the App Store preview video, with the app's own sound, into `build/app-store/<lang>/preview-iphone.mp4` (see `Design/AppStore/README.md`) |
+| `just preview-compose [lang]` | Re-cut the last preview takes, after editing `Design/AppStore/preview.json`, without the simulator |
 | `just listing-check [lang]` | Check the App Store listings in `Design/AppStore/listing` against App Store Connect's limits |
 | `just clean` | Remove build output and the generated project |
 
@@ -79,7 +81,7 @@ summary and sitting on after the bell without waiting. Other lengths play in ful
 Debug builds read a few environment variables, for checking the transitions without touching the
 glass: `MEDITARING_DEBUG_BEGIN=natural:3` asks for a sit at launch, `MEDITARING_DEBUG_DONE_AFTER=6`
 taps Done on the summary that many seconds in, and `MEDITARING_DEBUG_TREE="3:select=0,5:replay,8:highlight=box,10:page=all"`
-drives the trees (`explore`, `zoom=6` and `loupe` look at a tree up close). `MEDITARING_DEBUG_HOUR=22.5` sets the hour the light on the wood and the
+drives the trees (`explore`, `zoom=6` and `loupe` look at a tree up close, and `slide` slides the page's knob to begin its sit). `MEDITARING_DEBUG_HOUR=22.5` sets the hour the light on the wood and the
 lamplit summary go by. `MEDITARING_DEBUG_YEAR=1` tells that year of rings at launch, whatever the
 calendar says. `MEDITARING_DEBUG_SIT="mood=1,10:return,24:return,open"` sits the sit it begins: it
 answers the check-in with that rating (-3 to 3), marks a return at each time (seconds into the
@@ -88,7 +90,9 @@ up. `MEDITARING_DEBUG_SETTINGS="soundHaptics/returnSound"`, with the tree's `ope
 `open=practice`, opens a page inside Settings or a practice's settings, and
 `MEDITARING_DEBUG_SCROLL=bottom` (or `center`, or a fraction) scrolls a form that far down;
 `scripts/settings-capture.sh` uses both to screenshot every Settings page into
-`build/settings-audit/`. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
+`build/settings-audit/`. `MEDITARING_DEBUG_MUTE=1` plays nothing (and skips the ring/silent switch's
+probe), and `MEDITARING_DEBUG_SOUNDTRACK=1` keeps a copy of every sound the app plays, with when it
+played, in `tmp/soundtrack/` (`Session/DebugSoundtrack.swift`), for the preview video. Pass them to `xcrun simctl launch` with a `SIMCTL_CHILD_` prefix.
 
 Override defaults with `MEDITARING_TEAM` (signing team), `MEDITARING_DEVICE` (iPhone UDID) and
 `MEDITARING_SIMULATOR` (simulator name).

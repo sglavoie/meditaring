@@ -4,10 +4,11 @@ import SwiftUI
 /// Drives the trees without a finger on the glass, for checking their animations from a script:
 /// MEDITARING_DEBUG_TREE="2:select=0,4:replay,9:highlight=box,12:page=box" (seconds after launch;
 /// `select` counts rings in from the outside; `explore`, then `zoom=6` and `loupe`, look up close;
-/// `open=settings` opens settings, guide, practice, sit, key, stats or intro).
+/// `open=settings` opens settings, guide, practice, sit, key, stats or intro; `slide` slides the
+/// page's knob to the end, as a thumb would, and so begins its sit).
 enum DebugTree {
     enum Step {
-        case select(Int), replay, highlight(String?), page(String)
+        case select(Int), replay, highlight(String?), page(String), slide
         /// Opens the page's tree up close; then zooms in on the ring picked, or shows the magnifier over it.
         case explore, zoom(Double), loupe
     }
@@ -33,6 +34,7 @@ enum DebugTree {
             case "explore": NotificationCenter.default.post(name: step, object: Step.explore)
             case "zoom": NotificationCenter.default.post(name: step, object: Step.zoom(Double(arg ?? "4") ?? 4))
             case "loupe": NotificationCenter.default.post(name: step, object: Step.loupe)
+            case "slide": NotificationCenter.default.post(name: step, object: Step.slide)
             case "open": open(arg ?? "")
             default: break
             }

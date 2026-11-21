@@ -18,6 +18,8 @@ final class ReturnChime {
     nonisolated static let tonic = 261.63
     private var players: [AVAudioPlayer] = []
     private var home: AVAudioPlayer?
+    private static let noteVolume: Float = 0.32
+    private static let homeVolume: Float = 0.3
     private var rendering: Task<Void, Never>?
     private var tune: Task<Void, Never>?
     private let tap = UIImpactFeedbackGenerator(style: .soft)
@@ -31,12 +33,12 @@ final class ReturnChime {
             }.value
             players = notes.compactMap { data in
                 let player = try? AVAudioPlayer(data: data)
-                player?.volume = DebugAudio.level(0.32)
+                player?.volume = DebugAudio.level(Self.noteVolume)
                 player?.prepareToPlay()
                 return player
             }
             home = try? AVAudioPlayer(data: tonic)
-            home?.volume = DebugAudio.level(0.3)
+            home?.volume = DebugAudio.level(Self.homeVolume)
             home?.prepareToPlay()
         }
     }
@@ -46,6 +48,7 @@ final class ReturnChime {
         guard let home else { return }
         home.currentTime = 0
         home.play()
+        DebugSoundtrack.played(home, volume: Self.homeVolume)
     }
 
     /// Plays a ring's returns back as its tune, on demand, from where each fell round the ring:
@@ -113,6 +116,7 @@ final class ReturnChime {
         let player = players[step]
         player.currentTime = 0
         player.play()
+        DebugSoundtrack.played(player, volume: Self.noteVolume)
     }
 
     /// A soft struck bell: a sine with an inharmonic partial above it, a quick attack and a long

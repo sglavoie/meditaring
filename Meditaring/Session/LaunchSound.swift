@@ -12,6 +12,7 @@ final class LaunchSound {
     nonisolated static let defaultOn = true
 
     private var player: AVAudioPlayer?
+    private static let volume: Float = 0.5
     private var rendering: Task<Void, Never>?
 
     /// Whether the opening should make a sound at all, from the settings and what's already playing.
@@ -34,7 +35,7 @@ final class LaunchSound {
             try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
             try? AVAudioSession.sharedInstance().setActive(true)
             player = try? AVAudioPlayer(data: data)
-            player?.volume = DebugAudio.level(0.5)
+            player?.volume = DebugAudio.level(Self.volume)
             player?.prepareToPlay()
         }
     }
@@ -45,6 +46,7 @@ final class LaunchSound {
         guard let player, Self.shouldPlay() else { return }
         player.currentTime = 0
         player.play()
+        DebugSoundtrack.played(player, volume: Self.volume)
         // The splash is gone before the ripple has rung out, and this object with it, so the player
         // is held here until it has played to silence rather than being cut off mid-ring.
         let ringOut = player.duration + 0.2

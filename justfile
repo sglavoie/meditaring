@@ -179,6 +179,15 @@ screenshots lang="" device="" scene="":
 screenshots-compose lang="":
     scripts/app-store-compose.py {{lang}}
 
+# Record and cut the App Store preview video into build/app-store/<lang>/preview-iphone.mp4, with the app's own sound (lang: en, fr or es, empty for all)
+preview lang="":
+    scripts/app-store-preview.sh "{{lang}}"
+    scripts/app-store-preview.py {{lang}}
+
+# Re-cut the last preview takes after editing cuts or captions in Design/AppStore/preview.json, without the simulator (lang: en, fr or es; every language recorded if empty)
+preview-compose lang="":
+    scripts/app-store-preview.py {{lang}}
+
 # Check the App Store listings in Design/AppStore/listing against App Store Connect's limits (lang: en, fr or es; all if empty)
 listing-check lang="":
     scripts/app-store-listing.py {{lang}}

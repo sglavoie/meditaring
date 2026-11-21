@@ -647,6 +647,7 @@ final class SessionController {
         // Lamplight or daylight as it is now, which may be a while after the bell.
         summary.night = DayLight.isNight()
         stage = .finished(summary)
+        DebugSoundtrack.mark("summary")
     }
 
     /// The recordings this sit's voice reads from: one set for the whole sit, another than last time.

@@ -45,6 +45,10 @@ struct TreePage: View {
     @State private var fadingGroup: String?
     @State private var highlightClock = 0.0
     @State private var replayClock = 0.0
+    #if DEBUG
+    /// Bumped by `MEDITARING_DEBUG_TREE`'s `slide`, to slide the knob without a finger.
+    @State private var debugSlide = 0
+    #endif
     /// The ring tapped to see what it holds, or every ring of the day tapped.
     @State private var selectedRing: ClosedRange<Int>?
     /// How far round the tree it was tapped, for the label that says what it holds.
@@ -234,6 +238,7 @@ struct TreePage: View {
             case .replay: replay()
             case .highlight(let group): highlight(group)
             case .explore: explore()
+            case .slide: debugSlide += 1
             case .page, .zoom, .loupe: break
             }
         }
@@ -408,6 +413,9 @@ struct TreePage: View {
                 SlideToBegin {
                     begin(mode, boxTiming, sighTiming, choice.minutes(lengths: lengths, custom: customMinutes))
                 }
+                #if DEBUG
+                .debugSliding(debugSlide)
+                #endif
                 // Extra room so a thumb picking a length doesn't land on Begin.
                 .padding(.top, compact ? 10 : 20)
             }

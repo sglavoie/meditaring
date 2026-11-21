@@ -24,6 +24,11 @@ enum SilentSwitch {
     /// speaker connected, the switch doesn't decide what is heard, so the answer is false.
     @MainActor static func isOn() async -> Bool {
         guard playsThroughPhone else { return false }
+        #if DEBUG
+        // A muted run plays nothing, so the switch can't matter; and on a simulator the probe never
+        // reports back, so every sit would wait out the timeout first (scripts/app-store-preview.sh).
+        if DebugAudio.muted { return false }
+        #endif
         return await probeIsSilenced()
     }
 

@@ -11,6 +11,7 @@ about three minutes a device and language. `just screenshots fr` makes one langu
 | `mac/NN-<scene>.png` | 2880×1800 (16:10) | Mac, required for the Mac app: the window under its caption |
 | `header.png` | 3840×1646 (21:9) | Product page header, optional |
 | `search.png` | 3840×2560 (3:2) | Search results, optional |
+| `preview-iphone.mp4` | 886×1920, 15–30 s | App preview for every iPhone, optional; made by `just preview` (see [The preview video](#the-preview-video)) |
 
 Drag each language's into that language's listing, by number: the order is the order in
 `scenes.json`. The listing's text is in `listing/<lang>.md` (`just listing-check` checks it
@@ -52,6 +53,50 @@ against App Store Connect's limits).
   whatever the hooks do; a summary needs its sit's whole length plus the ring's growth (80 s for a
   one-minute sit).
 - **The look:** colours, sizes and layout are at the top of `scripts/app-store-compose.py`.
+
+## The preview video
+
+`just preview` records the App Store preview video in English, French and Spanish, in about three
+minutes a language, into `build/app-store/<lang>/preview-iphone.mp4`: 886×1920, the size App Store
+Connect takes for every iPhone with a 19.5:9 screen, 30 fps, H.264 at about 11 Mbps and stereo AAC
+at 256 kbps, between 15 and 30 s. `just preview fr` makes one language's. It shows one sit, start
+to finish: the opening drop, the cyclic sigh's tree, the knob slid, the sun setting into night,
+the breath light with a return, then the bell, the summary's dawn and the new ring growing to its
+tune, and the tree back home, under three of the screenshots' captions.
+
+1. `scripts/app-store-preview.sh` builds the screenshots' Debug variant (its own bundle ID, no
+   iCloud, seven years of sample sits), optimized as a release is (`build-preview/`): unoptimized,
+   the opening ripple's sound is synthesized too slowly to land with its drop. On the screenshots'
+   iPhone simulator, booted headless, it installs it afresh, writes `take.defaults` from
+   `preview.json`, starts `simctl io recordVideo` and launches the app with `take.env`: the same
+   `MEDITARING_DEBUG_*` hooks as the screenshots, the tree's `slide` to begin the sit as a thumb
+   would, `MEDITARING_DEBUG_MUTE` and `MEDITARING_DEBUG_SOUNDTRACK`. A simulator's sound can't be
+   recorded from outside, so the app, muted, keeps a copy of everything it would have played
+   (`Session/DebugSoundtrack.swift`): the sit's own render as it went, every player started (the
+   opening ripple, the summary's tune, the voice) and when, and moments to time cuts from
+   (`summary`). Each take lands in `build/preview-takes/<lang>/iphone/`.
+2. `scripts/app-store-preview.py` lays those sounds back on the recording's timeline, cuts picture
+   and sound together as `preview.json` says, dissolving between cuts, lays each caption over the
+   top in a band of its screen's own colour (over the status bar and the toolbar, short of the
+   page's title), brings the sound to −20 LUFS with a −2 dB true peak, encodes it and checks the
+   result against App Store Connect's specification.
+
+**Changing it:** the cuts and captions are in `preview.json`. A cut's `from` and `to` are seconds
+after launch, or after a moment the take marked: `sit+17` (the sit's sound began, before its
+settling in) or `summary+2` (the summary came up, a second after the bell), since how long the app
+takes to get there varies a little from take to take. Captions name a scene in `scenes.json` and
+take its caption in each language, timed in the finished video's seconds. `just preview-compose`
+re-cuts the last takes in seconds, without the simulator; a change to `take` needs `just preview`.
+To find a moment, `ffmpeg -i build/preview-takes/en/iphone/screen.mov -vf
+"fps=2,scale=120:-1,tile=10x10" -frames:v 1 sheet.png` makes a contact sheet of the take, and
+`soundtrack/events.jsonl` says when each sound and mark came, in wall-clock seconds beside
+`timing.json`'s.
+
+**Limits:** only the iPhone's is made: an iPad preview (1200×1600) or a Mac one (1920×1080) would
+need a take of their own. Sounds the system speaks (the synthesized voice, for lines with no
+recording yet) aren't kept, nor are the previews in Settings; the take's sit needs neither. The
+iPhone's screen is a few pixels taller than 886×1920 allows, so a sliver goes from its top and
+foot.
 
 ## Known limits
 

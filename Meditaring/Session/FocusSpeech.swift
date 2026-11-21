@@ -41,8 +41,10 @@ final class FocusSpeech {
            let player = try? AVAudioPlayer(contentsOf: url) {
             lastSampleSet = set
             activatePlayback()
-            player.volume = DebugAudio.level(Float(CueVoice.voiceLevel(volume: volume)))
+            let level = Float(CueVoice.voiceLevel(volume: volume))
+            player.volume = DebugAudio.level(level)
             player.play()
+            DebugSoundtrack.played(player, volume: level)
             self.player = player
         } else {
             speak(words, delay: 0)
