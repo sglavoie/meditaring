@@ -27,8 +27,9 @@ struct TreePage: View {
     /// Goes to the page before (-1) or after (1), for dragging the tree with a mouse on a Mac,
     /// where the pages don't follow one.
     let turnPage: (Int) -> Void
-    /// Told where the tree's centre is, in global coordinates, once the page is at rest.
-    let treeCentred: (CGFloat) -> Void
+    /// Told where the tree is, in global coordinates, once the page is at rest: home lays the
+    /// lamp's pool beneath it, and the Mac's arrows beside it.
+    let treeSettled: (CGRect) -> Void
     @AppStorage(SitLengths.storageKey) private var lengths = SitLengths()
     @AppStorage private var lengthSlot: Int
     @AppStorage private var customMinutes: Int
@@ -77,10 +78,10 @@ struct TreePage: View {
          hint: TreeHint? = nil, hintDone: @escaping (TreeHint, Bool) -> Void = { _, _ in },
          neighbours: (left: TrunkShape?, right: TrunkShape?), frames: TreeFrames, showStats: @escaping () -> Void,
          explore: @escaping () -> Void, plan: PlanCard?, begin: @escaping (SessionMode, BoxTiming, SighTiming, Int?) -> Void,
-         turnPage: @escaping (Int) -> Void = { _ in }, treeCentred: @escaping (CGFloat) -> Void = { _ in }) {
+         turnPage: @escaping (Int) -> Void = { _ in }, treeSettled: @escaping (CGRect) -> Void = { _ in }) {
         self.scope = scope
         self.turnPage = turnPage
-        self.treeCentred = treeCentred
+        self.treeSettled = treeSettled
         self.data = data
         self.plan = plan
         self.mergeSince = mergeSince
@@ -288,13 +289,12 @@ struct TreePage: View {
                      waitingBreath: TreeBreath.steps(mode: scope.mode, sigh: sighTiming, box: boxTiming))
             .animation(Motion.change, value: waiting)
             .overlay { WoodSheen(rings: data.rings, shape: shape, sunset: sunset, reserve: waiting) }
-            .background { LampPool().opacity(1 - sunset) }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 treeSize = frame.size
                 // Only at rest, where a summary would carry its tree back to.
                 if abs(slide) < 0.001 {
                     frames[scope] = frame
-                    treeCentred(frame.midY)
+                    treeSettled(frame)
                 }
             }
             .modifier(Breathing(active: !reduceMotion,

@@ -42,8 +42,9 @@ struct HomeView: View {
     /// Where each page's tree sits on screen, so a sit's summary can carry its tree back to it.
     /// Kept out of observation: it changes with every frame of a swipe.
     @State private var treeFrames = TreeFrames()
-    /// Where the tree on screen is centred, in global coordinates, for the Mac's arrows to sit beside it.
-    @State private var treeMidY: CGFloat?
+    /// Where the tree on screen sits, in global coordinates: the lamp's pool lies beneath it, and the
+    /// Mac's arrows sit beside it.
+    @State private var treeFrame: CGRect?
     /// When the trees were last looked at, so a new day can show the rings that went into the heartwood since.
     @AppStorage("treeSeenAt") private var treeSeenAt = 0.0
     /// The last look before today's, while the page on screen has yet to show its merge.
@@ -114,8 +115,8 @@ struct HomeView: View {
                             guard pages.indices.contains(next) else { return }
                             withAnimation(Motion.change) { self.scope.wrappedValue = pages[next] }
                         },
-                        treeCentred: { y in
-                            if onScreen, Hardware.isMac, treeMidY != y { treeMidY = y }
+                        treeSettled: { frame in
+                            if onScreen, treeFrame != frame { treeFrame = frame }
                         })
     }
 
@@ -158,7 +159,23 @@ struct HomeView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .background(Palette.background.ignoresSafeArea())
+            // The lamp's pool lies behind the pages rather than on them: a page clips at its top edge,
+            // which cut the light off in a straight line under the toolbar.
+            .background {
+                ZStack {
+                    Palette.background
+                    if let treeFrame {
+                        GeometryReader { proxy in
+                            let origin = proxy.frame(in: .global).origin
+                            LampPool()
+                                .frame(width: treeFrame.width, height: treeFrame.height)
+                                .position(x: treeFrame.midX - origin.x, y: treeFrame.midY - origin.y)
+                        }
+                        .opacity(1 - sunset)
+                    }
+                }
+                .ignoresSafeArea()
+            }
             // The dots sit down in the home indicator's strip rather than above it.
             .ignoresSafeArea(edges: .bottom)
             // A mouse can't swipe the pages on a Mac: arrows at the sides, and the tree can be
@@ -168,7 +185,7 @@ struct HomeView: View {
                     GeometryReader { proxy in
                         let frame = proxy.frame(in: .global)
                         PageArrows(pages: pages, selection: scope)
-                            .position(x: frame.width / 2, y: (treeMidY ?? frame.midY) - frame.minY)
+                            .position(x: frame.width / 2, y: (treeFrame?.midY ?? frame.midY) - frame.minY)
                     }
                 }
             }
