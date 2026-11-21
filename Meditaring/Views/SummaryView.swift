@@ -67,6 +67,13 @@ struct SummaryView: View {
 
     /// How far in the close-up looks.
     private static let closeUpScale = 2.3
+    /// The most room the slice takes: the summary is where a sit lands, so the tree is big here.
+    private static let treeSide = 320.0
+    /// The lens while close, against the slice's own size: wider, so the ring being laid down fills
+    /// most of the screen’s width, but short of the title below it even at the top of the swell.
+    private static let lensScale = 1.04
+    /// How far the slice swells as it takes the ring in: enough to be seen, once.
+    private static let swellScale = 1.07
 
     /// The top of the new ring, where it starts growing and where, as the slice turns, its growing
     /// tip always is: as an offset from the tree's centre.
@@ -110,15 +117,16 @@ struct SummaryView: View {
                     .rotationEffect(.degrees(closesIn ? -360 * growth : 0))
                     .scaleEffect(1 + (Self.closeUpScale - 1) * closeUp)
                     .offset(closeUpOffset)
-                    // Seen through a round lens while close, which opens out to the whole slice.
-                    .mask { Circle().scale(1 + 0.8 * (1 - closeUp)) }
-                    .scaleEffect(swell ? 1.045 : 1)
+                    // Seen through a round lens while close, a little wider than the slice will
+                    // be, so the ring is laid down nearly edge to edge; it opens out to the whole slice.
+                    .mask { Circle().scale(Self.lensScale + (1.8 - Self.lensScale) * (1 - closeUp)) }
+                    .scaleEffect(swell ? Self.swellScale : 1)
                     .shadow(color: Wood.bark.opacity(0.28), radius: 14, x: 0, y: 9)
                     .opacity(isFirstRing && !sown && !reduceMotion ? 0 : 1)
                     .scaleEffect(isFirstRing && !sown && !reduceMotion ? 0.8 : 1)
                     .overlay { if isFirstRing && !reduceMotion { FirstDrop(sown: sown) } }
                     .background { LampPool() }
-                    .frame(maxWidth: 260, maxHeight: 260)
+                    .frame(maxWidth: Self.treeSide, maxHeight: Self.treeSide)
                     .frame(minHeight: 96)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                         // Measured inside the move home, so once it sets off its frame moves with
@@ -276,10 +284,10 @@ struct SummaryView: View {
         try await Task.sleep(for: .seconds(growSeconds))
         settled = true
         // The slice takes the ring in: one slow breath out and back, under the low C.
-        withAnimation(.easeOut(duration: 0.6)) { swell = true }
+        withAnimation(.easeOut(duration: 0.9)) { swell = true }
         Task {
-            try? await Task.sleep(for: .seconds(0.6))
-            withAnimation(.easeInOut(duration: 1.6)) { swell = false }
+            try? await Task.sleep(for: .seconds(0.9))
+            withAnimation(.easeInOut(duration: 1.5)) { swell = false }
         }
         // The returns' tune comes home as the ring closes.
         if sounds && summary.returns > 0 { chime.resolve() }

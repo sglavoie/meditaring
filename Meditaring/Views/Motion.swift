@@ -21,10 +21,11 @@ enum Motion {
 
 /// How a resting tree breathes: the practice's own breath when it's paced, otherwise the cyclic
 /// sigh as it's set, so the home screen already moves at the pace the sit will. The swell is
-/// barely there, and a box breath's holds hold still.
+/// small but seen, about 2%: under 1% it was there only for someone who knew to look. A box
+/// breath's holds hold still.
 enum TreeBreath {
     /// How much the tree swells at the top of a breath.
-    static let swell = 1.008
+    static let swell = 1.022
 
     /// One step of the breath: the scale it reaches and how long it takes to get there.
     struct Step: Hashable {

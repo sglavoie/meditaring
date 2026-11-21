@@ -63,6 +63,8 @@ struct TreePage: View {
     @State private var settledLine: String?
     /// A hint being told, in place of the totals, for a few seconds.
     @State private var hintLine: TreeHint?
+    /// Ticks under a finger stroked across the rings.
+    @State private var ringFeel = RingFeel()
 
     static let mergeSeconds = 2.6
     /// The least height the tree keeps at the largest text sizes.
@@ -285,9 +287,13 @@ struct TreePage: View {
     private func treeRings(_ rings: [TreeRing]) -> some View {
         TreeRingView(rings: rings, highlight: highlight, fadingHighlight: fadingGroup,
                      highlightClock: highlightClock, replayClock: replayClock, selected: selectedRing, shape: shape,
-                     lifelike: true, waiting: waiting, oneWood: data.oneWood,
+                     lifelike: true, castsShadow: false, waiting: waiting, oneWood: data.oneWood,
                      waitingBreath: TreeBreath.steps(mode: scope.mode, sigh: sighTiming, box: boxTiming))
             .animation(Motion.change, value: waiting)
+            // An object on the page: its edge below the face, its shadow cast away from the light.
+            // Before the light, which blends onto the slice as drawn: inside the shadow's group,
+            // its blend modes had nothing beneath them and painted the face white.
+            .modifier(SliceDepth(rings: data.rings, shape: shape, reserve: waiting, sunset: sunset))
             .overlay { WoodSheen(rings: data.rings, shape: shape, sunset: sunset, reserve: waiting) }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 treeSize = frame.size
@@ -303,6 +309,9 @@ struct TreePage: View {
             .contentShape(Circle())
             .onTapGesture { location in select(at: location) }
             .simultaneousGesture(mouseDrag, isEnabled: Hardware.isMac)
+            // Alongside the page's swipe, which carries the tree with the finger, so swiping feels
+            // nothing and stroking across the wood feels each ring.
+            .simultaneousGesture(feelDrag, isEnabled: Hardware.hasHaptics)
             .onLongPressGesture(minimumDuration: 0.45) { replay() }
             .accessibilityAddTraits(.isButton)
             .accessibilityValue(selectionText ?? "")
@@ -329,6 +338,25 @@ struct TreePage: View {
                 }
             }
             .animation(Motion.respond, value: selectedRing)
+    }
+
+    /// A finger stroked over the slice feels each ring it crosses, and the bark at its edge.
+    private var feelDrag: some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { drag in
+                let location = drag.location
+                let spot: RingFeel.Spot
+                if !TreeRingView.outline(in: treeSize, rings: data.rings, shape: shape, reserve: waiting).contains(location) {
+                    spot = .off
+                } else if let ring = TreeRingView.ring(at: location, in: treeSize, rings: data.rings, shape: shape,
+                                                       reserve: waiting) {
+                    spot = .ring(ring)
+                } else {
+                    spot = .pith
+                }
+                ringFeel.feel(spot, rings: data.rings)
+            }
+            .onEnded { _ in ringFeel.end() }
     }
 
     /// Tapping a ring outlines its day and says what it holds; tapping that day again, or the pith,

@@ -4,7 +4,7 @@ The trees, their rings and where else they show. Back to the [README](../README.
 
 ## The tree up close
 
-The tree breathes, barely: it swells and settles by less than one percent, at its page's own breath
+The tree breathes: it swells and settles by about two percent, enough to be seen without asking to be, at its page's own breath
 (not with Reduce Motion). A cyclic sigh's tree swells through the inhale and top-up and settles
 through the long exhale, at the counts set for it; a box's holds hold still; the tree of all practice
 and the unpaced practices follow the sigh. So the home screen already moves at the pace the sit will. Tapping a ring outlines its day in ink, with a light edge inside so it shows on the heartwood too, and a small label beside the
@@ -25,7 +25,13 @@ wide rings show a hairline or two of finer grain, and a shader (`Rings/WoodGrain
 grain over it all: fibre running round the rings, pale rays running out from the pith, a scatter of
 pores, broad patches of figure and the long shallow arcs of a saw. The grain belongs to the wood, so it
 zooms and moves with it up close and looks the same on a print. The bark
-is thick and rough, and the slice lies on the page with a soft shadow. A soft light plays across it
+is thick and rough, and the slice lies on the page as a thing, not a picture: its edge, the bark seen from the
+side, shows a little below the cut face, and more of the side the eye has moved towards as the phone leans
+(still with Reduce Motion). Its shadow falls away from the light: long and to the right in the morning,
+short and under it at noon, long and to the left towards evening, and fading with the light as a sit
+begins. Stroking a finger across the slice feels it: a light tick at each ring crossed, firmer for a month
+or a year than for a sit and faint over a break, and a soft knock coming over the bark (on an iPhone; the
+page's own swipe feels nothing, since the tree moves with the finger). A soft light plays across it
 and slides as the phone leans (held still with Reduce Motion). By day the light comes from where the
 sun is: low and warm from the left in the morning, high and white at noon, low and amber from the right
 towards evening, worked out from the time and the season (no location is asked for). In Dark Mode

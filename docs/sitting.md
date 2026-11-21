@@ -21,7 +21,7 @@ open eye. Unlocking the phone counts too. A sit ended by hand goes straight on. 
 brightens into the summary like
 dawn, or, after dark, into lamplight: warm, dim paper with light text, so an evening sit doesn't end
 in glare. The ring is named for when it grew ("A November evening ring"). The tree grows its new ring
-close up: seen through a round lens at the bark, the slice turns beneath a gold ring being laid down,
+close up: seen through a round lens at the bark, nearly as wide as the screen, the slice turns beneath a gold ring being laid down,
 so its growing tip stays at twelve o'clock, and one full turn brings it back as it was. Each return
 ticks in as the ring reaches it, felt as a light tap and heard as a soft bell note a step higher than
 the last on a pentatonic scale, so a sit's returns play back as a short tune of its own, while "You
@@ -29,7 +29,7 @@ came back" counts up. A silent sit makes no sound. Once the ring has closed, the
 light rises over the slice from the near rim as a sun coming up (or the lamp turned up after dark),
 and the view pulls back to the whole slice. Before it does, nothing moves for a moment: the ring
 stays close up and closed, in gold, while the low C rings out over it, and the slice swells once, by
-a few percent, and settles, as if it had taken the sit in. Only once the slice is whole again
+about seven percent, and settles, as if it had taken the sit in. Only once the slice is whole again
 does the one thing beside it come in (a milestone, how you feel, or a note), and the **…** beside
 **Done**, so the ring lands before anything asks for attention; **Done** is there throughout. A tree's very first ring grows from a drop instead: it falls where the pith will be,
 a gold ripple spreads with that same low C, and the wood appears ("Your first ring"). A sit that reached a milestone says

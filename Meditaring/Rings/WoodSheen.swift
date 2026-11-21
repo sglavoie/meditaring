@@ -16,6 +16,15 @@ final class TiltLight {
 
     func retain() {
         users += 1
+        #if DEBUG
+        // MEDITARING_DEBUG_LEAN=0.8,0.5 holds the phone at that lean, to see the light and the
+        // slice's edge in the simulator, which has no motion.
+        if let pair = ProcessInfo.processInfo.environment["MEDITARING_DEBUG_LEAN"]?.split(separator: ",")
+            .compactMap({ Double($0) }), pair.count == 2 {
+            lean = CGPoint(x: pair[0], y: pair[1])
+            return
+        }
+        #endif
         guard users == 1, motion.isDeviceMotionAvailable else { return }
         motion.deviceMotionUpdateInterval = 1 / 30
         motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
