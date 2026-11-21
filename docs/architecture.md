@@ -111,6 +111,8 @@ How the code is laid out, and what still needs a real device. Back to the [READM
 - Two-finger taps on glass, and pausing for a real call or for AirPods taken out.
 - Why you sit: the line syncing to a second iPhone, and the export landing in Files, Notes and Mail
   from the share sheet.
+- Restoring a copy: choosing the exported JSON in Files on an iPhone and on the Mac, and the
+  restored sits reaching a second phone through iCloud.
 - The widgets, the Begin a Sit control and the Siri phrases on a phone; and the Live Activity's
   Lock Screen and Dynamic Island views, which the simulator's screenshots don't show. The first
   `just device` after these were added has to register the App Group for signing. Meditaring Dev

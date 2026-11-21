@@ -109,7 +109,8 @@ metadata. The rating after a sit is saved when its summary closes, so it's final
 
 **Settings → Your sits → Export your sits** shares two files at once, to save in Files, open in
 Numbers or send anywhere. The footer says how many sits go out. With no sits yet, the row is there
-but can't be tapped. Nothing is ever read back in from them: they're your copy, outside the app.
+but can't be tapped. They're your copy, outside the app; the JSON one can be restored (see
+**Restoring a copy**).
 
 - ***Meditaring sits.csv*** (named in the phone's language) for spreadsheets: one row per sit,
   oldest first, under a header row. Fields are quoted as RFC 4180 says, since a carved word can hold
@@ -138,6 +139,24 @@ that's all the export claims. Seconds are plain numbers, to the millisecond, wit
 | `paused_seconds` | | All the pauses together |
 | `mood_before`, `mood_after` | `mood_before`, `mood_after` | The ratings, from -3 to 3; empty (null) when not rated |
 | `word` | `word` | The word or line carved into the ring, if any |
+
+## Restoring a copy
+
+**Settings → Your sits → Restore from a copy…** opens Files to choose a ***Meditaring sits.json***,
+as after a lost phone without iCloud or a start over you regret (`Model/SitImport.swift`). It
+only adds: every sit and line on why you sit that isn't here yet goes in, and nothing already here
+is changed or taken away, so the same copy restored twice adds nothing the second time. A sit is
+known by its `uuid`, or, without one, by its start to the second (the export keeps no finer). A
+line is known by its moment and its words. Before anything is added an alert says how many sits
+go in and how many are here already; with nothing new, it says so instead.
+
+The copy is read whole first, so a file that can't be read adds nothing at all: not JSON or without
+`format` and `sits` (the CSV is turned away, since it has neither the pauses' details nor the lines
+on why you sit), a later `format`, a practice or pause cause this version doesn't know (both ask for
+a later app), or a value that can't be a sit's, like a rating outside -3 to 3. A sit needs only
+`started_at`, `practice`, `sat_seconds` and `completed`; anything else left out reads as empty, so a
+copy trimmed by hand still restores. Restored sits sync to iCloud like any other, and aren't saved
+to Apple Health, which only hears of sits sat on the phone.
 
 ## Starting over
 

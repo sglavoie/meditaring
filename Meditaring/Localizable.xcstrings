@@ -3612,6 +3612,57 @@
         }
       }
     },
+    "Adds %@ to your trees." : {
+      "comment" : "Settings, Your sits: the Restore from this copy alert; how many sits the copy adds, e.g. '12 sits'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade %@ a tus árboles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute %@ à tes arbres."
+          }
+        }
+      }
+    },
+    "Adds back the sits and the lines on why you sit from a complete copy (JSON) exported earlier. Sits already here stay as they are, and nothing is taken away." : {
+      "comment" : "Settings, Your sits: the restore section's footer",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupera las sesiones y las líneas sobre por qué meditas de una copia completa (JSON) exportada antes. Las sesiones que ya están aquí se quedan como están, y no se quita nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remet les assises et les lignes sur pourquoi tu médites d’une copie complète (JSON) exportée plus tôt. Les assises déjà ici restent telles quelles, et rien n’est retiré."
+          }
+        }
+      }
+    },
+    "Adds the lines on why you sit that aren't here yet." : {
+      "comment" : "Settings, Your sits: the Restore from this copy alert, when the copy adds no sits, only lines on why you sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade las líneas sobre por qué meditas que aún no están aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute les lignes sur pourquoi tu médites qui ne sont pas encore ici."
+          }
+        }
+      }
+    },
     "After" : {
       "localizations" : {
         "es" : {
@@ -5188,16 +5239,16 @@
     "Click a ring to see what it holds. Drag across the tree for a magnifier, or hold the click once you've zoomed in. Pinch on the trackpad or double-click to zoom." : {
       "comment" : "Explore, under the tree on a Mac: how to pick a ring, bring out the magnifier and zoom",
       "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clique sur un cerne pour voir ce qu’il contient. Fais glisser le pointeur sur l’arbre pour une loupe, ou maintiens le clic une fois zoomé. Pince sur le trackpad ou double-clique pour zoomer."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haz clic en un anillo para ver lo que guarda. Arrastra por el árbol para una lupa, o mantén pulsado el clic tras acercar. Pellizca en el trackpad o haz doble clic para acercar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique sur un cerne pour voir ce qu’il contient. Fais glisser le pointeur sur l’arbre pour une loupe, ou maintiens le clic une fois zoomé. Pince sur le trackpad ou double-clique pour zoomer."
           }
         }
       }
@@ -5330,6 +5381,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’effacer tes assises"
+          }
+        }
+      }
+    },
+    "Couldn't restore this copy" : {
+      "comment" : "Settings, Your sits: alert title when a copy can't be restored",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo restaurar esta copia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de restaurer cette copie"
           }
         }
       }
@@ -6496,6 +6564,23 @@
         }
       }
     },
+    "Every sit and line on why you sit in it is here already. Nothing was added." : {
+      "comment" : "Settings, Your sits: Everything in this copy is already here: the alert's message",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada sesión y cada línea sobre por qué meditas que contiene ya está aquí. No se ha añadido nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque assise et chaque ligne sur pourquoi tu médites qu’elle contient est déjà ici. Rien n’a été ajouté."
+          }
+        }
+      }
+    },
     "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Your settings come along too, apart from the reminder, Apple Health and those tied to this phone." : {
       "comment" : "Settings, Your sits: iCloud's footer: iCloud backup is on; settings sync along with the sits",
       "localizations" : {
@@ -6559,6 +6644,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque arbre perd ses %@, et tout ce qui a été enregistré dans Santé disparaît aussi. Tes réglages restent. Cette action est irréversible."
+          }
+        }
+      }
+    },
+    "Everything in this copy is already here" : {
+      "comment" : "Settings, Your sits: alert title after choosing a copy to restore that adds nothing",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo de esta copia ya está aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que contient cette copie est déjà ici"
           }
         }
       }
@@ -9564,6 +9666,23 @@
         }
       }
     },
+    "Nothing was added. Try again in a moment." : {
+      "comment" : "Settings, Your sits: Couldn't restore this copy: saving failed",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha añadido nada. Inténtalo dentro de un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été ajouté. Réessaie dans un instant."
+          }
+        }
+      }
+    },
     "Nothing was erased. Try again in a moment." : {
       "localizations" : {
         "es" : {
@@ -9956,6 +10075,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le rythme"
+          }
+        }
+      }
+    },
+    "Part of this copy can't be read, so nothing was added." : {
+      "comment" : "Settings, Your sits: Couldn't restore this copy: a value in the file isn't valid",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una parte de esta copia no se puede leer, así que no se ha añadido nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie de cette copie est illisible, alors rien n’a été ajouté."
           }
         }
       }
@@ -10926,6 +11062,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poser l’attention sur la respiration est l’une des plus anciennes méditations qui soient. Le Bouddha l’enseignait sous le nom d’ānāpānasati, la pleine conscience de la respiration, et la plupart des traditions commencent encore par là."
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "comment" : "Settings, Your sits: the button in the alert that confirms a restore",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer"
+          }
+        }
+      }
+    },
+    "Restore from a copy…" : {
+      "comment" : "Settings, Your sits: the button that restores sits from an exported JSON copy",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar desde una copia…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer depuis une copie…"
+          }
+        }
+      }
+    },
+    "Restore from this copy?" : {
+      "comment" : "Settings, Your sits: the title of the alert confirming a restore",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restaurar desde esta copia?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer depuis cette copie ?"
           }
         }
       }
@@ -13273,6 +13460,23 @@
         }
       }
     },
+    "The file couldn't be opened. Nothing was added." : {
+      "comment" : "Settings, Your sits: Couldn't restore this copy: the chosen file can't be read",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir el archivo. No se ha añadido nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n’a pas pu être ouvert. Rien n’a été ajouté."
+          }
+        }
+      }
+    },
     "The first %lld min" : {
       "localizations" : {
         "es" : {
@@ -13432,6 +13636,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ligne au-dessus des durées ouvre les réglages de cette pratique, où tu peux changer les temps, régler le timbre des sons ou les remplacer par de simples tapotements."
+          }
+        }
+      }
+    },
+    "The lines on why you sit that aren't here yet come back too." : {
+      "comment" : "Settings, Your sits: the Restore from this copy alert, after how many sits it adds",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las líneas sobre por qué meditas que aún no están aquí también vuelven."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les lignes sur pourquoi tu médites qui ne sont pas encore ici reviennent aussi."
           }
         }
       }
@@ -13843,6 +14064,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il n’y a pas d’ancrage. Les sons, les sensations, les pensées et les émotions vont et viennent ; remarque chacun sans le retenir ni le repousser."
+          }
+        }
+      }
+    },
+    "This copy was made by a later version of Meditaring. Update the app, then try again. Nothing was added." : {
+      "comment" : "Settings, Your sits: Couldn't restore this copy: the file comes from a newer app version",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia es de una versión más reciente de Meditaring. Actualiza la app y vuelve a intentarlo. No se ha añadido nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette copie vient d’une version plus récente de Meditaring. Mets l’app à jour, puis réessaie. Rien n’a été ajouté."
+          }
+        }
+      }
+    },
+    "This isn't a complete copy from Meditaring. Choose the JSON file that Export your sits saved: the spreadsheet (CSV) can't be restored." : {
+      "comment" : "Settings, Your sits: Couldn't restore this copy: the file isn't Meditaring's JSON export; 'Export your sits' is the export button's title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es una copia completa de Meditaring. Elige el archivo JSON que guardó Exportar tus sesiones: la hoja de cálculo (CSV) no se puede restaurar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas une copie complète de Meditaring. Choisis le fichier JSON qu’Exporter tes assises a enregistré : le tableau (CSV) ne peut pas être restauré."
           }
         }
       }
@@ -14749,6 +15004,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce que tu as écrit avant, de la plus récente à la plus ancienne. Balaie une phrase pour la supprimer."
+          }
+        }
+      }
+    },
+    "What's already here stays as it is: %@." : {
+      "comment" : "Settings, Your sits: the Restore from this copy alert; how many of the copy's sits are here already and left alone, e.g. '3 sits'",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que ya está aquí no cambia: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est déjà ici ne change pas : %@."
           }
         }
       }

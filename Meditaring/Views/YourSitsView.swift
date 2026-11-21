@@ -18,6 +18,10 @@ struct YourSitsView: View {
     @State private var healthUnavailable = false
     /// Bumped after asking for access, so the footer reads the new answer.
     @State private var healthAsked = 0
+    @State private var choosingCopy = false
+    /// What the chosen copy would add, waiting to be confirmed.
+    @State private var restorePlan: SitImport.Plan?
+    @State private var restoreProblem: RestoreProblem?
 
     var body: some View {
         PaletteForm {
@@ -34,6 +38,7 @@ struct YourSitsView: View {
                 healthSection
             }
             exportSection
+            restoreSection
             startOverSection
         }
         .navigationTitle("Your sits")
@@ -62,6 +67,77 @@ struct YourSitsView: View {
         }
         let count = Format.count(sits.count, .sit)
         return String(localized: "Shares \(count), oldest first, as a spreadsheet (CSV) and as a complete copy (JSON) that also holds your lines on why you sit, to save in Files or open in Numbers.", comment: "Settings, Your sits: the export's footer; how many sits go out, e.g. '12 sits'")
+    }
+
+    private var restoreSection: some View {
+        Section {
+            Button {
+                choosingCopy = true
+            } label: {
+                Label("Restore from a copy\u{2026}", systemImage: "square.and.arrow.down")
+            }
+            .fileImporter(isPresented: $choosingCopy, allowedContentTypes: [.json]) { result in
+                if case .success(let url) = result { read(url) }
+            }
+            .confirmationDialog("Restore from this copy?", isPresented: Binding { restorePlan != nil } set: { if !$0 { restorePlan = nil } },
+                                titleVisibility: .visible, presenting: restorePlan) { plan in
+                Button("Restore") { restore(plan) }
+            } message: { plan in
+                Text(restoreMessage(plan))
+            }
+            .alert(restoreProblem?.title ?? "", isPresented: Binding { restoreProblem != nil } set: { if !$0 { restoreProblem = nil } },
+                   presenting: restoreProblem) { _ in
+                Button("OK") {}
+            } message: { problem in
+                Text(problem.message)
+            }
+        } footer: {
+            Text("Adds back the sits and the lines on why you sit from a complete copy (JSON) exported earlier. Sits already here stay as they are, and nothing is taken away.")
+        }
+    }
+
+    private func read(_ url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url) else {
+            restoreProblem = .unreadableFile
+            return
+        }
+        do {
+            let copy = try SitImport.read(data)
+            let lines = whys.map { WhyJournal.Line(writtenAt: $0.writtenAt, text: $0.text) }
+            let plan = SitImport.plan(copy, sits: sits.map(\.snapshot), whys: lines)
+            if plan.addsNothing { restoreProblem = .nothingNew } else { restorePlan = plan }
+        } catch {
+            restoreProblem = .copy(error)
+        }
+    }
+
+    private func restore(_ plan: SitImport.Plan) {
+        do {
+            try SitImport.restore(plan, context: context)
+        } catch {
+            context.rollback()
+            restoreProblem = .notSaved
+        }
+    }
+
+    private func restoreMessage(_ plan: SitImport.Plan) -> String {
+        var parts: [String] = []
+        if !plan.sits.isEmpty {
+            let count = Format.count(plan.sits.count, .sit)
+            parts.append(String(localized: "Adds \(count) to your trees.", comment: "Settings, Your sits: the Restore from this copy alert; how many sits the copy adds, e.g. '12 sits'"))
+        }
+        if !plan.whys.isEmpty {
+            parts.append(plan.sits.isEmpty
+                ? String(localized: "Adds the lines on why you sit that aren't here yet.", comment: "Settings, Your sits: the Restore from this copy alert, when the copy adds no sits, only lines on why you sit")
+                : String(localized: "The lines on why you sit that aren't here yet come back too.", comment: "Settings, Your sits: the Restore from this copy alert, after how many sits it adds"))
+        }
+        if plan.sitsAlreadyHere > 0 {
+            let count = Format.count(plan.sitsAlreadyHere, .sit)
+            parts.append(String(localized: "What's already here stays as it is: \(count).", comment: "Settings, Your sits: the Restore from this copy alert; how many of the copy's sits are here already and left alone, e.g. '3 sits'"))
+        }
+        return parts.joined(separator: " ")
     }
 
     private var startOverSection: some View {
@@ -170,6 +246,38 @@ struct YourSitsView: View {
             return String(localized: "Sign in to iCloud in the Settings app to back up your sits. Until then they're kept on this phone only.", comment: "Settings, Your sits: iCloud's footer: no iCloud account signed in")
         }
         return String(localized: "Every sit is backed up to your iCloud and appears on each iPhone signed in to it, so a lost or new phone keeps your trees. Your settings come along too, apart from the reminder, Apple Health and those tied to this phone.", comment: "Settings, Your sits: iCloud's footer: iCloud backup is on; settings sync along with the sits")
+    }
+}
+
+/// Why a copy chosen to restore added nothing.
+private enum RestoreProblem {
+    case unreadableFile
+    case copy(SitImport.Failure)
+    case nothingNew
+    case notSaved
+
+    var title: String {
+        if case .nothingNew = self {
+            return String(localized: "Everything in this copy is already here", comment: "Settings, Your sits: alert title after choosing a copy to restore that adds nothing")
+        }
+        return String(localized: "Couldn't restore this copy", comment: "Settings, Your sits: alert title when a copy can't be restored")
+    }
+
+    var message: String {
+        switch self {
+        case .unreadableFile:
+            String(localized: "The file couldn't be opened. Nothing was added.", comment: "Settings, Your sits: Couldn't restore this copy: the chosen file can't be read")
+        case .copy(.notACopy):
+            String(localized: "This isn't a complete copy from Meditaring. Choose the JSON file that Export your sits saved: the spreadsheet (CSV) can't be restored.", comment: "Settings, Your sits: Couldn't restore this copy: the file isn't Meditaring's JSON export; 'Export your sits' is the export button's title")
+        case .copy(.newer):
+            String(localized: "This copy was made by a later version of Meditaring. Update the app, then try again. Nothing was added.", comment: "Settings, Your sits: Couldn't restore this copy: the file comes from a newer app version")
+        case .copy(.damaged):
+            String(localized: "Part of this copy can't be read, so nothing was added.", comment: "Settings, Your sits: Couldn't restore this copy: a value in the file isn't valid")
+        case .nothingNew:
+            String(localized: "Every sit and line on why you sit in it is here already. Nothing was added.", comment: "Settings, Your sits: Everything in this copy is already here: the alert's message")
+        case .notSaved:
+            String(localized: "Nothing was added. Try again in a moment.", comment: "Settings, Your sits: Couldn't restore this copy: saving failed")
+        }
     }
 }
 
