@@ -295,6 +295,10 @@ struct TreePage: View {
             // its blend modes had nothing beneath them and painted the face white.
             .modifier(SliceDepth(rings: data.rings, shape: shape, reserve: waiting, sunset: sunset))
             .overlay { WoodSheen(rings: data.rings, shape: shape, sunset: sunset, reserve: waiting) }
+            .modifier(Breathing(active: !reduceMotion,
+                                steps: TreeBreath.steps(mode: scope.mode, sigh: sighTiming, box: boxTiming)))
+            // Outside the breath: measured inside it, the frame changed with every frame of the
+            // swell, and each change redrew all of home, toolbar menu included, so its taps missed.
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 treeSize = frame.size
                 // Only at rest, where a summary would carry its tree back to.
@@ -303,8 +307,6 @@ struct TreePage: View {
                     treeSettled(frame)
                 }
             }
-            .modifier(Breathing(active: !reduceMotion,
-                                steps: TreeBreath.steps(mode: scope.mode, sigh: sighTiming, box: boxTiming)))
             .offset(x: dragNudge)
             .contentShape(Circle())
             .onTapGesture { location in select(at: location) }
