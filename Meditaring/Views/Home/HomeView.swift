@@ -39,6 +39,13 @@ struct HomeView: View {
     @AppStorage("homePage") private var page = SessionMode.default.rawValue
     /// Every tree, laid out once per change to the sits rather than on every redraw.
     @State private var forest: [TreeScope: TreeData] = [:]
+    /// The trees the first drawing laid out, before `forest` was grown, kept for growing it: on a
+    /// cold start that's the same sits a moment later, and laying years of them out twice holds up
+    /// the opening ripple. Kept out of observation, since it's filled while the body is drawn.
+    @State private var firstTrees = FirstTrees()
+    /// When `forest` was last grown: the sapwood follows the calendar, so coming back on another
+    /// day grows it again, but coming back the same day (or the app opening) needn't.
+    @State private var forestGrownAt: Date?
     /// Where each page's tree sits on screen, so a sit's summary can carry its tree back to it.
     /// Kept out of observation: it changes with every frame of a swipe.
     @State private var treeFrames = TreeFrames()
@@ -121,13 +128,23 @@ struct HomeView: View {
     }
 
     private func tree(_ scope: TreeScope) -> TreeData {
-        forest[scope] ?? TreeData(scope: scope, sits: sits)
+        if let tree = forest[scope] ?? firstTrees.trees[scope] { return tree }
+        let tree = TreeData(scope: scope, sits: sits)
+        if firstTrees.trees.isEmpty { firstTrees.prints = sits.map(SitPrint.init) }
+        firstTrees.trees[scope] = tree
+        return tree
     }
 
     /// Lays every tree out again, practices that are off included, so turning one on is instant.
     private func growForest() {
         let scopes = [TreeScope.all] + SessionMode.allCases.map(TreeScope.mode)
-        forest = Dictionary(uniqueKeysWithValues: scopes.map { ($0, TreeData(scope: $0, sits: sits)) })
+        // The first growth, straight after the first drawing, takes the trees it already laid out,
+        // as long as the sits are still the ones they were laid out from.
+        let ready = forest.isEmpty && firstTrees.prints == sits.map(SitPrint.init) ? firstTrees.trees : [:]
+        firstTrees.trees = [:]
+        firstTrees.prints = []
+        forest = Dictionary(uniqueKeysWithValues: scopes.map { ($0, ready[$0] ?? TreeData(scope: $0, sits: sits)) })
+        forestGrownAt = .now
         TreeSnapshot.save(tree: forest[.all], lastSitAt: lastSit?.startedAt)
     }
 
@@ -246,7 +263,7 @@ struct HomeView: View {
                 offerYear()
                 SeasonalIcon.apply(following: iconFollowsSeasons)
                 // The sapwood follows the calendar, so a new day may merge rings into the heartwood.
-                growForest()
+                if !(forestGrownAt.map(Calendar.current.isDateInToday) ?? false) { growForest() }
                 noteTreesSeen()
             }
             .onChange(of: sits.map(SitPrint.init), initial: true) {
@@ -487,4 +504,11 @@ private struct GuideTopic: Identifiable {
 
 #Preview {
     HomeView().modelContainer(for: [Sit.self, WhyEntry.self], inMemory: true)
+}
+
+/// The trees a first drawing of home laid out (see `HomeView.firstTrees`).
+private final class FirstTrees {
+    var trees: [TreeScope: TreeData] = [:]
+    /// The sits they were laid out from.
+    var prints: [SitPrint] = []
 }

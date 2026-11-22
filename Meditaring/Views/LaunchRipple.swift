@@ -148,8 +148,8 @@ struct LaunchRippleMark: View {
 struct LaunchRippleOverlay: View {
     var onFinish: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// When the ripple started: set as the overlay first appears, the same moment its timer starts.
-    @State private var start: Date?
+    /// The ripple's own time, which runs only as its frames are drawn.
+    @State private var clock = RippleClock()
     @State private var fading = false
     @State private var sound = LaunchSound()
 
@@ -165,9 +165,17 @@ struct LaunchRippleOverlay: View {
 
     var body: some View {
         TimelineView(.animation(paused: reduceMotion)) { timeline in
-            let t = reduceMotion ? LaunchRipple.duration
-                : start.map { timeline.date.timeIntervalSince($0) - Self.lead } ?? 0
+            let t = reduceMotion ? LaunchRipple.duration : clock.time(at: timeline.date) - Self.lead
             LaunchRippleMark(frame: t >= LaunchRipple.duration ? LaunchRipple.rest : LaunchRipple.frame(at: t))
+                // The drop is heard as it lands, on the ripple's clock rather than the wall's, so the
+                // sound stays with the picture even if a frame was held. With Reduce Motion no drop
+                // falls, so nothing is heard.
+                .onChange(of: !reduceMotion && t >= Self.dropLands) { _, landed in
+                    if landed { Task { await sound.play() } }
+                }
+                .onChange(of: !reduceMotion && t >= LaunchRipple.duration + Self.hold) { _, rested in
+                    if rested { fadeOut() }
+                }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(MarkColor.night)
@@ -180,18 +188,12 @@ struct LaunchRippleOverlay: View {
         .allowsHitTesting(!fading)
         .accessibilityHidden(true)
         .task {
-            start = .now
-            let wait = reduceMotion ? 0.4 : Self.lead + LaunchRipple.duration + Self.hold
-            try? await Task.sleep(for: .seconds(wait))
-            fadeOut()
-        }
-        // The drop is heard as it lands, and the ripple rings out as the home screen comes up.
-        // With Reduce Motion no drop falls, so nothing is heard.
-        .task {
-            guard !reduceMotion, LaunchSound.shouldPlay() else { return }
-            sound.prepare()
-            try? await Task.sleep(for: .seconds(Self.lead + Self.dropLands))
-            await sound.play()
+            if reduceMotion {
+                try? await Task.sleep(for: .seconds(0.4))
+                fadeOut()
+            } else if LaunchSound.shouldPlay() {
+                sound.prepare()
+            }
         }
     }
 
@@ -202,6 +204,24 @@ struct LaunchRippleOverlay: View {
             try? await Task.sleep(for: .seconds(Self.fade))
             onFinish()
         }
+    }
+}
+
+/// The launch ripple's time, in seconds since its first frame. It moves on with the frames drawn,
+/// never more than a short step at a time, so when the app is too busy to draw for a moment (the
+/// home screen being laid out beneath, on a cold start) the ripple holds still and carries on
+/// where it was, rather than jumping ahead to where the wall clock says it should be.
+@MainActor
+final class RippleClock {
+    private var last: Date?
+    private var elapsed = 0.0
+    /// The most one frame moves the ripple on: two frames at 60 Hz, a little over one at 30.
+    private static let longestStep = 0.04
+
+    func time(at date: Date) -> Double {
+        if let last { elapsed += min(max(date.timeIntervalSince(last), 0), Self.longestStep) }
+        last = date
+        return elapsed
     }
 }
 

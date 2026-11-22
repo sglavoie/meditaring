@@ -16,24 +16,30 @@ final class LaunchSound {
     private var rendering: Task<Void, Never>?
 
     /// Whether the opening should make a sound at all, from the settings and what's already playing.
-    static func shouldPlay(defaults: UserDefaults = .standard) -> Bool {
+    nonisolated static func shouldPlay(defaults: UserDefaults = .standard) -> Bool {
         guard defaults.object(forKey: key) as? Bool ?? defaultOn,
-              !defaults.bool(forKey: SessionController.hapticsOnlyKey) else { return false }
+              !defaults.bool(forKey: SitCues.hapticsOnlyKey) else { return false }
         let session = AVAudioSession.sharedInstance()
         // Never over someone's music or a podcast, and never over a sit that has already taken the session.
         return !session.isOtherAudioPlaying && session.category != .playback
     }
 
-    /// Renders the sound off the main thread and sets up the audio session, ready for the drop to
-    /// land. The session is configured here, well before the sound starts, because changing it at
-    /// the moment of playing reroutes the audio and is heard as a stutter at the start.
+    /// Renders the sound and sets up the audio session, both off the main thread, ready for the
+    /// drop to land. The session is configured here, well before the sound starts, because changing
+    /// it at the moment of playing reroutes the audio and is heard as a stutter at the start. And
+    /// it's configured off the main thread because activating it waits on the system's audio
+    /// server, which on a cold start can take long enough to hold up the ripple's frames.
     func prepare() {
         guard rendering == nil else { return }
         rendering = Task {
-            let data = await Task.detached(priority: .userInitiated) { Self.ripple() }.value
-            guard Self.shouldPlay() else { return }
-            try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
-            try? AVAudioSession.sharedInstance().setActive(true)
+            let data: Data? = await Task.detached(priority: .userInitiated) {
+                let data = Self.ripple()
+                guard Self.shouldPlay() else { return nil }
+                try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
+                try? AVAudioSession.sharedInstance().setActive(true)
+                return data
+            }.value
+            guard let data else { return }
             player = try? AVAudioPlayer(data: data)
             player?.volume = DebugAudio.level(Self.volume)
             player?.prepareToPlay()
