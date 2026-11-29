@@ -45,6 +45,10 @@ struct SitTouchSurface: UIViewRepresentable {
         // A right click, or a two-finger click on a trackpad, which no tap recognizer sees.
         let secondary = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.secondaryClicked(_:)))
         secondary.buttonMaskRequired = .secondary
+        // The button mask alone doesn't stop this from taking a finger's touch as a plain tap,
+        // and then it races the one-finger tap at every lift, and pauses the sit when it wins.
+        // So it only hears a real secondary click.
+        secondary.delegate = context.coordinator
         view.addGestureRecognizer(secondary)
         return view
     }
@@ -58,11 +62,15 @@ struct SitTouchSurface: UIViewRepresentable {
     }
 
     @MainActor
-    final class Coordinator: NSObject {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var surface: SitTouchSurface
 
         init(surface: SitTouchSurface) {
             self.surface = surface
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool {
+            event.buttonMask.contains(.secondary)
         }
 
         @objc func secondaryClicked(_ recognizer: UITapGestureRecognizer) {
