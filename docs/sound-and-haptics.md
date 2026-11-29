@@ -59,7 +59,9 @@ out slowly, for 10 to 22 s, until they've all but faded, so coming back can mean
 sound all the way to silence.
 Returns close together ring over each other instead of cutting each other off. Each is
 synthesized once when the sit begins, matched in loudness to the chime, and peaks under the
-closing bell. A silent sit feels a tap instead, as before.
+closing bell. A silent sit feels a tap instead, as before. Taking a return back with a double tap
+plays one sound whichever is chosen, two soft falling notes, or two light taps where returns are
+felt; see [Undoing a return](sitting.md#undoing-a-return).
 
 ## Background sound
 

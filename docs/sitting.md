@@ -75,12 +75,27 @@ zoomed in, it can be read. A word too small to read at the size drawn is left ou
 
 | Situation | How the catch arrives |
 |---|---|
-| Phone awake (the default during a sit) | Tap anywhere. The idle timer is disabled for the whole session. |
+| Phone awake (the default during a sit) | Tap anywhere. The idle timer is disabled for the whole session. A single tap counts once the system's double-tap time has passed with no second tap, so the return is heard a moment after the finger lifts. |
 | Phone locked anyway | AirPods stem or headset button, or the Lock Screen play/pause control (`MPRemoteCommandCenter`). |
 | App in the background | Same as locked. The `audio` background mode plus the running audio engine (even when silent) keep the app running. |
 | Phone call or Siri interruption | The session clock is the audio sample clock, so the sit pauses and resumes where it left off. |
 
-Presses less than 0.8 s apart count once.
+Presses less than 0.8 s apart count once, so a headset button pressed twice is one return.
+
+## Undoing a return
+
+A one-finger double tap takes back the last return, in every practice and after the bell too. It
+rings two soft falling notes, E then C (the chime's rising notes turned round), quieter and shorter
+than any return, and the return's own sound stops ringing within a quarter of a second. Wherever a
+return would be felt instead of heard (a silent sit, the phone face down, or **Vibration**), it's
+felt as two light, crisp taps, the second fainter. With eyes open, a faint dot fades where the
+finger landed, with no ripple; with Reduce Motion there's none. Only the last return can be taken
+back, once: another double tap does nothing until a new return is marked, and with nothing to take
+back a double tap does nothing at all. Face down the glass is ignored, as for any tap. On a Mac or
+an iPad with a mouse, a double click does the same, and **⌘Z** does it at once; VoiceOver offers it
+as the **Undo last return** action. A headset or Lock Screen press only ever marks a return. A
+return taken back is gone from the sit, so it's never saved or drawn on the ring. Returns can still
+be corrected later, from **Last sit**.
 
 ## Breath light
 
@@ -90,7 +105,7 @@ it and the top-up the rest, and a box hold keeps it still. In a dim room it show
 eyelids, so the breath can be followed without a sound. It goes dark while the phone lies face down.
 On by default: it's the one light a sit shows, and the first thing an open eye sees of the breath.
 
-The sit screen's tap hint ("Tap anywhere when you notice you've drifted / Two-finger tap to pause")
+The sit screen's tap hint ("Tap anywhere when you notice you've drifted / Double-tap to undo / Two-finger tap to pause")
 puts itself away after 10 sits kept, once: **Settings → Fine-tuning → Show tap hint** brings it back for good.
 
 ## Pausing and ending early

@@ -1,9 +1,13 @@
 import SwiftUI
 
-/// One return answered on the glass: a gold ring spreading from the finger and fading.
+/// One return answered on the glass: a gold ring spreading from the finger and fading. A return
+/// taken back is answered more quietly, with a faint dot that fades where it is.
 struct TapRipple: Identifiable {
+    enum Kind { case ring, undo }
+
     let id = UUID()
     var point: CGPoint
+    var kind = Kind.ring
 }
 
 /// The ripples of the latest returns, each removed once it has faded. Only seen with eyes open;
@@ -14,8 +18,10 @@ struct TapRipplesView: View {
     var body: some View {
         ZStack {
             ForEach(ripples) { ripple in
-                RippleRing(point: ripple.point) {
-                    ripples.removeAll { $0.id == ripple.id }
+                let faded = { ripples.removeAll { $0.id == ripple.id } }
+                switch ripple.kind {
+                case .ring: RippleRing(point: ripple.point, onFaded: faded)
+                case .undo: UndoDot(point: ripple.point, onFaded: faded)
                 }
             }
         }
@@ -43,6 +49,27 @@ private struct RippleRing: View {
             .position(point)
             .task {
                 withAnimation(.easeOut(duration: Self.seconds)) { spread = true }
+                try? await Task.sleep(for: .seconds(Self.seconds))
+                onFaded()
+            }
+    }
+}
+
+/// A return taken back: a small, dim dot that fades away where the finger landed, without spreading.
+private struct UndoDot: View {
+    let point: CGPoint
+    let onFaded: () -> Void
+    @State private var faded = false
+
+    private static let seconds = 1.0
+
+    var body: some View {
+        Circle()
+            .fill(Palette.nowPale.opacity(faded ? 0 : 0.3))
+            .frame(width: 10, height: 10)
+            .position(point)
+            .task {
+                withAnimation(.easeOut(duration: Self.seconds)) { faded = true }
                 try? await Task.sleep(for: .seconds(Self.seconds))
                 onFaded()
             }

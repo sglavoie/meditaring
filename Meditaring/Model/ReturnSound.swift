@@ -57,3 +57,17 @@ enum ReturnSound: String, CaseIterable, Identifiable, Sendable {
         }
     }
 }
+
+/// How a return, or a return taken back, reaches the meditator in a running sit.
+enum ReturnCue: Equatable {
+    /// Its sound plays: two falling notes for an undo.
+    case heard
+    /// The sit is silent or face down, so it's felt as taps instead.
+    case felt
+    /// Vibration is the return sound: felt whether the sit is silent or not.
+    case fading
+
+    init(returnHeard: Bool, silenced: Bool) {
+        self = !returnHeard ? .fading : silenced ? .felt : .heard
+    }
+}

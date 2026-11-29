@@ -72,3 +72,37 @@ extension ReturnSound {
         }
     }
 }
+
+/// What a return taken back sounds like, whichever return sound is chosen: two soft notes
+/// falling, E then C, the chime's two rising notes turned round. In the app's one key, and
+/// quieter and shorter than any return, so undoing never rings louder than noticing did.
+enum UndoSound {
+    /// E5 then C5.
+    static let notes: [Double] = [659.25, 523.25]
+    /// When the second note falls, after the first.
+    static let gap = 0.14
+    static let seconds = 0.5
+
+    /// The whole sound at `sampleRate`, rendered once per sit. Its last moment fades to nothing,
+    /// so it never ends on a click.
+    static func samples(sampleRate: Double) -> [Float] {
+        let count = Int(seconds * sampleRate)
+        let fadeFrom = count - Int(0.08 * sampleRate)
+        return (0..<count).map { i in
+            let t = Double(i) / sampleRate
+            var sample = 0.0
+            for (index, frequency) in notes.enumerated() {
+                let dt = t - Double(index) * gap
+                guard dt >= 0 else { continue }
+                // A soft mallet: a gentle attack, a quick fall, and a faint octave for roundness.
+                let envelope = exp(-dt * 9) * min(1, dt * 120)
+                sample += 0.03 * envelope * (sin(2 * .pi * frequency * dt) + 0.2 * sin(4 * .pi * frequency * dt))
+            }
+            if i >= fadeFrom {
+                let left = Double(count - i) / Double(count - fadeFrom)
+                sample *= left * left
+            }
+            return Float(sample)
+        }
+    }
+}

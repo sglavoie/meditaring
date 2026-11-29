@@ -142,6 +142,8 @@ final class SessionController {
     @ObservationIgnored private var countTaps = true
     /// What a return sounds like in the running sit; a vibration is felt even when the sit isn't silent.
     @ObservationIgnored private var returnSound = ReturnSound.standard
+    /// Whether the latest return rang its sound, so taking it back stops that ring and no older one.
+    @ObservationIgnored private var lastReturnChimed = false
     @ObservationIgnored private let haptics = SessionHaptics()
     @ObservationIgnored private let faceDown = FaceDownWatcher()
     @ObservationIgnored private let pickUp = PickUpWatcher()
@@ -268,6 +270,7 @@ final class SessionController {
         speech = (namesFocuses && !audio.clips.isComplete) || (plan.reminderAt != nil && !audio.hasReminderClip)
             ? FocusSpeech(volume: voiceVolume) : nil
         catches = CatchLog()
+        lastReturnChimed = false
         pauses = PauseLog()
         pauseElapsed = 0
         elapsed = startAt
@@ -310,13 +313,30 @@ final class SessionController {
         guard catches.record(at: elapsed) else { return }
         // A return is heard as its sound, or felt instead when the sit is silent. Vibration is
         // always felt, silent or not.
-        if !returnSound.isHeard {
-            haptics.returnedFading()
-        } else if silenced {
-            haptics.returned()
-        } else {
-            audio?.chime()
+        let cue = ReturnCue(returnHeard: returnSound.isHeard, silenced: silenced)
+        lastReturnChimed = cue == .heard
+        switch cue {
+        case .fading: haptics.returnedFading()
+        case .felt: haptics.returned()
+        case .heard: audio?.chime()
         }
+    }
+
+    /// Takes back the last return, as a double tap does, if it can still be: only the last one,
+    /// once. It's heard as two falling notes, or felt as two light taps wherever a return would
+    /// be felt instead of heard. Returns whether one was taken back.
+    @discardableResult
+    func undoCatch() -> Bool {
+        guard stage == .running, catches.undoLast() else { return false }
+        // Always to the audio, which has nothing to play when the sit is silent or returns are
+        // only felt, and plays it faded out face down: the return's ring stops either way, so it
+        // doesn't sound on once the phone is turned up.
+        audio?.undoChime(cut: lastReturnChimed)
+        if ReturnCue(returnHeard: returnSound.isHeard, silenced: silenced) != .heard {
+            haptics.undone()
+        }
+        lastReturnChimed = false
+        return true
     }
 
     /// A tap on the screen. Face down, the glass rests on the floor or a cushion, so it's ignored;
@@ -324,6 +344,14 @@ final class SessionController {
     func screenTapped() {
         guard !isFaceDown else { return }
         markCatch()
+    }
+
+    /// A double tap on the screen, ignored face down for the same reason. Returns whether a
+    /// return was taken back.
+    @discardableResult
+    func screenDoubleTapped() -> Bool {
+        guard !isFaceDown else { return false }
+        return undoCatch()
     }
 
     /// A two-finger tap on the screen, ignored face down for the same reason.

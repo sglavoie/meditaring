@@ -408,15 +408,30 @@ struct SessionPlan: Sendable, Equatable {
 
 /// Moments the meditator noticed they had drifted and came back, as seconds since the session began.
 struct CatchLog: Sendable, Equatable {
-    /// Presses closer together than this count once, so a fumbled double-tap isn't two returns.
+    /// Presses closer together than this count once, so a headset button pressed twice, or two
+    /// taps just too slow to be a double tap, aren't two returns. A quick double tap on the glass
+    /// takes back the last return instead (`undoLast()`).
     var minimumSpacing: Double = 0.8
     private(set) var offsets: [Double] = []
+    /// Whether the last return can still be taken back. Only the last one can, once: after it's
+    /// undone, another has to be marked before there's anything to undo.
+    private(set) var canUndo = false
 
     /// Returns whether the catch was recorded.
     @discardableResult
     mutating func record(at t: Double) -> Bool {
         if let last = offsets.last, t - last < minimumSpacing { return false }
         offsets.append(t)
+        canUndo = true
+        return true
+    }
+
+    /// Takes back the last return, if it can still be. Returns whether one was.
+    @discardableResult
+    mutating func undoLast() -> Bool {
+        guard canUndo, !offsets.isEmpty else { return false }
+        offsets.removeLast()
+        canUndo = false
         return true
     }
 

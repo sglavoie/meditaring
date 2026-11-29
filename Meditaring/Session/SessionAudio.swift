@@ -7,6 +7,10 @@ final class AudioClock: Sendable {
     let sampleRate: Double
     let framesRendered = Atomic<Int>(0)
     let chimeRequests = Atomic<Int>(0)
+    /// Each one plays the sound of a return taken back.
+    let undoRequests = Atomic<Int>(0)
+    /// Each one stops the newest return's ring, quickly, as that return is taken back.
+    let cutRequests = Atomic<Int>(0)
     /// While set, the voice fades to silence and stops counting frames, so the sit's time stands still.
     let paused = Atomic<Bool>(false)
     /// Set once the sit has ended early: everything fades out gently before the engine stops.
@@ -135,6 +139,13 @@ final class SessionAudio {
 
     func chime() {
         clock?.chimeRequests.add(1, ordering: .relaxed)
+    }
+
+    /// The latest return taken back: the undo sound plays and, when `cut`, the newest return's
+    /// ring stops. Only cut when that return was heard, or an older one's ring would stop instead.
+    func undoChime(cut: Bool) {
+        if cut { clock?.cutRequests.add(1, ordering: .relaxed) }
+        clock?.undoRequests.add(1, ordering: .relaxed)
     }
 
     /// Fades the sit to silence, or back, without touching its clock.
@@ -328,6 +339,9 @@ final class CueVoice: @unchecked Sendable {
     private let minuteBellSamples: [Float]
     /// The return sound, rendered once: empty when the sit is silent.
     private let returnSamples: [Float]
+    /// The sound of a return taken back, rendered once: empty when the sit is silent, or when
+    /// returns are only felt, since then the undo is felt too.
+    private let undoSamples: [Float]
 
     private var frame = 0
     private var breathPhase = 0.0
@@ -335,9 +349,18 @@ final class CueVoice: @unchecked Sendable {
     /// Where each return still ringing began, oldest first. Returns close together ring over each
     /// other rather than cut each other off; reserved up front, so the render thread never allocates.
     private var chimeStarts: [Int] = []
+    /// Beside each of `chimeStarts`, the frame its ring was cut at, as its return was taken back;
+    /// `Int.max` while it rings on as struck.
+    private var chimeCuts: [Int] = []
+    private var lastUndoRequest = 0
+    private var lastCutRequest = 0
+    /// Where the undo sound began, while it plays.
+    private var undoStart: Int?
     /// Output level, ramped so pausing and resuming fade rather than click.
     private var gain = 1.0
     private let gainStep: Double
+    /// `cutSeconds` in frames.
+    private let cutFrames: Int
     /// Output level for muting, apart from `gain`: muted time is still sit time.
     private var muteGain = 1.0
     private let muteStep: Double
@@ -375,7 +398,10 @@ final class CueVoice: @unchecked Sendable {
         sampleRate = clock.sampleRate
         minuteBellSamples = plan.minuteBells && audible ? minuteBell.samples(sampleRate: clock.sampleRate) : []
         returnSamples = audible ? returnSound.samples(sampleRate: clock.sampleRate) : []
+        undoSamples = audible && returnSound.isHeard ? UndoSound.samples(sampleRate: clock.sampleRate) : []
         chimeStarts.reserveCapacity(Self.ringingReturns)
+        chimeCuts.reserveCapacity(Self.ringingReturns)
+        cutFrames = max(1, Int(Self.cutSeconds * clock.sampleRate))
         gainStep = 1 / (Self.fadeSeconds * clock.sampleRate)
         muteStep = 1 / (Self.muteFadeSeconds * clock.sampleRate)
         noise = background.isOn ? NoiseGenerator(kind: background.kind, sampleRate: clock.sampleRate,
@@ -412,6 +438,9 @@ final class CueVoice: @unchecked Sendable {
     static let muteFadeSeconds = 1.0
     /// How long a sit ended early takes to fall silent.
     static let endingFadeSeconds = 1.5
+    /// How quickly a return taken back stops ringing: soon enough to be heard as stopped, slow
+    /// enough not to click.
+    static let cutSeconds = 0.25
     /// How many returns may ring at once. One more lets the oldest go, by then mostly faded:
     /// even the longest sound has fallen by about 30 dB after a third of its length.
     static let ringingReturns = 8
@@ -466,8 +495,24 @@ final class CueVoice: @unchecked Sendable {
         let requests = clock.chimeRequests.load(ordering: .relaxed)
         if requests != lastChimeRequest {
             lastChimeRequest = requests
-            if chimeStarts.count == Self.ringingReturns { chimeStarts.removeFirst() }
+            if chimeStarts.count == Self.ringingReturns {
+                chimeStarts.removeFirst()
+                chimeCuts.removeFirst()
+            }
             chimeStarts.append(frame)
+            chimeCuts.append(.max)
+        }
+        let cuts = clock.cutRequests.load(ordering: .relaxed)
+        if cuts != lastCutRequest {
+            lastCutRequest = cuts
+            // The newest ring is the latest return's: older ones are struck earlier and, the same
+            // length, end first. If it has already rung out, there's nothing left to stop.
+            if let last = chimeCuts.indices.last, chimeCuts[last] == .max { chimeCuts[last] = frame }
+        }
+        let undos = clock.undoRequests.load(ordering: .relaxed)
+        if undos != lastUndoRequest {
+            lastUndoRequest = undos
+            undoStart = frame
         }
         let muted = clock.muted.load(ordering: .relaxed)
         for i in 0..<frameCount {
@@ -585,17 +630,34 @@ final class CueVoice: @unchecked Sendable {
         min(1, p * 8, (1 - p) * 8)
     }
 
-    /// The chosen return sound, once from its strike for each return still ringing.
+    /// The chosen return sound, once from its strike for each return still ringing, faded out
+    /// quickly for one taken back, then the undo sound over it.
     private func chime() -> Double {
-        guard !chimeStarts.isEmpty else { return 0 }
-        var sample = 0.0
-        for start in chimeStarts {
+        var sample = undo()
+        guard !chimeStarts.isEmpty else { return sample }
+        for (start, cut) in zip(chimeStarts, chimeCuts) {
             let index = frame - start
-            if index < returnSamples.count { sample += Double(returnSamples[index]) }
+            guard index < returnSamples.count else { continue }
+            let left = frame < cut ? 1 : max(0, 1 - Double(frame - cut) / Double(cutFrames))
+            sample += Double(returnSamples[index]) * left * left
         }
         // The oldest ends first, so finished ones are always at the front.
-        if frame - chimeStarts[0] >= returnSamples.count - 1 { chimeStarts.removeFirst() }
+        if frame - chimeStarts[0] >= returnSamples.count - 1 {
+            chimeStarts.removeFirst()
+            chimeCuts.removeFirst()
+        }
         return sample
+    }
+
+    /// The undo sound, from where it began, once.
+    private func undo() -> Double {
+        guard let start = undoStart else { return 0 }
+        let index = frame - start
+        guard index < undoSamples.count else {
+            undoStart = nil
+            return 0
+        }
+        return Double(undoSamples[index])
     }
 
     /// The chosen minute bell, quieter than the closing bell, so it marks the minute without

@@ -129,6 +129,15 @@ final class SessionHaptics {
         } catch {}
     }
 
+    /// A return taken back, when it isn't heard.
+    func undone() {
+        play(Self.undoneTaps)
+    }
+
+    /// Two light, crisp taps close together, the second fainter: lighter than a return's, quicker
+    /// and sharper than the soft pair felt as the phone is laid face down.
+    nonisolated static let undoneTaps: [(Double, Float, Float)] = [(0, 0.6, 0.65), (0.1, 0.3, 0.65)]
+
     /// How long the vibration's buzz takes to fade away.
     static let returnFadeSeconds = 2.0
 

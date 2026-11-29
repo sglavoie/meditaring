@@ -5270,8 +5270,26 @@
         }
       }
     },
+    "Click or press Space when you notice you've drifted\nDouble-click or press ⌘Z to undo\nPress Esc to pause" : {
+      "comment" : "The sit screen's hint on a Mac, three lines: a click or the space bar marks a return, a double click or Command-Z takes the last one back, the Escape key pauses",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic o pulsa la barra espaciadora cuando notes que tu mente se ha ido\nHaz doble clic o pulsa ⌘Z para deshacer\nPulsa Esc para pausar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique ou appuie sur la barre d’espace quand tu remarques que ton attention a dérivé\nDouble-clique ou appuie sur ⌘Z pour annuler\nAppuie sur Échap pour mettre en pause"
+          }
+        }
+      }
+    },
     "Click or press Space when you notice you've drifted\nPress Esc to pause" : {
       "comment" : "The sit screen's hint on a Mac: a click or the space bar marks a return, the Escape key pauses",
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -5287,8 +5305,26 @@
         }
       }
     },
+    "Click or press Space when you notice your mind has wandered. Double-click or press Command-Z to undo the last return. Press Escape to pause." : {
+      "comment" : "VoiceOver, the sit screen on a Mac: how to mark a return, take the last one back, and pause",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic o pulsa la barra espaciadora cuando notes que tu mente se ha ido. Haz doble clic o pulsa Comando-Z para deshacer el último regreso. Pulsa Esc para pausar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique ou appuie sur la barre d’espace quand tu remarques que ton attention a dérivé. Double-clique ou appuie sur Commande-Z pour annuler le dernier retour. Appuie sur Échap pour mettre en pause."
+          }
+        }
+      }
+    },
     "Click or press Space when you notice your mind has wandered. Press Escape to pause." : {
       "comment" : "VoiceOver, the sit screen on a Mac: how to mark a return and pause",
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -12896,7 +12932,25 @@
         }
       }
     },
+    "Tap anywhere when you notice you've drifted\nDouble-tap to undo\nTwo-finger tap to pause" : {
+      "comment" : "The sit screen's hint, three lines: a tap marks a return, a double tap takes the last one back, a two-finger tap pauses",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca en cualquier sitio cuando notes que tu mente se ha ido\nToca dos veces para deshacer\nToca con dos dedos para pausar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche n’importe où quand tu remarques que ton attention a dérivé\nTouche deux fois pour annuler\nTouche avec deux doigts pour mettre en pause"
+          }
+        }
+      }
+    },
     "Tap anywhere when you notice you've drifted\nTwo-finger tap to pause" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -12963,7 +13017,25 @@
         }
       }
     },
+    "Tap when you notice your mind has wandered. Double-tap to undo the last return. Tap with two fingers to pause." : {
+      "comment" : "VoiceOver, the sit screen: how to mark a return, take the last one back, and pause",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca cuando notes que tu mente se ha ido. Toca dos veces para deshacer el último regreso. Toca con dos dedos para pausar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche l’écran quand tu remarques que ton attention a dérivé. Touche deux fois pour annuler le dernier retour. Touche avec deux doigts pour mettre en pause."
+          }
+        }
+      }
+    },
     "Tap when you notice your mind has wandered. Tap with two fingers to pause." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -14659,6 +14731,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler l’assise"
+          }
+        }
+      }
+    },
+    "Undo last return" : {
+      "comment" : "VoiceOver, the sit screen: an action that takes back the last return marked",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deshacer el último regreso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler le dernier retour"
           }
         }
       }

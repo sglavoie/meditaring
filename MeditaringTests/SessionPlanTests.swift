@@ -330,6 +330,44 @@ struct CatchLogTests {
         #expect(log.offsets == [10, 11])
     }
 
+    @Test func undoTakesBackTheLastReturnOnly() {
+        var log = CatchLog()
+        let nothingYet = log.undoLast()
+        #expect(!nothingYet)
+        log.record(at: 10)
+        log.record(at: 20)
+        let first = log.undoLast()
+        #expect(first)
+        #expect(log.offsets == [10])
+        // Only once: the return before it stays.
+        let again = log.undoLast()
+        #expect(!again)
+        #expect(log.offsets == [10])
+        // A new return can be undone in its turn.
+        log.record(at: 30)
+        #expect(log.canUndo)
+        let next = log.undoLast()
+        #expect(next)
+        #expect(log.offsets == [10])
+    }
+
+    @Test func spacingCountsFromTheReturnsKept() {
+        var log = CatchLog()
+        log.record(at: 10)
+        log.record(at: 20)
+        log.undoLast()
+        // Close to the return taken back, but not to the one kept, so it counts.
+        let counted = log.record(at: 20.3)
+        #expect(counted)
+        #expect(log.offsets == [10, 20.3])
+        // Too close to count leaves the last return the one to undo.
+        let tooClose = log.record(at: 20.5)
+        #expect(!tooClose)
+        let undone = log.undoLast()
+        #expect(undone)
+        #expect(log.offsets == [10])
+    }
+
     @Test func fewerReturnsKeepsTheEarliest() {
         #expect(CatchLog.adjusted([30, 10, 20], to: 2, duration: 60) == [10, 20])
         #expect(CatchLog.adjusted([10, 20], to: 0, duration: 60) == [])

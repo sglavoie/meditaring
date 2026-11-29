@@ -60,11 +60,11 @@ struct SitScreenText: View {
         }
     }
 
-    /// How a return and a pause are made here: by touch, or on a Mac by click and keyboard.
+    /// How a return is made, taken back, and how to pause: by touch, or on a Mac by click and keyboard.
     private var hint: Text {
         Hardware.isMac
-            ? Text("Click or press Space when you notice you've drifted\nPress Esc to pause", comment: "The sit screen's hint on a Mac: a click or the space bar marks a return, the Escape key pauses")
-            : Text("Tap anywhere when you notice you've drifted\nTwo-finger tap to pause")
+            ? Text("Click or press Space when you notice you've drifted\nDouble-click or press ⌘Z to undo\nPress Esc to pause", comment: "The sit screen's hint on a Mac, three lines: a click or the space bar marks a return, a double click or Command-Z takes the last one back, the Escape key pauses")
+            : Text("Tap anywhere when you notice you've drifted\nDouble-tap to undo\nTwo-finger tap to pause", comment: "The sit screen's hint, three lines: a tap marks a return, a double tap takes the last one back, a two-finger tap pauses")
     }
 }
 
