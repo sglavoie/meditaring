@@ -128,8 +128,9 @@ named for it; `just sounds-list` lists the names with what each one is:
 
 Name sounds to render only those, as names or globs: `just sounds 'minute-*' closing-bell`.
 `just sound NAME…` renders them and plays each in turn; `just sound-compare NAME…` renders them
-again and plays the previous render of each before the new one. A render being replaced is kept in
-`build-sounds/previous/`. So to tweak a sound, change it in the app's source (most are in
+again and plays the previous render of each before the new one. A render replaced by a different
+one is kept in `build-sounds/previous/`; one that comes out the same changes nothing, so comparing
+again still plays the sound before the last change. So to tweak a sound, change it in the app's source (most are in
 `Session/BellSynth.swift`, `ReturnSounds.swift`, `SingingBowl.swift`, `BowlMeditation.swift`,
 `CountBell.swift`, `BreathTimbres.swift` and `SessionAudio.swift`), then
 `just sound-compare return-tingsha`. Set `SOUNDS_PLAYER` to play them with something else than

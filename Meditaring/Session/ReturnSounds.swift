@@ -1,3 +1,4 @@
+import Accelerate
 import Foundation
 
 extension ReturnSound {
@@ -53,22 +54,58 @@ extension ReturnSound {
         }
     }
 
-    private static let chimeSeconds = 1.5
+    private static let chimeSeconds = 2.4
 
-    /// The chime every return rang before there was a choice, sample for sample: A5 and E6,
-    /// struck and gone. Its last moment fades to nothing, so it never ends on a click.
+    /// How loud the chime is over its first second, as an RMS level: the level of the two pure
+    /// notes it used to be, which every other return sound is matched to.
+    static let chimeLevel = 0.0236
+
+    /// When the E is struck, after the A: one light stroke across two bars, heard as two notes.
+    static let chimeStagger = 0.045
+
+    /// Two small metal bars, A5 then E6, touched with a light mallet in one stroke. Each rings
+    /// with a bar's own overtones (1 : 2.76 : 5.40, never harmonics), which fade far sooner than
+    /// its note, and as a pair of modes a hertz or so apart, so it shimmers faintly as real metal
+    /// does. A short tick of the mallet's contact comes with each strike. Brief, as it always was,
+    /// but ringing out on its own decay rather than a pure tone's.
     private static func chime(sampleRate: Double) -> [Float] {
         let count = Int(chimeSeconds * sampleRate)
-        let fadeFrom = count - Int(0.1 * sampleRate)
-        return (0..<count).map { i in
-            let dt = Double(i) / sampleRate
-            let envelope = exp(-dt * 3.5) * min(1, dt * 200)
-            var sample = 0.08 * envelope * (sin(2 * .pi * 880 * dt) + 0.5 * sin(2 * .pi * 1320 * dt))
-            if i >= fadeFrom {
-                let left = Double(count - i) / Double(count - fadeFrom)
-                sample *= left * left
-            }
-            return Float(sample)
+        let a = bar(880, ring: 2.6, amplitude: 1, seconds: chimeSeconds, sampleRate: sampleRate)
+        let e = bar(1_318.5, ring: 2.1, amplitude: 0.5, seconds: chimeSeconds - chimeStagger, sampleRate: sampleRate)
+        let offset = Int(chimeStagger * sampleRate)
+        var samples = a
+        for i in e.indices where offset + i < count { samples[offset + i] += e[i] }
+        addTick(to: &samples, at: 0, strength: 1, sampleRate: sampleRate)
+        addTick(to: &samples, at: offset, strength: 0.7, sampleRate: sampleRate)
+        // Matched by loudness over the first second, not by peak, so the tick never sets the level.
+        let first = samples.prefix(Int(sampleRate))
+        let rms = (first.reduce(0) { $0 + Double($1) * Double($1) } / Double(first.count)).squareRoot()
+        return rms > 0 ? vDSP.multiply(Float(chimeLevel / rms), samples) : samples
+    }
+
+    /// One bar struck: its note as a close pair of modes, and its two upper modes, quick to fade.
+    private static func bar(_ f: Double, ring: Double, amplitude: Double, seconds: Double,
+                            sampleRate: Double) -> [Float] {
+        BellRecipe(modes: [BellMode(frequency: f, amplitude: 1, ring: ring),
+                           BellMode(frequency: f + 1.3, amplitude: 0.28, ring: ring * 0.9),
+                           BellMode(frequency: f * 2.756, amplitude: 0.2, ring: ring * 0.32),
+                           BellMode(frequency: f * 5.404, amplitude: 0.07, ring: ring * 0.12)],
+                   attack: 0.0015, seconds: seconds, peak: amplitude).samples(sampleRate: sampleRate)
+    }
+
+    /// The mallet meeting the bar: a few milliseconds of bright noise, differenced so only its
+    /// highs are left, eased in and out so it has no edge to click on. The same every time.
+    private static func addTick(to samples: inout [Float], at start: Int, strength: Double, sampleRate: Double) {
+        var random = SplitMix64(seed: 0x6368_696D_65)
+        let length = Int(0.012 * sampleRate)
+        var last = 0.0
+        for i in 0..<length where start + i < samples.count {
+            let t = Double(i) / sampleRate
+            let white = random.unit() * 2 - 1
+            let high = white - last
+            last = white
+            let envelope = (1 - exp(-t / 0.0004)) * exp(-t / 0.0025)
+            samples[start + i] += Float(0.05 * strength * envelope * high)
         }
     }
 }

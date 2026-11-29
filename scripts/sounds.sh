@@ -5,7 +5,7 @@
 #   scripts/sounds.sh list [PATTERN...]           what there is, by file name
 #   scripts/sounds.sh render [PATTERN...]         render all, or those matching (globs work)
 #   scripts/sounds.sh play [PATTERN...]           render, then play each in turn
-#   scripts/sounds.sh compare [PATTERN...]        play the previous render, then the new one
+#   scripts/sounds.sh compare [PATTERN...]        play the last different render, then the new one
 #
 # The tool is rebuilt whenever one of the app's sources it uses changes, so tweak a sound in the
 # app, then render it again by name.

@@ -51,14 +51,32 @@ struct ReturnSoundTests {
         #expect(ReturnSound.playable(.vibration, haptics: true) == .vibration)
     }
 
-    /// The chime is still the one every return rang before: A5 and E6, struck and gone in 1.5 s.
-    @Test func theChimeSoundsAsItAlwaysDid() {
-        let samples = ReturnSound.chime.samples(sampleRate: 48_000)
-        for i in stride(from: 0, to: Int(1.4 * 48_000), by: 997) {
-            let dt = Double(i) / 48_000
-            let old = 0.08 * exp(-dt * 3.5) * min(1, dt * 200) * (sin(2 * .pi * 880 * dt) + 0.5 * sin(2 * .pi * 1320 * dt))
-            #expect(abs(Double(samples[i]) - old) < 1e-6)
+    /// The chime is still A and E, struck and soon gone: A5 first, E6 a moment after, as loud
+    /// over its first second as the two pure notes it used to be.
+    @Test func theChimeIsAThenEAndAsLoudAsItWas() {
+        let rate = 48_000.0
+        let samples = ReturnSound.chime.samples(sampleRate: rate)
+        #expect(ReturnSound.chime.seconds <= 2.5)
+        let first = samples.prefix(Int(rate))
+        let rms = sqrt(first.reduce(0) { $0 + Double($1 * $1) } / Double(first.count))
+        #expect(abs(rms - ReturnSound.chimeLevel) < 0.0005)
+        // How strongly `frequency` sounds between `from` and `to` seconds.
+        func strength(_ frequency: Double, from: Double, to: Double) -> Double {
+            let span = samples[Int(from * rate)..<Int(to * rate)]
+            var re = 0.0, im = 0.0
+            for (k, s) in span.enumerated() {
+                let phase = 2 * .pi * frequency * Double(k) / rate
+                re += Double(s) * cos(phase)
+                im += Double(s) * sin(phase)
+            }
+            return sqrt(re * re + im * im) / Double(span.count)
         }
+        // Before the E is struck only the A sounds; after it, both do, and nothing off the key
+        // (a half step up from each) comes near either.
+        let beforeE = ReturnSound.chimeStagger - 0.005
+        #expect(strength(1_318.5, from: 0.005, to: beforeE) < strength(880, from: 0.005, to: beforeE) / 4)
+        #expect(strength(880, from: 0.1, to: 0.6) > 4 * strength(932.3, from: 0.1, to: 0.6))
+        #expect(strength(1_318.5, from: 0.1, to: 0.6) > 4 * strength(1_396.9, from: 0.1, to: 0.6))
     }
 
     private func render(_ voice: CueVoice, frames: Int) -> [Float] {

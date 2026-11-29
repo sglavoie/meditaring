@@ -220,7 +220,8 @@ Usage: render-sounds list [PATTERN...]
 PATTERN is a name or a shell glob ("return-*", "*bowl*"); ".wav" is optional. None means all.
 --seconds sets the length of the background sounds (default: 20 s, bowls 120 s, meditation 300 s).
 --seed picks the bowls' strikes and drift (default 7, so a render is the same every time).
-A file being replaced is first moved to DIR/previous/, to compare the two.
+A file replaced by a different render is first moved to DIR/previous/, to compare the two;
+a render that comes out the same leaves both as they were.
 """
 
 var args = Array(CommandLine.arguments.dropFirst())
@@ -263,15 +264,27 @@ try fm.createDirectory(at: previous, withIntermediateDirectories: true)
 for sound in chosen {
     let url = out.appendingPathComponent(sound.name + ".wav")
     let samples = sound.render()
+    // Written beside the old file first: a render that comes out the same leaves both as they
+    // were, so previous/ always holds the last render that sounded different.
+    let fresh = out.appendingPathComponent(".\(sound.name).new.wav")
+    try? fm.removeItem(at: fresh)
+    try write(samples, to: fresh)
+    var unchanged = false
     if fm.fileExists(atPath: url.path) {
-        let old = previous.appendingPathComponent(url.lastPathComponent)
-        try? fm.removeItem(at: old)
-        try fm.moveItem(at: url, to: old)
+        if fm.contentsEqual(atPath: url.path, andPath: fresh.path) {
+            unchanged = true
+            try fm.removeItem(at: fresh)
+        } else {
+            let old = previous.appendingPathComponent(url.lastPathComponent)
+            try? fm.removeItem(at: old)
+            try fm.moveItem(at: url, to: old)
+        }
     }
-    try write(samples, to: url)
+    if !unchanged { try fm.moveItem(at: fresh, to: url) }
     let peak = samples.reduce(0) { max($0, abs(Double($1))) }
     let rms = (samples.reduce(0) { $0 + Double($1) * Double($1) } / Double(max(1, samples.count))).squareRoot()
     print(url.path + String(repeating: " ", count: pathWidth - url.path.count + 2)
-          + String(format: "%5.1f s  peak %@  rms %@", Double(samples.count) / rate, decibels(peak), decibels(rms)))
+          + String(format: "%5.1f s  peak %@  rms %@", Double(samples.count) / rate, decibels(peak), decibels(rms))
+          + (unchanged ? "  (unchanged)" : ""))
     fflush(stdout)
 }
