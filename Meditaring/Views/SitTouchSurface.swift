@@ -95,17 +95,20 @@ struct SitTouchSurface: UIViewRepresentable {
 }
 
 /// The sit screen from a keyboard, on a Mac or an iPad with one: the space bar marks a return,
-/// Command-Z takes the last one back, at once, and Escape pauses. Buttons nobody sees, there only
-/// for their shortcuts.
+/// Command-Z takes the last one back, at once, Escape pauses and Command-Delete asks to discard
+/// the sit. Buttons nobody sees, there only for their shortcuts.
 struct SitKeys: View {
     let onReturn: () -> Void
     let onUndo: (() -> Void)?
     let onPause: () -> Void
+    let onDiscard: (() -> Void)?
 
-    init(onReturn: @escaping () -> Void, onUndo: (() -> Void)? = nil, onPause: @escaping () -> Void) {
+    init(onReturn: @escaping () -> Void, onUndo: (() -> Void)? = nil, onPause: @escaping () -> Void,
+         onDiscard: (() -> Void)? = nil) {
         self.onReturn = onReturn
         self.onUndo = onUndo
         self.onPause = onPause
+        self.onDiscard = onDiscard
     }
 
     var body: some View {
@@ -115,6 +118,9 @@ struct SitKeys: View {
                 Button("", action: onUndo).keyboardShortcut("z", modifiers: .command)
             }
             Button("", action: onPause).keyboardShortcut(.cancelAction)
+            if let onDiscard {
+                Button("", action: onDiscard).keyboardShortcut(.delete, modifiers: .command)
+            }
         }
         .buttonStyle(.plain)
         .frame(width: 0, height: 0)

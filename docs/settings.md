@@ -10,7 +10,8 @@ that each open a page of their own. **Practices** holds which practices have a p
 **Reminder** holds the daily reminder. Everything already set as most people like it waits under
 **Fine-tuning**: face down for silence, headphones, the breath tones, keeping sitting after the bell,
 the sit screen, the app icon, rating how you feel and the sound as the app opens. **Your sits** holds iCloud,
-Apple Health and starting over, and **About** the support page and privacy policy. Each row shows
+Apple Health and starting over, **Gestures** lists every gesture and key a sit answers (the same list
+as the guide's Gestures section), and **About** the support page and privacy policy. Each row shows
 what it's set to, such as how many practices are on or the reminder's time.
 
 ## What's changed

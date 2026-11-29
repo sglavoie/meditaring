@@ -38,6 +38,7 @@ scenes=(
     "settings-bottom|$settings;MEDITARING_DEBUG_SCROLL=bottom|"
     "settings-changed|$settings|returnSound|-string|bowl"
     "why|$settings;MEDITARING_DEBUG_SETTINGS=why|"
+    "gestures|$settings;MEDITARING_DEBUG_SETTINGS=gestures|"
     "practices|$settings;MEDITARING_DEBUG_SETTINGS=practices|"
     "sit-lengths|$settings;MEDITARING_DEBUG_SETTINGS=sitLengths|"
     "sound-haptics|$settings;MEDITARING_DEBUG_SETTINGS=soundHaptics|"

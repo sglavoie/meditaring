@@ -114,7 +114,28 @@ A two-finger tap anywhere pauses the sit (VoiceOver's Magic Tap does too). One f
 return and two fingers pause, so the two can't be mistaken for each other. A phone call, Siri or
 disconnected headphones also pause it, and it stays paused when they're done. Paused, the clock
 and the breath stand still. **Resume** carries on where it left off, as does a headset or Lock
-Screen press. **End sit** is the only way to end a sit early, so ending always takes two steps.
+Screen press. **End sit** ends a sit early and keeps what was sat, so ending always takes two steps.
+
+## Discarding a sit
+
+The paused screen has **Discard sit** under **End sit**, for a sit that shouldn't count: begun by
+mistake, or broken off for good. It never discards at once. It asks **Discard this sit?**:
+**Discard** ends the sit and keeps nothing (no ring, no returns, no summary, nothing in Health),
+and **Keep this sit** goes back to the paused screen. Keeping is the default button, so Return
+never discards, and Escape keeps the sit too.
+
+On a Mac, or an iPad with a keyboard, Command-Delete asks the same question straight from the sit,
+and VoiceOver has a **Discard sit** action. Both pause the sit first, so declining (**Keep
+sitting**) carries on where it left off, and a pause under 5 s isn't kept. A touch gesture of its
+own was tried, a three-finger tap, and dropped: it was too finicky on a phone. The sit kept before
+a discarded one can still be undone with a shake.
+
+## Gestures
+
+Every gesture is listed in one place, in the guide's **How it works › Gestures** and in **Settings ›
+Gestures**, each fitted to the device: clicks and keys on a Mac, face down, picking up and shaking
+only on an iPhone, and the keyboard's keys on an iPad. The sit screen's hint stays at three lines
+(return, undo, pause): discarding is rare enough to look up.
 
 Each pause is kept with the sit: where it began, how long it lasted and why. A pause under 5 s
 is treated as a slip and not kept. A sit paused for 30 minutes ends on its own and keeps what was

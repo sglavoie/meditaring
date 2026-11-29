@@ -92,6 +92,12 @@ final class SessionController {
     private(set) var isFaceDown = false
     /// The meditator's own reason to sit, when this sit offers it back as it settles in.
     private(set) var why: String?
+    /// Whether the paused screen is asking to discard the sit, after its Discard sit button,
+    /// Command-Delete or VoiceOver's Discard sit.
+    private(set) var asksToDiscard = false
+    /// Whether that ask paused the sit itself, so declining it carries on sitting rather than
+    /// going back to the paused screen.
+    private(set) var discardPausedSit = false
     var errorMessage: String?
 
     var catchCount: Int { catches.offsets.count }
@@ -297,6 +303,12 @@ final class SessionController {
                 self?.markCatch()
             }
         }
+        if let at = DebugSit.discardAt {
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(at))
+                self?.askToDiscard()
+            }
+        }
         #endif
 
         ticker = Task { [weak self] in
@@ -360,6 +372,44 @@ final class SessionController {
         pause()
     }
 
+    /// Pauses the sit, if it's running, and asks whether to discard it. Nothing is lost until the
+    /// meditator says so, so a stray Command-Delete costs only a pause.
+    func askToDiscard() {
+        switch stage {
+        case .running:
+            pause()
+            guard case .paused = stage else { return }
+            discardPausedSit = true
+        case .paused:
+            discardPausedSit = false
+        default:
+            return
+        }
+        asksToDiscard = true
+    }
+
+    /// Declines the discard: back to sitting if the ask paused the sit, else back to the paused screen.
+    func keepSit() {
+        guard asksToDiscard else { return }
+        asksToDiscard = false
+        if discardPausedSit { resume() }
+        discardPausedSit = false
+    }
+
+    /// Ends the sit and keeps nothing of it, as if it never began: no ring, no summary, nothing in
+    /// Health. The sit kept before it can still be undone with a shake.
+    func discard() {
+        guard isSitting else { return }
+        stopSitting(fadesOut: true)
+        if let sit, let context {
+            context.delete(sit)
+            try? context.save()
+        }
+        sit = nil
+        finishedSit = nil
+        stage = .idle
+    }
+
     /// Laid face down, the sit carries on in silence and haptics carry it; turned up, the sound returns.
     private func faceDownChanged(_ down: Bool) {
         guard isSitting, down != isFaceDown else { return }
@@ -387,6 +437,8 @@ final class SessionController {
 
     func resume() {
         guard case .paused = stage else { return }
+        asksToDiscard = false
+        discardPausedSit = false
         pauses.end(now: wallNow)
         pauseElapsed = 0
         audio?.setPaused(false)
@@ -583,33 +635,12 @@ final class SessionController {
 
     private func finish(completed: Bool, endedWhilePaused: Bool = false, endedAtOvertimeLimit: Bool = false) {
         guard isSitting else { return }
-        pauses.end(now: wallNow)
-        ticker?.cancel()
-        ticker = nil
-        #if DEBUG
-        debugReturns?.cancel()
-        debugReturns = nil
-        #endif
-        remote.deactivate()
-        live.end()
-        faceDown.stop()
-        UIApplication.shared.isIdleTimerDisabled = false
         // Ending at the bell lets it ring out while the background sound fades under it.
-        // Any other end fades everything out gently; a silent sit stops at once.
         let atBell = moment.phase == .finished
-        if atBell || hapticsOnly {
-            audio?.stop(after: atBell && !hapticsOnly ? .seconds(6) : .zero)
-        } else {
-            audio?.fadeOutAndStop()
-        }
-        audio = nil
-        speech?.stop()
-        speech = nil
-        if atBell && silenced { haptics.closing() }
-        haptics.stop()
-        isFaceDown = false
+        stopSitting(fadesOut: !atBell, closingTaps: atBell && silenced)
 
         let sitSeconds = plan.sitSeconds(elapsed: elapsed)
+        ticker = nil
         // A sit ended any time after the bell, from the paused screen too, was sat in full. An
         // open-ended sit has no bell to reach: ending it is how it's meant to end, so it's complete
         // whenever it's long enough to keep.
@@ -666,6 +697,39 @@ final class SessionController {
         } else {
             stage = .finished(summary)
         }
+    }
+
+    /// Stops everything a sit runs: its clock, sound, voice, haptics and Live Activity. `fadesOut`
+    /// fades the sound out gently; otherwise it rings out for a few seconds, as the bell does at
+    /// the end. A silent sit stops at once either way. `closingTaps` plays the three closing taps
+    /// before the haptics stop, which lets them finish.
+    private func stopSitting(fadesOut: Bool, closingTaps: Bool = false) {
+        asksToDiscard = false
+        discardPausedSit = false
+        pauses.end(now: wallNow)
+        ticker?.cancel()
+        ticker = nil
+        #if DEBUG
+        debugReturns?.cancel()
+        debugReturns = nil
+        #endif
+        remote.deactivate()
+        live.end()
+        faceDown.stop()
+        UIApplication.shared.isIdleTimerDisabled = false
+        if hapticsOnly {
+            audio?.stop(after: .zero)
+        } else if fadesOut {
+            audio?.fadeOutAndStop()
+        } else {
+            audio?.stop(after: .seconds(6))
+        }
+        audio = nil
+        speech?.stop()
+        speech = nil
+        if closingTaps { haptics.closing() }
+        haptics.stop()
+        isFaceDown = false
     }
 
     /// The phone was picked up or tapped after the bell: the summary comes up like dawn.
@@ -746,7 +810,8 @@ final class SessionController {
 /// summary: MEDITARING_DEBUG_SIT="mood=1,12:return,25:return,open" answers the check-in with that
 /// Mood (-3 to 3), marks a return at each time (seconds after the sit begins, each one after the
 /// last), and opens the summary a moment after the bell instead of waiting for the phone to be
-/// picked up. Pair it with MEDITARING_DEBUG_BEGIN to start the sit.
+/// picked up. "8:discard" asks to discard the sit 8 seconds in, as Command-Delete would.
+/// Pair it with MEDITARING_DEBUG_BEGIN to start the sit.
 enum DebugSit {
     private static var items: [Substring] {
         (ProcessInfo.processInfo.environment["MEDITARING_DEBUG_SIT"] ?? "").split(separator: ",")
@@ -770,5 +835,14 @@ enum DebugSit {
     }
 
     static var opensSummary: Bool { items.contains("open") }
+
+    /// Seconds after the sit begins to ask to discard it, if the script says so.
+    static var discardAt: Double? {
+        items.lazy.compactMap { item -> Double? in
+            let parts = item.split(separator: ":")
+            guard parts.count == 2, parts[1] == "discard" else { return nil }
+            return Double(parts[0])
+        }.first
+    }
 }
 #endif

@@ -127,6 +127,14 @@ private struct GuidePage: View {
                 Text("Tap with two fingers to pause, for an interruption. The sit stops where it is; resume when you're ready, or end it there. A call, Siri or disconnected headphones pause it too, and each pause is kept with the sit.")
             }
         }
+        GuideSection("Gestures") {
+            ForEach(SitGestures.duringSit + SitGestures.afterSit + SitGestures.keyboard) { SitGestureRow(gesture: $0) }
+            if Hardware.isMac {
+                Text("Command-Delete pauses the sit and asks before discarding it, so a stray press loses nothing. A discarded sit leaves no ring. Settings has this list too, under Gestures.", comment: "Guide, Gestures, on a Mac: under the list, about discarding and where else the list is")
+            } else {
+                Text("To discard a sit that shouldn't count, pause it and choose Discard sit. It asks first, so nothing is lost by accident, and a discarded sit leaves no ring. Settings has this list too, under Gestures.", comment: "Guide, Gestures: under the list, about discarding from the paused screen and where else the list is")
+            }
+        }
         GuideSection("Take care") {
             Text("You can open your eyes, pause or end a sit at any time.")
             Text("Sitting quietly sometimes stirs up difficult feelings. If they stay with you after a sit, take a break from practice and talk to someone you trust or a health professional.")

@@ -1,12 +1,31 @@
 import SwiftUI
 
 /// Shown while a sit is paused. Unlike the sit screen it's meant to be looked at: the eyes are
-/// open anyway to deal with whatever interrupted, and this is where a sit is ended on purpose.
+/// open anyway to deal with whatever interrupted, and this is where a sit is ended on purpose, or
+/// discarded.
 struct PausedView: View {
     let session: SessionController
     let cause: PauseCause
 
     var body: some View {
+        ZStack {
+            if session.asksToDiscard {
+                DiscardSitView(session: session)
+                    .transition(.opacity)
+            } else {
+                paused
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: session.asksToDiscard)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Palette.night.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+    }
+
+    private var paused: some View {
         VStack(spacing: 16) {
             Spacer()
             Text("Paused")
@@ -34,6 +53,15 @@ struct PausedView: View {
                 }
                 .buttonStyle(.woodQuiet)
                 .accessibilityHint("Ends the sit and keeps what you sat.")
+                Button(action: session.askToDiscard) {
+                    Text("Discard sit")
+                        .font(.sans(.subheadline))
+                        .foregroundStyle(Color(.systemRed))
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.delete, modifiers: .command)
+                .accessibilityHint("Asks before ending the sit without keeping any of it.")
                 Text("Or press play on your headphones to resume. A sit paused for 30 minutes ends on its own and is kept.")
                     .font(.sans(.footnote))
                     .foregroundStyle(.tertiary)
@@ -44,11 +72,6 @@ struct PausedView: View {
             .padding(.horizontal, 32)
             .padding(.bottom, 24)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Palette.night.ignoresSafeArea())
-        .environment(\.colorScheme, .dark)
-        .statusBarHidden()
-        .persistentSystemOverlays(.hidden)
         // VoiceOver's two-finger double-tap, the usual play/pause.
         .accessibilityAction(.magicTap) { session.resume() }
     }
@@ -63,5 +86,57 @@ struct PausedView: View {
         case .interruption: return String(localized: "Interrupted by a call or Siri. \(sat).", comment: "The paused screen: a call or Siri paused the sit; then how long it has lasted ('4 min sat so far')")
         case .headphones: return String(localized: "Your headphones disconnected. \(sat).", comment: "The paused screen: the headphones disconnected; then how long it has lasted ('4 min sat so far')")
         }
+    }
+}
+
+/// Asked after the paused screen's Discard sit, or Command-Delete: whether to end the sit and
+/// keep nothing of it. Keeping it is the default, so Return or a stray press never loses a sit.
+private struct DiscardSitView: View {
+    let session: SessionController
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Text("Discard this sit?", comment: "The paused screen, asking to discard: its title")
+                .font(.serif(.largeTitle, weight: .light))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+            Text("Nothing of it will be kept: no ring, no returns, no summary.", comment: "The paused screen, asking to discard: what discarding means")
+                .font(.sans(.subheadline))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+            Spacer()
+            VStack(spacing: 14) {
+                Button(action: session.keepSit) {
+                    Text(session.discardPausedSit
+                         ? String(localized: "Keep sitting", comment: "The paused screen, asking to discard: the button that keeps the sit and carries on sitting")
+                         : String(localized: "Keep this sit", comment: "The paused screen, asking to discard: the button that keeps the sit and goes back to the paused screen"))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.wood)
+                .keyboardShortcut(.defaultAction)
+                Button(action: session.discard) {
+                    Text("Discard", comment: "The paused screen, asking to discard: the button that ends the sit and keeps nothing")
+                        .foregroundStyle(Color(.systemRed))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.woodQuiet)
+                .accessibilityHint("Ends the sit without keeping any of it.")
+            }
+            .controlWidth()
+            .padding(.horizontal, 32)
+            .padding(.bottom, 24)
+        }
+        // Escape keeps the sit too, from a keyboard: a button nobody sees, there for its shortcut.
+        .background {
+            Button("", action: session.keepSit)
+                .keyboardShortcut(.cancelAction)
+                .buttonStyle(.plain)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
+        .accessibilityAction(.magicTap) { session.keepSit() }
+        .accessibilityAction(.escape) { session.keepSit() }
     }
 }

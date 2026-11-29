@@ -36,7 +36,9 @@ The sit screen is still one big catch button. On a Mac, or an iPad with a keyboa
 | | Touch | Mouse, trackpad, keyboard |
 | --- | --- | --- |
 | A return | Tap | Click, or the space bar |
+| Undo the last return | Double tap | Double click, or Command-Z |
 | Pause | Two-finger tap | Esc, or a secondary click |
+| Discard the sit, after asking | Two-finger tap, then Discard sit | Command-Delete |
 | Resume (paused screen) | Resume | Return |
 | See the ring after the bell | Pick up or tap | Click, space bar or Esc |
 | Another tree (Mac) | Swipe | Drag the tree sideways, or click the arrow at either side |

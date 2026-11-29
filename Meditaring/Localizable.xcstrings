@@ -3729,6 +3729,23 @@
         }
       }
     },
+    "After a sit" : {
+      "comment" : "Settings, Gestures: the heading over what works after the bell and the summary",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de una sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après une assise"
+          }
+        }
+      }
+    },
     "After four weeks, sits settle into the darker heartwood at the centre: a ring for each month of this year and last, and a ring for each year before. Their returns show as speckles. Old practice is gathered up, never lost." : {
       "localizations" : {
         "es" : {
@@ -3809,6 +3826,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Après-midi"
+          }
+        }
+      }
+    },
+    "AirPods stem, or Lock Screen play/pause" : {
+      "comment" : "Gestures: pressing an AirPods stem or the Lock Screen's play/pause button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallo de los AirPods, o reproducir/pausa en la pantalla bloqueada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tige des AirPods, ou lecture/pause de l’écran verrouillé"
           }
         }
       }
@@ -4203,6 +4237,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Au début de ta journée"
+          }
+        }
+      }
+    },
+    "Asks before ending the sit without keeping any of it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta antes de terminar la sesión sin guardar nada de ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande avant de terminer l’assise sans en rien garder."
           }
         }
       }
@@ -5289,7 +5339,6 @@
     },
     "Click or press Space when you notice you've drifted\nPress Esc to pause" : {
       "comment" : "The sit screen's hint on a Mac: a click or the space bar marks a return, the Escape key pauses",
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -5305,8 +5354,26 @@
         }
       }
     },
+    "Click or press Space when you notice your mind has wandered. Double-click or press Command-Z to undo the last return. Press Escape to pause, or Command-Delete to discard the sit." : {
+      "comment" : "VoiceOver, the sit screen on a Mac: how to mark a return, take the last one back, pause, and discard the sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic o pulsa la barra espaciadora cuando notes que tu mente se ha ido. Haz doble clic o pulsa Comando-Z para deshacer el último regreso. Pulsa Esc para pausar, o Comando-Eliminar para descartar la sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique ou appuie sur la barre d’espace quand tu remarques que ton attention a dérivé. Double-clique ou appuie sur Commande-Z pour annuler le dernier retour. Appuie sur Échap pour mettre en pause, ou sur Commande-Supprimer pour abandonner l’assise."
+          }
+        }
+      }
+    },
     "Click or press Space when you notice your mind has wandered. Double-click or press Command-Z to undo the last return. Press Escape to pause." : {
       "comment" : "VoiceOver, the sit screen on a Mac: how to mark a return, take the last one back, and pause",
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -5324,7 +5391,6 @@
     },
     "Click or press Space when you notice your mind has wandered. Press Escape to pause." : {
       "comment" : "VoiceOver, the sit screen on a Mac: how to mark a return and pause",
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -5336,6 +5402,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clique ou appuie sur la barre d’espace quand tu remarques que ton attention a dérivé. Appuie sur Échap pour mettre en pause."
+          }
+        }
+      }
+    },
+    "Click, or press Space" : {
+      "comment" : "Gestures, on a Mac: how to mark a return",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic, o pulsa Espacio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique, ou appuie sur Espace"
           }
         }
       }
@@ -5384,6 +5467,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revenir"
+          }
+        }
+      }
+    },
+    "Command-Delete" : {
+      "comment" : "Gestures, an iPad's keyboard",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando-Eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande-Supprimer"
+          }
+        }
+      }
+    },
+    "Command-Delete pauses the sit and asks before discarding it, so a stray press loses nothing. A discarded sit leaves no ring. Settings has this list too, under Gestures." : {
+      "comment" : "Guide, Gestures, on a Mac: under the list, about discarding and where else the list is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando-Eliminar pausa la sesión y pregunta antes de descartarla, así que pulsarlo sin querer no hace perder nada. Una sesión descartada no deja ningún anillo. Esta lista también está en Ajustes, en Gestos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande-Supprimer met l’assise en pause et demande avant de l’abandonner : une touche pressée par erreur ne fait rien perdre. Une assise abandonnée ne laisse aucun cerne. Cette liste se trouve aussi dans Réglages, sous Gestes."
+          }
+        }
+      }
+    },
+    "Command-Z" : {
+      "comment" : "Gestures, an iPad's keyboard",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando-Z"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande-Z"
           }
         }
       }
@@ -5782,6 +5916,91 @@
         }
       }
     },
+    "Discard" : {
+      "comment" : "The paused screen, asking to discard: the button that ends the sit and keeps nothing",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner"
+          }
+        }
+      }
+    },
+    "Discard sit" : {
+      "comment" : "VoiceOver, the sit screen: an action that pauses the sit and asks whether to discard it",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar la sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner l’assise"
+          }
+        }
+      }
+    },
+    "Discard the sit, after asking" : {
+      "comment" : "Gestures: what Command-Delete does during a sit: it pauses and asks before discarding",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar la sesión, tras preguntar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner l’assise, après confirmation"
+          }
+        }
+      }
+    },
+    "Discard this sit?" : {
+      "comment" : "The paused screen, asking to discard: its title",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar esta sesión?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner cette assise ?"
+          }
+        }
+      }
+    },
+    "Discarding pauses the sit first and asks; nothing is lost until you choose Discard. A discarded sit leaves no ring." : {
+      "comment" : "Settings, Gestures: under the gestures of a sit, about discarding",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar pausa primero la sesión y pregunta; no se pierde nada hasta que eliges Descartar. Una sesión descartada no deja ningún anillo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandonner met d’abord l’assise en pause et demande ; rien n’est perdu tant que tu n’as pas choisi Abandonner. Une assise abandonnée ne laisse aucun cerne."
+          }
+        }
+      }
+    },
     "Don't control the breath. Let it be fast or slow, deep or shallow, and feel it where it's clearest: the air at the nostrils, or the belly rising and falling." : {
       "localizations" : {
         "es" : {
@@ -5810,6 +6029,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Double-click, or press Command-Z" : {
+      "comment" : "Gestures, on a Mac: how to undo the last return",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz doble clic, o pulsa Comando-Z"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-clique, ou appuie sur Commande-Z"
+          }
+        }
+      }
+    },
+    "Double-tap" : {
+      "comment" : "Gestures: how to undo the last return",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocar dos veces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher deux fois"
           }
         }
       }
@@ -5858,6 +6111,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ici, la dérive est différente, puisqu’il n’y a rien à quitter. C’est plutôt être happé : une pensée t’attire, et la vue large se resserre sur elle. Quand tu le remarques, touche l’écran et élargis à nouveau l’attention. La pensée peut rester, comme une chose de plus dont tu as conscience."
+          }
+        }
+      }
+    },
+    "During a sit" : {
+      "comment" : "Settings, Gestures: the heading over the gestures of a sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante una sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant une assise"
           }
         }
       }
@@ -6388,6 +6658,22 @@
         }
       }
     },
+    "Ends the sit without keeping any of it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina la sesión sin guardar nada de ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine l’assise sans en rien garder."
+          }
+        }
+      }
+    },
     "Erase all sits?" : {
       "localizations" : {
         "es" : {
@@ -6464,6 +6750,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Efface chaque assise et son cerne, ses statistiques et le plan de départ, pour repartir de rien. Les réglages restent tels quels."
+          }
+        }
+      }
+    },
+    "Esc" : {
+      "comment" : "Gestures, an iPad's keyboard: the Escape key",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esc"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échap"
           }
         }
       }
@@ -7245,6 +7548,23 @@
         }
       }
     },
+    "Gestures" : {
+      "comment" : "Settings: the row, and the page it opens, listing every gesture; also the guide's section on them",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestes"
+          }
+        }
+      }
+    },
     "Getting home" : {
       "comment" : "Settings, Reminder, 'Linked to' picker",
       "localizations" : {
@@ -7442,6 +7762,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Écouteurs déconnectés"
+          }
+        }
+      }
+    },
+    "Headphones' play/pause" : {
+      "comment" : "Gestures, on a Mac: pressing an AirPods stem or a headset's play/pause button",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir/pausa de los auriculares"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture/pause des écouteurs"
           }
         }
       }
@@ -8417,6 +8754,23 @@
         }
       }
     },
+    "Keep sitting" : {
+      "comment" : "The paused screen, asking to discard: the button that keeps the sit and carries on sitting",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir con la sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer l’assise"
+          }
+        }
+      }
+    },
     "Keep sitting after the bell" : {
       "localizations" : {
         "es" : {
@@ -8445,6 +8799,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garder les sons immobiles quand tu tournes la tête"
+          }
+        }
+      }
+    },
+    "Keep this sit" : {
+      "comment" : "The paused screen, asking to discard: the button that keeps the sit and goes back to the paused screen",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar esta sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder cette assise"
           }
         }
       }
@@ -8513,6 +8884,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière assise"
+          }
+        }
+      }
+    },
+    "Lay the phone face down" : {
+      "comment" : "Gestures, on an iPhone: laying it face down during a sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner el teléfono boca abajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poser le téléphone face contre terre"
           }
         }
       }
@@ -8827,6 +9215,7 @@
       }
     },
     "Mark a return" : {
+      "comment" : "Gestures: what a tap or click does during a sit",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -8838,6 +9227,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marquer un retour"
+          }
+        }
+      }
+    },
+    "Mark a return, or resume when paused" : {
+      "comment" : "Gestures: what a headset or Lock Screen press does during a sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar un regreso, o reanudar si está en pausa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer un retour, ou reprendre après une pause"
           }
         }
       }
@@ -9702,6 +10108,23 @@
         }
       }
     },
+    "Nothing of it will be kept: no ring, no returns, no summary." : {
+      "comment" : "The paused screen, asking to discard: what discarding means",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardará nada de ella: ni anillo, ni regresos, ni resumen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’en sera gardé : ni cerne, ni retours, ni résumé."
+          }
+        }
+      }
+    },
     "Nothing was added. Try again in a moment." : {
       "comment" : "Settings, Your sits: Couldn't restore this copy: saving failed",
       "localizations" : {
@@ -10149,6 +10572,7 @@
       }
     },
     "Pause" : {
+      "comment" : "Gestures: what a two-finger tap or right click does during a sit",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -10160,6 +10584,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pause"
+          }
+        }
+      }
+    },
+    "Pause, then resume, end or discard the sit" : {
+      "comment" : "Gestures: what a two-finger tap does during a sit: it pauses, and the paused screen offers Resume, End sit and Discard sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar, y luego reanudar, terminar o descartar la sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre en pause, puis reprendre, terminer ou abandonner l’assise"
           }
         }
       }
@@ -10333,6 +10774,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prends le téléphone ou touche l’écran pour voir ton cerne"
+          }
+        }
+      }
+    },
+    "Pick up the phone, or tap" : {
+      "comment" : "Gestures, on an iPhone: what brings up the summary after the bell",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levantar el teléfono, o tocar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prendre le téléphone, ou toucher l’écran"
           }
         }
       }
@@ -10609,6 +11067,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Des préréglages y règlent les quatre temps d’un coup : Carrée, 4 à l’inspiration, 4 de rétention, 4 à l’expiration, 4 de rétention ; Résonance, 5 à l’inspiration et 5 à l’expiration, sans rétention ; et 4-7-8, 4 à l’inspiration, 7 de rétention, 8 à l’expiration."
+          }
+        }
+      }
+    },
+    "Press Command-Delete" : {
+      "comment" : "Gestures, on a Mac: how to discard the sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsa Comando-Eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuie sur Commande-Supprimer"
           }
         }
       }
@@ -11251,6 +11726,23 @@
         }
       }
     },
+    "Right-click, or press Esc" : {
+      "comment" : "Gestures, on a Mac: how to pause",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic derecho, o pulsa Esc"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clic droit, ou appuie sur Échap"
+          }
+        }
+      }
+    },
     "Ring %lld of %lld" : {
       "comment" : "Explore, the caption above a picked ring: its place counting out from the pith, e.g. 'Ring 34 of 80'",
       "localizations" : {
@@ -11526,6 +12018,23 @@
         }
       }
     },
+    "See your ring, after the bell" : {
+      "comment" : "Gestures: what a tap or click does on the dark screen after the bell",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver tu anillo, después de la campana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir ton cerne, après la cloche"
+          }
+        }
+      }
+    },
     "Sets the four counts below." : {
       "localizations" : {
         "es" : {
@@ -11605,6 +12114,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sept ans depuis ton premier cerne"
+          }
+        }
+      }
+    },
+    "Shake the phone" : {
+      "comment" : "Gestures, on an iPhone: shaking it, as in Notes",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agitar el teléfono"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secouer le téléphone"
           }
         }
       }
@@ -12519,6 +13045,23 @@
         }
       }
     },
+    "Space" : {
+      "comment" : "Gestures, an iPad's keyboard: the space bar",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espacio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace"
+          }
+        }
+      }
+    },
     "Speak at the start" : {
       "comment" : "Practice settings, Voice: the switch for saying the practice's name as it begins, in Open awareness",
       "localizations" : {
@@ -12866,6 +13409,23 @@
         }
       }
     },
+    "Tap" : {
+      "comment" : "Gestures, on an iPad: what brings up the summary after the bell",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher l’écran"
+          }
+        }
+      }
+    },
     "Tap a practice under the tree of all practice, or a timing under a practice's own tree, to bring those rings forward and see their totals. Tap it again to see every ring." : {
       "localizations" : {
         "es" : {
@@ -12932,6 +13492,23 @@
         }
       }
     },
+    "Tap anywhere" : {
+      "comment" : "Gestures: how to mark a return",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocar en cualquier parte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher n’importe où"
+          }
+        }
+      }
+    },
     "Tap anywhere when you notice you've drifted\nDouble-tap to undo\nTwo-finger tap to pause" : {
       "comment" : "The sit screen's hint, three lines: a tap marks a return, a double tap takes the last one back, a two-finger tap pauses",
       "localizations" : {
@@ -12950,7 +13527,6 @@
       }
     },
     "Tap anywhere when you notice you've drifted\nTwo-finger tap to pause" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -13035,7 +13611,6 @@
       }
     },
     "Tap when you notice your mind has wandered. Tap with two fingers to pause." : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -13095,6 +13670,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En toucher un commence l’assise. La question revient après."
+          }
+        }
+      }
+    },
+    "Taps stop counting, so the glass can rest on a cushion" : {
+      "comment" : "Gestures, on an iPhone: what laying it face down does to taps during a sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los toques dejan de contar, así la pantalla puede descansar sobre un cojín"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les touchers ne comptent plus, l’écran peut reposer sur un coussin"
           }
         }
       }
@@ -14347,6 +14939,40 @@
         }
       }
     },
+    "To discard a sit that shouldn't count, pause it and choose Discard sit. It asks first, so nothing is lost by accident, and a discarded sit leaves no ring. Settings has this list too, under Gestures." : {
+      "comment" : "Guide, Gestures: under the list, about discarding from the paused screen and where else the list is",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para descartar una sesión que no debe contar, pausa la sesión y elige Descartar la sesión. Primero pregunta, así que nada se pierde por accidente, y una sesión descartada no deja ningún anillo. Esta lista también está en Ajustes, en Gestos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour abandonner une assise qui ne doit pas compter, mets-la en pause et choisis Abandonner l’assise. Une confirmation est demandée, donc rien ne se perd par accident, et une assise abandonnée ne laisse aucun cerne. Cette liste se trouve aussi dans Réglages, sous Gestes."
+          }
+        }
+      }
+    },
+    "To discard a sit, pause it and choose Discard sit; it asks first, so nothing is lost by accident. A discarded sit leaves no ring." : {
+      "comment" : "Settings, Gestures: under the gestures of a sit, about discarding from the paused screen",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para descartar una sesión, pausa y elige Descartar la sesión; primero pregunta, así que nada se pierde por accidente. Una sesión descartada no deja ningún anillo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour abandonner une assise, mets-la en pause et choisis Abandonner l’assise ; une confirmation est demandée, donc rien ne se perd par accident. Une assise abandonnée ne laisse aucun cerne."
+          }
+        }
+      }
+    },
     "To give the mind a little more to hold, count the breaths: one, two, up to ten, then start again at one. If you lose count or go past ten, you've drifted. That's fine: begin again at one." : {
       "localizations" : {
         "es" : {
@@ -14684,6 +15310,23 @@
         }
       }
     },
+    "Two-finger tap" : {
+      "comment" : "Gestures: how to pause",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque con dos dedos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher à deux doigts"
+          }
+        }
+      }
+    },
     "Under Days, set one time for every day, or give each day its own time or leave it out." : {
       "comment" : "Settings, Reminder, the footer: how to set the days; 'Days' names the control above",
       "localizations" : {
@@ -14764,6 +15407,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler l’assise"
+          }
+        }
+      }
+    },
+    "Undo the last return" : {
+      "comment" : "Gestures: what a double tap or double click does during a sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deshacer el último regreso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler le dernier retour"
+          }
+        }
+      }
+    },
+    "Undo the last sit kept, or redo it" : {
+      "comment" : "Gestures, on an iPhone: what shaking does after a sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deshacer la última sesión guardada, o rehacerla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler la dernière assise gardée, ou la rétablir"
           }
         }
       }
@@ -15323,6 +16000,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec des AirPods qui suivent les mouvements de ta tête, les sons peuvent aussi rester à leur place dans la pièce quand tu tournes la tête. Cela demande une fois l’accès aux mouvements."
+          }
+        }
+      }
+    },
+    "With a keyboard" : {
+      "comment" : "Settings, Gestures, on an iPad: the heading over the keyboard shortcuts of a sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un teclado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec un clavier"
           }
         }
       }

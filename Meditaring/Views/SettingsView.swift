@@ -70,6 +70,12 @@ struct SettingsView: View {
                             startedOver()
                         })
                     }
+                    NavigationLink {
+                        GesturesView()
+                    } label: {
+                        Label(String(localized: "Gestures", comment: "Settings: the row, and the page it opens, listing every gesture; also the guide's section on them"),
+                              systemImage: "hand.tap")
+                    }
                     row("About", systemImage: "info.circle", value: SiteLinks.version) { AboutView() }
                 }
             }
@@ -98,6 +104,7 @@ struct SettingsView: View {
         case "reminder": AnyView(ReminderView())
         case "fineTuning": AnyView(FineTuningView())
         case "yourSits": AnyView(YourSitsView())
+        case "gestures": AnyView(GesturesView())
         case "about": AnyView(AboutView())
         default: nil
         }

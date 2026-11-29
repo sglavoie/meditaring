@@ -25,7 +25,7 @@ struct SessionLayer: View {
 
 /// Deliberately almost nothing: a black screen (OLED pixels off) that's one big catch button.
 /// It's built to be used with eyes closed; sound and haptics carry the breath. A two-finger tap
-/// pauses, and ending a sit early is done from the paused screen.
+/// pauses, and ending or discarding a sit early is done from the paused screen.
 struct SessionView: View {
     let session: SessionController
     let tree: TreeData
@@ -155,7 +155,8 @@ struct SessionView: View {
                 OpeningRipple { opened = true }
             }
             TapRipplesView(ripples: $ripples)
-            SitKeys(onReturn: session.screenTapped, onUndo: { session.undoCatch() }, onPause: session.screenPaused)
+            SitKeys(onReturn: session.screenTapped, onUndo: { session.undoCatch() }, onPause: session.screenPaused,
+                    onDiscard: session.askToDiscard)
             SitTouchSurface(onTap: tapped, onDoubleTap: doubleTapped, onTwoFingerTap: session.screenPaused)
                 .ignoresSafeArea()
         }
@@ -170,11 +171,14 @@ struct SessionView: View {
         .accessibilityLabel(shownWhy.map { String(localized: "Meditation in progress. You wrote: \($0). \(prompt)", comment: "VoiceOver, the sit screen: while the meditator's own reason for sitting shows, then what the screen says now ('feel the feet', or the breath's step)") }
                             ?? String(localized: "Meditation in progress. \(prompt)", comment: "VoiceOver, the sit screen: then what the screen says now ('feel the feet', or the breath's step)"))
         .accessibilityHint(Hardware.isMac
-            ? Text("Click or press Space when you notice your mind has wandered. Double-click or press Command-Z to undo the last return. Press Escape to pause.", comment: "VoiceOver, the sit screen on a Mac: how to mark a return, take the last one back, and pause")
+            ? Text("Click or press Space when you notice your mind has wandered. Double-click or press Command-Z to undo the last return. Press Escape to pause, or Command-Delete to discard the sit.", comment: "VoiceOver, the sit screen on a Mac: how to mark a return, take the last one back, pause, and discard the sit")
             : Text("Tap when you notice your mind has wandered. Double-tap to undo the last return. Tap with two fingers to pause.", comment: "VoiceOver, the sit screen: how to mark a return, take the last one back, and pause"))
         .accessibilityAddTraits(.allowsDirectInteraction)
         .accessibilityAction(named: Text("Undo last return", comment: "VoiceOver, the sit screen: an action that takes back the last return marked")) {
             session.undoCatch()
+        }
+        .accessibilityAction(named: Text("Discard sit", comment: "VoiceOver, the sit screen: an action that pauses the sit and asks whether to discard it")) {
+            session.askToDiscard()
         }
         .accessibilityAction(.magicTap) { session.pause() }
         .accessibilityAction(.escape) { session.pause() }
