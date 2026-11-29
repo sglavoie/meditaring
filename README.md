@@ -32,7 +32,7 @@ Six practices, each with its own tree in its own wood:
 - [Practices](docs/practices.md): the practices, counting breaths, breath timing, the breath cue
   and open-ended sits.
 - [Sound and haptics](docs/sound-and-haptics.md): how sits play, on silent, face down, minute bells,
-  the return sound, background sound and headphones.
+  the return sound, background sound, headphones, and rendering every sound to a file to hear it.
 - [Sitting](docs/sitting.md): opening and closing a sit, catching a drift, the breath light, pausing
   and ending early, sitting on after the bell, the summary and fixing a sit.
 - [The tree](docs/tree.md): the tree up close, stats, a year of rings, the app icon, widgets, Siri
@@ -64,6 +64,8 @@ and `jq`. The `.xcodeproj` is generated and not committed.
 | `just mac` | Build, sign and open the Mac app (Mac Catalyst) |
 | `just mac-dev` | Build and open Meditaring Dev on the Mac, with sample history and no iCloud |
 | `just mac-build` | Compile the Mac app without signing it |
+| `just sounds [name…]` | Render every synthesized sound, or those named (globs work), to `build-sounds/NAME.wav` with the app's own code (see [Hearing the sounds](docs/sound-and-haptics.md#hearing-the-sounds)) |
+| `just sound name…` | Render the sounds named and play them; `just sound-compare` plays the previous render first, and `just sounds-list` lists the names |
 | `just voice` | Clean, trim, level and bundle each language's sets of spoken focus names in `Design/Voice/raw/<lang>` |
 | `just website` | Serve the website (`website/`, meditaring.sglavoie.com) locally |
 | `just website-deploy` | Check and publish the website; a push to `main` that changes it does this too |

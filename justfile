@@ -324,6 +324,26 @@ icon:
     resvg -w 336 -h 336 Design/Logo/launch-drop.svg "$drop/LaunchDrop@2x.png"
     resvg -w 504 -h 504 Design/Logo/launch-drop.svg "$drop/LaunchDrop@3x.png"
 
+# Render the app's synthesized sounds to build-sounds/NAME.wav with its own code: all, or the names or globs given ("return-*")
+[positional-arguments]
+sounds *names:
+    scripts/sounds.sh render "$@"
+
+# List every synthesized sound by file name, or those matching the names or globs given
+[positional-arguments]
+sounds-list *names:
+    scripts/sounds.sh list "$@"
+
+# Render the sounds named (or matching a glob) and play each in turn
+[positional-arguments]
+sound +names:
+    scripts/sounds.sh play "$@"
+
+# Render the sounds named again, then play the previous render of each and the new one, to hear a tweak
+[positional-arguments]
+sound-compare +names:
+    scripts/sounds.sh compare "$@"
+
 # Trim, level and bundle the spoken focus names: per language, one folder per set in Design/Voice/raw/<lang>, one file per line of lines/<lang>.txt
 voice:
     #!/usr/bin/env bash
@@ -486,7 +506,7 @@ website-deploy:
 
 # Remove build output and the generated project
 clean:
-    rm -rf {{derived}} {{dev_derived}} {{mac_derived}} {{mac_derived}}-dev {{project}}
+    rm -rf {{derived}} {{dev_derived}} {{mac_derived}} {{mac_derived}}-dev build-sounds {{project}}
 
 [private]
 _sim-udid:

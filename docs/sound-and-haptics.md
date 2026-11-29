@@ -107,3 +107,41 @@ asks for Motion & Fitness once, when turned on, so a sit never stops to ask; it'
 The sit is still synthesized as one render, split into five parts (`SitStem`): whichever part's node
 is pulled first renders the next frames of all of them, and each reads its own copy, so the sample
 clock still counts every frame once. If the placed graph can't start, the sit plays unplaced.
+
+## Hearing the sounds
+
+Every sound the app synthesizes can be rendered to a WAV file and listened to outside the app,
+to judge it or tweak it. `just sounds` renders them all into `build-sounds/`, one file per sound,
+named for it; `just sounds-list` lists the names with what each one is:
+
+| Files | What |
+|---|---|
+| `return-*` | the return sounds, and `return-undo`, a return taken back |
+| `minute-*` | the bells each minute |
+| `closing-bell` | the bell that ends a sit |
+| `count-bell-01` … `10`, `count-bells-sequence` | natural breath's counting bells, one by one at the default 6 s pace, and a sit's ten counts and back to one |
+| `focus-tone-*`, `focus-bells-*` | the soft tone before each focus of a body scan, loving-kindness or open awareness, laid 5 s apart, and the rising bells as Settings previews them |
+| `breath-sigh-*`, `breath-box-*` | two breaths of the cyclic sigh and box breathing in each breath tone, at the default pitches and counts |
+| `background-*` | each background sound at the default volume, swelling in as in a sit: noises and tones for 20 s, bowls for 2 minutes, the bowl meditation for 5 |
+| `launch-ripple` | the drop and ripple as the app opens |
+| `tune-note-01` … `10`, `tune-home`, `tune-example` | the summary's tune: each return's note, the low C it ends on, and a tune of six returns |
+
+Name sounds to render only those, as names or globs: `just sounds 'minute-*' closing-bell`.
+`just sound NAME…` renders them and plays each in turn; `just sound-compare NAME…` renders them
+again and plays the previous render of each before the new one. A render being replaced is kept in
+`build-sounds/previous/`. So to tweak a sound, change it in the app's source (most are in
+`Session/BellSynth.swift`, `ReturnSounds.swift`, `SingingBowl.swift`, `BowlMeditation.swift`,
+`CountBell.swift`, `BreathTimbres.swift` and `SessionAudio.swift`), then
+`just sound-compare return-tingsha`. Set `SOUNDS_PLAYER` to play them with something else than
+`afplay`.
+
+The files are made by the app's own code, built with `scripts/sounds.sh` as a small Mac command-line
+tool (`scripts/sounds/main.swift`, rebuilt whenever a source it uses changes), so no simulator is
+needed and nothing opens. A sit's sounds come from the same renderer a sit plays from (`CueVoice`).
+Each file is 48 kHz mono at the level the phone's speaker plays it, unplaced: quiet sounds are
+quiet on purpose, so two files compare as they'd be heard in one sit, and each line printed gives
+the file's peak and RMS level. The bowls' strikes are random in a sit; here they're seeded the same
+every time (`just sounds --seed 3 …` for another pattern, `--seconds 60` for another
+background length). The spoken focus names and the human breath are recordings, already in
+`Design/Voice` and `Design/Breath`. A new sound needs a line in `scripts/sounds/main.swift`'s
+catalog, and a new source file it uses, a place in `scripts/sounds.sh`'s list.
