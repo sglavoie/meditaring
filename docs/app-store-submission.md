@@ -204,7 +204,8 @@ The accessibility website link is optional. A short accessibility section on the
 > On first launch, a short introduction asks for a one-minute sit: slide "Slide to begin" to the end
 > to start it, or tap "Look around first" or "Skip". Afterwards, choose a length on the home screen
 > and slide to begin. During a sit the screen is dark and is one big button: a one-finger tap marks
-> a "return" (noticing the mind has wandered), a two-finger tap pauses and offers End sit. When the
+> a "return" (noticing the mind has wandered), a double tap takes back the last return, and a
+> two-finger tap pauses and offers End sit and Discard sit. When the
 > phone is on silent, the app asks whether to sit with haptics only; choose Play Sound to hear the
 > cues. The first sit is one minute long; after that, the "∞ open" length ends whenever you choose.
 > When the bell rings, the screen stays dark until the phone is picked up or tapped, so eyes can

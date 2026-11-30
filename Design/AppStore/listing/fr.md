@@ -54,6 +54,7 @@ SANS LES YEUX
 • Touche l’écran n’importe où pour marquer un retour, ou appuie sur tes AirPods ; sur iPhone, aussi la commande de l’écran verrouillé, et sur Mac, un clic ou la barre d’espace
 • Sur iPhone, pose-le face contre la table pour méditer en silence
 • Touche à deux doigts pour faire une pause, ou appuie sur Échap sur Mac
+• Touche deux fois pour annuler un retour ; une assise commencée par mégarde peut être abandonnée
 • Une cloche à chaque minute, un bruit de fond, des sons ou des bols chantants, tous synthétisés sur ton appareil
 
 DOUX PAR NATURE
@@ -76,23 +77,16 @@ L’essentiel de Meditaring a été écrit avec l’IA (Claude, d’Anthropic). 
 
 ## What's new (4000)
 
-For version 1.1, the first update since 1.0: what people updating from 1.0 get. It goes on the
-iOS version. The macOS version is the Mac's first, so App Store Connect may not ask for it there;
-if it does, paste the same text.
+For version 1.2: what people updating from 1.1 get. Paste it on both the iOS and the macOS version.
 
 ```
-Meditaring parle maintenant français et espagnol, et fonctionne sur iPad et Mac. Tes assises et tes réglages te suivent par ton propre iCloud : chaque appareil fait pousser les mêmes arbres.
+Un retour marqué par erreur peut maintenant être annulé, et une assise commencée par mégarde peut être abandonnée.
 
-• En français, en anglais et en espagnol, la voix comprise
-• Sur Mac, clique ou appuie sur la barre d’espace pour marquer un retour, et sur Échap pour faire une pause ; fais glisser un arbre ou utilise les flèches à côté pour passer d’une pratique à l’autre
-• Les réglages des pratiques et des sons te suivent d’un appareil à l’autre. Un point marque chaque réglage que tu as changé, et chaque pratique peut retrouver ses réglages d’origine
-• La respiration naturelle peut compter les respirations de un à dix
-• La respiration carrée a trois préréglages
-• Le scan corporel et la bienveillance marquent maintenant chaque étape par des cloches montantes ; la voix reste un choix, sous Signaux dans les réglages de la pratique
-• L’arbre de toute la pratique pousse en un seul bois, et Explorer s’ouvre de près
-• Chaque pratique a sa propre page dans le guide
-• Commencer le programme propose un rappel quotidien lié à un moment que tu vis déjà chaque jour
-• Exporte toutes tes assises en tableur et en copie complète, dans Réglages › Tes assises
-• Plus de séries : aucune assise n’est jamais perdue
-• Nouvelles polices : Literata et Atkinson Hyperlegible Next
+• Touche deux fois l’écran pour annuler le dernier retour ; sur Mac, double-clique ou appuie sur Commande-Z
+• Abandonne une assise depuis l’écran de pause : elle ne laisse aucun cerne, et l’app demande toujours avant
+• Tous les gestes et toutes les touches au même endroit, dans Réglages › Gestes
+• Restaure tes assises depuis la copie complète faite par Exporter tes assises, dans Réglages › Tes assises
+• L’arbre repose sur la page comme une tranche de bois, avec le bord de son écorce et une ombre ; sur iPhone, passe le doigt dessus pour sentir chaque cerne
+• Le retour Carillon sonne maintenant comme deux petites lames de métal frappées
+• Corrige un toucher qui pouvait mettre l’assise en pause, et quelques petits défauts
 ```

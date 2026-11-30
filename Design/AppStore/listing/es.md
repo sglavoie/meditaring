@@ -54,6 +54,7 @@ SIN MIRAR
 • Toca en cualquier parte para marcar un regreso, o pulsa tus AirPods; en el iPhone, también el control de la pantalla bloqueada, y en el Mac, un clic o la barra espaciadora
 • En el iPhone, ponlo boca abajo para meditar en silencio
 • Toca con dos dedos para pausar, o pulsa Esc en el Mac
+• Toca dos veces para deshacer un regreso; una sesión empezada sin querer se puede descartar
 • Una campana cada minuto, ruido de fondo, tonos o cuencos cantores, todo sintetizado en tu dispositivo
 
 AMABLE POR DISEÑO
@@ -76,23 +77,16 @@ Gran parte de Meditaring se escribió con IA (Claude, de Anthropic). La app no c
 
 ## What's new (4000)
 
-For version 1.1, the first update since 1.0: what people updating from 1.0 get. It goes on the
-iOS version. The macOS version is the Mac's first, so App Store Connect may not ask for it there;
-if it does, paste the same text.
+For version 1.2: what people updating from 1.1 get. Paste it on both the iOS and the macOS version.
 
 ```
-Meditaring ya habla francés y español, y funciona en iPad y Mac. Tus sesiones y ajustes te siguen a través de tu propio iCloud, así que cada dispositivo hace crecer los mismos árboles.
+Un regreso marcado por error ya se puede deshacer, y una sesión empezada sin querer se puede descartar.
 
-• En español, inglés y francés, con la voz incluida
-• En el Mac, haz clic o pulsa la barra espaciadora para marcar un regreso, y Esc para pausar; arrastra un árbol o usa las flechas a sus lados para pasar de una práctica a otra
-• Los ajustes de las prácticas y los sonidos te siguen de un dispositivo a otro. Un punto marca cada ajuste que has cambiado, y cada práctica puede volver a sus ajustes de origen
-• La respiración natural puede contar las respiraciones del uno al diez
-• La respiración cuadrada tiene tres ajustes predefinidos
-• El escaneo corporal y la bondad amorosa ahora marcan cada paso con campanas ascendentes; la voz sigue siendo una opción, en Señales dentro de los ajustes de la práctica
-• El árbol de toda la práctica crece como una sola madera, y Explorar se abre de cerca
-• Cada práctica tiene su propia página en la guía
-• Al empezar el plan, se ofrece un recordatorio diario unido a algo que ya haces cada día
-• Exporta todas tus sesiones como hoja de cálculo y como copia completa, en Ajustes › Tus sesiones
-• Ya no hay rachas: ninguna sesión se pierde nunca
-• Nuevas tipografías: Literata y Atkinson Hyperlegible Next
+• Toca dos veces para deshacer el último regreso; en el Mac, haz doble clic o pulsa Comando-Z
+• Descarta una sesión desde la pantalla de pausa: no deja ningún anillo, y siempre pregunta antes
+• Todos los gestos y teclas en un solo lugar, en Ajustes › Gestos
+• Restaura tus sesiones desde la copia completa hecha con Exportar tus sesiones, en Ajustes › Tus sesiones
+• El árbol descansa en la página como una rodaja de madera, con el borde de su corteza y su sombra; en el iPhone, pasa el dedo por encima para sentir cada anillo
+• El regreso Carillón suena ahora como dos pequeñas barras de metal golpeadas
+• Corrige un toque que podía pausar la sesión, y algunos detalles menores
 ```

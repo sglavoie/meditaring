@@ -58,6 +58,7 @@ EYES-FREE
 • Tap anywhere to mark a return, or press your AirPods; on iPhone, the Lock Screen control too, and on a Mac, a click or the space bar
 • On iPhone, lay it face down to sit in silence
 • Pause with a two-finger tap, or with Esc on a Mac
+• Double-tap to take back a return; a sit begun by mistake can be discarded
 • A bell each minute, background noise, tones or singing bowls, all synthesized on your device
 
 GENTLE BY DESIGN
@@ -80,23 +81,16 @@ Most of Meditaring was written with AI (Claude, by Anthropic). The app contains 
 
 ## What's new (4000)
 
-For version 1.1, the first update since 1.0: what people updating from 1.0 get. It goes on the
-iOS version. The macOS version is the Mac's first, so App Store Connect may not ask for it there;
-if it does, paste the same text.
+For version 1.2: what people updating from 1.1 get. Paste it on both the iOS and the macOS version.
 
 ```
-Meditaring now speaks French and Spanish, and runs on iPad and Mac. Your sits and settings follow you through your own iCloud, so every device grows the same trees.
+A return marked by mistake can now be taken back, and a sit begun by mistake can be let go.
 
-• In English, French and Spanish, the voice included
-• On a Mac, click or press the space bar to mark a return and press Esc to pause; drag a tree or use the arrows beside it to move between practices
-• Practice and sound settings follow you between devices. A dot marks each setting you've changed, and each practice can be reset to how it first was
-• Natural breath can count breaths from one to ten
-• Box breathing has three presets
-• Body scan and loving-kindness now mark each move with rising bells; the voice is still a choice under Cues in the practice's settings
-• The tree of all practice grows as one wood, and Explore opens up close
-• Each practice has its own page in the guide
-• Starting the plan offers a daily reminder tied to something you already do each day
-• Export every sit as a spreadsheet and a complete copy, under Settings › Your sits
-• Streaks are gone: no sit is ever lost
-• New typefaces: Literata and Atkinson Hyperlegible Next
+• Double-tap to take back the last return; on a Mac, double-click or press Command-Z
+• Discard a sit from the paused screen, so it leaves no ring; it always asks first
+• Every gesture and key in one place, under Settings › Gestures
+• Restore your sits from the complete copy made by Export your sits, under Settings › Your sits
+• The tree lies on the page like a slice of wood, with its bark edge and a shadow; on iPhone, run a finger across it to feel each ring
+• The Chime return now rings like two small struck metal bars
+• Fixes a tap that could pause a sit, and a few smaller things
 ```
