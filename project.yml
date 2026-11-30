@@ -16,7 +16,7 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     # The version people see on the App Store, and the build number, which every upload must raise.
     # Both reach the app and the widgets through their Info.plist, which must match.
-    MARKETING_VERSION: "1.1"
+    MARKETING_VERSION: "1.2"
     CURRENT_PROJECT_VERSION: "3"
     # The app's bundle identifier. The widgets and the App Group they share are named after it, so
     # `just device-dev` and `just sim-dev` override this one setting to build "Meditaring Dev".
