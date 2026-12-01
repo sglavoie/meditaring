@@ -45,10 +45,10 @@ Meditaring is an eyes-free meditation companion for iPhone, iPad and Mac. Sound 
 Every sit grows a ring on your tree. Wide rings for long sits, thin ones for short. After four weeks, rings settle into the heartwood. Missed days leave only a thin dormant line: the tree never withers.
 
 SIX PRACTICES
-• Natural breath
+• Natural breath, closing with good wishes for all beings if you like
 • Cyclic sigh: a nasal inhale, a short top-up, then a long exhale
 • Box breathing, at counts you choose
-• Body scan, guided part by part by a soft voice
+• Body scan, up from the feet, down from the head, or in sweeps as Vipassana courses teach it
 • Loving-kindness
 • Open awareness
 

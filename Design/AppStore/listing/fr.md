@@ -41,10 +41,10 @@ Meditaring est un compagnon de méditation qui se passe de tes yeux, sur iPhone,
 Chaque assise fait pousser un cerne sur ton arbre. Des cernes larges pour les longues assises, fins pour les courtes. Au bout de quatre semaines, ils se déposent dans le bois de cœur. Un jour sans assise ne laisse qu’une fine ligne de repos : l’arbre ne dépérit jamais.
 
 SIX PRATIQUES
-• Respiration naturelle
+• Respiration naturelle, avec des souhaits bienveillants pour tous les êtres à la fin si tu veux
 • Soupir cyclique : une inspiration par le nez, un petit complément, puis une longue expiration
 • Respiration carrée, aux temps que tu choisis
-• Scan corporel, guidé partie par partie par une voix douce
+• Scan corporel, en remontant depuis les pieds, en descendant depuis la tête, ou en balayages comme l’enseignent les cours de Vipassana
 • Bienveillance
 • Présence ouverte
 

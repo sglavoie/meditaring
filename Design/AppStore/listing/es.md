@@ -41,10 +41,10 @@ Meditaring es un compañero de meditación que no necesita tus ojos, en iPhone, 
 Cada sesión hace crecer un anillo en tu árbol. Anillos anchos para las sesiones largas, finos para las cortas. A las cuatro semanas, los anillos se asientan en el corazón de la madera. Los días sin sesión solo dejan una fina línea de reposo: el árbol nunca se marchita.
 
 SEIS PRÁCTICAS
-• Respiración natural
+• Respiración natural, con buenos deseos para todos los seres al cierre si quieres
 • Suspiro cíclico: una inhalación por la nariz, un breve complemento y una larga exhalación
 • Respiración cuadrada, con los tiempos que elijas
-• Escaneo corporal, guiado parte por parte por una voz suave
+• Escaneo corporal, subiendo desde los pies, bajando desde la cabeza o en recorridos como lo enseñan los cursos de Vipassana
 • Bondad amorosa
 • Conciencia abierta
 
