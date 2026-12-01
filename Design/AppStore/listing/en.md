@@ -88,6 +88,8 @@ A return marked by mistake can now be taken back, and a sit begun by mistake can
 
 • Double-tap to take back the last return; on a Mac, double-click or press Command-Z
 • Discard a sit from the paused screen, so it leaves no ring; it always asks first
+• Body scan can now go down from the head, or sweep head to feet and back again, as Vipassana courses teach it; sweeps can be open-ended
+• Natural breath and Body scan can close with a few minutes of good wishes for all beings, as Vipassana sits end with mettā
 • Every gesture and key in one place, under Settings › Gestures
 • Restore your sits from the complete copy made by Export your sits, under Settings › Your sits
 • The tree lies on the page like a slice of wood, with its bark edge and a shadow; on iPhone, run a finger across it to feel each ring

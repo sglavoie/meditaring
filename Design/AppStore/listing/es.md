@@ -84,6 +84,8 @@ Un regreso marcado por error ya se puede deshacer, y una sesión empezada sin qu
 
 • Toca dos veces para deshacer el último regreso; en el Mac, haz doble clic o pulsa Comando-Z
 • Descarta una sesión desde la pantalla de pausa: no deja ningún anillo, y siempre pregunta antes
+• El escaneo corporal ahora puede bajar desde la cabeza, o recorrer de la cabeza a los pies y de vuelta, como lo enseñan los cursos de Vipassana; los recorridos pueden ser libres
+• La respiración natural y el escaneo corporal pueden cerrar con unos minutos de buenos deseos para todos los seres, como las sesiones de Vipassana cierran con mettā
 • Todos los gestos y teclas en un solo lugar, en Ajustes › Gestos
 • Restaura tus sesiones desde la copia completa hecha con Exportar tus sesiones, en Ajustes › Tus sesiones
 • El árbol descansa en la página como una rodaja de madera, con el borde de su corteza y su sombra; en el iPhone, pasa el dedo por encima para sentir cada anillo

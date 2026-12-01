@@ -84,6 +84,8 @@ Un retour marqué par erreur peut maintenant être annulé, et une assise commen
 
 • Touche deux fois l’écran pour annuler le dernier retour ; sur Mac, double-clique ou appuie sur Commande-Z
 • Abandonne une assise depuis l’écran de pause : elle ne laisse aucun cerne, et l’app demande toujours avant
+• Le scan corporel peut maintenant descendre depuis la tête, ou balayer de la tête aux pieds et retour, comme l’enseignent les cours de Vipassana ; les balayages peuvent être libres
+• La respiration naturelle et le scan corporel peuvent finir par quelques minutes de souhaits bienveillants pour tous les êtres, comme les assises de Vipassana finissent par la mettā
 • Tous les gestes et toutes les touches au même endroit, dans Réglages › Gestes
 • Restaure tes assises depuis la copie complète faite par Exporter tes assises, dans Réglages › Tes assises
 • L’arbre repose sur la page comme une tranche de bois, avec le bord de son écorce et une ombre ; sur iPhone, passe le doigt dessus pour sentir chaque cerne

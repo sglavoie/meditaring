@@ -71,11 +71,14 @@ links: actions, not settings.
 | Count breaths | Natural breath | 1 | off | one practice | yes | |
 | Each breath (seconds a count lasts) | Natural breath (counting on) | 1 | 6 s | one practice | yes | N |
 | A bell at each count, A tap at each count | Natural breath (counting on) | 1 | both on | one practice | yes | L |
-| Cues (Rising bells / Voice) | Body scan, Loving-kindness | 1 | Rising bells | yes | yes | |
-| Parts | Body scan (bells) | 1 | 10 | one practice | yes | |
+| Pattern (Up / Down / Sweeps) | Body scan | 1 | Up | one practice | yes | |
+| Minutes a sweep | Body scan (Sweeps) | 1 | 3 min | one practice | yes | |
+| Cues (Rising bells / Voice) | Body scan (not Sweeps), Loving-kindness | 1 | Rising bells | yes | yes | |
+| Parts | Body scan (bells, not Sweeps) | 1 | 10 | one practice | yes | |
 | Speak at the start | Open awareness | 1 | on | one practice | yes | N |
 | Say "let it be" midway | Natural breath, Open awareness | 1 | on | yes | yes | R |
 | Voice volume (slider) | Natural breath, Open awareness, and Body scan and Loving-kindness with Voice | 1 | 0.6 | yes | yes | R, L |
+| Close with mettā, Minutes before the bell, Say "may all beings be well" | Natural breath, Body scan (not with an open length) | 1 | off, 2 min, on | yes | yes | L |
 | Breath cue (Tones / Haptics, and Human breath once recordings ship) | Cyclic sigh, Box breathing | 1 | Tones | yes | yes | R |
 | Breathing volume (slider) | Cyclic sigh, Box breathing (Human breath) | 1 | 0.6 | yes | yes | L |
 | Background sound (Off, noises, bowls, tones) | all six | 2 | Off | yes | yes | R |

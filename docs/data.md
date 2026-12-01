@@ -53,6 +53,9 @@ Every key the app keeps in `UserDefaults`, and in the App Group it shares with t
 | `sighTiming` | `3,6` | sync |
 | `breathCounting` (count breaths) | off, 6 s, bells and taps | sync |
 | `bodyScanParts` | 10 | sync |
+| `bodyScanPattern` (up, down or sweeps) | up | sync |
+| `bodyScanSweepMinutes` (one sweep, one way) | 3 | sync |
+| `mettaClose.`*practice* (closing wishes; Natural breath and Body scan only) | off, 2 min, voice on | sync |
 | `focusCue.`*practice* (rising bells or voice) | bells | sync |
 | `speaksFocuses.`*practice* | on | sync |
 | `voiceVolume.`*practice* | 0.6 | sync |

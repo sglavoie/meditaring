@@ -23,14 +23,17 @@ Six practices, each with its own tree in its own wood:
 - **Natural breath**: unpaced, with breaths to count if you like.
 - **Cyclic sigh**: a nasal inhale, a short top-up, then a long exhale.
 - **Box breathing**: four counts, or one of its presets.
-- **Body scan**: attention moves up through the body.
+- **Body scan**: attention moves up through the body, down from the head, or in repeated sweeps.
 - **Loving-kindness**: good wishes, from yourself out to all beings.
 - **Open awareness**: no anchor, from the opening tone to the bell.
 
+Natural breath and the body scan can close with a few minutes of good wishes for all beings, as
+Vipassana sits end with mettā.
+
 ## Docs
 
-- [Practices](docs/practices.md): the practices, counting breaths, breath timing, the breath cue
-  and open-ended sits.
+- [Practices](docs/practices.md): the practices, body scan's pattern, closing with mettā, counting
+  breaths, breath timing, the breath cue and open-ended sits.
 - [Sound and haptics](docs/sound-and-haptics.md): how sits play, on silent, face down, minute bells,
   the return sound, background sound, headphones, and rendering every sound to a file to hear it.
 - [Sitting](docs/sitting.md): opening and closing a sit, catching a drift, the breath light, pausing

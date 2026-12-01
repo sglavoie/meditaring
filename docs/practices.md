@@ -33,6 +33,49 @@ see [Design/Voice](../Design/Voice/README.md) and run `just voice`. The screen n
 too, and a return goes back to it. Each practice grows its own tree in its own
 wood, and the guide gives its steps and its own **Take care** notes.
 
+## Body scan's pattern
+
+Body scan's settings open with **Pattern** (`ScanPattern`): **Up**, the scan above, as
+Mindfulness-Based Stress Reduction teaches it; **Down**, the same parts from the head to the feet
+and then the whole body, the order Vipassana courses in U Ba Khin's and S. N. Goenka's tradition
+teach; and **Sweeps**, attention sweeping head to feet and back again, over and over.
+
+- **Down** keeps the cue chosen under **Cues**. With bells, they fall instead of rising, the pitch
+  saying how far down the scan is. With the voice, it names the usual ten parts from "face and
+  head" down to "feet", then "whole body". With the meditator's own number of parts the screen
+  counts them from the head ("part 1 of 5").
+- **Sweeps** sets **Minutes a sweep**, 1 to 10 (3 by default), for one way: three minutes down,
+  then three up, and so on. A sweep that would begin within 15 s of the rest isn't begun, so the
+  one before carries on; there's always at least one. The last minute or so (a quarter of the sit
+  at most) rests with the whole body. Only the turns are marked, with two taps and a bell: high as a
+  sweep leaves the head, low as it leaves the feet, and the one between for the whole body.
+  **Hear the turns** plays the three. Between them the sweep flows unmarked, so there are no parts
+  to choose and no voice: **Cues** and **Parts** are hidden while Sweeps is chosen. The sit screen
+  reads "sweeping down", "sweeping up", then "feel the whole body". Sweeps set their own pace, so
+  unlike the other body scans they can be **∞ open**: they loop until the sit is ended, with no
+  whole-body rest, since there's no bell to rest before.
+
+In the plan, each move through the focuses is a mark (`SessionPlan.mark(_:)`): when it begins,
+which focus it is and which bell marks it. The bells, the soft tones, the voice and the taps all
+follow the marks, so a pattern changes only the marks.
+
+## Closing with mettā
+
+Natural breath and Body scan can end with **Close with mettā** (`MettaClose`, off by default),
+under **Closing** in their settings: the last 1 to 3 minutes (**Minutes before the bell**, 2 by
+default) turn to good wishes for all beings, as Vipassana courses end each sit. Loving-kindness's
+highest bell, the one for all beings, and two taps mark the turn; 1.5 s later the voice says "may
+all beings be well", unless **Say "may all beings be well"** is off or the sit is haptics only. It
+shares the practice's **Voice volume**, recording sets and synthesized fallback; Body scan shows a
+volume slider beside it when its cues don't already. The sit screen shows the wish.
+
+The close never takes more than two fifths of the sit. The practice shares only the time before it:
+a body scan's parts, or its sweeps and whole-body rest, end where the close begins, and a counted
+breath hands its count back before it rather than before the bell. Midway's "let it be" is
+halfway through the whole sit, so it always comes first. **Keep sitting after the bell** sits on
+unguided after the close. An open-ended sit has no end to count back from, so it never closes this
+way: the section is dimmed, with a note, while the practice's length is ∞.
+
 Natural breath and open awareness have no cues once they begin, so they can carry the allowing
 instruction into the sit instead: **Say "let it be" midway** in their settings has the voice say
 it once, halfway through, with no tone before it, since a tone means attention moves on. It lands
@@ -93,6 +136,7 @@ two-finger tap then **End sit**. How long it lasted is kept all the same and gro
 counts as a full sit, since ending it is how it's meant to end, and plans no length, so its ring
 shows no **Planned**. The Lock Screen and the Live Activity count up instead of down. Minute bells
 still ring if they're on. Midway has no meaning without a length, so **Say "let it be" midway** stays
-quiet, and **Keep sitting after the bell** has nothing to follow. Body scan and loving-kindness
-share the sit equally between their focuses, so they need a length and don't offer it. A sit left
+quiet, and **Keep sitting after the bell** has nothing to follow, nor does a closing mettā count back
+from anything. Body scan and loving-kindness share the sit equally between their focuses, so they
+need a length and don't offer it, except a body scan in sweeps, which keeps its own pace. A sit left
 running ends on its own after 3 hours: the bell rings and the sit is kept.

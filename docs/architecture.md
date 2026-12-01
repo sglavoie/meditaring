@@ -140,6 +140,9 @@ How the code is laid out, and what still needs a real device. Back to the [READM
 - A year's tune with real history (`MEDITARING_DEBUG_YEAR=1`).
 - Face down for silence: whether the accelerometer keeps reporting with the phone locked, and how
   the taps feel through a cushion.
+- Body scan's sweeps and the closing mettā: whether the turn bells read as head and feet with eyes
+  closed, whether the whole-body bell is told apart from them, and the synthesized "may all beings
+  be well" until it's recorded in each language.
 - The line above the lengths: whether a long one (box breathing with a background sound and minute
   bells) wraps cleanly onto two lines on the smallest phones.
 - The trunk marks as icons in menus and in the toolbar, at their small sizes, in light and dark.
