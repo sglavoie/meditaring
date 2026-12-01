@@ -85,4 +85,5 @@ Dos prácticas de los cursos de Vipassana llegan a Meditaring.
 • El escaneo corporal ahora puede bajar desde la cabeza, o recorrer de la cabeza a los pies y de vuelta, como lo enseñan los cursos de Vipassana; elige el patrón en sus ajustes
 • Los recorridos llevan su propio ritmo, así que un escaneo con recorridos puede ser de duración libre
 • La respiración natural y el escaneo corporal pueden cerrar con uno a tres minutos de mettā, buenos deseos para todos los seres, abiertos por una campana suave y, si quieres, un «que todos los seres estén bien» en voz baja
+• La voz que nombra cada parte del cuerpo y cada persona es ahora una grabación, no una voz sintética
 ```
