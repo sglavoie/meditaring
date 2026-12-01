@@ -77,18 +77,12 @@ Gran parte de Meditaring se escribió con IA (Claude, de Anthropic). La app no c
 
 ## What's new (4000)
 
-For version 1.2: what people updating from 1.1 get. Paste it on both the iOS and the macOS version.
+For version 1.3: what people updating from 1.2 get. Paste it on both the iOS and the macOS version.
 
 ```
-Un regreso marcado por error ya se puede deshacer, y una sesión empezada sin querer se puede descartar.
+Dos prácticas de los cursos de Vipassana llegan a Meditaring.
 
-• Toca dos veces para deshacer el último regreso; en el Mac, haz doble clic o pulsa Comando-Z
-• Descarta una sesión desde la pantalla de pausa: no deja ningún anillo, y siempre pregunta antes
-• El escaneo corporal ahora puede bajar desde la cabeza, o recorrer de la cabeza a los pies y de vuelta, como lo enseñan los cursos de Vipassana; los recorridos pueden ser libres
-• La respiración natural y el escaneo corporal pueden cerrar con unos minutos de buenos deseos para todos los seres, como las sesiones de Vipassana cierran con mettā
-• Todos los gestos y teclas en un solo lugar, en Ajustes › Gestos
-• Restaura tus sesiones desde la copia completa hecha con Exportar tus sesiones, en Ajustes › Tus sesiones
-• El árbol descansa en la página como una rodaja de madera, con el borde de su corteza y su sombra; en el iPhone, pasa el dedo por encima para sentir cada anillo
-• El regreso Carillón suena ahora como dos pequeñas barras de metal golpeadas
-• Corrige un toque que podía pausar la sesión, y algunos detalles menores
+• El escaneo corporal ahora puede bajar desde la cabeza, o recorrer de la cabeza a los pies y de vuelta, como lo enseñan los cursos de Vipassana; elige el patrón en sus ajustes
+• Los recorridos llevan su propio ritmo, así que un escaneo con recorridos puede ser de duración libre
+• La respiración natural y el escaneo corporal pueden cerrar con uno a tres minutos de mettā, buenos deseos para todos los seres, abiertos por una campana suave y, si quieres, un «que todos los seres estén bien» en voz baja
 ```

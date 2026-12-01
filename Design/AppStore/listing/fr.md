@@ -77,18 +77,12 @@ L’essentiel de Meditaring a été écrit avec l’IA (Claude, d’Anthropic). 
 
 ## What's new (4000)
 
-For version 1.2: what people updating from 1.1 get. Paste it on both the iOS and the macOS version.
+For version 1.3: what people updating from 1.2 get. Paste it on both the iOS and the macOS version.
 
 ```
-Un retour marqué par erreur peut maintenant être annulé, et une assise commencée par mégarde peut être abandonnée.
+Deux pratiques des cours de Vipassana arrivent dans Meditaring.
 
-• Touche deux fois l’écran pour annuler le dernier retour ; sur Mac, double-clique ou appuie sur Commande-Z
-• Abandonne une assise depuis l’écran de pause : elle ne laisse aucun cerne, et l’app demande toujours avant
-• Le scan corporel peut maintenant descendre depuis la tête, ou balayer de la tête aux pieds et retour, comme l’enseignent les cours de Vipassana ; les balayages peuvent être libres
-• La respiration naturelle et le scan corporel peuvent finir par quelques minutes de souhaits bienveillants pour tous les êtres, comme les assises de Vipassana finissent par la mettā
-• Tous les gestes et toutes les touches au même endroit, dans Réglages › Gestes
-• Restaure tes assises depuis la copie complète faite par Exporter tes assises, dans Réglages › Tes assises
-• L’arbre repose sur la page comme une tranche de bois, avec le bord de son écorce et une ombre ; sur iPhone, passe le doigt dessus pour sentir chaque cerne
-• Le retour Carillon sonne maintenant comme deux petites lames de métal frappées
-• Corrige un toucher qui pouvait mettre l’assise en pause, et quelques petits défauts
+• Le scan corporel peut maintenant descendre depuis la tête, ou balayer de la tête aux pieds et retour, comme l’enseignent les cours de Vipassana ; choisis le parcours dans ses réglages
+• Les balayages gardent leur propre rythme : un scan en balayages peut donc être de durée libre
+• La respiration naturelle et le scan corporel peuvent finir par une à trois minutes de mettā, des souhaits bienveillants pour tous les êtres, ouvertes par une cloche douce et, si tu veux, un « que tous les êtres soient heureux » à voix basse
 ```

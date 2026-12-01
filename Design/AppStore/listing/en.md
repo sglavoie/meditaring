@@ -81,18 +81,12 @@ Most of Meditaring was written with AI (Claude, by Anthropic). The app contains 
 
 ## What's new (4000)
 
-For version 1.2: what people updating from 1.1 get. Paste it on both the iOS and the macOS version.
+For version 1.3: what people updating from 1.2 get. Paste it on both the iOS and the macOS version.
 
 ```
-A return marked by mistake can now be taken back, and a sit begun by mistake can be let go.
+Two practices from Vipassana courses come to Meditaring.
 
-• Double-tap to take back the last return; on a Mac, double-click or press Command-Z
-• Discard a sit from the paused screen, so it leaves no ring; it always asks first
-• Body scan can now go down from the head, or sweep head to feet and back again, as Vipassana courses teach it; sweeps can be open-ended
-• Natural breath and Body scan can close with a few minutes of good wishes for all beings, as Vipassana sits end with mettā
-• Every gesture and key in one place, under Settings › Gestures
-• Restore your sits from the complete copy made by Export your sits, under Settings › Your sits
-• The tree lies on the page like a slice of wood, with its bark edge and a shadow; on iPhone, run a finger across it to feel each ring
-• The Chime return now rings like two small struck metal bars
-• Fixes a tap that could pause a sit, and a few smaller things
+• Body scan can now go down from the head, or sweep head to feet and back again, as Vipassana courses teach it; choose the pattern in its settings
+• Sweeps keep their own pace, so a sweeping body scan can be open-ended
+• Natural breath and Body scan can close with one to three minutes of mettā, good wishes for all beings, opened by a soft bell and, if you like, a quiet "may all beings be well"
 ```

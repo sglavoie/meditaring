@@ -139,7 +139,7 @@ Before submitting the build that carries it:
   before deploying.
 - **Push environment:** `Meditaring.entitlements` says `aps-environment: development`; exporting
   re-signs it as `production`. `just archive` checks this and fails if it doesn't.
-- **Versions:** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (1.2 next; 1.0 went up as build 2, 1.1 as build 3; each live version has a `v<version>` tag),
+- **Versions:** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (1.3 next; 1.0 went up as build 2, 1.1 as build 3, 1.2 as build 4; each live version has a `v<version>` tag),
   read by both targets' Info.plist. Each upload needs a higher build number; a new version number
   can start again at 1. (Until November 9 the Info.plist hardcoded 1.0 (1), so raising the build in
   `project.yml` did nothing.)
