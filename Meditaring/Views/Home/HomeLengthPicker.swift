@@ -78,7 +78,7 @@ extension LengthChoice {
         let key = TreeScope.mode(mode).storageKey
         let start = LengthChoice.migrating(minutes: defaults.object(forKey: "sessionMinutes.\(key)") as? Int)
         let choice = LengthChoice(slot: defaults.object(forKey: LengthChoice.storageKey(key)) as? Int ?? start.slot)
-            .available(for: mode)
+            .available(for: mode, defaults: defaults)
         let lengths = defaults.string(forKey: SitLengths.storageKey).flatMap(SitLengths.init(rawValue:)) ?? SitLengths()
         let custom = defaults.object(forKey: LengthChoice.customKey(key)) as? Int ?? start.custom
         return choice.minutes(lengths: lengths, custom: custom)

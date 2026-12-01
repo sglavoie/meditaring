@@ -162,6 +162,11 @@ final class SessionController {
     @ObservationIgnored private var speech: FocusSpeech?
     /// Whether this sit names its focuses, apart from `speech`, which may be there for the reminder alone.
     @ObservationIgnored private var namesFocuses = false
+    /// What the voice says for each focus, in the order this sit takes them: a scan from the head
+    /// says the parts from the head down.
+    @ObservationIgnored private var focusWords: [String] = []
+    /// Whether this sit's voice says the closing wish as its close begins.
+    @ObservationIgnored private var saysWish = false
     /// Starts the sit once the meditator has said how they feel, or skipped it.
     @ObservationIgnored private var pendingBegin: ((Mood?) -> Void)?
     /// Whether this sit asks how the meditator feels, before and after.
@@ -205,6 +210,8 @@ final class SessionController {
                keepSitting: Bool = false, faceDownSilences: Bool = true, minuteBells: Bool = false, minuteBell: MinuteBell = .standard,
                returnSound: ReturnSound = .standard,
                speaksFocuses: Bool = true, focusCue: FocusCue = .default, focusParts: Int = FocusParts.standard,
+               scanPattern: ScanPattern = .default, sweepMinutes: Int = SweepMinutes.standard,
+               mettaClose: MettaClose = MettaClose(),
                remindsToAllow: Bool = false,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
@@ -220,14 +227,23 @@ final class SessionController {
         let hapticsOnly = hapticsOnly && Hardware.hasHaptics
         let returnSound = ReturnSound.playable(returnSound)
         let faceDownSilences = faceDownSilences && Hardware.hasHaptics
+        // Only Body scan has a pattern. Its sweeps are marked by bells at the turns, whatever its cue.
+        let scan = mode.choosesParts ? scanPattern : .default
+        let sweeps = scan == .sweeps
         let plan = SessionPlan(minutes: minutes, pattern: mode.pattern(box: box, sigh: sigh),
-                               focuses: mode.focusCount(cue: focusCue, parts: focusParts), continuesAfterBell: keepSitting, minuteBells: minuteBells,
+                               focuses: mode.focusCount(cue: sweeps ? .bells : focusCue, parts: focusParts), continuesAfterBell: keepSitting, minuteBells: minuteBells,
                                reminder: remindsToAllow && mode.allowingReminder != nil && !hapticsOnly,
-                               countSeconds: mode.countsBreaths && counting.isOn ? Double(counting.seconds) : nil)
+                               countSeconds: mode.countsBreaths && counting.isOn ? Double(counting.seconds) : nil,
+                               sweepSeconds: sweeps ? Double(SweepMinutes.clamped(sweepMinutes) * 60) : nil,
+                               focusesFall: scan == .down,
+                               closeSeconds: mettaClose.isOn && mode.offersMettaClose ? Double(mettaClose.minutes * 60) : 0)
         // A practice with steps names them only when the voice marks them, rather than bells.
-        let focusBells = mode.hasSteps && focusCue == .bells
-        let namesFocuses = (mode.hasSteps ? focusCue == .voice : speaksFocuses) && !hapticsOnly && !mode.focuses.isEmpty
-        let voice = voiceClips(for: mode, focuses: namesFocuses, reminder: plan.reminderAt != nil, volume: voiceVolume)
+        let focusBells = mode.hasSteps && (focusCue == .bells || sweeps)
+        let namesFocuses = (mode.hasSteps ? focusCue == .voice && !sweeps : speaksFocuses) && !hapticsOnly && !mode.focuses.isEmpty
+        let order = mode.focusOrder(count: plan.focuses, falling: plan.focusesFall)
+        let saysWish = plan.closeStart != nil && mettaClose.speaks && !hapticsOnly
+        let voice = voiceClips(for: mode, focuses: namesFocuses ? order : [], reminder: plan.reminderAt != nil,
+                               wish: saysWish, volume: voiceVolume)
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
@@ -239,6 +255,7 @@ final class SessionController {
                             audible: !hapticsOnly,
                             voice: namesFocuses ? voice.map { ($0.focuses, $0.level) } : nil,
                             reminder: plan.reminderAt != nil ? voice.map { ($0.reminder, $0.level) } : nil,
+                            wish: saysWish ? voice.map { ($0.wish, $0.level) } : nil,
                             breath: breathSound == .human && !hapticsOnly && plan.pattern != nil
                                 ? breathRecordings(for: mode, plan: plan, volume: breathVolume) : nil,
                             startAt: startAt, spatial: spatial, followsHead: followsHead) { [weak self] cause in
@@ -273,7 +290,11 @@ final class SessionController {
         self.returnSound = returnSound
         // Recordings play from the audio itself; the synthesized voice only fills in for missing ones.
         self.namesFocuses = namesFocuses
+        let spoken = mode.spokenFocuses
+        focusWords = order.map { spoken.indices.contains($0) ? spoken[$0] : "" }
+        self.saysWish = saysWish
         speech = (namesFocuses && !audio.clips.isComplete) || (plan.reminderAt != nil && !audio.hasReminderClip)
+            || (saysWish && !audio.hasWishClip)
             ? FocusSpeech(volume: voiceVolume) : nil
         catches = CatchLog()
         lastReturnChimed = false
@@ -575,6 +596,7 @@ final class SessionController {
                     haptics.cue(moment.phase, strength: moment.phase.isBreathStep ? plan.breathCue(at: elapsed) : 1)
                 }
                 if moment.phase == .focus { speakFocus() }
+                if moment.phase == .closing { speakWish() }
             }
             if moment.count != previousCount, moment.count > 0 { cueCount(moment.count) }
             if let at = plan.reminderAt, previousElapsed < at, elapsed >= at { speakReminder() }
@@ -743,12 +765,15 @@ final class SessionController {
     }
 
     /// The recordings this sit's voice reads from: one set for the whole sit, another than last time.
-    /// `focuses` asks for the focus names, `reminder` for the allowing reminder; nil when neither is wanted.
-    private func voiceClips(for mode: SessionMode, focuses: Bool,
-                            reminder: Bool, volume: Double) -> (focuses: [URL?], reminder: URL?, level: Double)? {
-        let names = focuses ? mode.focusClipNames : []
+    /// `focuses` asks for the focus names, by their index among the practice's, in the order the sit
+    /// says them; `reminder` for the allowing reminder, `wish` for the closing wish. Nil when none is wanted.
+    private func voiceClips(for mode: SessionMode, focuses: [Int], reminder: Bool, wish: Bool,
+                            volume: Double) -> (focuses: [URL?], reminder: URL?, wish: URL?, level: Double)? {
+        let clipNames = mode.focusClipNames
+        let names = focuses.compactMap { clipNames.indices.contains($0) ? clipNames[$0] : nil }
         let reminderName = reminder ? mode.allowingReminderClipName : nil
-        let needed = names + [reminderName].compactMap { $0 }
+        let wishName = wish ? MettaClose.clipName : nil
+        let needed = names + [reminderName, wishName].compactMap { $0 }
         guard !needed.isEmpty else { return nil }
         let defaults = UserDefaults.standard
         var random = SystemRandomNumberGenerator()
@@ -756,8 +781,9 @@ final class SessionController {
                                         using: &random)
         if let set = choice.set { defaults.set(set, forKey: VoiceSets.lastSetKey(mode)) }
         let urls = zip(choice.sources, needed).map { set, line in set.flatMap { VoiceSets.url(set: $0, line: line) } }
-        return (Array(urls.prefix(names.count)), reminderName == nil ? nil : urls.last!,
-                CueVoice.voiceLevel(volume: volume))
+        let reminderURL = reminderName == nil ? nil : urls[names.count]
+        let wishURL = wishName == nil ? nil : urls[urls.count - 1]
+        return (Array(urls.prefix(names.count)), reminderURL, wishURL, CueVoice.voiceLevel(volume: volume))
     }
 
     /// The set this sit breathes with: one for the whole sit, another than last time. Nil when the
@@ -775,10 +801,16 @@ final class SessionController {
     }
 
     private func speakFocus() {
-        let words = mode.spokenFocuses
+        let words = focusWords
         guard namesFocuses, let speech, !isFaceDown, words.indices.contains(moment.focus), audio?.clips.clip(for: moment.focus) == nil
         else { return }
         speech.speak(words[moment.focus])
+    }
+
+    /// The closing wish in the synthesized voice, when it has no recording.
+    private func speakWish() {
+        guard saysWish, let speech, !isFaceDown, audio?.hasWishClip == false else { return }
+        speech.speak(MettaClose.wish, delay: MettaClose.wishDelay)
     }
 
     /// The allowing reminder in the synthesized voice, when it has no recording.

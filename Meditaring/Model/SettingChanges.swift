@@ -70,8 +70,18 @@ struct SettingChanges {
 
     /// Whether any of the practice's own settings differ, as **Reset this practice** would put back.
     func practice(_ mode: SessionMode) -> Bool {
-        timing(mode) || counting(mode) || cues(mode) || voice(mode) || breathCue(mode)
-            || background(mode) || minuteBell(mode)
+        timing(mode) || counting(mode) || scanPattern(mode) || cues(mode) || voice(mode) || mettaClose(mode)
+            || breathCue(mode) || background(mode) || minuteBell(mode)
+    }
+
+    /// Body scan's pattern. The sweep's pace shows only once it sweeps, which is already a change.
+    func scanPattern(_ mode: SessionMode) -> Bool {
+        mode.choosesParts && ScanPattern.saved(defaults: defaults) != .default
+    }
+
+    /// The closing wishes, on being the change: their length and voice show only then.
+    func mettaClose(_ mode: SessionMode) -> Bool {
+        MettaClose.saved(mode, defaults: defaults).isOn
     }
 
     /// The cyclic sigh's two counts, or box breathing's four.
@@ -89,9 +99,9 @@ struct SettingChanges {
     }
 
     /// Body scan's and Loving-kindness's cues, with the parts while bells mark them and the voice's
-    /// volume while it speaks.
+    /// volume while it speaks. A body scan that sweeps has bells at its turns instead, and no cues to choose.
     func cues(_ mode: SessionMode) -> Bool {
-        guard mode.hasSteps else { return false }
+        guard mode.hasSteps, !(mode.choosesParts && ScanPattern.saved(defaults: defaults) == .sweeps) else { return false }
         switch FocusCue.saved(mode, defaults: defaults) {
         case .voice: return true
         case .bells:
@@ -141,11 +151,12 @@ struct SettingChanges {
             SessionController.minuteBellKey(mode),
             MinuteBell.storageKey(mode),
         ]
+        if mode.offersMettaClose { keys.append(MettaClose.storageKey(mode)) }
         switch mode {
         case .cyclicSigh: keys.append(SighTiming.storageKey)
         case .box: keys.append(BoxTiming.storageKey)
         case .natural: keys.append(BreathCounting.storageKey)
-        case .bodyScan: keys.append(FocusParts.storageKey)
+        case .bodyScan: keys += [FocusParts.storageKey, ScanPattern.storageKey, SweepMinutes.storageKey]
         case .lovingKindness, .openAwareness: break
         }
         return keys

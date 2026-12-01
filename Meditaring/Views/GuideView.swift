@@ -175,6 +175,7 @@ private struct GuidePage: View {
             Text("Resting attention on the breath is one of the oldest meditations there is. The Buddha taught it as \u{0101}n\u{0101}p\u{0101}nasati, mindfulness of breathing, and most traditions still begin here.")
             Text("The breath goes wherever you go, so there's always something to come back to.")
             Text("Counting breaths to ten is how Zen and Theravada teachers often start beginners. It makes drifting easy to notice: the count is lost.")
+            Text("Vipassana courses in the tradition of S. N. Goenka spend their first days here, with the breath felt at the nostrils, before turning to the body.")
         }
         GuideSection("When you drift") {
             Text("One moment you're feeling the breath, the next you're halfway through planning tomorrow. Noticing that is the practice. Let the thought be there a moment, then tap the screen and feel the next breath.")
@@ -183,6 +184,15 @@ private struct GuidePage: View {
             Text("Watching the breath can make it stiff, as if there were a right way to breathe. If that happens, feel it somewhere quieter, like the belly, and let it breathe itself.")
             Text("Whatever else comes, an itch, a worry, restlessness, can be there too. Nothing has to be fixed or pushed away for the sit to go well.")
             Text("If sleepiness comes, sitting a little taller or letting some light in through half-open eyes often helps.")
+        }
+        mettaCloseSection
+    }
+
+    /// How a sit can close with good wishes, for the practices that offer it.
+    @ViewBuilder private var mettaCloseSection: some View {
+        GuideSection("Closing with mettā") {
+            // The words quoted are `MettaClose.wish`, the voice's line: keep them in step.
+            Text("In this practice's settings, the last one to three minutes can turn to good wishes for all beings, as Vipassana courses end each sit. A soft bell marks the turn, and a quiet voice can say \u{201C}may all beings be well\u{201D}. Offer the wish silently, in whatever words feel true.")
         }
     }
 
@@ -250,9 +260,12 @@ private struct GuidePage: View {
     @ViewBuilder private var bodyScan: some View {
         GuideSection("The scan") {
             Text("Attention moves slowly up through the body, from the feet to the top of the head, then rests with the whole body until the bell. At each part, feel what's there: warmth, pressure, tingling, or nothing much at all. Nothing needs to change.")
+            Text("Watch how each sensation changes: it comes, shifts and passes, even the ones that seem to stay. You don't need to hold on to the pleasant ones or push the others away.")
+            Text("In this practice's settings, the scan can go down from the head instead, or sweep from the head to the feet and back again, over and over, until the last minute or so rests with the whole body.")
         }
         GuideSection("Cues") {
-            Text("A soft bell and two gentle taps mark each move. The bell rises a little each time, low at the feet and highest at the end, so you know where you are with your eyes closed.")
+            Text("A soft bell and two gentle taps mark each move. The bell rises a little each time, low at the feet and highest at the end, so you know where you are with your eyes closed. Going down, the bells fall instead.")
+            Text("In sweeps, only the turns are marked: a high bell as each sweep leaves the head, a low one as it leaves the feet, and one between them for the whole body. Sweeps set their own pace, so they can be open-ended.")
             Text("You choose how many parts the scan moves through, from \(FocusParts.range.lowerBound) to \(FocusParts.range.upperBound), in this practice's settings. With fewer, take in more of the body at each. The parts share the sit equally, so a longer sit gives each more time.")
             Text("If you'd rather hear each part named, choose the voice instead. It names the \(SessionMode.bodyScan.focuses.count) parts below, \u{201C}feet\u{201D}, \u{201C}lower legs\u{201D}, and so on.")
         }
@@ -261,6 +274,7 @@ private struct GuidePage: View {
         }
         GuideSection("Why this practice") {
             Text("The body scan comes from the Burmese vipassana tradition, where meditators sweep attention through the body part by part. Jon Kabat-Zinn made it the first practice of Mindfulness-Based Stress Reduction, which he began in 1979.")
+            Text("In Burma, Sayagyi U Ba Khin taught it as sweeps from the head to the feet and back, and his student S. N. Goenka took it to ten-day courses around the world. Vipassana means insight: seeing, sensation by sensation, that everything in the body changes. The Pali word for that changing is anicca.")
             Text("For many people a foot or a hand is easier to find than the breath, so the body scan is often where they start.")
         }
         GuideSection("When you drift") {
@@ -270,7 +284,9 @@ private struct GuidePage: View {
             Text("Sleepiness is common in a body scan. Sitting up, or opening the eyes a little, helps.")
             Text("A part with nothing to feel is fine. \u{201C}Nothing much\u{201D} is what's there, and noticing it counts.")
             Text("If a part hurts or is hard to stay with, move on early, or rest with the breath or the whole body instead.")
+            Text("If sweeps feel rushed, give each one more minutes. If a sweep comes to a part you can't feel, move on with it: the next sweep comes back.")
         }
+        mettaCloseSection
     }
 
     @ViewBuilder private var lovingKindness: some View {

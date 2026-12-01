@@ -5,13 +5,14 @@ enum BreathPhase: Sendable, Equatable {
     /// `holdIn` holds with full lungs, `holdOut` with empty ones.
     /// `overtime` follows the bell when the meditator chose to keep sitting: unpaced, until they end it.
     /// `focus` rests attention on one of a practice's focuses, as `BreathMoment.focus` says which.
-    case settling, open, inhale, topUp, holdIn, exhale, holdOut, focus, overtime, finished
+    /// `closing` turns to good wishes for all beings in the last minutes before the bell.
+    case settling, open, inhale, topUp, holdIn, exhale, holdOut, focus, closing, overtime, finished
 
     /// Whether this is a step of a paced breath, which its tones, recordings or taps mark.
     var isBreathStep: Bool {
         switch self {
         case .inhale, .topUp, .holdIn, .exhale, .holdOut: true
-        case .settling, .open, .focus, .overtime, .finished: false
+        case .settling, .open, .focus, .closing, .overtime, .finished: false
         }
     }
 }
@@ -223,7 +224,8 @@ struct BreathMoment: Sendable, Equatable {
     var cycleIndex: Int
     /// Progress through the current phase, 0...1.
     var progress: Double
-    /// Zero-based index of the current focus while the phase is `focus`; 0 otherwise.
+    /// Zero-based index of the current focus while the phase is `focus`; 0 otherwise. In a scan that
+    /// sweeps, one of `SessionPlan.sweepDown`, `sweepUp` and `wholeBody`.
     var focus = 0
     /// The breath being counted, 1 to `BreathCounting.length`, while a counted sit is `open`; 0 otherwise.
     var count = 0
@@ -252,6 +254,13 @@ struct SessionPlan: Sendable, Equatable {
     var reminderAt: Double?
     /// Seconds each counted breath lasts, when an unpaced sit with no focuses counts its breaths; nil otherwise.
     var countSeconds: Double?
+    /// Seconds each sweep of a body scan takes, one way, when it sweeps; nil when the sit moves
+    /// through its focuses once, each for an equal share.
+    var sweepSeconds: Double?
+    /// Whether the focuses' bells fall from the first to the last rather than rise: a scan from the head down.
+    var focusesFall: Bool
+    /// Seconds of good wishes for all beings that close the sit, before the bell; 0 for none.
+    var closeSeconds: Double
 
     /// The longest a sit carries on past the bell before it ends on its own and is kept.
     static let overtimeLimit = 60.0 * 60
@@ -263,15 +272,36 @@ struct SessionPlan: Sendable, Equatable {
     /// A minute bell this close to the closing bell, either side, is left out so the two don't blur.
     static let minuteBellClearance = 10.0
 
+    /// A sweeping scan's focuses, as `BreathMoment.focus` names them: down from the head, up from
+    /// the feet, and the whole body at rest before the bell.
+    static let sweepDown = 0, sweepUp = 1, wholeBody = 2
+    static let sweepFocuses = 3
+    /// How long a sweeping scan rests with the whole body before the bell, at most, and the most of
+    /// the sit that rest takes.
+    static let restSeconds = 60.0
+    static let restShare = 0.25
+    /// A sweep that would begin closer than this to the rest isn't begun: the one before carries on.
+    static let sweepClearance = 15.0
+    /// The most of a sit the closing wishes take, so a short sit is still mostly its practice.
+    static let closeShare = 0.4
+
     /// `focuses` only applies to an unpaced sit: a paced one follows its breath instead.
     /// `reminder` asks for the allowing reminder halfway through; only an unpaced sit has one.
     /// Nil `minutes` makes the sit open-ended: it has no midway, so no reminder, and nothing to sit past.
     /// `countSeconds` counts the breaths at that pace; only an unpaced sit with no focuses counts them.
+    /// `sweepSeconds` sweeps the focuses (an unpaced sit with some) head to feet and back at that
+    /// pace instead of moving through them once; `focusesFall` has their bells fall rather than rise.
+    /// `closeSeconds` closes an unpaced sit with that long of good wishes before the bell, never
+    /// more than `closeShare` of it; an open-ended sit has no end to count back from, so it has none.
     init(minutes: Int?, pattern: BreathPattern?, focuses: Int = 0, leadIn: Double = 6,
          continuesAfterBell: Bool = false, minuteBells: Bool = false, reminder: Bool = false,
-         countSeconds: Double? = nil) {
+         countSeconds: Double? = nil, sweepSeconds: Double? = nil, focusesFall: Bool = false,
+         closeSeconds: Double = 0) {
         self.pattern = pattern
-        self.focuses = pattern == nil ? max(0, focuses) : 0
+        let sweeping = pattern == nil && focuses > 0 && (sweepSeconds ?? 0) > 0
+        self.sweepSeconds = sweeping ? sweepSeconds : nil
+        self.focuses = pattern == nil ? (sweeping ? Self.sweepFocuses : max(0, focuses)) : 0
+        self.focusesFall = focusesFall && !sweeping && self.focuses > 1
         self.countSeconds = pattern == nil && self.focuses == 0 ? countSeconds.flatMap { $0 > 0 ? $0 : nil } : nil
         self.leadIn = leadIn
         isOpenEnded = minutes == nil
@@ -286,6 +316,8 @@ struct SessionPlan: Sendable, Equatable {
             cycles = 0
             breathingDuration = max(1, seconds)
         }
+        self.closeSeconds = pattern == nil && minutes != nil && closeSeconds > 0
+            ? min(closeSeconds, breathingDuration * Self.closeShare) : 0
         reminderAt = reminder && pattern == nil && minutes != nil
             ? leadIn + Self.reminderOffset(breathingDuration: breathingDuration, minuteBells: minuteBells)
             : nil
@@ -306,6 +338,15 @@ struct SessionPlan: Sendable, Equatable {
 
     var totalDuration: Double { leadIn + breathingDuration }
 
+    /// The part of the breathing the practice itself has, before any closing wishes.
+    var guidedDuration: Double { breathingDuration - closeSeconds }
+
+    /// When the practice hands over to the closing wishes, or to the bell when there are none.
+    var guidedEnd: Double { leadIn + guidedDuration }
+
+    /// When the closing wishes begin; nil for a sit without them.
+    var closeStart: Double? { closeSeconds > 0 ? guidedEnd : nil }
+
     /// How long a paced sit takes to let go of its breath before the bell. Its tones, recordings,
     /// taps and light fade over this stretch, so the bell lands on a breath the meditator takes at
     /// their own pace: the sit hands the breath back rather than a note after it asking for that.
@@ -318,13 +359,13 @@ struct SessionPlan: Sendable, Equatable {
     /// its count go the same way, so the bell lands on a breath nobody is counting.
     var releaseDuration: Double {
         (pattern == nil && countSeconds == nil) || isOpenEnded ? 0
-            : min(Self.releaseSeconds, breathingDuration * Self.releaseShare)
+            : min(Self.releaseSeconds, guidedDuration * Self.releaseShare)
     }
 
     /// The count under way at `t`: its number, 1 to `BreathCounting.length`, its index since the
     /// first breath, and when it began. Nil when the sit doesn't count, and outside its breathing.
     func count(at t: Double) -> (number: Int, index: Int, start: Double)? {
-        guard let countSeconds, t >= leadIn, t < totalDuration else { return nil }
+        guard let countSeconds, t >= leadIn, t < guidedEnd else { return nil }
         let index = Int((t - leadIn) / countSeconds)
         return (Self.countNumber(index), index, leadIn + Double(index) * countSeconds)
     }
@@ -332,22 +373,75 @@ struct SessionPlan: Sendable, Equatable {
     /// The number said, or rung, for the count at `index` since the first breath: 1 to 10, then 1 again.
     static func countNumber(_ index: Int) -> Int { index % BreathCounting.length + 1 }
 
-    /// How strongly the breath is cued at `t`: 1 until the release begins, easing down to 0 at the bell.
+    /// How strongly the breath is cued at `t`: 1 until the release begins, easing down to 0 at the
+    /// bell, or at the closing wishes, which the count hands the breath back before.
     func breathCue(at t: Double) -> Double {
-        let left = totalDuration - t
+        let left = guidedEnd - t
         guard releaseDuration > 0, left < releaseDuration else { return 1 }
         let x = max(0, left / releaseDuration)
         return x * x * (3 - 2 * x)
     }
 
-    /// How long attention rests on each focus; 0 when the sit has none.
-    var focusSeconds: Double { focuses > 0 ? breathingDuration / Double(focuses) : 0 }
+    /// How long attention rests on each focus; 0 when the sit has none, or sweeps.
+    var focusSeconds: Double { focuses > 0 && sweepSeconds == nil ? guidedDuration / Double(focuses) : 0 }
+
+    /// How long a sweeping scan rests with the whole body before the bell: none when it's open-ended.
+    var restDuration: Double {
+        sweepSeconds == nil || isOpenEnded ? 0 : min(Self.restSeconds, guidedDuration * Self.restShare)
+    }
+
+    /// How many sweeps a sweeping scan makes before the whole body rests, the first one down: every
+    /// one that would begin at least `sweepClearance` before the rest, and always one. 0 otherwise.
+    var sweepCount: Int {
+        guard let sweepSeconds else { return 0 }
+        let span = guidedDuration - restDuration
+        return max(1, Int(((span - Self.sweepClearance) / sweepSeconds).rounded(.up)))
+    }
+
+    /// One move of a sit through its focuses: where attention goes, when, and the bell that marks it.
+    struct FocusMark: Sendable, Equatable {
+        var start: Double
+        /// What attention rests on from here: an index into the practice's focuses in the order the
+        /// sit takes them, or for a sweeping scan one of `sweepDown`, `sweepUp` and `wholeBody`.
+        var focus: Int
+        /// Its bell's place among `bells`, the lowest first.
+        var bell: Int
+        var bells: Int
+    }
+
+    /// How many moves the sit makes through its focuses: one per focus, or one per sweep and the rest.
+    var markCount: Int {
+        sweepSeconds != nil ? sweepCount + (restDuration > 0 ? 1 : 0) : focuses
+    }
+
+    /// Move `index`, from the first; nil past the last. A sweep down is marked by a high bell, at
+    /// the head, one up by a low one, at the feet, and the rest with the whole body by one between.
+    func mark(_ index: Int) -> FocusMark? {
+        guard index >= 0, index < markCount else { return nil }
+        guard let sweepSeconds else {
+            return FocusMark(start: leadIn + Double(index) * focusSeconds, focus: index,
+                             bell: focusesFall ? focuses - 1 - index : index, bells: focuses)
+        }
+        if index == sweepCount {
+            return FocusMark(start: guidedEnd - restDuration, focus: Self.wholeBody, bell: 1, bells: 3)
+        }
+        let down = index % 2 == 0
+        return FocusMark(start: leadIn + Double(index) * sweepSeconds, focus: down ? Self.sweepDown : Self.sweepUp,
+                         bell: down ? 2 : 0, bells: 3)
+    }
+
+    /// The move under way at `t`. Nil outside the focuses: before them, in the closing wishes, past the bell.
+    func markIndex(at t: Double) -> Int? {
+        guard markCount > 0, t >= leadIn, t < guidedEnd else { return nil }
+        let into = t - leadIn
+        guard let sweepSeconds else { return min(focuses - 1, Int(into / focusSeconds)) }
+        if restDuration > 0, into >= guidedDuration - restDuration { return sweepCount }
+        return min(sweepCount - 1, Int(into / sweepSeconds))
+    }
 
     /// When the focus under way at `t` began, for timing its cue. Nil outside the focuses.
     func focusStart(at t: Double) -> Double? {
-        let moment = moment(at: t)
-        guard moment.phase == .focus else { return nil }
-        return leadIn + Double(moment.focus) * focusSeconds
+        markIndex(at: t).flatMap(mark)?.start
     }
 
     /// The latest minute bell due by `t`, as its minute (1 for the first) and when it rang.
@@ -384,14 +478,17 @@ struct SessionPlan: Sendable, Equatable {
                 ? BreathMoment(phase: .overtime, cycleIndex: cycles, progress: 0)
                 : BreathMoment(phase: .finished, cycleIndex: cycles, progress: 1)
         }
+        if closeSeconds > 0, t >= guidedEnd {
+            return BreathMoment(phase: .closing, cycleIndex: 0, progress: min(1, (t - guidedEnd) / closeSeconds))
+        }
         guard let pattern else {
-            guard focuses > 0 else {
-                return BreathMoment(phase: .open, cycleIndex: 0, progress: breathing / breathingDuration,
+            guard let index = markIndex(at: t), let mark = mark(index) else {
+                return BreathMoment(phase: .open, cycleIndex: 0, progress: breathing / guidedDuration,
                                     count: count(at: t)?.number ?? 0)
             }
-            let index = min(focuses - 1, Int(breathing / focusSeconds))
-            let within = breathing - Double(index) * focusSeconds
-            return BreathMoment(phase: .focus, cycleIndex: 0, progress: min(1, within / focusSeconds), focus: index)
+            let end = self.mark(index + 1)?.start ?? guidedEnd
+            return BreathMoment(phase: .focus, cycleIndex: 0, progress: min(1, (t - mark.start) / max(1e-9, end - mark.start)),
+                                focus: mark.focus)
         }
         let index = min(cycles - 1, Int(breathing / pattern.cycle))
         var within = breathing - Double(index) * pattern.cycle

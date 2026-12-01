@@ -1,7 +1,8 @@
 # Spoken focus names
 
-The body scan, loving-kindness and open awareness name each focus aloud, and natural breath and
-open awareness can say "let it be" midway. Each is a short recording, one per line of
+The body scan, loving-kindness and open awareness name each focus aloud, natural breath and
+open awareness can say "let it be" midway, and natural breath and the body scan can close with
+"may all beings be well". Each is a short recording, one per line of
 `lines/<lang>.txt` (clip ID, a tab, then the words to say in that language).
 
 ## Languages

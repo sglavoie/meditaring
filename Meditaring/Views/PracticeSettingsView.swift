@@ -33,6 +33,10 @@ private struct PracticeSettingsPage: View {
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
     @AppStorage(BreathTones.storageKey) private var breathTones = BreathTones()
+    /// Body scan's pattern: a scan that sweeps has bells at its turns, and no cues to choose.
+    @AppStorage(ScanPattern.storageKey) private var scanPattern = ScanPattern.default
+    /// The closing wishes, whose spoken wish shares the practice's voice volume.
+    @AppStorage private var mettaClose: MettaClose
     /// Which set the next "hear it" plays, so tapping again hears another.
     @State private var sampleBreathSet = 0
     @AppStorage(SessionController.hapticsOnlyKey) private var storedHapticsOnly = false
@@ -57,6 +61,7 @@ private struct PracticeSettingsPage: View {
         _voiceVolume = AppStorage(wrappedValue: CueVoice.defaultVoiceVolume, SessionController.voiceVolumeKey(mode))
         _storedBreathSound = AppStorage(wrappedValue: .tones, BreathSound.storageKey(mode))
         _breathVolume = AppStorage(wrappedValue: BreathSound.defaultVolume, BreathSound.volumeKey(mode))
+        _mettaClose = AppStorage(wrappedValue: MettaClose(), MettaClose.storageKey(mode))
     }
 
     var body: some View {
@@ -69,8 +74,13 @@ private struct PracticeSettingsPage: View {
                 if mode.countsBreaths {
                     BreathCountSection(preview: preview, taps: breathTaps)
                 }
+                if mode.choosesParts {
+                    ScanPatternSection(preview: preview, voice: sampleVoice)
+                }
                 if mode.hasSteps {
-                    FocusCueSection(mode: mode, preview: preview, voice: sampleVoice)
+                    if !(mode.choosesParts && scanPattern == .sweeps) {
+                        FocusCueSection(mode: mode, preview: preview, voice: sampleVoice)
+                    }
                 } else if !mode.focuses.isEmpty || mode.allowingReminder != nil {
                     Section {
                         if !mode.focuses.isEmpty {
@@ -108,6 +118,9 @@ private struct PracticeSettingsPage: View {
                     } footer: {
                         Text(voiceFooter)
                     }
+                }
+                if mode.offersMettaClose {
+                    MettaCloseSection(mode: mode, preview: preview, voice: sampleVoice)
                 }
                 // Only for a paced breath. The human breath waits until the app has recordings to breathe with.
                 if pattern != nil {
@@ -299,14 +312,17 @@ private struct PracticeSettingsPage: View {
     /// Whether the voice says anything in this practice's sits, for its volume and sample.
     private var speaksAtAll: Bool {
         (speaksFocuses && !mode.focuses.isEmpty) || (remindsToAllow && mode.allowingReminder != nil)
+            || (mode.offersMettaClose && mettaClose.isOn && mettaClose.speaks)
     }
 
     private func playSample() {
         sampleVoice.volume = voiceVolume
         if speaksFocuses && !mode.focuses.isEmpty {
             sampleVoice.sample(mode)
-        } else {
+        } else if remindsToAllow && mode.allowingReminder != nil {
             sampleVoice.sampleReminder(mode)
+        } else {
+            sampleVoice.sampleWish()
         }
     }
 

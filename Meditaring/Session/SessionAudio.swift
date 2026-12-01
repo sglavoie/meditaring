@@ -47,6 +47,8 @@ final class SessionAudio {
     private(set) var clips = FocusClips.none
     /// Whether the allowing reminder plays from a recording; without one `FocusSpeech` says it.
     private(set) var hasReminderClip = false
+    /// Whether the closing wish plays from a recording; without one `FocusSpeech` says it.
+    private(set) var hasWishClip = false
     /// Called when the system takes the audio away (a call, Siri) or the headphones are disconnected.
     private var onDisruption: (@MainActor (PauseCause) -> Void)?
     /// Where the sounds are placed around the listener, when the sit began with headphones on.
@@ -67,6 +69,7 @@ final class SessionAudio {
     /// `focusBells` rings a rising bell at each focus in place of the soft tone, for a practice whose
     /// moves are marked by bells rather than named.
     /// `reminder` holds the recorded allowing reminder (nil when there's none) and how loud to play it.
+    /// `wish` holds the recorded closing wish the same way, said just after the close's bell.
     /// `spatial` places the sounds around the listener when headphones are on; `followsHead` also
     /// keeps them still in the room as the head turns, with AirPods that can tell.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
@@ -76,6 +79,7 @@ final class SessionAudio {
                audible: Bool = true,
                voice: (urls: [URL?], level: Double)? = nil,
                reminder: (url: URL?, level: Double)? = nil,
+               wish: (url: URL?, level: Double)? = nil,
                breath: (urls: [BreathSets.Kind: [URL]], level: Double)? = nil, startAt: Double = 0, spatial: Bool = false, followsHead: Bool = false,
                onDisruption: (@MainActor (PauseCause) -> Void)? = nil) throws {
         self.onDisruption = onDisruption
@@ -91,6 +95,7 @@ final class SessionAudio {
         let clock = AudioClock(sampleRate: sampleRate)
         let clips = audible ? voice.map { FocusClips(urls: $0.urls, sampleRate: sampleRate) } ?? .none : .none
         let reminderClip = audible ? reminder?.url.flatMap { FocusClips.decode($0, sampleRate: sampleRate) } : nil
+        let wishClip = audible ? wish?.url.flatMap { FocusClips.decode($0, sampleRate: sampleRate) } : nil
         let breathClips = audible ? breath.map { breath in
             BreathClips(plan: plan,
                         recordings: BreathTake.load(breath.urls, sampleRate: sampleRate),
@@ -102,6 +107,8 @@ final class SessionAudio {
                             clips: clips, voiceLevel: voice?.level ?? 0,
                             reminder: reminderClip ?? [],
                             reminderLevel: reminder?.level ?? 0,
+                            wish: wishClip ?? [],
+                            wishLevel: wish?.level ?? 0,
                             breathClips: breathClips,
                             tones: tones,
                             breathHeard: breathHeard,
@@ -134,6 +141,7 @@ final class SessionAudio {
         self.clock = clock
         self.clips = clips
         hasReminderClip = reminderClip != nil
+        hasWishClip = wishClip != nil
         observeDisruptions()
     }
 
@@ -321,6 +329,9 @@ final class CueVoice: @unchecked Sendable {
     /// The recorded allowing reminder, played at `plan.reminderAt`; empty for none.
     private let reminder: [Float]
     private let reminderLevel: Double
+    /// The recorded closing wish, played just after the close's bell; empty for none.
+    private let wish: [Float]
+    private let wishLevel: Double
     /// A person breathing in place of the tones, when the practice chose it and has recordings.
     private let breathClips: BreathClips
     /// The pitches the breath tones glide between, and the sound they glide as.
@@ -378,6 +389,7 @@ final class CueVoice: @unchecked Sendable {
     init(plan: SessionPlan, clock: AudioClock, background: BackgroundSound = BackgroundSound(),
          minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard, clips: FocusClips = .none, voiceLevel: Double = CueVoice.voiceLevel(volume: CueVoice.defaultVoiceVolume),
          reminder: [Float] = [], reminderLevel: Double = 0,
+         wish: [Float] = [], wishLevel: Double = 0,
          breathClips: BreathClips = .none, tones: BreathTones = BreathTones(), breathHeard: Bool = true,
          countBells: Bool = false, focusBells: Bool = false,
          audible: Bool = true, startAt: Double = 0, backgroundSeed: UInt64 = .random(in: .min ... .max)) {
@@ -388,6 +400,8 @@ final class CueVoice: @unchecked Sendable {
         self.focusBells = focusBells && plan.focuses > 0
         self.reminder = reminder
         self.reminderLevel = reminderLevel
+        self.wish = wish
+        self.wishLevel = wishLevel
         self.tones = tones
         timbres = BreathTimbres(sampleRate: clock.sampleRate)
         self.clips = clips
@@ -554,8 +568,8 @@ final class CueVoice: @unchecked Sendable {
         let t = Double(frame) / sampleRate
         let background = background(t)
         return Stems(breath: breath(t),
-                     voice: focusCue(t) + spokenFocus(t) + spokenReminder(),
-                     bells: minuteBell(t) + countBell(t) + focusBell(t) + bell(t),
+                     voice: focusCue(t) + spokenFocus(t) + spokenReminder() + spokenWish(),
+                     bells: minuteBell(t) + countBell(t) + focusBell(t) + closeBell(t) + bell(t),
                      returns: chime(),
                      background: background.center,
                      bowlsLeft: background.left,
@@ -618,7 +632,7 @@ final class CueVoice: @unchecked Sendable {
         case .holdIn: amplitude = 0.03 * hold(p)
         case .exhale: amplitude = 0.08 * min(1, p * 10) * (1 - p)
         case .holdOut: amplitude = 0.04 * hold(p)
-        case .settling, .open, .focus, .overtime, .finished: return 0
+        case .settling, .open, .focus, .closing, .overtime, .finished: return 0
         }
         guard tones.sound == .wave else { return amplitude * timbres.next(tones.sound, frequency: frequency) }
         breathPhase = (breathPhase + frequency / sampleRate).truncatingRemainder(dividingBy: 1)
@@ -682,7 +696,7 @@ final class CueVoice: @unchecked Sendable {
     /// is handed back before the bell, each bell softer than the last over the release.
     private func countBell(_ t: Double) -> Double {
         guard countBells, let pace = plan.countSeconds, let latest = plan.count(at: t)?.index
-                ?? (t >= plan.totalDuration ? Int((plan.breathingDuration - 1e-9) / pace) : nil) else { return 0 }
+                ?? (t >= plan.guidedEnd ? Int((plan.guidedDuration - 1e-9) / pace) : nil) else { return 0 }
         var sample = 0.0
         var index = latest
         while index >= 0 {
@@ -700,10 +714,10 @@ final class CueVoice: @unchecked Sendable {
     /// invites attention to move without startling it. It climbs an octave across the sequence,
     /// so a body scan's cue rises with attention from the feet to the crown.
     private func focusCue(_ t: Double) -> Double {
-        guard !focusBells, let start = plan.focusStart(at: t) else { return 0 }
-        let dt = t - start
+        guard !focusBells, let mark = plan.markIndex(at: t).flatMap(plan.mark) else { return 0 }
+        let dt = t - mark.start
         guard dt < Self.focusCueSeconds else { return 0 }
-        let frequency = Self.focusCueFrequency(index: plan.moment(at: t).focus, of: plan.focuses)
+        let frequency = Self.focusCueFrequency(index: mark.bell, of: mark.bells)
         let envelope = exp(-dt * 1.2) * min(1, dt / 0.15)
         let partials = sin(2 * .pi * frequency * dt) + 0.25 * sin(2 * .pi * 2 * frequency * dt)
         return 0.05 * envelope * partials
@@ -712,22 +726,38 @@ final class CueVoice: @unchecked Sendable {
     static let focusCueSeconds = 4.0
 
     /// The bell struck at the start of each focus when bells mark them, its pitch rising from the
-    /// first focus to the last. One may still be ringing when the next is struck, in a short sit
+    /// first focus to the last, or falling in a scan from the head; in a sweeping scan, high at the
+    /// head and low at the feet. One may still be ringing when the next is struck, in a short sit
     /// with many parts, so every bell still sounding is summed. The last rings out on its own
-    /// under the closing bell rather than being cut off by it.
+    /// under the closing wishes or the bell rather than being cut off by them.
     private func focusBell(_ t: Double) -> Double {
-        guard focusBells, t >= plan.leadIn, plan.focusSeconds > 0 else { return 0 }
-        var index = min(plan.focuses - 1, Int((t - plan.leadIn) / plan.focusSeconds))
-        var struck = plan.leadIn + Double(index) * plan.focusSeconds
+        guard focusBells, t >= plan.leadIn, plan.markCount > 0,
+              var index = plan.markIndex(at: min(t, plan.guidedEnd - 1e-6)) else { return 0 }
         var sample = 0.0
-        while index >= 0 {
-            let dt = t - struck
+        while index >= 0, let mark = plan.mark(index) {
+            let dt = t - mark.start
             guard dt < CountBell.focusRing else { break }
-            sample += CountBell.focusSample(index: index, of: plan.focuses, dt: dt)
+            sample += CountBell.focusSample(index: mark.bell, of: mark.bells, dt: dt)
             index -= 1
-            struck -= plan.focusSeconds
         }
         return sample
+    }
+
+    /// The bell that opens the closing wishes: Loving-kindness's for all beings. Even in a sit whose
+    /// voice says the wish, the bell comes first, as a tone comes before each focus's name.
+    private func closeBell(_ t: Double) -> Double {
+        guard let start = plan.closeStart else { return 0 }
+        let dt = t - start
+        guard dt >= 0, dt < CountBell.focusRing else { return 0 }
+        return CountBell.focusSample(index: MettaClose.bell.index, of: MettaClose.bell.of, dt: dt)
+    }
+
+    /// The recorded closing wish, once, a moment after the close's bell.
+    private func spokenWish() -> Double {
+        guard !wish.isEmpty, let start = plan.closeStart else { return 0 }
+        let index = frame - Int(((start + MettaClose.wishDelay) * sampleRate).rounded())
+        guard index >= 0, index < wish.count else { return 0 }
+        return wishLevel * Double(wish[index])
     }
 
     /// The recorded name of the focus, a moment after its tone has begun to swell.

@@ -16,6 +16,11 @@ struct SitRecipe: Equatable {
     var focusCue = FocusCue.default
     /// How many parts Body scan's bells move through.
     var focusParts = FocusParts.standard
+    /// How Body scan moves through the body, and how long each of its sweeps takes.
+    var scanPattern = ScanPattern.default
+    var sweepMinutes = SweepMinutes.standard
+    /// The closing wishes, for the practices that offer them.
+    var mettaClose = MettaClose()
     var remindsToAllow = true
     var background = BackgroundSound()
     var minuteBells = false
@@ -34,6 +39,9 @@ struct SitRecipe: Equatable {
             speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
             focusCue: FocusCue.saved(mode, defaults: defaults),
             focusParts: FocusParts.saved(defaults: defaults),
+            scanPattern: ScanPattern.saved(defaults: defaults),
+            sweepMinutes: SweepMinutes.saved(defaults: defaults),
+            mettaClose: MettaClose.saved(mode, defaults: defaults),
             remindsToAllow: SessionController.remindsToAllow(mode, defaults: defaults),
             background: defaults.string(forKey: BackgroundSound.storageKey(mode)).flatMap(BackgroundSound.init(rawValue:))
                 ?? BackgroundSound(),
@@ -75,17 +83,28 @@ struct SitRecipe: Equatable {
         }
         if !mode.focuses.isEmpty {
             let parts = focusParts
-            switch (mode, focusCue) {
-            case (.bodyScan, .bells): pieces.append(Part(
+            switch (mode, focusCue, mode.choosesParts ? scanPattern : .default) {
+            case (.bodyScan, _, .sweeps):
+                let minutes = sweepMinutes
+                pieces.append(Part(
+                    opening: String(localized: "Sweeps, \(minutes) min each way", comment: "Recipe line above the Body scan's lengths, at its start: attention sweeps head to feet and back, each sweep one way lasting so many minutes"),
+                    inLine: String(localized: "sweeps, \(minutes) min each way", comment: "Recipe line above the Body scan's lengths, after a ' · ': attention sweeps head to feet and back, each sweep one way lasting so many minutes")))
+            case (.bodyScan, .bells, .down): pieces.append(Part(
+                opening: String(localized: "Falling bells, \(parts) parts from the head", comment: "Recipe line above the Body scan's lengths, at its start: a scan from the head down, a bell falling in pitch at each of the meditator's chosen number of parts"),
+                inLine: String(localized: "falling bells, \(parts) parts from the head", comment: "Recipe line above the Body scan's lengths, after a ' · ': a scan from the head down, a bell falling in pitch at each of the meditator's chosen number of parts")))
+            case (.bodyScan, .voice, .down): pieces.append(Part(
+                opening: String(localized: "Each part named, from the head", comment: "Recipe line above the Body scan's lengths, at its start: a scan from the head down, the voice naming each body part"),
+                inLine: String(localized: "each part named, from the head", comment: "Recipe line above the Body scan's lengths, after a ' · ': a scan from the head down, the voice naming each body part")))
+            case (.bodyScan, .bells, _): pieces.append(Part(
                 opening: String(localized: "Rising bells, \(parts) parts", comment: "Recipe line above the Body scan's lengths, at its start: a bell rising in pitch marks each of the meditator's chosen number of parts"),
                 inLine: String(localized: "rising bells, \(parts) parts", comment: "Recipe line above the Body scan's lengths, after a ' · ': a bell rising in pitch marks each of the meditator's chosen number of parts")))
-            case (.bodyScan, .voice): pieces.append(Part(
+            case (.bodyScan, .voice, _): pieces.append(Part(
                 opening: String(localized: "Each part named", comment: "Recipe line above the Body scan's lengths, at its start: the voice names each body part"),
                 inLine: String(localized: "each part named", comment: "Recipe line above the Body scan's lengths, after a ' · ': the voice names each body part")))
-            case (.lovingKindness, .bells): pieces.append(Part(
+            case (.lovingKindness, .bells, _): pieces.append(Part(
                 opening: String(localized: "Rising bells", comment: "Recipe line above Loving-kindness's lengths, at its start: a bell rising in pitch marks each person in the circle"),
                 inLine: String(localized: "rising bells", comment: "Recipe line above Loving-kindness's lengths, after a ' · ': a bell rising in pitch marks each person in the circle")))
-            case (.lovingKindness, .voice): pieces.append(Part(
+            case (.lovingKindness, .voice, _): pieces.append(Part(
                 opening: String(localized: "Each person named", comment: "Recipe line above Loving-kindness's lengths, at its start: the voice names each person"),
                 inLine: String(localized: "each person named", comment: "Recipe line above Loving-kindness's lengths, after a ' · ': the voice names each person")))
             default: if speaksFocuses { pieces.append(Part(
@@ -98,6 +117,12 @@ struct SitRecipe: Equatable {
             pieces.append(Part(
                 opening: String(localized: "\u{201C}Let it be\u{201D} midway", comment: "Recipe line above a practice's lengths, at its start: the voice says 'let it be' halfway through; quote the voice's own line"),
                 inLine: String(localized: "\u{201C}let it be\u{201D} midway", comment: "Recipe line above a practice's lengths, after a ' · ': the voice says 'let it be' halfway through; quote the voice's own line")))
+        }
+        if mettaClose.isOn, mode.offersMettaClose {
+            let minutes = mettaClose.minutes
+            pieces.append(Part(
+                opening: String(localized: "Mettā to close, \(minutes) min", comment: "Recipe line above a practice's lengths, at its start: the sit's last minutes are good wishes for all beings (mettā, loving-kindness in Pali)"),
+                inLine: String(localized: "mettā to close, \(minutes) min", comment: "Recipe line above a practice's lengths, after a ' · ': the sit's last minutes are good wishes for all beings (mettā, loving-kindness in Pali)")))
         }
         if background.isOn {
             let kind = background.kind

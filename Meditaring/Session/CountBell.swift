@@ -123,17 +123,30 @@ enum CountBell {
 
     /// Every focus bell of `count`, in order, `spacing` seconds apart, each ringing on under the next:
     /// the whole sequence in a few seconds, to hear how it rises.
-    static func focusSequence(count: Int, spacing: Double = 1.4, sampleRate: Double) -> [Float] {
-        guard count > 0 else { return [] }
+    /// `falling` plays them from the last to the first, as a scan from the head down rings them.
+    static func focusSequence(count: Int, falling: Bool = false, spacing: Double = 1.4, sampleRate: Double) -> [Float] {
+        let order = falling ? Array((0..<count).reversed()) : Array(0..<count)
+        return focusSequence(bells: order.map { ($0, count) }, spacing: spacing, sampleRate: sampleRate)
+    }
+
+    /// The bells given, each as its place among so many, in order, `spacing` seconds apart.
+    static func focusSequence(bells: [(index: Int, of: Int)], spacing: Double = 1.4, sampleRate: Double) -> [Float] {
+        guard !bells.isEmpty else { return [] }
         let step = Int(spacing * sampleRate)
         let ring = Int(focusRing * sampleRate)
-        var mix = [Double](repeating: 0, count: step * (count - 1) + ring)
-        for index in 0..<count {
-            let bell = render(number: focusNumber(index: index, of: count), ring: focusRing, from: 0,
-                              frames: ring, peak: focusPeak, sampleRate: sampleRate)
-            let offset = index * step
-            for i in bell.indices { mix[offset + i] += bell[i] }
+        var mix = [Double](repeating: 0, count: step * (bells.count - 1) + ring)
+        for (n, bell) in bells.enumerated() {
+            let samples = render(number: focusNumber(index: bell.index, of: bell.of), ring: focusRing, from: 0,
+                                 frames: ring, peak: focusPeak, sampleRate: sampleRate)
+            let offset = n * step
+            for i in samples.indices { mix[offset + i] += samples[i] }
         }
         return vDSP.doubleToFloat(mix)
+    }
+
+    /// A sweeping scan's turns, as a sit rings them: high at the head, low at the feet, then the
+    /// one between, for the whole body.
+    static func sweepTurns(sampleRate: Double) -> [Float] {
+        focusSequence(bells: [(2, 3), (0, 3), (1, 3)], spacing: 2, sampleRate: sampleRate)
     }
 }

@@ -33,6 +33,11 @@ final class FocusSpeech {
         sample(line: name, words: words, bundle: bundle)
     }
 
+    /// The closing wish, as a sit would say it.
+    func sampleWish(bundle: Bundle = .main) {
+        sample(line: MettaClose.clipName, words: MettaClose.wish, bundle: bundle)
+    }
+
     private func sample(line name: String, words: String, bundle: Bundle) {
         stop()
         var random = SystemRandomNumberGenerator()

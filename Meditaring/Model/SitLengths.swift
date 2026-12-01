@@ -80,12 +80,23 @@ enum LengthChoice: Hashable, Sendable {
     }
 
     /// A sit split equally between several focuses needs a length to split, so those practices
-    /// can't be open-ended. Open awareness, with its one focus, can.
-    static func offersOpen(_ mode: SessionMode) -> Bool { mode.focuses.count <= 1 }
+    /// can't be open-ended. Open awareness, with its one focus, can, and so can a body scan that
+    /// sweeps, at its own pace, for as long as the meditator likes.
+    static func offersOpen(_ mode: SessionMode, scan: ScanPattern) -> Bool {
+        mode.focuses.count <= 1 || (mode.choosesParts && scan == .sweeps)
+    }
+
+    static func offersOpen(_ mode: SessionMode, defaults: UserDefaults = .standard) -> Bool {
+        offersOpen(mode, scan: ScanPattern.saved(defaults: defaults))
+    }
 
     /// The choice as `mode` can take it: open falls back to the custom length where it isn't offered.
-    func available(for mode: SessionMode) -> LengthChoice {
-        self == .open && !Self.offersOpen(mode) ? .custom : self
+    func available(for mode: SessionMode, scan: ScanPattern) -> LengthChoice {
+        self == .open && !Self.offersOpen(mode, scan: scan) ? .custom : self
+    }
+
+    func available(for mode: SessionMode, defaults: UserDefaults = .standard) -> LengthChoice {
+        available(for: mode, scan: ScanPattern.saved(defaults: defaults))
     }
 
     /// The choice before lengths could be set: a length in minutes, kept per practice.

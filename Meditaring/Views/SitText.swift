@@ -90,7 +90,7 @@ enum BreathLight {
         case .topUp: return 0.8 + 0.2 * p
         case .holdIn: return 1
         case .exhale: return 1 - p
-        case .holdOut, .settling, .open, .focus, .overtime, .finished: return 0
+        case .holdOut, .settling, .open, .focus, .closing, .overtime, .finished: return 0
         }
     }
 }

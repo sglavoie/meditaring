@@ -81,7 +81,7 @@ struct BreathTones: Sendable, Equatable, RawRepresentable {
         case .holdIn: return end
         case .exhale: return Self.glide(from: end, to: start, p)
         case .holdOut: return start
-        case .settling, .open, .focus, .overtime, .finished: return nil
+        case .settling, .open, .focus, .closing, .overtime, .finished: return nil
         }
     }
 

@@ -65,6 +65,31 @@ extension SessionMode {
         choosesParts && cue == .bells ? FocusParts.clamped(parts) : focuses.count
     }
 
+    /// Which of the practice's focuses a sit of `count` takes at each place, in order: each in turn,
+    /// unless `falling`, when a body scan of its usual parts goes from the head down to the feet and
+    /// still rests with the whole body last. A scan of the meditator's own number of parts has no
+    /// names to reorder ("part 2 of 5" counts from wherever the scan starts), so it keeps its order.
+    func focusOrder(count: Int, falling: Bool) -> [Int] {
+        let order = Array(0..<count)
+        guard falling, count == focuses.count, count > 1 else { return order }
+        return order.dropLast().reversed() + [count - 1]
+    }
+
+    /// The sit screen's words for what attention rests on at `moment` in `plan`: in a sweeping scan,
+    /// which way it sweeps, or the whole body; otherwise the focus at that place in the sit's order.
+    func focusPrompt(_ moment: BreathMoment, in plan: SessionPlan) -> String {
+        if plan.sweepSeconds != nil {
+            switch moment.focus {
+            case SessionPlan.sweepDown: return String(localized: "sweeping down", comment: "Sit screen, under the breath ring: Body scan in sweeps, while attention sweeps down from the head to the feet")
+            case SessionPlan.sweepUp: return String(localized: "sweeping up", comment: "Sit screen, under the breath ring: Body scan in sweeps, while attention sweeps up from the feet to the head")
+            default: return focusPrompts.last ?? ""
+            }
+        }
+        let order = focusOrder(count: plan.focuses, falling: plan.focusesFall)
+        guard order.indices.contains(moment.focus) else { return "" }
+        return focusPrompt(order[moment.focus], of: plan.focuses)
+    }
+
     /// The sit screen's words for focus `index` of `count`: the practice's own when the sit moves
     /// through its usual focuses, "part 3 of 5" when the meditator chose their own number of parts.
     func focusPrompt(_ index: Int, of count: Int) -> String {

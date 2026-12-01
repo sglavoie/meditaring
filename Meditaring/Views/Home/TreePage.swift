@@ -35,6 +35,8 @@ struct TreePage: View {
     @AppStorage private var customMinutes: Int
     @AppStorage(BoxTiming.storageKey) private var boxTiming = BoxTiming()
     @AppStorage(SighTiming.storageKey) private var sighTiming = SighTiming()
+    /// Body scan's pattern, read here because a scan that sweeps can be open-ended.
+    @AppStorage(ScanPattern.storageKey) private var scanPattern = ScanPattern.default
     /// Opens a practice's own settings, from the line that says what its sit will be.
     let openSettings: (SessionMode) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -439,14 +441,14 @@ struct TreePage: View {
 
     private var choice: LengthChoice {
         let choice = LengthChoice(slot: lengthSlot)
-        return scope.mode.map(choice.available) ?? choice
+        return scope.mode.map { choice.available(for: $0, scan: scanPattern) } ?? choice
     }
 
     /// The four shared lengths, then this practice's own, with dials for its own length.
     private var lengthPicker: some View {
         HomeLengthPicker(choice: choice, slot: Binding { choice.slot } set: { lengthSlot = $0 }.animation(),
                          customMinutes: $customMinutes, lengths: lengths,
-                         offersOpen: scope.mode.map(LengthChoice.offersOpen) ?? false, compact: compact)
+                         offersOpen: scope.mode.map { LengthChoice.offersOpen($0, scan: scanPattern) } ?? false, compact: compact)
     }
 
     /// One chip per group. Tapping one highlights its rings and shows its stats; tapping it again clears.

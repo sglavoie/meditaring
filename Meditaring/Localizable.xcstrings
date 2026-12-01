@@ -3200,6 +3200,22 @@
         }
       }
     },
+    "A soft bell and two gentle taps mark each move. The bell rises a little each time, low at the feet and highest at the end, so you know where you are with your eyes closed. Going down, the bells fall instead." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une cloche douce et deux légers tapotements marquent chaque passage. La cloche monte un peu à chaque fois, grave aux pieds et plus aiguë à la fin, pour que tu saches où tu en es les yeux fermés. En descendant, les cloches descendent aussi."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una campana suave y dos toques ligeros marcan cada paso. La campana sube un poco cada vez, grave en los pies y más aguda al final, para que sepas por dónde vas con los ojos cerrados. Hacia abajo, las campanas bajan."
+          }
+        }
+      }
+    },
     "A soft bell at each part, low at the feet and higher as you go. Choose how many parts." : {
       "comment" : "Practice settings, Body scan, Cues: under 'Rising bells'",
       "localizations" : {
@@ -3436,6 +3452,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une voix douce nomme chaque étape quand elle commence, pour que tu puisses garder les yeux fermés."
+          }
+        }
+      }
+    },
+    "A soft voice says the wish once, just after the bell that begins the close." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une voix douce dit le souhait une fois, juste après la cloche qui ouvre la fin de l’assise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una voz suave dice el deseo una vez, justo después de la campana que abre el cierre."
           }
         }
       }
@@ -4286,6 +4318,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’attention remonte à travers le corps, depuis les pieds. À chaque partie, ressens ce qui est là, même si ce n’est pas grand-chose."
+          }
+        }
+      }
+    },
+    "Attention sweeps from the head down to the feet, then back up, as many times as the sit holds, and the last minute or so rests with the whole body. A high bell marks each start from the head and a low one each start from the feet; between them, the sweep flows on its own. Sweeps can be open-ended, with no bell to sit towards." : {
+      "comment" : "Practice settings, Body scan, Pattern: the footer, with Sweeps chosen",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attention balaie le corps de la tête aux pieds, puis remonte, autant de fois que l’assise le permet, et la dernière minute environ repose avec tout le corps. Une cloche aiguë marque chaque départ de la tête, une grave chaque départ des pieds ; entre les deux, le balayage coule de lui-même. Les balayages peuvent être libres, sans cloche de fin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La atención recorre el cuerpo de la cabeza a los pies y luego vuelve a subir, tantas veces como quepan en la sesión, y el último minuto, más o menos, descansa con todo el cuerpo. Una campana aguda marca cada salida desde la cabeza y una grave cada salida desde los pies; entre ellas, el recorrido fluye solo. Los recorridos pueden ser libres, sin campana final."
           }
         }
       }
@@ -5236,6 +5285,22 @@
         }
       }
     },
+    "Chooses this pattern and plays its bells." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisit ce parcours et fait entendre ses cloches."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige este recorrido y hace sonar sus campanas."
+          }
+        }
+      }
+    },
     "Chooses this return sound and plays it." : {
       "localizations" : {
         "es" : {
@@ -5439,6 +5504,22 @@
         }
       }
     },
+    "Close with mettā" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finir par la mettā"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar con mettā"
+          }
+        }
+      }
+    },
     "Close your eyes and breathe as you normally do. There’s nothing to follow." : {
       "localizations" : {
         "es" : {
@@ -5451,6 +5532,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ferme les yeux et respire comme d’habitude. Il n’y a rien à suivre."
+          }
+        }
+      }
+    },
+    "Closing" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin de l’assise"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cierre"
+          }
+        }
+      }
+    },
+    "Closing with mettā" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finir par la mettā"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar con mettā"
           }
         }
       }
@@ -6083,6 +6196,23 @@
         }
       }
     },
+    "Down" : {
+      "comment" : "Practice settings, Body scan, Pattern: attention moves once from the head to the feet",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descendant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacia abajo"
+          }
+        }
+      }
+    },
     "Drift here often shows up as a lost place: was that a hold, or the breath out? You don't need to work it out. Tap the screen and join at the next tone; it keeps the count for you." : {
       "localizations" : {
         "es" : {
@@ -6306,6 +6436,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque partie nommée"
+          }
+        }
+      }
+    },
+    "Each part named, from the head" : {
+      "comment" : "Recipe line above the Body scan's lengths, at its start: a scan from the head down, the voice naming each body part",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque partie nommée, depuis la tête"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada parte nombrada, desde la cabeza"
           }
         }
       }
@@ -7116,6 +7263,23 @@
         }
       }
     },
+    "Falling bells, %lld parts from the head" : {
+      "comment" : "Recipe line above the Body scan's lengths, at its start: a scan from the head down, a bell falling in pitch at each of the meditator's chosen number of parts",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloches descendantes, %lld parties depuis la tête"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Campanas descendentes, %lld partes desde la cabeza"
+          }
+        }
+      }
+    },
     "Feel the breath as it is. When you notice your mind has wandered, tap and come back. That's the whole practice." : {
       "comment" : "Home, the starting plan's card: what to bring to this day's sit, day 1 of the first week",
       "localizations" : {
@@ -7516,6 +7680,23 @@
         }
       }
     },
+    "From the head down to the feet, as Vipassana courses teach it, then the whole body until the bell. The bells fall from part to part, so you know how far down you are with your eyes closed." : {
+      "comment" : "Practice settings, Body scan, Pattern: the footer, with Down chosen",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la tête jusqu’aux pieds, comme l’enseignent les cours de Vipassana, puis tout le corps jusqu’à la cloche. Les cloches descendent d’une partie à l’autre, pour que tu saches où tu en es les yeux fermés."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la cabeza a los pies, como lo enseñan los cursos de Vipassana, y luego todo el cuerpo hasta la campana. Las campanas bajan de una parte a otra, para que sepas por dónde vas con los ojos cerrados."
+          }
+        }
+      }
+    },
     "Further in" : {
       "localizations" : {
         "es" : {
@@ -7733,6 +7914,23 @@
         }
       }
     },
+    "Head to feet and back, again and again, then the whole body." : {
+      "comment" : "Practice settings, Body scan, Pattern: under 'Sweeps'",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la tête aux pieds et retour, encore et encore, puis tout le corps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la cabeza a los pies y de vuelta, una y otra vez, y luego todo el cuerpo."
+          }
+        }
+      }
+    },
     "Headphones" : {
       "localizations" : {
         "es" : {
@@ -7846,6 +8044,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Écouter les cloches"
+          }
+        }
+      }
+    },
+    "Hear the close" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter la fin"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar el cierre"
+          }
+        }
+      }
+    },
+    "Hear the turns" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter les retournements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar los cambios de sentido"
           }
         }
       }
@@ -8047,6 +8277,22 @@
         }
       }
     },
+    "How long one sweep takes, head to feet or feet to head." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La durée d’un balayage, de la tête aux pieds ou des pieds à la tête."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto dura un recorrido, de la cabeza a los pies o de los pies a la cabeza."
+          }
+        }
+      }
+    },
     "How many parts the scan moves through, each marked by a bell a little higher than the last." : {
       "localizations" : {
         "es" : {
@@ -8237,6 +8483,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si le sommeil vient, te redresser un peu ou laisser entrer un peu de lumière, les yeux mi-clos, aide souvent."
+          }
+        }
+      }
+    },
+    "If sweeps feel rushed, give each one more minutes. If a sweep comes to a part you can't feel, move on with it: the next sweep comes back." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si les balayages te semblent pressés, donne-leur plus de minutes. Si un balayage arrive à une partie que tu ne sens pas, continue avec lui : le suivant y reviendra."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si los recorridos te parecen apresurados, dales más minutos. Si un recorrido llega a una parte que no sientes, sigue con él: el siguiente volverá a pasar."
           }
         }
       }
@@ -8502,6 +8764,22 @@
         }
       }
     },
+    "In Burma, Sayagyi U Ba Khin taught it as sweeps from the head to the feet and back, and his student S. N. Goenka took it to ten-day courses around the world. Vipassana means insight: seeing, sensation by sensation, that everything in the body changes. The Pali word for that changing is anicca." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Birmanie, Sayagyi U Ba Khin l’enseignait en balayages de la tête aux pieds et retour, et son élève S. N. Goenka l’a porté dans des cours de dix jours partout dans le monde. Vipassana veut dire vision profonde : voir, sensation après sensation, que tout dans le corps change. Le mot pali pour ce changement est anicca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Birmania, Sayagyi U Ba Khin lo enseñaba como recorridos de la cabeza a los pies y de vuelta, y su alumno S. N. Goenka lo llevó a cursos de diez días en todo el mundo. Vipassana significa visión clara: ver, sensación a sensación, que todo en el cuerpo cambia. La palabra pali para ese cambio es anicca."
+          }
+        }
+      }
+    },
     "In a sit, it starts with the sit, swelling in over a few seconds, and fades away under the closing bell, or plays on if you keep sitting." : {
       "comment" : "Practice settings, Background sound: the footer, when the sound plays for the whole sit",
       "localizations" : {
@@ -8553,6 +8831,22 @@
         }
       }
     },
+    "In sweeps, only the turns are marked: a high bell as each sweep leaves the head, a low one as it leaves the feet, and one between them for the whole body. Sweeps set their own pace, so they can be open-ended." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En balayages, seuls les retournements sont marqués : une cloche aiguë quand un balayage part de la tête, une grave quand il part des pieds, et une entre les deux pour tout le corps. Les balayages ont leur propre rythme, donc ils peuvent être libres."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En recorridos, solo se marcan los cambios de sentido: una campana aguda cuando un recorrido sale de la cabeza, una grave cuando sale de los pies, y una intermedia para todo el cuerpo. Los recorridos llevan su propio ritmo, así que pueden ser libres."
+          }
+        }
+      }
+    },
     "In this practice's settings you can hear each person's bell before you sit, or choose a quiet voice that names who comes next instead." : {
       "localizations" : {
         "es" : {
@@ -8565,6 +8859,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dans les réglages de cette pratique, tu peux écouter la cloche de chaque personne avant l’assise, ou choisir plutôt une voix douce qui nomme qui vient ensuite."
+          }
+        }
+      }
+    },
+    "In this practice's settings, the last one to three minutes can turn to good wishes for all beings, as Vipassana courses end each sit. A soft bell marks the turn, and a quiet voice can say “may all beings be well”. Offer the wish silently, in whatever words feel true." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les réglages de cette pratique, les une à trois dernières minutes peuvent se tourner vers des souhaits bienveillants pour tous les êtres, comme les cours de Vipassana finissent chaque assise. Une cloche douce marque le passage, et une voix calme peut dire « que tous les êtres soient heureux ». Offre le souhait en silence, avec les mots qui te semblent justes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los ajustes de esta práctica, los últimos uno a tres minutos pueden dedicarse a buenos deseos para todos los seres, como los cursos de Vipassana cierran cada sesión. Una campana suave marca el paso, y una voz tranquila puede decir «que todos los seres estén bien». Ofrece el deseo en silencio, con las palabras que te parezcan verdaderas."
+          }
+        }
+      }
+    },
+    "In this practice's settings, the scan can go down from the head instead, or sweep from the head to the feet and back again, over and over, until the last minute or so rests with the whole body." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les réglages de cette pratique, le scan peut plutôt descendre depuis la tête, ou balayer de la tête aux pieds et retour, encore et encore, jusqu’à ce que la dernière minute environ repose avec tout le corps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los ajustes de esta práctica, el escaneo puede bajar desde la cabeza, o recorrer de la cabeza a los pies y de vuelta, una y otra vez, hasta que el último minuto, más o menos, descansa con todo el cuerpo."
           }
         }
       }
@@ -9355,6 +9681,23 @@
         }
       }
     },
+    "Mettā to close, %lld min" : {
+      "comment" : "Recipe line above a practice's lengths, at its start: the sit's last minutes are good wishes for all beings (mettā, loving-kindness in Pali)",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettā pour finir, %lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettā al cierre, %lld min"
+          }
+        }
+      }
+    },
     "Midway, it can say “let it be” once, with no tone: a reminder to let whatever is there be there, a thought, an ache, restlessness, without fixing it. Off, nothing more is said until the bell." : {
       "comment" : "Practice settings, Voice: the footer, the switch for the reminder midway; the quoted words are what the voice says",
       "localizations" : {
@@ -9401,6 +9744,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minutes"
+          }
+        }
+      }
+    },
+    "Minutes a sweep" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes par balayage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos por recorrido"
+          }
+        }
+      }
+    },
+    "Minutes before the bell" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes avant la cloche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos antes de la campana"
           }
         }
       }
@@ -10275,6 +10650,40 @@
         }
       }
     },
+    "Once, from the feet to the head, then the whole body." : {
+      "comment" : "Practice settings, Body scan, Pattern: under 'Up'",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois, des pieds à la tête, puis tout le corps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vez, de los pies a la cabeza, y luego todo el cuerpo."
+          }
+        }
+      }
+    },
+    "Once, from the head to the feet, then the whole body." : {
+      "comment" : "Practice settings, Body scan, Pattern: under 'Down'",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois, de la tête aux pieds, puis tout le corps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vez, de la cabeza a los pies, y luego todo el cuerpo."
+          }
+        }
+      }
+    },
     "Once, halfway through the sit, a soft voice reminds you to let whatever is there be there." : {
       "localizations" : {
         "es" : {
@@ -10567,6 +10976,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parties"
+          }
+        }
+      }
+    },
+    "Pattern" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorrido"
           }
         }
       }
@@ -11986,6 +12411,22 @@
         }
       }
     },
+    "Say “may all beings be well”" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dire « que tous les êtres soient heureux »"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decir «que todos los seres estén bien»"
+          }
+        }
+      }
+    },
     "Says the next line a sit would say, in order. Tap again for the one after." : {
       "localizations" : {
         "es" : {
@@ -13345,6 +13786,40 @@
         }
       }
     },
+    "Sweeps" : {
+      "comment" : "Practice settings, Body scan, Pattern: attention sweeps head to feet and back again, over and over",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorridos"
+          }
+        }
+      }
+    },
+    "Sweeps, %lld min each way" : {
+      "comment" : "Recipe line above the Body scan's lengths, at its start: attention sweeps head to feet and back, each sweep one way lasting so many minutes",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayages, %lld min dans chaque sens"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorridos, %lld min en cada sentido"
+          }
+        }
+      }
+    },
     "Swipe up or down to go through it a day at a time. Double-tap for the numbers behind it." : {
       "localizations" : {
         "es" : {
@@ -14256,6 +14731,22 @@
         }
       }
     },
+    "The last minutes of the sit turn to good wishes for all beings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dernières minutes de l’assise se tournent vers des souhaits bienveillants pour tous les êtres."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los últimos minutos de la sesión se dedican a buenos deseos para todos los seres."
+          }
+        }
+      }
+    },
     "The line above the lengths opens this practice's settings, where you can change the counts, set how the tones sound, or swap them for a person breathing calmly in time with you, or for taps alone." : {
       "localizations" : {
         "es" : {
@@ -14762,6 +15253,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce n’est pas une copie complète de Meditaring. Choisis le fichier JSON qu’Exporter tes assises a enregistré : le tableau (CSV) ne peut pas être restauré."
+          }
+        }
+      }
+    },
+    "This practice is set to open, with no bell to count back from, so it doesn't close this way. Choose a length to turn it on." : {
+      "comment" : "Practice settings, Closing: the footer's last sentence, while the practice's chosen length is open-ended",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette pratique est réglée sur libre, sans cloche de fin à partir de laquelle compter, donc elle ne finit pas ainsi. Choisis une durée pour l’activer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta práctica está en libre, sin campana final desde la que contar, así que no se cierra así. Elige una duración para activarlo."
           }
         }
       }
@@ -15462,6 +15970,40 @@
         }
       }
     },
+    "Up" : {
+      "comment" : "Practice settings, Body scan, Pattern: attention moves once from the feet to the head",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacia arriba"
+          }
+        }
+      }
+    },
+    "Up is how Mindfulness-Based Stress Reduction teaches the scan. Down starts at the head, as Vipassana courses do. Sweeps move through the body again and again." : {
+      "comment" : "Practice settings, Body scan, Pattern: the footer, with Up chosen",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montant, c’est le scan tel que l’enseigne la réduction du stress basée sur la pleine conscience (MBSR). Descendant part de la tête, comme les cours de Vipassana. Les balayages parcourent le corps encore et encore."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacia arriba es como enseña el escaneo la reducción del estrés basada en la atención plena (MBSR). Hacia abajo empieza en la cabeza, como los cursos de Vipassana. Los recorridos pasan por el cuerpo una y otra vez."
+          }
+        }
+      }
+    },
     "Very pleasant" : {
       "comment" : "How the meditator felt, on a seven-step scale (mood check-in, Last sit, Explore)",
       "localizations" : {
@@ -15526,6 +16068,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vibration ne fait aucun son, dans aucune assise. Les vibrations ont besoin de l’écran allumé, donc un retour marqué depuis les écouteurs avec le téléphone verrouillé peut ne pas se ressentir."
+          }
+        }
+      }
+    },
+    "Vipassana courses end each sit with mettā, good wishes for everyone. With this on, a soft bell marks the turn and the last minutes go to wishing all beings well, silently, in your own words if you like. The close never takes more than two fifths of a sit." : {
+      "comment" : "Practice settings, Natural breath and Body scan, Closing: the footer",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cours de Vipassana finissent chaque assise par la mettā, des souhaits bienveillants pour tout le monde. Activé, une cloche douce marque le passage et les dernières minutes vont au souhait que tous les êtres aillent bien, en silence, avec tes propres mots si tu veux. La fin ne prend jamais plus des deux cinquièmes d’une assise."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cursos de Vipassana cierran cada sesión con mettā, buenos deseos para todos. Activado, una campana suave marca el paso y los últimos minutos se dedican a desear el bien a todos los seres, en silencio, con tus propias palabras si quieres. El cierre nunca ocupa más de dos quintos de una sesión."
+          }
+        }
+      }
+    },
+    "Vipassana courses in the tradition of S. N. Goenka spend their first days here, with the breath felt at the nostrils, before turning to the body." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cours de Vipassana dans la tradition de S. N. Goenka passent leurs premiers jours ici, la respiration sentie aux narines, avant de se tourner vers le corps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cursos de Vipassana en la tradición de S. N. Goenka pasan aquí sus primeros días, con la respiración sentida en las fosas nasales, antes de pasar al cuerpo."
           }
         }
       }
@@ -15609,6 +16184,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Au réveil"
+          }
+        }
+      }
+    },
+    "Watch how each sensation changes: it comes, shifts and passes, even the ones that seem to stay. You don't need to hold on to the pleasant ones or push the others away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observe comment chaque sensation change : elle vient, se transforme et passe, même celles qui semblent rester. Tu n’as pas besoin de retenir les agréables ni de repousser les autres."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observa cómo cambia cada sensación: llega, se transforma y pasa, incluso las que parecen quedarse. No necesitas aferrarte a las agradables ni apartar las demás."
           }
         }
       }
@@ -16000,6 +16591,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avec des AirPods qui suivent les mouvements de ta tête, les sons peuvent aussi rester à leur place dans la pièce quand tu tournes la tête. Cela demande une fois l’accès aux mouvements."
+          }
+        }
+      }
+    },
+    "With Haptics only on, two taps mark the turn and nothing is said." : {
+      "comment" : "Practice settings, Closing: the footer's last sentence, with Haptics only on in Settings",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec Vibrations seules, deux tapotements marquent le passage et rien n’est dit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con Solo vibración activado, dos toques marcan el paso y no se dice nada."
           }
         }
       }
@@ -17044,6 +17652,23 @@
         }
       }
     },
+    "each part named, from the head" : {
+      "comment" : "Recipe line above the Body scan's lengths, after a ' · ': a scan from the head down, the voice naming each body part",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chaque partie nommée, depuis la tête"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cada parte nombrada, desde la cabeza"
+          }
+        }
+      }
+    },
     "each person named" : {
       "comment" : "Recipe line above Loving-kindness's lengths, after a ' · ': the voice names each person",
       "localizations" : {
@@ -17074,6 +17699,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "le visage et la tête"
+          }
+        }
+      }
+    },
+    "falling bells, %lld parts from the head" : {
+      "comment" : "Recipe line above the Body scan's lengths, after a ' · ': a scan from the head down, a bell falling in pitch at each of the meditator's chosen number of parts",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cloches descendantes, %lld parties depuis la tête"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "campanas descendentes, %lld partes desde la cabeza"
           }
         }
       }
@@ -17600,6 +18242,40 @@
         }
       }
     },
+    "may all beings be well" : {
+      "comment" : "Said by the voice as a sit's closing good wishes begin, in Natural breath and Body scan: as recorded (Design/Voice/lines), and as quoted in settings; lower case, like the other spoken lines",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "que tous les êtres soient heureux"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "que todos los seres estén bien"
+          }
+        }
+      }
+    },
+    "mettā to close, %lld min" : {
+      "comment" : "Recipe line above a practice's lengths, after a ' · ': the sit's last minutes are good wishes for all beings (mettā, loving-kindness in Pali)",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mettā pour finir, %lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mettā al cierre, %lld min"
+          }
+        }
+      }
+    },
     "min" : {
       "comment" : "The unit after a number of minutes, '30 min': a length's picker and the custom length's dial",
       "localizations" : {
@@ -18112,6 +18788,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bol frotté"
+          }
+        }
+      }
+    },
+    "sweeping down" : {
+      "comment" : "Sit screen, under the breath ring: Body scan in sweeps, while attention sweeps down from the head to the feet",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "balayage vers le bas"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recorrido hacia abajo"
+          }
+        }
+      }
+    },
+    "sweeping up" : {
+      "comment" : "Sit screen, under the breath ring: Body scan in sweeps, while attention sweeps up from the feet to the head",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "balayage vers le haut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recorrido hacia arriba"
+          }
+        }
+      }
+    },
+    "sweeps, %lld min each way" : {
+      "comment" : "Recipe line above the Body scan's lengths, after a ' · ': attention sweeps head to feet and back, each sweep one way lasting so many minutes",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "balayages, %lld min dans chaque sens"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recorridos, %lld min en cada sentido"
           }
         }
       }

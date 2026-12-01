@@ -61,7 +61,7 @@ final class SessionHaptics {
         case .holdIn, .holdOut: [(0, 0.35, 0.3)]
         case .exhale: [(0, 0.5, 0.1)]
         // Two soft, rounded taps, slower and gentler than a return's.
-        case .focus: [(0, 0.45, 0.15), (0.3, 0.35, 0.15)]
+        case .focus, .closing: [(0, 0.45, 0.15), (0.3, 0.35, 0.15)]
         case .settling, .open, .overtime, .finished: []
         }
     }

@@ -35,6 +35,8 @@ final class SettingsSync: @unchecked Sendable {
             SighTiming.storageKey,
             BreathCounting.storageKey,
             FocusParts.storageKey,
+            ScanPattern.storageKey,
+            SweepMinutes.storageKey,
             ReturnSound.storageKey,
             SitCues.hapticsOnlyKey,
             SitCues.soundOnlyKey,
@@ -60,6 +62,7 @@ final class SettingsSync: @unchecked Sendable {
                 BreathSound.storageKey(mode),
                 BreathSound.volumeKey(mode),
             ]
+            if mode.offersMettaClose { keys.append(MettaClose.storageKey(mode)) }
         }
         for scope in ["all"] + SessionMode.allCases.map(\.rawValue) {
             keys += [LengthChoice.storageKey(scope), LengthChoice.customKey(scope)]

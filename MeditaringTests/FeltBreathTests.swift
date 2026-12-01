@@ -65,7 +65,7 @@ struct FeltBreathTests {
             #expect(phase.isBreathStep)
             #expect(!SessionHaptics.taps(phase).isEmpty)
         }
-        for phase in [BreathPhase.settling, .open, .focus, .overtime, .finished] {
+        for phase in [BreathPhase.settling, .open, .focus, .closing, .overtime, .finished] {
             #expect(!phase.isBreathStep)
         }
     }

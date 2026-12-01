@@ -199,9 +199,9 @@ struct SessionView: View {
     }
 
     /// Names where attention rests now, in the practice's own words, or which of the meditator's
-    /// own parts it is.
+    /// own parts it is, or which way a sweeping scan is going.
     private var focusPrompt: String {
-        session.mode.focusPrompt(session.moment.focus, of: session.plan.focuses)
+        session.mode.focusPrompt(session.moment, in: session.plan)
     }
 
     /// The meditator's own words, through the first seconds of the sit, if this sit offers them.
@@ -225,6 +225,8 @@ struct SessionView: View {
         case .holdOut: String(localized: "rest, empty", comment: "The sit screen: the words under the breath ring, resting with empty lungs")
         case .exhale: String(localized: "slowly out", comment: "The sit screen: the words under the breath ring, while breathing out")
         case .focus: focusPrompt
+        // The wish itself, as the voice says it: the meditator's to offer silently.
+        case .closing: MettaClose.wish
         case .overtime: session.mode.isBreathPractice
             ? String(localized: "time is up, breathe naturally", comment: "The sit screen: the words under the breath ring, after the bell, sitting on, in a breath practice")
             : String(localized: "time is up, rest as you are", comment: "The sit screen: the words under the breath ring, after the bell, sitting on, in the other practices")

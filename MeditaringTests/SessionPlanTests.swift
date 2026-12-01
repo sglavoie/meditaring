@@ -194,6 +194,7 @@ struct NewPracticeTests {
                 #expect(lines[name] == mode.allowingReminder)
             }
         }
+        #expect(lines[MettaClose.clipName] == MettaClose.wish)
     }
 
     /// Recorded and synthesized, a language says the same words: its lines file and the catalog agree.
