@@ -488,30 +488,6 @@ struct HomeView: View {
     }
 }
 
-/// A year of sitting to tell, with the tree as it stood when the year came round.
-private struct YearShown: Identifiable {
-    let year: YearOfRings
-    let tree: TreeData
-    var id: Int { year.number }
-}
-
-/// A sit held back while the phone is on silent: `start(true)` begins it with haptics only.
-private struct SilentSwitchOffer {
-    let start: (Bool) -> Void
-}
-
-private struct GuideTopic: Identifiable {
-    var mode: SessionMode?
-    var id: String { mode?.rawValue ?? "all" }
-}
-
 #Preview {
     HomeView().modelContainer(for: [Sit.self, WhyEntry.self], inMemory: true)
-}
-
-/// The trees a first drawing of home laid out (see `HomeView.firstTrees`).
-private final class FirstTrees {
-    var trees: [TreeScope: TreeData] = [:]
-    /// The sits they were laid out from.
-    var prints: [SitPrint] = []
 }
