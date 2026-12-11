@@ -60,6 +60,8 @@ struct PausedView: View {
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
+                // Kept well clear of End sit, so a thumb aiming there doesn't land here.
+                .padding(.top, 24)
                 .keyboardShortcut(.delete, modifiers: .command)
                 .accessibilityHint("Asks before ending the sit without keeping any of it.")
                 Text("Or press play on your headphones to resume. A sit paused for 30 minutes ends on its own and is kept.")
