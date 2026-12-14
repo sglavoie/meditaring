@@ -90,7 +90,7 @@ struct SettingChangesTests {
         #expect(Set(SettingChanges.practiceKeys(.box)) == [
             "focusCue.box", "speaksFocuses.box", "remindsToAllow.box", "voiceVolume.box",
             "breathSound.box", "breathVolume.box", "backgroundSound.box", "minuteBell.box",
-            "minuteBellSound.box", "boxTiming",
+            "minuteBellSound.box", "guidedStart.box", "boxTiming",
         ])
         #expect(SettingChanges.practiceKeys(.natural).contains("breathCounting"))
         #expect(SettingChanges.practiceKeys(.bodyScan).contains("bodyScanParts"))

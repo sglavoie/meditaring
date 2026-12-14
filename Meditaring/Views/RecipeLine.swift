@@ -13,6 +13,7 @@ struct RecipeLine: View {
     /// Haptics only, where the device has haptics to carry it.
     private var hapticsOnly: Bool { storedHapticsOnly && Hardware.hasHaptics }
     @AppStorage private var breathSound: BreathSound
+    @AppStorage private var guidedStart: GuidedStart
     @AppStorage private var speaksFocuses: Bool
     @AppStorage private var focusCue: FocusCue
     @AppStorage(FocusParts.storageKey) private var focusParts = FocusParts.standard
@@ -28,6 +29,7 @@ struct RecipeLine: View {
         self.mode = mode
         self.open = open
         _breathSound = AppStorage(wrappedValue: .tones, BreathSound.storageKey(mode))
+        _guidedStart = AppStorage(wrappedValue: GuidedStart(), GuidedStart.storageKey(mode))
         _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
         _focusCue = AppStorage(wrappedValue: .default, FocusCue.storageKey(mode))
         _remindsToAllow = AppStorage(wrappedValue: true, SessionController.remindsToAllowKey(mode))
@@ -38,7 +40,8 @@ struct RecipeLine: View {
     }
 
     private var recipe: SitRecipe {
-        SitRecipe(mode: mode, box: box, sigh: sigh, counting: counting, breathSound: breathSound, speaksFocuses: speaksFocuses,
+        SitRecipe(mode: mode, box: box, sigh: sigh, counting: counting, breathSound: breathSound,
+                  guidedStart: guidedStart, speaksFocuses: speaksFocuses,
                   focusCue: focusCue, focusParts: FocusParts.clamped(focusParts),
                   scanPattern: scanPattern, sweepMinutes: SweepMinutes.clamped(sweepMinutes),
                   mettaClose: mode.offersMettaClose ? mettaClose : MettaClose(),

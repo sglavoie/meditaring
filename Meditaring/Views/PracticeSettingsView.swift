@@ -145,6 +145,7 @@ private struct PracticeSettingsPage: View {
                     } footer: {
                         Text(breathFooter)
                     }
+                    GuidedStartSection(mode: mode)
                 }
                 Section {
                     NavigationLink {

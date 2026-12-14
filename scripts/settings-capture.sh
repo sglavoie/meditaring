@@ -59,6 +59,7 @@ scenes=(
     "practice-natural-counting-bottom|$(practice natural);MEDITARING_DEBUG_SCROLL=bottom|breathCounting|-string|1,6,1,1"
     "practice-cyclicSigh|$(practice cyclicSigh)|"
     "practice-cyclicSigh-bottom|$(practice cyclicSigh);MEDITARING_DEBUG_SCROLL=bottom|"
+    "practice-cyclicSigh-guided|$(practice cyclicSigh);MEDITARING_DEBUG_SCROLL=0.6|guidedStart.cyclicSigh|-string|custom,8"
     "practice-box|$(practice box)|"
     "practice-box-center|$(practice box);MEDITARING_DEBUG_SCROLL=center|"
     "practice-box-bottom|$(practice box);MEDITARING_DEBUG_SCROLL=bottom|"

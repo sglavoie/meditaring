@@ -30,6 +30,9 @@ struct SessionPlan: Sendable, Equatable {
     var focusesFall: Bool
     /// Seconds of good wishes for all beings that close the sit, before the bell; 0 for none.
     var closeSeconds: Double
+    /// Seconds of paced guidance from the first breath, its fade included, after which a paced sit
+    /// carries on unpaced to the bell; nil when the breath is guided for the whole sit.
+    var guideSeconds: Double?
 
     /// The longest a sit carries on past the bell before it ends on its own and is kept.
     static let overtimeLimit = 60.0 * 60
@@ -62,10 +65,12 @@ struct SessionPlan: Sendable, Equatable {
     /// pace instead of moving through them once; `focusesFall` has their bells fall rather than rise.
     /// `closeSeconds` closes an unpaced sit with that long of good wishes before the bell, never
     /// more than `closeShare` of it; an open-ended sit has no end to count back from, so it has none.
+    /// `guideSeconds` guides a paced sit's breath for only that long; a timed sit no longer than
+    /// that is guided throughout, as without it.
     init(minutes: Int?, pattern: BreathPattern?, focuses: Int = 0, leadIn: Double = 6,
          continuesAfterBell: Bool = false, minuteBells: Bool = false, reminder: Bool = false,
          countSeconds: Double? = nil, sweepSeconds: Double? = nil, focusesFall: Bool = false,
-         closeSeconds: Double = 0) {
+         closeSeconds: Double = 0, guideSeconds: Double? = nil) {
         self.pattern = pattern
         let sweeping = pattern == nil && focuses > 0 && (sweepSeconds ?? 0) > 0
         self.sweepSeconds = sweeping ? sweepSeconds : nil
@@ -87,6 +92,8 @@ struct SessionPlan: Sendable, Equatable {
         }
         self.closeSeconds = pattern == nil && minutes != nil && closeSeconds > 0
             ? min(closeSeconds, breathingDuration * Self.closeShare) : 0
+        let guidesOnly = guideSeconds.map { $0 > 0 && $0 < seconds } ?? false
+        self.guideSeconds = pattern != nil && guidesOnly ? guideSeconds : nil
         reminderAt = reminder && pattern == nil && minutes != nil
             ? leadIn + Self.reminderOffset(breathingDuration: breathingDuration, minuteBells: minuteBells)
             : nil
@@ -125,10 +132,21 @@ struct SessionPlan: Sendable, Equatable {
 
     /// The release's length in this sit: none for an unpaced sit that doesn't count its breaths,
     /// nor an open-ended one, which has no bell to hand the breath back before. A counted sit lets
-    /// its count go the same way, so the bell lands on a breath nobody is counting.
+    /// its count go the same way, so the bell lands on a breath nobody is counting. A guided start
+    /// lets go the same way within its guidance, open-ended or not.
     var releaseDuration: Double {
-        (pattern == nil && countSeconds == nil) || isOpenEnded ? 0
+        if let guideSeconds { return min(Self.releaseSeconds, guideSeconds * Self.releaseShare) }
+        return (pattern == nil && countSeconds == nil) || isOpenEnded ? 0
             : min(Self.releaseSeconds, guidedDuration * Self.releaseShare)
+    }
+
+    /// When the breath has been handed back: the end of a guided start, or of the practice.
+    var guidanceEnd: Double { guideSeconds.map { leadIn + $0 } ?? guidedEnd }
+
+    /// The paced breaths the sit guides: those begun before its guidance ends.
+    var guidedCycles: Int {
+        guard let guideSeconds, let pattern else { return cycles }
+        return min(cycles, Int((guideSeconds / pattern.cycle).rounded(.up)))
     }
 
     /// The count under way at `t`: its number, 1 to `BreathCounting.length`, its index since the
@@ -143,9 +161,10 @@ struct SessionPlan: Sendable, Equatable {
     static func countNumber(_ index: Int) -> Int { index % BreathCounting.length + 1 }
 
     /// How strongly the breath is cued at `t`: 1 until the release begins, easing down to 0 at the
-    /// bell, or at the closing wishes, which the count hands the breath back before.
+    /// bell, or at the closing wishes, which the count hands the breath back before, or at the end
+    /// of a guided start, and 0 after it.
     func breathCue(at t: Double) -> Double {
-        let left = guidedEnd - t
+        let left = guidanceEnd - t
         guard releaseDuration > 0, left < releaseDuration else { return 1 }
         let x = max(0, left / releaseDuration)
         return x * x * (3 - 2 * x)
@@ -258,6 +277,10 @@ struct SessionPlan: Sendable, Equatable {
             let end = self.mark(index + 1)?.start ?? guidedEnd
             return BreathMoment(phase: .focus, cycleIndex: 0, progress: min(1, (t - mark.start) / max(1e-9, end - mark.start)),
                                 focus: mark.focus)
+        }
+        // After a guided start the breath is the meditator's own: the sit carries on unpaced.
+        if let guideSeconds, breathing >= guideSeconds {
+            return BreathMoment(phase: .open, cycleIndex: guidedCycles, progress: breathing / guidedDuration)
         }
         let index = min(cycles - 1, Int(breathing / pattern.cycle))
         var within = breathing - Double(index) * pattern.cycle

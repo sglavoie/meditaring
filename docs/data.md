@@ -65,6 +65,7 @@ Every key the app keeps in `UserDefaults`, and in the App Group it shares with t
 | `backgroundSound.`*practice* | off, volume 0.5 | sync |
 | `breathSound.`*practice* (breath cue) | tones | sync |
 | `breathVolume.`*practice* | 0.6 | sync |
+| `guidedStart.`*practice* (guide me for; Cyclic sigh and Box breathing only) | whole sit, custom 10 min | sync |
 | `breathTones` | G3 to D4, shh | sync |
 | `breathLight` | on | sync |
 | `returnSound` | chime | sync |

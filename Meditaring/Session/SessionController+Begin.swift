@@ -40,7 +40,7 @@ extension SessionController {
                remindsToAllow: Bool = false,
                voiceVolume: Double = CueVoice.defaultVoiceVolume,
                breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
-               breathTones: BreathTones = BreathTones(),
+               breathTones: BreathTones = BreathTones(), guidedStart: GuidedStart = GuidedStart(),
                counting: BreathCounting = BreathCounting(),
                background: BackgroundSound = BackgroundSound(), spatial: Bool = false, followsHead: Bool = false,
                moodBefore: Mood? = nil, why: String? = nil,
@@ -61,7 +61,8 @@ extension SessionController {
                                countSeconds: mode.countsBreaths && counting.isOn ? Double(counting.seconds) : nil,
                                sweepSeconds: sweeps ? Double(SweepMinutes.clamped(sweepMinutes) * 60) : nil,
                                focusesFall: scan == .down,
-                               closeSeconds: mettaClose.isOn && mode.offersMettaClose ? Double(mettaClose.minutes * 60) : 0)
+                               closeSeconds: mettaClose.isOn && mode.offersMettaClose ? Double(mettaClose.minutes * 60) : 0,
+                               guideSeconds: guidedStart.minutes.map { Double($0 * 60) })
         // A practice with steps names them only when the voice marks them, rather than bells.
         let focusBells = mode.hasSteps && (focusCue == .bells || sweeps)
         let namesFocuses = (mode.hasSteps ? focusCue == .voice && !sweeps : speaksFocuses) && !hapticsOnly && !mode.focuses.isEmpty

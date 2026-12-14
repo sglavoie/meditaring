@@ -10,6 +10,8 @@ struct SitRecipe: Equatable {
     var sigh = SighTiming()
     var counting = BreathCounting()
     var breathSound = BreathSound.tones
+    /// How long the paced breath is guided before it's handed back.
+    var guidedStart = GuidedStart()
     /// Whether Open awareness's voice names the practice as it begins.
     var speaksFocuses = true
     /// What marks each move in a practice with steps: rising bells or the voice.
@@ -36,6 +38,7 @@ struct SitRecipe: Equatable {
             sigh: defaults.string(forKey: SighTiming.storageKey).flatMap(SighTiming.init(rawValue:)) ?? SighTiming(),
             counting: BreathCounting.saved(defaults: defaults),
             breathSound: BreathSound.saved(mode, defaults: defaults),
+            guidedStart: GuidedStart.saved(mode, defaults: defaults),
             speaksFocuses: SessionController.speaksFocuses(mode, defaults: defaults),
             focusCue: FocusCue.saved(mode, defaults: defaults),
             focusParts: FocusParts.saved(defaults: defaults),
@@ -64,6 +67,11 @@ struct SitRecipe: Equatable {
     private var pieces: [Part] {
         var pieces: [Part] = []
         if let timing { pieces.append(timing) }
+        if mode.pattern() != nil, let minutes = guidedStart.minutes {
+            pieces.append(Part(
+                opening: String(localized: "Guided for \(minutes) min", comment: "Recipe line above a paced practice's lengths, at its start: the breath is guided for its first minutes, then the sit carries on unpaced"),
+                inLine: String(localized: "guided for \(minutes) min", comment: "Recipe line above a paced practice's lengths, after a ' · ': the breath is guided for its first minutes, then the sit carries on unpaced")))
+        }
         if hapticsOnly {
             pieces.append(Part(
                 opening: String(localized: "Silent, felt as taps", comment: "Recipe line above a practice's lengths, at its start: a sit with haptics only"),

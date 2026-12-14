@@ -128,6 +128,21 @@ The **Tones** row under the breath cue opens the breath tones: their sound and t
 they glide between. It's the same page as **Settings → Fine-tuning → Breath tones**, one setting
 shared by the cyclic sigh and box breathing, so a change made from either practice is heard in both.
 
+## A guided start
+
+**Guide me for**, under the breath cue, sets how long the paced breath is guided: the **Whole sit**
+(the default), **1 min**, **3 min**, **5 min** or a **Custom** length of 1 to 60 minutes, kept for
+when it's chosen again. Each paced practice keeps its own. Counted from the first breath, the
+guidance includes its own release (up to 75 s, or a quarter of the guidance): the tones or recorded
+breath, the taps and the breath light fade away together, and by the chosen minute they're gone.
+The rest of the sit is unpaced, the screen saying "breathe naturally", with no announcement or bell
+to mark the change. Minute bells, returns, the background sound and the closing bell play as set,
+and it stays one sit of that practice, on its tree, with its full length. The summary counts the
+breaths that were guided. A timed sit no longer than the guidance is guided throughout, handing the
+breath back before the bell as always; an open-ended sit can start guided and carry on unpaced for
+as long as it lasts. Pausing holds the guidance where it was. `SessionPlan.guideSeconds` sets it; the
+recipe line says "guided for 3 min".
+
 ## Open-ended sits
 
 The last choice in a practice's lengths, **∞ open**, sits with no length: there's no bell to sit

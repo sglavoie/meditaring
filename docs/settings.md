@@ -29,10 +29,10 @@ counting is on. Hidden, they change nothing a sit does. `SettingChanges` decides
 
 Each practice's settings open from the line above its lengths. The cyclic sigh and box breathing
 have a **Tones** row under their breath cue that opens the breath tones, the same page as in
-Fine-tuning. The minute bell's page is titled **Bell each minute**, like its row.
+Fine-tuning, and **Guide me for** below it, for a guided start. The minute bell's page is titled **Bell each minute**, like its row.
 
 **Reset this practice**, at the foot, asks first, then puts the practice's own settings back as they
-first were: its timing, counting, pattern, cues, voice, closing mettā, breath cue, background sound
+first were: its timing, counting, pattern, cues, voice, closing mettā, breath cue, guided start, background sound
 and minute bell. The box's and the sigh's counts, counting and body scan's parts, pattern and sweep
 pace are each one practice's, so they reset with it. The breath tones stay, being shared by both paced practices, and so do the sit lengths.
 The settings are removed rather than written, so each reads its default as on a new install, and

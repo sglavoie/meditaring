@@ -54,6 +54,8 @@ the returns, and tapping it changes it.
 (a quarter of a short sit), the tones or recorded breath, the taps and the breath light fade away
 together, so the bell lands on a breath taken at the meditator's own pace. A tap too soft to feel
 is left out. An open-ended sit has no bell to hand it back before, so it stays paced throughout.
+A [guided start](practices.md#a-guided-start) hands the breath back the same way, earlier: the sit
+then carries on unpaced to the bell.
 
 **The tree of all practice begins nothing.** It's every practice together, not a sit of its own, so it
 has no lengths and no slide: the tree takes the room, with its chips and its line beneath. A sit

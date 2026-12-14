@@ -3845,6 +3845,22 @@
         }
       }
     },
+    "After this long the breath cue fades away, and the rest of the sit is unpaced." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passé ce temps, le signal de respiration s’efface et le reste de l’assise suit ton propre rythme."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasado este tiempo, la señal de respiración se desvanece y el resto de la sesión sigue tu propio ritmo."
+          }
+        }
+      }
+    },
     "Afternoon" : {
       "comment" : "Stats, 'When you sit': sits begun 12–17",
       "localizations" : {
@@ -5867,6 +5883,23 @@
         }
       }
     },
+    "Custom" : {
+      "comment" : "Practice settings, Guide me for: a length of the meditator's own, set below",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizado"
+          }
+        }
+      }
+    },
     "Cyclic sigh" : {
       "comment" : "A practice's name, as a title: picker, page title, Last sit",
       "localizations" : {
@@ -7831,6 +7864,39 @@
         }
       }
     },
+    "Guide me for" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me guider pendant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiarme durante"
+          }
+        }
+      }
+    },
+    "Guided for %lld min" : {
+      "comment" : "Recipe line above a paced practice's lengths, at its start: the breath is guided for its first minutes, then the sit carries on unpaced",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guidé %lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiada %lld min"
+          }
+        }
+      }
+    },
     "Haptics" : {
       "comment" : "Practice settings, Breath cue picker: taps only, no sound",
       "localizations" : {
@@ -9311,6 +9377,22 @@
         }
       }
     },
+    "Let the breath find its own rhythm after a little guidance. By then the breath cue and its light have faded away, and you breathe at your own pace until the bell. A sit no longer than this is guided throughout." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après un peu de guidage, laisse la respiration trouver son propre rythme. Le signal de respiration et sa lumière se sont alors effacés, et tu respires à ton rythme jusqu’à la cloche. Une assise qui ne dure pas plus longtemps est guidée du début à la fin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras un poco de guía, deja que la respiración encuentre su propio ritmo. Para entonces la señal de respiración y su luz se han desvanecido, y respiras a tu ritmo hasta la campana. Una sesión que no dure más que esto se guía de principio a fin."
+          }
+        }
+      }
+    },
     "Let the tones lead the breath: in through the nose, a little more in, then a long, slow breath out." : {
       "comment" : "Home, the starting plan's card: what to bring to this day's sit, day 3 of the first week",
       "localizations" : {
@@ -9776,6 +9858,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minutos antes de la campana"
+          }
+        }
+      }
+    },
+    "Minutes guided" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes guidées"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos guiados"
           }
         }
       }
@@ -16496,6 +16594,23 @@
         }
       }
     },
+    "Whole sit" : {
+      "comment" : "Practice settings, Guide me for: the breath is guided for the whole sit",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute l’assise"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toda la sesión"
+          }
+        }
+      }
+    },
     "Whole tree" : {
       "comment" : "Explore, the top left button while zoomed in: shows the whole slice again",
       "localizations" : {
@@ -17937,6 +18052,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bruit gris"
+          }
+        }
+      }
+    },
+    "guided for %lld min" : {
+      "comment" : "Recipe line above a paced practice's lengths, after a ' · ': the breath is guided for its first minutes, then the sit carries on unpaced",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "guidé %lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "guiada %lld min"
           }
         }
       }

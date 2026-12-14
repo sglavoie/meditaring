@@ -81,6 +81,7 @@ links: actions, not settings.
 | Close with mettā, Minutes before the bell, Say "may all beings be well" | Natural breath, Body scan (not with an open length) | 1 | off, 2 min, on | yes | yes | L |
 | Breath cue (Tones / Haptics, and Human breath once recordings ship) | Cyclic sigh, Box breathing | 1 | Tones | yes | yes | R |
 | Breathing volume (slider) | Cyclic sigh, Box breathing (Human breath) | 1 | 0.6 | yes | yes | L |
+| Guide me for (Whole sit / 1, 3, 5 min / Custom) | Cyclic sigh, Box breathing | 1 | Whole sit | yes | yes | |
 | Background sound (Off, noises, bowls, tones) | all six | 2 | Off | yes | yes | R |
 | Background volume (slider) | all six (a sound chosen) | 2 | 0.5 | yes | yes | R, L |
 | Plays for (the whole sit / the first N min) | all six (a sound chosen) | 2 | The whole sit | yes | yes | R, L |

@@ -467,6 +467,7 @@ struct HomeView: View {
                               breathSound: BreathSound.saved(mode, defaults: defaults),
                               breathVolume: BreathSound.volume(mode, defaults: defaults),
                               breathTones: BreathTones.saved(defaults: defaults),
+                              guidedStart: GuidedStart.saved(mode, defaults: defaults),
                               counting: countsBreaths ? BreathCounting.saved(defaults: defaults) : BreathCounting(),
                               background: background,
                               spatial: SpatialSound.isOn(defaults: defaults),

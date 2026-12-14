@@ -109,7 +109,7 @@ extension SessionController {
         finishedSit = saved ? sit : nil
         sit = nil
 
-        let breaths = plan.pattern == nil ? nil : (completed ? plan.cycles : moment.cycleIndex)
+        let breaths = plan.pattern == nil ? nil : (completed ? plan.guidedCycles : moment.cycleIndex)
         let summary = SitSummary(mode: mode,
                                      minutes: sitSeconds / 60,
                                      extraMinutes: extraSeconds / 60,

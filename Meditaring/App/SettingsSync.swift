@@ -63,6 +63,7 @@ final class SettingsSync: @unchecked Sendable {
                 BreathSound.volumeKey(mode),
             ]
             if mode.offersMettaClose { keys.append(MettaClose.storageKey(mode)) }
+            if mode.pattern() != nil { keys.append(GuidedStart.storageKey(mode)) }
         }
         for scope in ["all"] + SessionMode.allCases.map(\.rawValue) {
             keys += [LengthChoice.storageKey(scope), LengthChoice.customKey(scope)]

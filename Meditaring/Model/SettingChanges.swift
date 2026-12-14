@@ -71,7 +71,7 @@ struct SettingChanges {
     /// Whether any of the practice's own settings differ, as **Reset this practice** would put back.
     func practice(_ mode: SessionMode) -> Bool {
         timing(mode) || counting(mode) || scanPattern(mode) || cues(mode) || voice(mode) || mettaClose(mode)
-            || breathCue(mode) || background(mode) || minuteBell(mode)
+            || breathCue(mode) || guidedStart(mode) || background(mode) || minuteBell(mode)
     }
 
     /// Body scan's pattern. The sweep's pace shows only once it sweeps, which is already a change.
@@ -125,6 +125,11 @@ struct SettingChanges {
         mode.pattern() != nil && BreathSound.saved(mode, defaults: defaults) != .tones
     }
 
+    /// A guided start rather than the whole sit, for the paced pair.
+    func guidedStart(_ mode: SessionMode) -> Bool {
+        GuidedStart.saved(mode, defaults: defaults).choice != .wholeSit
+    }
+
     /// A sound chosen is the change: its volume and how long it plays show only then.
     func background(_ mode: SessionMode) -> Bool {
         value(BackgroundSound.storageKey(mode), BackgroundSound()).kind != .off
@@ -136,7 +141,7 @@ struct SettingChanges {
     }
 
     /// The keys **Reset this practice** removes: the practice's own timing, counting, cues, voice,
-    /// breath cue, background sound and minute bell. Box and sigh timing, counting and body scan's
+    /// breath cue and its guided start, background sound and minute bell. Box and sigh timing, counting and body scan's
     /// parts are each read by one practice only, so they go with it. The breath tones stay: the
     /// cyclic sigh and box breathing share them. So do the sit lengths, which belong to the tree.
     static func practiceKeys(_ mode: SessionMode) -> [String] {
@@ -152,6 +157,7 @@ struct SettingChanges {
             MinuteBell.storageKey(mode),
         ]
         if mode.offersMettaClose { keys.append(MettaClose.storageKey(mode)) }
+        if mode.pattern() != nil { keys.append(GuidedStart.storageKey(mode)) }
         switch mode {
         case .cyclicSigh: keys.append(SighTiming.storageKey)
         case .box: keys.append(BoxTiming.storageKey)
