@@ -15,10 +15,9 @@ give me those as a checklist, with what to click and what to paste.
 
 ## Read first
 
-1. `docs/app-store-submission.md`, all of it: the order of work, "Before uploading a release
-   build", the CloudKit schema rules and the App Store Connect table. It wins over anything here.
+1. Read the release checklist in `docs/app-store-submission.md`. It takes precedence over this prompt.
 2. `docs/ipad-and-mac.md` (the macOS version is submitted next to the iOS one).
-3. `docs/localization.md` and `docs/localization-style.md` (English, French and Spanish; *tu*/*tú*).
+3. `docs/languages.md` and `docs/localization-style.md` (English, French and Spanish; *tu*/*tú*).
 4. `Design/AppStore/listing/en.md`, `fr.md`, `es.md`, and `Design/AppStore/README.md`.
 5. `justfile`: `upload`, `mac-upload`, `archive`, `listing-check`, `l10n-check`, `screenshots`,
    `preview`, `test`.
@@ -42,7 +41,7 @@ Tell me plainly, yes or no, for each:
 - **CloudKit schema:** did the SwiftData model change since the base (`Meditaring/Model/`,
   `SitSchema.swift`, any new stored property)? If yes, I must run a development build, use the new
   feature once, then deploy the development schema to production in the CloudKit Console *before*
-  submitting. Production fields can't be deleted or renamed later, so check the names with me first.
+  uploading. Production fields can't be deleted or renamed later, so check the names with me first.
 - **Migration:** does a store from the live version open in the new one? If the schema changed,
   give me the device check: install the new build over the live one with real sits on it.
 - **New strings:** run `just l10n-check`. Any string missing in French or Spanish blocks the release;
@@ -80,6 +79,8 @@ Show me the three texts before moving on.
 - Run `just l10n-check`, `just listing-check` and, if the website changed, `scripts/check-website.sh`.
 - Set `MARKETING_VERSION` in `project.yml` if it changes, and commit the repository changes
   (Conventional Commits).
+- If the CloudKit schema changed, walk me through deployment and wait for me to confirm it's
+  in production before uploading.
 - Then tell me to run `just upload --bumped` (iOS and iPad) and `just mac-upload` (Mac), or run them
   yourself if I say so. Both need my signing; `upload --bumped` raises the build and commits it once
   the upload succeeds.
@@ -88,8 +89,8 @@ Show me the three texts before moving on.
 
 Give me a numbered checklist for this specific release, with only the steps that apply:
 
-1. CloudKit Console schema deploy, if needed (before anything else).
-2. TestFlight: install the build on my iPhone and walk through what changed, plus the
+1. Install the TestFlight build over the live app on my iPhone and check existing sits and sync.
+2. Walk through what changed, plus the
    "Not yet verified" list in `docs/architecture.md` if anything there is touched. Give the build to
    my French and Spanish testers if there are new strings.
 3. App Store Connect › the app › **+ Version** (iOS) with the new number, and the same on the macOS
@@ -108,8 +109,8 @@ Give me a numbered checklist for this specific release, with only the steps that
 
 - Tag the released commit: `git tag v<version> <commit>` and `git push origin v<version>`, so the
   next release knows where to start.
-- Update `docs/app-store-submission.md` where it names the current or next version, and note
-  anything that surprised us during this release so the next one goes smoother.
+- Update `docs/app-store-submission.md` only if the release procedure changes. Keep version
+  numbers and release history out of the checklist.
 
 Stop and ask me whenever a step is mine, or when a choice (version number, schema field names,
 wording) isn't obvious from the repository.
