@@ -94,9 +94,10 @@ private struct MoodRings: View {
     }
 }
 
-/// Before a sit, on the sit screen's night: one tap says how you feel and begins.
+/// The rating stays here until the meditator begins the sit.
 struct CheckInView: View {
     let session: SessionController
+    @State private var selection: Mood?
 
     var body: some View {
         VStack(spacing: 28) {
@@ -104,23 +105,37 @@ struct CheckInView: View {
                 Spacer()
                 Button("Cancel") { session.cancelCheckIn() }
             }
-            Spacer()
-            Text("How do you feel right now?")
-                .font(.serif(.title2, weight: .light))
-                .multilineTextAlignment(.center)
-            MoodScale(selection: nil) { session.checkedIn($0) }
-            Text("Tapping one begins the sit. You'll be asked again after it.")
-                .font(.sans(.footnote))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Spacer()
-            Button {
-                session.checkedIn(nil)
-            } label: {
-                Text("Skip and begin").frame(maxWidth: .infinity)
+            ScrollView {
+                VStack(spacing: 28) {
+                    Text("How do you feel right now?")
+                        .font(.serif(.title2, weight: .light))
+                        .multilineTextAlignment(.center)
+                    MoodScale(selection: selection) { selection = $0 }
+                    Text("Tap a ring, then tap Begin. You'll be asked again after the sit.")
+                        .font(.sans(.footnote))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
             }
-            .buttonStyle(.woodQuiet)
-            .accessibilityHint("Begins the sit without rating how you feel.")
+            .defaultScrollAnchor(.center, for: .alignment)
+            .scrollBounceBehavior(.basedOnSize)
+            VStack(spacing: 12) {
+                Button {
+                    session.checkedIn(selection)
+                } label: {
+                    Text("Begin").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.wood)
+                .disabled(selection == nil)
+                Button {
+                    session.checkedIn(nil)
+                } label: {
+                    Text("Skip and begin").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.woodQuiet)
+                .accessibilityHint("Begins the sit without rating how you feel.")
+            }
+            .controlWidth()
         }
         .padding(.horizontal, 32)
         .padding(.vertical, 24)

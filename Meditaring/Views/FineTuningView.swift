@@ -161,7 +161,7 @@ struct FineTuningView: View {
         } header: {
             Text("How you feel").sectionTitle()
         } footer: {
-            Text("Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped.")
+            Text("Before each sit, choose how you feel, from very unpleasant to very pleasant, then tap Begin. The summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped.")
         }
         Section {
             Toggle(isOn: $launchSound) {

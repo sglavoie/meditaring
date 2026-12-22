@@ -4453,18 +4453,18 @@
         }
       }
     },
-    "Before each sit, one tap says how you feel, from very unpleasant to very pleasant, and that tap begins it. Its summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped." : {
+    "Before each sit, choose how you feel, from very unpleasant to very pleasant, then tap Begin. The summary asks again. The stats then show how your feelings change over each practice. Either rating can be skipped." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antes de cada sesión, un toque dice cómo te sientes, de muy desagradable a muy agradable, y ese toque la inicia. Su resumen vuelve a preguntar. Las estadísticas muestran luego cómo cambia lo que sientes con cada práctica. Cualquiera de las dos valoraciones se puede omitir."
+            "value" : "Antes de cada sesión, elige cómo te sientes, de muy desagradable a muy agradable, y toca Empezar. En el resumen se te vuelve a preguntar. Las estadísticas muestran luego cómo cambia lo que sientes con cada práctica. Cualquiera de las dos valoraciones se puede omitir."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avant chaque assise, une touche indique comment tu te sens, de très désagréable à très agréable, et cette touche la lance. Son résumé te le redemande. Les statistiques montrent ensuite comment ton ressenti évolue avec chaque pratique. Chaque note peut être passée."
+            "value" : "Avant chaque assise, indique comment tu te sens, de très désagréable à très agréable, puis touche Commencer. Le résumé te le redemande. Les statistiques montrent ensuite comment ton ressenti évolue avec chaque pratique. Chaque note peut être passée."
           }
         }
       }
@@ -14048,6 +14048,22 @@
         }
       }
     },
+    "Tap a ring, then tap Begin. You'll be asked again after the sit." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un anillo y luego Empezar. Se te volverá a preguntar al final de la sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche un cerne, puis Commencer. La question revient après l’assise."
+          }
+        }
+      }
+    },
     "Tap a sound to hear it, and tap it again to stop." : {
       "comment" : "Practice settings, Background sound: the footer, its first sentence",
       "localizations" : {
@@ -14227,22 +14243,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touche avec deux doigts pour mettre en pause, en cas d’interruption. L’assise s’arrête là où elle en est ; reprends-la quand tu veux, ou termine-la là. Un appel, Siri ou des écouteurs déconnectés la mettent aussi en pause, et chaque pause est gardée avec l’assise."
-          }
-        }
-      }
-    },
-    "Tapping one begins the sit. You'll be asked again after it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocar uno empieza la sesión. Se te volverá a preguntar al final."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En toucher un commence l’assise. La question revient après."
           }
         }
       }

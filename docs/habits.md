@@ -7,8 +7,8 @@ What helps the practice settle into a day. Back to the [README](../README.md).
 With **Rate how you feel** on in Settings, **Begin** first asks how you feel right now, on the
 seven steps Apple Health uses for State of Mind, from very unpleasant to very pleasant, each drawn as a
 small cross-section, larger and with more rings towards either end; the one chosen fills with moss and
-sends one ripple out. One tap
-rates it and begins the sit; **Skip and begin** begins without it. The summary asks again. The
+sends one ripple out. Tap another ring to change your choice, then tap **Begin** to start the sit.
+**Skip and begin** starts the sit without a rating. The summary asks again. The
 stats then show **How you felt**: the average change from before to after, in steps, over the
 sits rated both times, and in **All practice** the same for each practice. It's off by default
 (**Settings → Fine-tuning**): asked after every sit, it teaches that a sit should leave you feeling
