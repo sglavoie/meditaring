@@ -7,9 +7,10 @@ How the code is laid out, and what still needs a real device. Back to the [READM
 - `App/SitStore.swift` opens the SwiftData store with CloudKit mirroring to
   `iCloud.com.sglavoie.meditaring`. If CloudKit can't be set up it opens the same local store
   without sync, so no sit is lost. It opens through a versioned schema (`Model/SitSchema.swift`):
-  `SitSchemaV1` is the frozen 1.0 and 1.1 model, `SitSchemaV2` today's, and `SitMigrationPlan`
-  takes one to the other in a lightweight stage. A later change to `Sit` or `WhyEntry` adds a
-  version and a stage; fields are only ever added, never renamed, retyped or removed.
+  `SitSchemaV0` describes the early store with moods but no notes or `WhyEntry`.
+  `SitMigrationPlan` adds those in `SitSchemaV1`, then adds `uuid` in today's `SitSchemaV2`.
+  A later change to `Sit` or `WhyEntry` adds a version and a lightweight stage. Fields are only
+  ever added, never renamed, retyped or removed.
 - Each sit has a stable ID of its own, `Sit.uuid` (not `id`, which `@Model` already uses for the
   store's identifier). It's optional because a migration would give every older sit the same
   default: new sits get one when they're made, `SitSnapshot` carries it through undo and redo, and

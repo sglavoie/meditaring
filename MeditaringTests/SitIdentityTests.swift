@@ -114,6 +114,36 @@ struct SitIdentityTests {
             .map { StoredWhy(writtenAt: $0.writtenAt, text: $0.text) }
     }
 
+    @Test func aStoreFromBeforeNotesKeepsItsSitAndRatings() throws {
+        let store = try DiskStore()
+        defer { store.remove() }
+        try autoreleasepool {
+            let container = try store.container(for: SitSchemaV0.self, versioned: false)
+            let context = ModelContext(container)
+            let sit = SitSchemaV0.Sit()
+            sit.startedAt = Self.oldSits[0].startedAt
+            sit.sitSeconds = 300
+            sit.catchOffsets = [15, 42]
+            sit.moodBefore = -2
+            sit.moodAfter = 1
+            context.insert(sit)
+            try context.save()
+        }
+
+        try autoreleasepool {
+            let container = try store.appContainer()
+            let context = ModelContext(container)
+            #expect(try SitIdentity.backfill(in: context) == 1)
+            let sit = try #require(Self.sits(in: context).first)
+            #expect(sit.startedAt == Self.oldSits[0].startedAt)
+            #expect(sit.sitSeconds == 300)
+            #expect(sit.catchOffsets == [15, 42])
+            #expect(sit.moodBefore == -2 && sit.moodAfter == 1)
+            #expect(sit.note.isEmpty && sit.uuid != nil)
+            #expect(try Self.whys(in: context).isEmpty)
+        }
+    }
+
     @Test(arguments: [false, true])
     func anOldStoreOpensWithEverySitAndThenGivesEachItsOwnID(writtenVersioned: Bool) throws {
         let store = try DiskStore()
