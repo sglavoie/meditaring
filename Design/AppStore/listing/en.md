@@ -40,7 +40,7 @@ Meditate with your eyes closed, on iPhone, iPad and Mac. Sound carries the breat
 The last paragraph matches the website's note on AI.
 
 ```
-Meditaring is an eyes-free meditation companion for iPhone, iPad and Mac. Sound carries each breath, with gentle taps under it on iPhone, so your eyes can stay closed and the screen can stay dark. When you notice your mind has wandered, tap anywhere to mark a return, or click or press the space bar on a Mac. Noticing is the practice: a return is a success, never a mistake.
+Meditaring is an eyes-free meditation companion for iPhone, iPad and Mac. Sound can guide your breathing, with gentle taps under it on iPhone, so your eyes can stay closed and the screen can stay dark. When you notice your mind has wandered, tap anywhere to mark a return, or click or press the space bar on a Mac. Noticing is the practice: a return is a success, never a mistake.
 
 Every sit grows a ring on your tree. Wide rings for long sits, thin ones for short. After four weeks, rings settle into the heartwood. Missed days leave only a thin dormant line: the tree never withers.
 
@@ -54,6 +54,7 @@ SIX PRACTICES
 
 EYES-FREE
 • Tones pace the breath; on iPhone, haptics can join them or carry it alone
+• For cyclic sigh and box breathing, choose guidance for the whole sit or just the first few minutes
 • Sit for a set time, or open-ended until you choose to end
 • Tap anywhere to mark a return, or press your AirPods; on iPhone, the Lock Screen control too, and on a Mac, a click or the space bar
 • On iPhone, lay it face down to sit in silence
@@ -81,12 +82,12 @@ Most of Meditaring was written with AI (Claude, by Anthropic). The app contains 
 
 ## What's new (4000)
 
-For version 1.3: what people updating from 1.2 get. Paste it on both the iOS and the macOS version.
+For version 1.4, for people updating from 1.3. Paste on both the iOS and macOS version pages.
 
 ```
-Two practices from Vipassana courses come to Meditaring.
+With cyclic sigh and box breathing, you can now have guidance just for the first few minutes. The cues fade and you breathe at your own pace.
 
-• Body scan can now go down from the head, or sweep head to feet and back again, as Vipassana courses teach it; choose the pattern in its settings
-• Sweeps keep their own pace, so a sweeping body scan can be open-ended
-• Natural breath and Body scan can close with one to three minutes of mettā, good wishes for all beings, opened by a soft bell and, if you like, a quiet "may all beings be well"
+• At check-in, you can change your rating before choosing Begin.
+• End sit and Discard sit are farther apart when you pause.
+• Fixes a problem that could keep you from opening your sit history after an update.
 ```

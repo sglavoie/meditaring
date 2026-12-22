@@ -36,7 +36,7 @@ Medita con los ojos cerrados, en iPhone, iPad y Mac. El sonido guía la respirac
 ## Description (4000)
 
 ```
-Meditaring es un compañero de meditación que no necesita tus ojos, en iPhone, iPad y Mac. El sonido guía cada respiración, con suaves vibraciones en el iPhone, así que tus ojos pueden seguir cerrados y la pantalla, apagada. Cuando notes que tu mente se ha ido, toca en cualquier parte para marcar un regreso o, en el Mac, haz clic o pulsa la barra espaciadora. Darte cuenta es la práctica: un regreso es un acierto, nunca un error.
+Meditaring es un compañero de meditación que no necesita tus ojos, en iPhone, iPad y Mac. El sonido puede guiar tu respiración, con suaves vibraciones en el iPhone, así que tus ojos pueden seguir cerrados y la pantalla, apagada. Cuando notes que tu mente se ha ido, toca en cualquier parte para marcar un regreso o, en el Mac, haz clic o pulsa la barra espaciadora. Darte cuenta es la práctica: un regreso es un acierto, nunca un error.
 
 Cada sesión hace crecer un anillo en tu árbol. Anillos anchos para las sesiones largas, finos para las cortas. A las cuatro semanas, los anillos se asientan en el corazón de la madera. Los días sin sesión solo dejan una fina línea de reposo: el árbol nunca se marchita.
 
@@ -50,6 +50,7 @@ SEIS PRÁCTICAS
 
 SIN MIRAR
 • Los tonos marcan el ritmo de la respiración; en el iPhone, las vibraciones pueden sumarse o guiarla solas
+• En el suspiro cíclico y la respiración cuadrada, puedes seguir las señales toda la sesión o solo los primeros minutos
 • Una duración fija, o una sesión abierta hasta que decidas terminar
 • Toca en cualquier parte para marcar un regreso, o pulsa tus AirPods; en el iPhone, también el control de la pantalla bloqueada, y en el Mac, un clic o la barra espaciadora
 • En el iPhone, ponlo boca abajo para meditar en silencio
@@ -77,13 +78,12 @@ Gran parte de Meditaring se escribió con IA (Claude, de Anthropic). La app no c
 
 ## What's new (4000)
 
-For version 1.3: what people updating from 1.2 get. Paste it on both the iOS and the macOS version.
+For version 1.4, for people updating from 1.3. Paste on both the iOS and macOS version pages.
 
 ```
-Dos prácticas de los cursos de Vipassana llegan a Meditaring.
+En el suspiro cíclico y la respiración cuadrada, puedes dejar que las señales te guíen solo al principio. Poco a poco se apagan y sigues respirando a tu ritmo.
 
-• El escaneo corporal ahora puede bajar desde la cabeza, o recorrer de la cabeza a los pies y de vuelta, como lo enseñan los cursos de Vipassana; elige el patrón en sus ajustes
-• Los recorridos llevan su propio ritmo, así que un escaneo con recorridos puede ser de duración libre
-• La respiración natural y el escaneo corporal pueden cerrar con uno a tres minutos de mettā, buenos deseos para todos los seres, abiertos por una campana suave y, si quieres, un «que todos los seres estén bien» en voz baja
-• La voz que nombra cada parte del cuerpo y cada persona es ahora una grabación, no una voz sintética
+• Al indicar cómo te sientes, puedes elegir otro anillo antes de pulsar Empezar.
+• En la pausa, hay más espacio entre Terminar la sesión y Descartar la sesión.
+• Se corrigió un problema que podía impedirte abrir tu historial de sesiones tras una actualización.
 ```
