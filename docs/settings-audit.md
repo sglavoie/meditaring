@@ -71,6 +71,7 @@ links: actions, not settings.
 | Count breaths | Natural breath | 1 | off | one practice | yes | |
 | Each breath (seconds a count lasts) | Natural breath (counting on) | 1 | 6 s | one practice | yes | N |
 | A bell at each count, A tap at each count | Natural breath (counting on) | 1 | both on | one practice | yes | L |
+| Your words (Sit screen) | Natural breath, Open awareness | 1 | empty, the app's words | yes | yes | |
 | Pattern (Up / Down / Sweeps) | Body scan | 1 | Up | one practice | yes | |
 | Minutes a sweep | Body scan (Sweeps) | 1 | 3 min | one practice | yes | |
 | Cues (Rising bells / Voice) | Body scan (not Sweeps), Loving-kindness | 1 | Rising bells | yes | yes | |

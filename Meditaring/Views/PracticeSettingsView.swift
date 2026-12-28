@@ -74,6 +74,9 @@ private struct PracticeSettingsPage: View {
                 if mode.countsBreaths {
                     BreathCountSection(preview: preview, taps: breathTaps)
                 }
+                if let standard = SitWords.standard(mode) {
+                    SitWordsSection(mode: mode, standard: standard)
+                }
                 if mode.choosesParts {
                     ScanPatternSection(preview: preview, voice: sampleVoice)
                 }

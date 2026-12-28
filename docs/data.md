@@ -55,6 +55,7 @@ Every key the app keeps in `UserDefaults`, and in the App Group it shares with t
 | `bodyScanParts` | 10 | sync |
 | `bodyScanPattern` (up, down or sweeps) | up | sync |
 | `bodyScanSweepMinutes` (one sweep, one way) | 3 | sync |
+| `sitWords.`*practice* (your own words on the sit screen; Natural breath and Open awareness only) | none, the app's words | sync |
 | `mettaClose.`*practice* (closing wishes; Natural breath and Body scan only) | off, 2 min, voice on | sync |
 | `focusCue.`*practice* (rising bells or voice) | bells | sync |
 | `speaksFocuses.`*practice* | on | sync |

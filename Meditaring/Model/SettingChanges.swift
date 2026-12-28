@@ -70,7 +70,7 @@ struct SettingChanges {
 
     /// Whether any of the practice's own settings differ, as **Reset this practice** would put back.
     func practice(_ mode: SessionMode) -> Bool {
-        timing(mode) || counting(mode) || scanPattern(mode) || cues(mode) || voice(mode) || mettaClose(mode)
+        timing(mode) || counting(mode) || sitWords(mode) || scanPattern(mode) || cues(mode) || voice(mode) || mettaClose(mode)
             || breathCue(mode) || guidedStart(mode) || background(mode) || minuteBell(mode)
     }
 
@@ -97,6 +97,9 @@ struct SettingChanges {
     func counting(_ mode: SessionMode) -> Bool {
         mode.countsBreaths && BreathCounting.saved(defaults: defaults).isOn
     }
+
+    /// The meditator's own words for the sit screen, for Natural breath and Open awareness.
+    func sitWords(_ mode: SessionMode) -> Bool { SitWords.saved(mode, defaults: defaults) != nil }
 
     /// Body scan's and Loving-kindness's cues, with the parts while bells mark them and the voice's
     /// volume while it speaks. A body scan that sweeps has bells at its turns instead, and no cues to choose.
@@ -140,7 +143,7 @@ struct SettingChanges {
         defaults.bool(forKey: SessionController.minuteBellKey(mode))
     }
 
-    /// The keys **Reset this practice** removes: the practice's own timing, counting, cues, voice,
+    /// The keys **Reset this practice** removes: the practice's own timing, counting, words, cues, voice,
     /// breath cue and its guided start, background sound and minute bell. Box and sigh timing, counting and body scan's
     /// parts are each read by one practice only, so they go with it. The breath tones stay: the
     /// cyclic sigh and box breathing share them. So do the sit lengths, which belong to the tree.
@@ -156,6 +159,7 @@ struct SettingChanges {
             SessionController.minuteBellKey(mode),
             MinuteBell.storageKey(mode),
         ]
+        if SitWords.standard(mode) != nil { keys.append(SitWords.storageKey(mode)) }
         if mode.offersMettaClose { keys.append(MettaClose.storageKey(mode)) }
         if mode.pattern() != nil { keys.append(GuidedStart.storageKey(mode)) }
         switch mode {

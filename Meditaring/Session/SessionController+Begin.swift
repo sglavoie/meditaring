@@ -43,7 +43,7 @@ extension SessionController {
                breathTones: BreathTones = BreathTones(), guidedStart: GuidedStart = GuidedStart(),
                counting: BreathCounting = BreathCounting(),
                background: BackgroundSound = BackgroundSound(), spatial: Bool = false, followsHead: Bool = false,
-               moodBefore: Mood? = nil, why: String? = nil,
+               moodBefore: Mood? = nil, why: String? = nil, ownWords: String? = nil,
                context: ModelContext) {
         guard stage == .idle else { return }
         // Choices synced from an iPhone that this device can't carry out: with no haptics, a sit
@@ -105,6 +105,7 @@ extension SessionController {
         self.plan = plan
         self.mode = mode
         self.why = why
+        self.ownWords = ownWords
         self.audio = audio
         self.sit = sit
         self.context = context

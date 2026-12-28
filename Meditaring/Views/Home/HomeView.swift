@@ -472,7 +472,7 @@ struct HomeView: View {
                               background: background,
                               spatial: SpatialSound.isOn(defaults: defaults),
                               followsHead: SpatialSound.followsHead(defaults: defaults),
-                              moodBefore: mood, why: why, context: context)
+                              moodBefore: mood, why: why, ownWords: SitWords.saved(mode, defaults: defaults), context: context)
                 if why != nil, session.stage == .running { Why.shown() }
             }
             if ratesMood && asksMood { session.checkIn(then: begin) } else { begin(nil) }

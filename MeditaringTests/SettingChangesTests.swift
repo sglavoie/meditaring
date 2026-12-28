@@ -102,6 +102,19 @@ struct SettingChangesTests {
         }
     }
 
+    @Test func ownWordsShowOnlyWhereOneLineHoldsAndResetClearsThem() {
+        for mode in SessionMode.allCases { defaults.set("  just this\nbreath ", forKey: SitWords.storageKey(mode)) }
+        for mode in SessionMode.allCases {
+            let takesWords = mode == .natural || mode == .openAwareness
+            #expect(SitWords.saved(mode, defaults: defaults) == (takesWords ? "just this breath" : nil), "\(mode)")
+            #expect(changes.practice(mode) == takesWords, "\(mode)")
+        }
+        defaults.set(" ", forKey: SitWords.storageKey(.openAwareness))
+        #expect(SitWords.saved(.openAwareness, defaults: defaults) == nil && !changes.practice(.openAwareness))
+        changes.resetPractice(.natural)
+        #expect(SitWords.saved(.natural, defaults: defaults) == nil && !changes.practice(.natural))
+    }
+
     @Test func resetPutsOnePracticeBackAndLeavesTheRest() {
         var tones = BreathTones()
         tones.sound = .flute

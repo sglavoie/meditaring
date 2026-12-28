@@ -82,6 +82,15 @@ it once, halfway through, with no tone before it, since a tone means attention m
 20 s after a minute bell rather than on one. It's on by default, since allowing is as much the
 practice as noticing, and the line is the only thing said in an otherwise quiet sit; it shares the practice's **Voice volume**, recording sets and synthesized fallback.
 
+## Your own words
+
+Natural breath and Open awareness each show one line for most of the sit, "breathe naturally" and
+"rest with whatever arises". **Your words**, under **Sit screen** in their settings, replaces it
+with a line of the meditator's own, up to 60 characters (`SitWords`), kept per practice; empty, the
+app's words come back. Only that line changes: settling in, the closing mettā and the words after
+the bell stay the app's, and the voice never reads it. While Natural breath counts, the count shows
+instead. The other practices' words say what to do now, so they can't be replaced.
+
 ## Counting breaths
 
 Natural breath can count its breaths, one to ten and back to one, a classic way in from Zen and

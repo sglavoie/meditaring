@@ -62,6 +62,7 @@ final class SettingsSync: @unchecked Sendable {
                 BreathSound.storageKey(mode),
                 BreathSound.volumeKey(mode),
             ]
+            if SitWords.standard(mode) != nil { keys.append(SitWords.storageKey(mode)) }
             if mode.offersMettaClose { keys.append(MettaClose.storageKey(mode)) }
             if mode.pattern() != nil { keys.append(GuidedStart.storageKey(mode)) }
         }

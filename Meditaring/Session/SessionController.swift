@@ -58,6 +58,8 @@ final class SessionController {
     var isFaceDown = false
     /// The meditator's own reason to sit, when this sit offers it back as it settles in.
     var why: String?
+    /// The meditator's own words for the sit screen, in place of the practice's, if they wrote any.
+    var ownWords: String?
     /// Whether the paused screen is asking to discard the sit, after its Discard sit button,
     /// Command-Delete or VoiceOver's Discard sit.
     var asksToDiscard = false

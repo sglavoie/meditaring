@@ -218,13 +218,13 @@ struct SessionView: View {
         case .settling: String(localized: "settle in, eyes closed if you like", comment: "The sit screen: the words under the breath ring, as the sit begins. An invitation, not an instruction: some practices, like a body scan, may be followed with eyes open at first")
         case .open: session.moment.count > 0
             ? String(localized: "count \(session.moment.count)", comment: "The sit screen: the words under the breath ring, in Natural breath counting its breaths: the breath being counted, 1 to 10")
-            : String(localized: "breathe naturally", comment: "The sit screen: the words under the breath ring, with no paced breath")
+            : session.ownWords ?? SitWords.breatheNaturally
         case .inhale: String(localized: "in through the nose", comment: "The sit screen: the words under the breath ring, while breathing in (also in Fine-tuning's preview)")
         case .topUp: String(localized: "a little more", comment: "The sit screen: the words under the breath ring, the cyclic sigh's second, shorter sip in")
         case .holdIn: String(localized: "hold", comment: "The sit screen: the words under the breath ring, holding with full lungs")
         case .holdOut: String(localized: "rest, empty", comment: "The sit screen: the words under the breath ring, resting with empty lungs")
         case .exhale: String(localized: "slowly out", comment: "The sit screen: the words under the breath ring, while breathing out")
-        case .focus: focusPrompt
+        case .focus: session.ownWords ?? focusPrompt
         // The wish itself, as the voice says it: the meditator's to offer silently.
         case .closing: MettaClose.wish
         case .overtime: session.mode.isBreathPractice

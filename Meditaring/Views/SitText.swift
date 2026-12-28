@@ -47,7 +47,9 @@ struct SitScreenText: View {
                 Text(prompt)
                     // The app speaking, so in the serif, as on every page it speaks from.
                     .font(.serif(.title2, weight: .light))
+                    .multilineTextAlignment(.center)
                     .foregroundStyle(.white.opacity(promptOpacity))
+                    .padding(.horizontal, 24)
                 Spacer()
                 if showHint {
                     hint

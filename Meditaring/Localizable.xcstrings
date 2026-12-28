@@ -16577,6 +16577,23 @@
         }
       }
     },
+    "While breaths are counted, the count shows instead." : {
+      "comment" : "Natural breath settings, Sit screen: the footer's last sentence; the count shows in place of the meditator's own words",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras se cuentan las respiraciones, aparece la cuenta en su lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand les respirations sont comptées, le compte s’affiche à la place."
+          }
+        }
+      }
+    },
     "White noise" : {
       "comment" : "Practice settings, Background sound picker: a sound's name",
       "localizations" : {
@@ -16840,6 +16857,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En écrire une nouvelle"
+          }
+        }
+      }
+    },
+    "Write what you'd like to read during the sit, once you've settled in. Leave it empty for the app's words." : {
+      "comment" : "Practice settings, Natural breath and Open awareness, Sit screen: the footer, under the field for the meditator's own words",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe lo que te gustaría leer durante la sesión, una vez que se asienta. Déjalo vacío para usar las palabras de la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écris ce que tu aimerais lire pendant l’assise, une fois l’assise installée. Laisse vide pour garder les mots de l’app."
           }
         }
       }
@@ -17395,6 +17429,22 @@
         }
       }
     },
+    "Your words" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus palabras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes mots"
+          }
+        }
+      }
+    },
     "Yourself" : {
       "comment" : "Guide, Loving-kindness, 'The circle, in order': 1st person, the meditator",
       "localizations" : {
@@ -17581,7 +17631,7 @@
       }
     },
     "breathe naturally" : {
-      "comment" : "The sit screen: the words under the breath ring, with no paced breath",
+      "comment" : "The sit screen: the words under the breath ring, with no paced breath. Also the placeholder where the meditator can write their own instead, in Natural breath's settings",
       "localizations" : {
         "es" : {
           "stringUnit" : {
