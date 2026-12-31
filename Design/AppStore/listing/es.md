@@ -57,10 +57,12 @@ SIN MIRAR
 • Toca con dos dedos para pausar, o pulsa Esc en el Mac
 • Toca dos veces para deshacer un regreso; una sesión empezada sin querer se puede descartar
 • Una campana cada minuto, ruido de fondo, tonos o cuencos cantores, todo sintetizado en tu dispositivo
+• Tu propia música durante la sesión, con los archivos de audio que añadas
 
 AMABLE POR DISEÑO
 • Un plan inicial de cuatro semanas que avanza con los días que practicas
 • Una frase, con tus palabras, sobre por qué meditas, que vuelve de vez en cuando
+• Tus propias palabras en la pantalla durante la sesión, en la respiración natural y la conciencia abierta
 • Graba una palabra en un anillo
 • Un recordatorio diario que nunca regaña
 
@@ -78,12 +80,10 @@ Gran parte de Meditaring se escribió con IA (Claude, de Anthropic). La app no c
 
 ## What's new (4000)
 
-For version 1.4, for people updating from 1.3. Paste on both the iOS and macOS version pages.
+For version 1.5, for people updating from 1.4. Paste on both the iOS and macOS version pages.
 
 ```
-En el suspiro cíclico y la respiración cuadrada, puedes dejar que las señales te guíen solo al principio. Poco a poco se apagan y sigues respirando a tu ritmo.
+Ahora puedes meditar con tu propia música. En los ajustes de una práctica, añade un archivo de audio, ajusta el volumen y elige si se repite. Las campanas, la voz y la respiración suenan por encima, y la sesión dura lo mismo.
 
-• Al indicar cómo te sientes, puedes elegir otro anillo antes de pulsar Empezar.
-• En la pausa, hay más espacio entre Terminar la sesión y Descartar la sesión.
-• Se corrigió un problema que podía impedirte abrir tu historial de sesiones tras una actualización.
+En la respiración natural y la conciencia abierta, también puedes escribir las palabras que se ven en la pantalla durante la sesión.
 ```

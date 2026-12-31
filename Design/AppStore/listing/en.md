@@ -61,10 +61,12 @@ EYES-FREE
 • Pause with a two-finger tap, or with Esc on a Mac
 • Double-tap to take back a return; a sit begun by mistake can be discarded
 • A bell each minute, background noise, tones or singing bowls, all synthesized on your device
+• Your own music under a sit, from audio files you add
 
 GENTLE BY DESIGN
 • A four-week starting plan that moves on with the days you sit
 • One line on why you sit, in your own words, that comes back now and then
+• Your own words on the sit screen, for natural breath and open awareness
 • Carve a word in a ring
 • A daily reminder that never scolds
 
@@ -82,12 +84,10 @@ Most of Meditaring was written with AI (Claude, by Anthropic). The app contains 
 
 ## What's new (4000)
 
-For version 1.4, for people updating from 1.3. Paste on both the iOS and macOS version pages.
+For version 1.5, for people updating from 1.4. Paste on both the iOS and macOS version pages.
 
 ```
-With cyclic sigh and box breathing, you can now have guidance just for the first few minutes. The cues fade and you breathe at your own pace.
+You can now sit with your own music. In a practice's settings, add an audio file, then set how loud it plays and whether it repeats. The bells, voice and breath play over it, and the sit keeps its length.
 
-• At check-in, you can change your rating before choosing Begin.
-• End sit and Discard sit are farther apart when you pause.
-• Fixes a problem that could keep you from opening your sit history after an update.
+In Natural breath and Open awareness, you can also write your own words for the sit screen.
 ```

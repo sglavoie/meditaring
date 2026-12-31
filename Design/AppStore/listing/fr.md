@@ -57,10 +57,12 @@ SANS LES YEUX
 • Touche à deux doigts pour faire une pause, ou appuie sur Échap sur Mac
 • Touche deux fois pour annuler un retour ; une assise commencée par mégarde peut être abandonnée
 • Une cloche à chaque minute, un bruit de fond, des sons ou des bols chantants, tous synthétisés sur ton appareil
+• Ta propre musique pendant l’assise, à partir de fichiers audio que tu ajoutes
 
 DOUX PAR NATURE
 • Un plan de départ de quatre semaines, qui avance au rythme des jours où tu médites
 • Une phrase, avec tes mots, sur ce qui te fait méditer, qui revient de temps en temps
+• Tes propres mots à l’écran pendant l’assise, pour la respiration naturelle et la présence ouverte
 • Un mot à graver dans un cerne
 • Un rappel quotidien qui ne fait jamais de reproches
 
@@ -78,12 +80,10 @@ L’essentiel de Meditaring a été écrit avec l’IA (Claude, d’Anthropic). 
 
 ## What's new (4000)
 
-For version 1.4, for people updating from 1.3. Paste on both the iOS and macOS version pages.
+For version 1.5, for people updating from 1.4. Paste on both the iOS and macOS version pages.
 
 ```
-Avec le soupir cyclique et la respiration carrée, tu peux te laisser guider juste les premières minutes. Le signal s’efface peu à peu et tu respires à ton rythme.
+Tu peux maintenant méditer avec ta propre musique. Dans les réglages d’une pratique, ajoute un fichier audio, règle son volume et choisis de le répéter ou non. Les cloches, la voix et le souffle s’entendent par-dessus, et l’assise garde sa durée.
 
-• Quand tu indiques ton ressenti, tu peux choisir un autre cerne avant d’appuyer sur Commencer.
-• En pause, les boutons Terminer l’assise et Abandonner l’assise sont plus espacés.
-• Après une mise à jour, l’historique de tes assises pouvait rester inaccessible. Ce problème est corrigé.
+Pour la respiration naturelle et la présence ouverte, tu peux aussi écrire les mots affichés à l’écran pendant l’assise.
 ```
