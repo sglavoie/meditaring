@@ -20,6 +20,7 @@ private struct PracticeSettingsPage: View {
     let didReset: () -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage private var sound: BackgroundSound
+    @AppStorage private var music: SitMusic
     @AppStorage private var minuteBells: Bool
     @AppStorage private var minuteBell: MinuteBell
     @AppStorage private var speaksFocuses: Bool
@@ -54,6 +55,7 @@ private struct PracticeSettingsPage: View {
         self.mode = mode
         self.didReset = didReset
         _sound = AppStorage(wrappedValue: BackgroundSound(), BackgroundSound.storageKey(mode))
+        _music = AppStorage(wrappedValue: SitMusic(), SitMusic.storageKey(mode))
         _minuteBells = AppStorage(wrappedValue: false, SessionController.minuteBellKey(mode))
         _minuteBell = AppStorage(wrappedValue: MinuteBell.standard, MinuteBell.storageKey(mode))
         _speaksFocuses = AppStorage(wrappedValue: true, SessionController.speaksFocusesKey(mode))
@@ -162,6 +164,17 @@ private struct PracticeSettingsPage: View {
                     }
                     .changedMark(sound.kind != .off)
                     NavigationLink {
+                        MusicView(mode: mode)
+                    } label: {
+                        LabeledContent {
+                            Text(music.file.map(SitMusic.title) ?? String(localized: "Off", comment: "A setting's value or choice: turned off, or none chosen"))
+                                .lineLimit(1)
+                        } label: {
+                            Label("Your music", systemImage: "music.note")
+                        }
+                    }
+                    .changedMark(music.file != nil)
+                    NavigationLink {
                         MinuteBellView(mode: mode)
                     } label: {
                         LabeledContent {
@@ -181,6 +194,7 @@ private struct PracticeSettingsPage: View {
             .debugSettingsPage(depth: 0) { name in
                 switch name {
                 case "background": AnyView(BackgroundSoundView(mode: mode))
+                case "music": AnyView(MusicView(mode: mode))
                 case "minuteBell": AnyView(MinuteBellView(mode: mode))
                 case "tones": AnyView(tonesPage)
                 default: nil

@@ -89,6 +89,24 @@ slowly away over half a minute, and struck bowls simply aren't struck again and 
 a sit early fades everything out rather than cutting it off. Sits with **Haptics only** on stay
 silent.
 
+## Your music
+
+Each practice's settings have a **Your music** row that opens a page of its own, to play an audio file of
+yours under the sit, beneath everything else: the background sound, breath, voice, bells and returns all
+play over it. **Add from Files…** copies a file into the app, so it plays offline and after the original
+is gone; anything the system can decode works (MP3, M4A, Apple Lossless, WAV, AIFF, FLAC, CAF), and a file
+that can't play, or is copy-protected like a streamed song, is turned away. The files make one list shared by every practice; each practice picks one, at
+its own volume, and whether it repeats until the sit ends or plays once. The sit keeps its length either
+way: music played once that's shorter leaves the rest quiet, and longer music fades away under the closing
+bell, or plays on when the sit carries on past it.
+
+It fades out and back in around a pause and picks up where it was, falls silent face down while it plays on
+underneath, and stays silent in a **Haptics only** sit. With headphones it keeps its own stereo rather than
+being placed. Deleting a file from the list removes the app's copy, and the practices that played it go
+without. The files are kept in `Application Support/Music` and stay on the device, so the choice does too.
+`MusicPlayer` plays it through an `AVAudioPlayer` of its own beside the sit's engine, so a long file is read
+as it goes rather than held in memory.
+
 ## Headphones
 
 With headphones on, a sit's sounds sit around you instead of inside your head: the breath just in
@@ -132,7 +150,7 @@ again and plays the previous render of each before the new one. A render replace
 one is kept in `build-sounds/previous/`; one that comes out the same changes nothing, so comparing
 again still plays the sound before the last change. So to tweak a sound, change it in the app's source (most are in
 `Session/BellSynth.swift`, `ReturnSounds.swift`, `SingingBowl.swift`, `BowlMeditation.swift`,
-`CountBell.swift`, `BreathTimbres.swift` and `SessionAudio.swift`), then
+`CountBell.swift`, `BreathTimbres.swift` and `CueVoice+Sounds.swift`), then
 `just sound-compare return-tingsha`. Set `SOUNDS_PLAYER` to play them with something else than
 `afplay`.
 

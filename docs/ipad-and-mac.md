@@ -71,7 +71,9 @@ and two Fine-tuning footers. An iPad keeps the touch wording, minus haptics and 
 ## Mac specifics
 
 - **Sandbox:** the app and the widgets carry `com.apple.security.app-sandbox`, and the app
-  `com.apple.security.network.client` for iCloud, as the Mac App Store requires. iOS ignores both.
+  `com.apple.security.network.client` for iCloud and `com.apple.security.files.user-selected.read-only`
+  for the files picked in an open panel (your music, a copy to restore), as the Mac App Store requires.
+  iOS ignores them.
 - **Icon:** macOS doesn't round icons, so `AppIcon` has Mac sizes of their own, drawn from
   `Design/Logo/app-icon-mac.svg` on Apple's 824-point tile with its shadow (`just icon` renders
   them). The seasonal icons are iOS only.

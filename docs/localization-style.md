@@ -1,8 +1,7 @@
 # French and Spanish: words and style
 
 How Meditaring's own words are said in French (`fr`) and Spanish (`es`), and how the app sounds
-in each. Sessions 6 (French) and 7 (Spanish) translate by this file; the native-speaker review
-(see [localization.md](localization.md)) starts here. Where a choice is open, the first wording
+in each. Translations follow this file, and the native-speaker review starts here. Where a choice is open, the first wording
 is the one proposed and the others follow as **alt.**; reviewers pick, and this file is updated
 with the pick and the reason.
 

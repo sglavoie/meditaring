@@ -31,5 +31,5 @@ scheduled take the new language the next time the app opens.
 | `just l10n-pseudo [pseudo] [device] [scenes]` | Screenshot the app in a double-length or right-to-left pseudo-language, or a translation, to find cut text |
 
 Adding a string: write it in English in the code, run `just l10n-sync`, translate it in both
-catalogs' languages, and `just l10n-check` passes again. How the work was done, and what each
-language decided, is in [docs/localization.md](localization.md).
+catalogs' languages, and `just l10n-check` passes again. The words and tone each
+language uses are in [French and Spanish: words and style](localization-style.md).

@@ -22,7 +22,7 @@ opens a page holding one, so what's been changed shows from Settings down; Voice
 checkmark. A setting that only shows under another counts only while it shows: the dimmed level
 under dimming, **Keep sounds still as you turn** under **Place sounds around you**, **Ratings as
 State of Mind** under **Rate how you feel**, a background sound's volume and **Plays for** once a
-sound is chosen, the minute bell's sound once the bell is on, counting's pace and marks once
+sound is chosen, your music's volume and repeat once a file is chosen, the minute bell's sound once the bell is on, counting's pace and marks once
 counting is on. Hidden, they change nothing a sit does. `SettingChanges` decides what counts.
 
 ## A practice's settings
@@ -32,10 +32,10 @@ have a **Tones** row under their breath cue that opens the breath tones, the sam
 Fine-tuning, and **Guide me for** below it, for a guided start. The minute bell's page is titled **Bell each minute**, like its row.
 
 **Reset this practice**, at the foot, asks first, then puts the practice's own settings back as they
-first were: its timing, counting, words on the sit screen, pattern, cues, voice, closing mettā, breath cue, guided start, background sound
-and minute bell. The box's and the sigh's counts, counting and body scan's parts, pattern and sweep
+first were: its timing, counting, words on the sit screen, pattern, cues, voice, closing mettā, breath cue, guided start, background sound,
+music and minute bell. The music files themselves stay. The box's and the sigh's counts, counting and body scan's parts, pattern and sweep
 pace are each one practice's, so they reset with it. The breath tones stay, being shared by both paced practices, and so do the sit lengths.
 The settings are removed rather than written, so each reads its default as on a new install, and
-settings sync removes them on every phone.
+settings sync removes them on every phone; the music chosen is each device's own.
 
 The [Settings audit](settings-audit.md) lists every setting, where it lives and what could be lighter.

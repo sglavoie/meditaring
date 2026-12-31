@@ -42,7 +42,7 @@ extension SessionController {
                breathSound: BreathSound = .tones, breathVolume: Double = BreathSound.defaultVolume,
                breathTones: BreathTones = BreathTones(), guidedStart: GuidedStart = GuidedStart(),
                counting: BreathCounting = BreathCounting(),
-               background: BackgroundSound = BackgroundSound(), spatial: Bool = false, followsHead: Bool = false,
+               background: BackgroundSound = BackgroundSound(), music: SitMusic = SitMusic(), spatial: Bool = false, followsHead: Bool = false,
                moodBefore: Mood? = nil, why: String? = nil, ownWords: String? = nil,
                context: ModelContext) {
         guard stage == .idle else { return }
@@ -73,7 +73,7 @@ extension SessionController {
         let startAt = FastFinish.startAt(minutes: minutes, plan: plan)
         let audio = SessionAudio()
         do {
-            try audio.start(plan: plan, background: background, minuteBell: minuteBell, returnSound: returnSound,
+            try audio.start(plan: plan, background: background, music: music, minuteBell: minuteBell, returnSound: returnSound,
                             tones: breathTones,
                             breathHeard: breathSound.isHeard,
                             countBells: counting.bells,

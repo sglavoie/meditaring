@@ -71,7 +71,7 @@ struct SettingChanges {
     /// Whether any of the practice's own settings differ, as **Reset this practice** would put back.
     func practice(_ mode: SessionMode) -> Bool {
         timing(mode) || counting(mode) || sitWords(mode) || scanPattern(mode) || cues(mode) || voice(mode) || mettaClose(mode)
-            || breathCue(mode) || guidedStart(mode) || background(mode) || minuteBell(mode)
+            || breathCue(mode) || guidedStart(mode) || background(mode) || music(mode) || minuteBell(mode)
     }
 
     /// Body scan's pattern. The sweep's pace shows only once it sweeps, which is already a change.
@@ -138,13 +138,16 @@ struct SettingChanges {
         value(BackgroundSound.storageKey(mode), BackgroundSound()).kind != .off
     }
 
+    /// Music chosen is the change, as with a background sound.
+    func music(_ mode: SessionMode) -> Bool { SitMusic.saved(mode, defaults: defaults).file != nil }
+
     /// The bell on is the change: which bell rings shows only then.
     func minuteBell(_ mode: SessionMode) -> Bool {
         defaults.bool(forKey: SessionController.minuteBellKey(mode))
     }
 
     /// The keys **Reset this practice** removes: the practice's own timing, counting, words, cues, voice,
-    /// breath cue and its guided start, background sound and minute bell. Box and sigh timing, counting and body scan's
+    /// breath cue and its guided start, background sound, music and minute bell. Box and sigh timing, counting and body scan's
     /// parts are each read by one practice only, so they go with it. The breath tones stay: the
     /// cyclic sigh and box breathing share them. So do the sit lengths, which belong to the tree.
     static func practiceKeys(_ mode: SessionMode) -> [String] {
@@ -156,6 +159,7 @@ struct SettingChanges {
             BreathSound.storageKey(mode),
             BreathSound.volumeKey(mode),
             BackgroundSound.storageKey(mode),
+            SitMusic.storageKey(mode),
             SessionController.minuteBellKey(mode),
             MinuteBell.storageKey(mode),
         ]

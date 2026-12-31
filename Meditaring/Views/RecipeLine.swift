@@ -22,6 +22,7 @@ struct RecipeLine: View {
     @AppStorage private var mettaClose: MettaClose
     @AppStorage private var remindsToAllow: Bool
     @AppStorage private var background: BackgroundSound
+    @AppStorage private var music: SitMusic
     @AppStorage private var minuteBells: Bool
     @AppStorage private var minuteBell: MinuteBell
 
@@ -34,6 +35,7 @@ struct RecipeLine: View {
         _focusCue = AppStorage(wrappedValue: .default, FocusCue.storageKey(mode))
         _remindsToAllow = AppStorage(wrappedValue: true, SessionController.remindsToAllowKey(mode))
         _background = AppStorage(wrappedValue: BackgroundSound(), BackgroundSound.storageKey(mode))
+        _music = AppStorage(wrappedValue: SitMusic(), SitMusic.storageKey(mode))
         _minuteBells = AppStorage(wrappedValue: false, SessionController.minuteBellKey(mode))
         _minuteBell = AppStorage(wrappedValue: MinuteBell.standard, MinuteBell.storageKey(mode))
         _mettaClose = AppStorage(wrappedValue: MettaClose(), MettaClose.storageKey(mode))
@@ -45,7 +47,7 @@ struct RecipeLine: View {
                   focusCue: focusCue, focusParts: FocusParts.clamped(focusParts),
                   scanPattern: scanPattern, sweepMinutes: SweepMinutes.clamped(sweepMinutes),
                   mettaClose: mode.offersMettaClose ? mettaClose : MettaClose(),
-                  remindsToAllow: remindsToAllow, background: background, minuteBells: minuteBells,
+                  remindsToAllow: remindsToAllow, background: background, music: music, minuteBells: minuteBells,
                   minuteBell: minuteBell, hapticsOnly: hapticsOnly)
     }
 

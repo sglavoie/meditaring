@@ -33,7 +33,7 @@ struct SettingsSyncTests {
         DailyReminder.customRoutineKey, ReminderWeek.storageKey,
         HealthSync.mindfulKey, HealthSync.stateOfMindKey,
         SessionController.faceDownSilencesKey, SpatialSound.key, SpatialSound.followsHeadKey,
-        SeasonalIcon.key,
+        SeasonalIcon.key, SitMusic.storageKey(.natural),
         "homePage", "statsPeriod", "treeSeenAt", TreeHint.seenKey, TreeHint.shownAtKey,
         SitTextBrightness.hintRetiredKey, StartingPlan.introSeenKey, StartingPlan.startedKey,
         Why.lastShownKey, YearOfRings.celebratedKey,

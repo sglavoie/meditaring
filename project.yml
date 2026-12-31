@@ -89,9 +89,10 @@ targets:
         # without entitlements, so it has no group and its widget shows a seedling.
         com.apple.security.application-groups: [group.com.sglavoie.meditaring]
         # The Mac app (Mac Catalyst) runs in the App Sandbox, as the Mac App Store requires, and
-        # reaches iCloud over the network. iOS builds leave these two out.
+        # reaches iCloud over the network and the files chosen in an open panel. iOS builds leave these out.
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-only: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(MEDITARING_BUNDLE_ID)

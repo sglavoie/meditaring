@@ -30,6 +30,8 @@ final class SessionAudio {
     /// spread around, while a noise or tone isn't placed at all.
     var background = BackgroundSound.Kind.off
     var head: HeadTracker?
+    /// The meditator's own music, beside the engine; nil when there's none, or the sit is silent.
+    private var music: MusicPlayer?
 
     /// `startAt` begins the sit's clock that many seconds in, for `FastFinish`; normally 0.
     /// `voice` holds the recorded name of each focus (nil where there's none) and how loud to play them.
@@ -41,9 +43,11 @@ final class SessionAudio {
     /// moves are marked by bells rather than named.
     /// `reminder` holds the recorded allowing reminder (nil when there's none) and how loud to play it.
     /// `wish` holds the recorded closing wish the same way, said just after the close's bell.
+    /// `music` plays the meditator's own file under everything else.
     /// `spatial` places the sounds around the listener when headphones are on; `followsHead` also
     /// keeps them still in the room as the head turns, with AirPods that can tell.
     func start(plan: SessionPlan, background: BackgroundSound = BackgroundSound(),
+               music: SitMusic = SitMusic(),
                minuteBell: MinuteBell = .standard, returnSound: ReturnSound = .standard,
                tones: BreathTones = BreathTones(), breathHeard: Bool = true, countBells: Bool = false,
                focusBells: Bool = false,
@@ -113,6 +117,8 @@ final class SessionAudio {
         self.clips = clips
         hasReminderClip = reminderClip != nil
         hasWishClip = wishClip != nil
+        self.music = audible ? MusicPlayer(music) : nil
+        self.music?.play()
         observeDisruptions()
     }
 
@@ -130,12 +136,14 @@ final class SessionAudio {
     /// Fades the sit to silence, or back, without touching its clock.
     func setMuted(_ muted: Bool) {
         clock?.muted.store(muted, ordering: .relaxed)
+        music?.setMuted(muted)
     }
 
     /// Freezes or restarts the session clock. Resuming also restarts an engine the system stopped.
     func setPaused(_ paused: Bool) {
         clock?.paused.store(paused, ordering: .relaxed)
         if !paused { restart() }
+        music?.setPaused(paused)
     }
 
     /// Fades everything out, then stops: for a sit ended before the bell.
@@ -144,10 +152,14 @@ final class SessionAudio {
         stop(after: .seconds(CueVoice.endingFadeSeconds + 0.1))
     }
 
+    /// The music fades out over `delay`, as the background sound does under the closing bell.
     func stop(after delay: Duration = .zero) {
+        music?.fadeOut(over: delay / .seconds(1))
         Task {
             if delay > .zero { try? await Task.sleep(for: delay) }
             engine.stop()
+            music?.stop()
+            music = nil
             head?.stop()
             head = nil
             observers.forEach(NotificationCenter.default.removeObserver)

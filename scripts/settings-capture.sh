@@ -12,7 +12,7 @@
 #
 # A Debug build with its own bundle ID, no iCloud and sample sits, as for the App Store images.
 # MEDITARING_DEBUG_TREE opens Settings or a practice's settings, MEDITARING_DEBUG_SETTINGS the page
-# inside it (in a practice's settings: background, minuteBell or tones), and MEDITARING_DEBUG_SCROLL (center, bottom or a fraction) shows the rest of a long page.
+# inside it (in a practice's settings: background, music, minuteBell or tones), and MEDITARING_DEBUG_SCROLL (center, bottom or a fraction) shows the rest of a long page.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -72,6 +72,7 @@ scenes=(
     "practice-lovingKindness-bottom|$(practice lovingKindness);MEDITARING_DEBUG_SCROLL=bottom|"
     "practice-openAwareness|$(practice openAwareness)|"
     "background-sound|$(practice natural);MEDITARING_DEBUG_SETTINGS=background|"
+    "music|$(practice natural);MEDITARING_DEBUG_SETTINGS=music|"
     "background-sound-center|$(practice natural);MEDITARING_DEBUG_SETTINGS=background;MEDITARING_DEBUG_SCROLL=center|"
     "background-sound-bottom|$(practice natural);MEDITARING_DEBUG_SETTINGS=background;MEDITARING_DEBUG_SCROLL=bottom|"
     "minute-bell|$(practice natural);MEDITARING_DEBUG_SETTINGS=minuteBell|"

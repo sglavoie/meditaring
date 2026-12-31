@@ -47,9 +47,15 @@ struct SitRecipeTests {
         #expect(SitRecipe(mode: .box).parts == ["in 4, hold 4, out 4, hold 4"])
     }
 
+    @Test func musicIsNamedBesideTheBackgroundSound() {
+        let recipe = SitRecipe(mode: .box, background: BackgroundSound(kind: .brown), music: SitMusic(file: "Rain.mp3"))
+        #expect(recipe.parts.suffix(2) == ["brown noise", "your music"])
+    }
+
     @Test func aSilentSitNamesOnlyItsCountsAndTheTaps() {
         var recipe = SitRecipe(mode: .cyclicSigh, hapticsOnly: true)
         recipe.background = BackgroundSound(kind: .pink)
+        recipe.music = SitMusic(file: "Rain.mp3")
         recipe.minuteBells = true
         #expect(recipe.line == "In 3 + 1, out 6 · silent, felt as taps")
     }

@@ -19,9 +19,10 @@ bin=$out/.bin/render-sounds
 sources=(
     scripts/sounds/main.swift
     Meditaring/App/Hardware.swift
-    Meditaring/Model/{BackgroundSound,BreathSound,BreathTones,MinuteBell,Pause,ReturnSound,SessionMode,SitCues,SplitMix64}.swift
-    Meditaring/Session/{BellSynth,BowlMeditation,BreathClips,BreathSets,BreathTimbres,CountBell,DebugAudio,DebugSoundtrack}.swift
-    Meditaring/Session/{FocusClips,FocusSpeech,LaunchSound,NoiseGenerator,ReturnChime,ReturnSounds,SessionAudio}.swift
+    Meditaring/Model/{BackgroundSound,BreathSound,BreathTones,MinuteBell,Pause,ReturnSound,ScanPattern,SessionMode,SitCues,SplitMix64}.swift
+    Meditaring/Session/{AudioClock,BellSynth,BowlMeditation,BowlMeditationPlayer,BowlShapeTuned,BreathClips,BreathPattern}.swift
+    Meditaring/Session/{BreathSets,BreathTimbres,CountBell,CueVoice,CueVoice+Sounds,DebugAudio,DebugSoundtrack}.swift
+    Meditaring/Session/{FocusClips,FocusSpeech,LaunchSound,NoiseGenerator,ReturnChime,ReturnSounds}.swift
     Meditaring/Session/{SessionPlan,SingingBowl,SpatialSound,VoiceSets}.swift
 )
 

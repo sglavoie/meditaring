@@ -86,6 +86,8 @@ links: actions, not settings.
 | Background sound (Off, noises, bowls, tones) | all six | 2 | Off | yes | yes | R |
 | Background volume (slider) | all six (a sound chosen) | 2 | 0.5 | yes | yes | R, L |
 | Plays for (the whole sit / the first N min) | all six (a sound chosen) | 2 | The whole sit | yes | yes | R, L |
+| Your music (Off, the files added) | all six | 2 | Off | yes | no, its files stay on the device | |
+| Music volume (slider), Repeat until the sit ends | all six (a file chosen) | 2 | 0.5, on | yes | no | |
 | Bell each minute | all six | 2 | off | yes | yes | R, N |
 | The minute bell's sound | all six (bell on) | 2 | Soft bell | yes | yes | R, L |
 

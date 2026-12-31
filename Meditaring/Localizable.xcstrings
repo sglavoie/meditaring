@@ -3644,6 +3644,22 @@
         }
       }
     },
+    "Add from Files…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir desde Archivos…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter depuis Fichiers…"
+          }
+        }
+      }
+    },
     "Adds %@ to your trees." : {
       "comment" : "Settings, Your sits: the Restore from this copy alert; how many sits the copy adds, e.g. '12 sits'",
       "localizations" : {
@@ -5189,6 +5205,22 @@
         }
       }
     },
+    "Chooses no music." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No elige ninguna música."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne choisit aucune musique."
+          }
+        }
+      }
+    },
     "Chooses rising bells and plays them." : {
       "localizations" : {
         "es" : {
@@ -5297,6 +5329,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisit ce signal de respiration et tapote une respiration."
+          }
+        }
+      }
+    },
+    "Chooses this music and plays it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige esta música y la reproduce."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisit cette musique et la joue."
           }
         }
       }
@@ -5668,6 +5716,22 @@
         }
       }
     },
+    "Couldn't add this file" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo añadir este archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ajouter ce fichier"
+          }
+        }
+      }
+    },
     "Couldn't erase your sits" : {
       "localizations" : {
         "es" : {
@@ -5994,6 +6058,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grave et grondant, comme une cascade ou un ressac lointain."
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
           }
         }
       }
@@ -7047,6 +7127,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque ligne que tu as écrite, de la plus ancienne à la plus récente, chacune sous sa date, dans un fichier texte simple à enregistrer dans Fichiers, garder dans Notes ou t’envoyer."
+          }
+        }
+      }
+    },
+    "Every practice can play the files you add. Each is copied into the app and stays on this device. Swipe one to delete the copy; your original stays where it is." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las prácticas pueden reproducir los archivos que añadas. Cada uno se copia en la app y se queda en este dispositivo. Desliza un archivo para eliminar la copia; el original se queda donde está."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les pratiques peuvent jouer les fichiers que tu ajoutes. Chacun est copié dans l’app et reste sur cet appareil. Balaie un fichier pour supprimer la copie, l’original reste où il est."
           }
         }
       }
@@ -9043,6 +9139,40 @@
         }
       }
     },
+    "It may be copy-protected, or in a format this device can't play. MP3, M4A, Apple Lossless, WAV, AIFF, FLAC and CAF files work." : {
+      "comment" : "Practice settings, Your music: the alert's message when a chosen file can't be played",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que esté protegido contra copia o en un formato que este dispositivo no puede reproducir. Funcionan los archivos MP3, M4A, Apple Lossless, WAV, AIFF, FLAC y CAF."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est peut-être protégé contre la copie, ou dans un format que cet appareil ne peut pas lire. Les fichiers MP3, M4A, Apple Lossless, WAV, AIFF, FLAC et CAF fonctionnent."
+          }
+        }
+      }
+    },
+    "It plays once. If it's shorter than the sit, the rest is quiet; if it's longer, it fades away under the closing bell, or plays on if you keep sitting." : {
+      "comment" : "Practice settings, Your music: the footer's first sentences, when the music plays once",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suena una vez. Si es más corta que la sesión, el resto queda en silencio; si es más larga, se apaga bajo la campana final, o sigue sonando si continúas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle joue une fois. Plus courte que l’assise, elle laisse place au silence. Plus longue, elle s’estompe sous la cloche de fin, ou continue si l’assise se prolonge."
+          }
+        }
+      }
+    },
     "It reads: “%@” The wording changes a little from day to day, and it stays quiet on a day you've already sat. %@ %@" : {
       "comment" : "Settings, Reminder, the footer: the next reminder's text, quoted; then how to set the days, and why to link the reminder to a routine",
       "localizations" : {
@@ -9062,6 +9192,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il dit : « %1$@ » La formulation change un peu d’un jour à l’autre, et il reste silencieux un jour où tu as déjà médité. %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "It starts over each time it ends, and fades away under the closing bell, or plays on if you keep sitting." : {
+      "comment" : "Practice settings, Your music: the footer's first sentence, when the music repeats",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a empezar cada vez que termina, y se apaga bajo la campana final, o sigue sonando si continúas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle reprend au début chaque fois qu’elle se termine, puis s’estompe sous la cloche de fin, ou continue si l’assise se prolonge."
           }
         }
       }
@@ -10077,6 +10224,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mouvements est désactivé pour Meditaring : autorise-le dans l’app Réglages, sous Confidentialité et sécurité, Mouvements et forme."
+          }
+        }
+      }
+    },
+    "Music volume" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volumen de la música"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume de la musique"
           }
         }
       }
@@ -11889,6 +12052,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retire ta dernière assise (%@) et son cerne."
+          }
+        }
+      }
+    },
+    "Repeat until the sit ends" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir hasta el final de la sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répéter jusqu’à la fin de l’assise"
           }
         }
       }
@@ -13818,6 +13997,22 @@
         }
       }
     },
+    "Stops playing this music." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja de reproducir esta música."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrête la lecture de cette musique."
+          }
+        }
+      }
+    },
     "Stops playing this sound." : {
       "localizations" : {
         "es" : {
@@ -14527,6 +14722,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La cloche sonne quand même, puis l’assise continue sans rythme aussi longtemps que tu veux : les signaux s’arrêtent et tu respires naturellement. Après un soupir cyclique ou une respiration carrée, c’est une bonne façon de méditer plus longtemps que l’exercice respiratoire lui-même. Les touchers marquent toujours les retours. Pour terminer, touche avec deux doigts, puis Terminer l’assise. Le temps en plus compte dans l’assise et élargit son cerne. Une assise continue jusqu’à %lld minutes après la cloche, puis se termine d’elle-même et est gardée."
+          }
+        }
+      }
+    },
+    "The bells, the voice, the breath and the background sound play over it." : {
+      "comment" : "Practice settings, Your music: the footer's last sentence",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las campanas, la voz, la respiración y el sonido de fondo suenan por encima."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cloches, la voix, le souffle et le son de fond jouent par-dessus."
           }
         }
       }
@@ -17327,6 +17539,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ton attention va dériver. C’est normal. Quand tu le remarques, laisse ce que tu trouves être là un instant, une pensée, une douleur, de l’agitation, sans le corriger ni le repousser. Puis touche n’importe où sur l’écran et reviens à ce sur quoi repose la pratique. Tu entendras un doux carillon, ou sentiras un tapotement si l’assise est silencieuse."
+          }
+        }
+      }
+    },
+    "Your music" : {
+      "comment" : "The meditator's own audio file played under a sit: a row and its page in Practice settings, and the recipe line above a practice's lengths, at its start",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu música"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta musique"
+          }
+        }
+      }
+    },
+    "your music" : {
+      "comment" : "Recipe line above a practice's lengths, after a ' · ': the meditator's own audio file plays under the sit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tu música"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ta musique"
           }
         }
       }

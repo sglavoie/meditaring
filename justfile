@@ -158,8 +158,8 @@ l10n-review language: gen
     #!/usr/bin/env bash
     set -euo pipefail
     scripts/l10n-review.py {{language}}
-    # The export also writes the bundle names into both InfoPlist.xcstrings (they stay out, see
-    # docs/localization.md), so every catalog is put back as it was once it's done.
+    # The export also writes the bundle names into both InfoPlist.xcstrings (they stay out,
+    # since names aren't translated), so every catalog is put back as it was once it's done.
     saved=$(mktemp -d)
     trap 'for f in "$saved"/*; do cp "$f" "$(basename "$f" | tr "@" "/")"; done; rm -rf "$saved"' EXIT
     for f in Meditaring/*.xcstrings Widgets/*.xcstrings; do cp "$f" "$saved/${f//\//@}"; done

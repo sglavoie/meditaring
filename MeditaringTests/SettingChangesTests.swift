@@ -89,7 +89,7 @@ struct SettingChangesTests {
     @Test func resetRemovesThePracticesOwnKeys() {
         #expect(Set(SettingChanges.practiceKeys(.box)) == [
             "focusCue.box", "speaksFocuses.box", "remindsToAllow.box", "voiceVolume.box",
-            "breathSound.box", "breathVolume.box", "backgroundSound.box", "minuteBell.box",
+            "breathSound.box", "breathVolume.box", "backgroundSound.box", "music.box", "minuteBell.box",
             "minuteBellSound.box", "guidedStart.box", "boxTiming",
         ])
         #expect(SettingChanges.practiceKeys(.natural).contains("breathCounting"))
@@ -97,8 +97,8 @@ struct SettingChangesTests {
         #expect(SettingChanges.practiceKeys(.cyclicSigh).contains("sighTiming"))
         for mode in SessionMode.allCases {
             #expect(!SettingChanges.practiceKeys(mode).contains(BreathTones.storageKey))
-            // Every key it removes syncs, so the reset reaches every phone.
-            #expect(Set(SettingChanges.practiceKeys(mode)).isSubset(of: SettingsSync.syncedKeys), "\(mode)")
+            // Every key it removes syncs, so the reset reaches every phone; the music's files stay on each.
+            #expect(Set(SettingChanges.practiceKeys(mode)).subtracting([SitMusic.storageKey(mode)]).isSubset(of: SettingsSync.syncedKeys), "\(mode)")
         }
     }
 

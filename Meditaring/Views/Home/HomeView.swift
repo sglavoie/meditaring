@@ -469,7 +469,7 @@ struct HomeView: View {
                               breathTones: BreathTones.saved(defaults: defaults),
                               guidedStart: GuidedStart.saved(mode, defaults: defaults),
                               counting: countsBreaths ? BreathCounting.saved(defaults: defaults) : BreathCounting(),
-                              background: background,
+                              background: background, music: SitMusic.saved(mode, defaults: defaults),
                               spatial: SpatialSound.isOn(defaults: defaults),
                               followsHead: SpatialSound.followsHead(defaults: defaults),
                               moodBefore: mood, why: why, ownWords: SitWords.saved(mode, defaults: defaults), context: context)

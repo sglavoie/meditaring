@@ -28,7 +28,8 @@ stay on the device.
 
 Some stay on each phone: the reminder (a notification on this phone, so two phones would both
 ring), Apple Health (only the phone a sit was sat on saves it), face down for silence, sounds
-placed around you and kept still (they depend on the headphones), following the seasons (iOS asks
+placed around you and kept still (they depend on the headphones), your music (its files are only on
+this device), following the seasons (iOS asks
 on each phone), and what the screens remember rather than what you chose. A key added later
 follows the same split: a choice about how sits play syncs; anything tied to this phone's
 hardware, permissions or notifications, or a screen's own state, stays.
@@ -64,6 +65,7 @@ Every key the app keeps in `UserDefaults`, and in the App Group it shares with t
 | `minuteBell.`*practice* (a bell each minute) | off | sync |
 | `minuteBellSound.`*practice* | soft bell | sync |
 | `backgroundSound.`*practice* | off, volume 0.5 | sync |
+| `music.`*practice* (your music: once or repeating, volume, file) | none, volume 0.5, repeating | stays |
 | `breathSound.`*practice* (breath cue) | tones | sync |
 | `breathVolume.`*practice* | 0.6 | sync |
 | `guidedStart.`*practice* (guide me for; Cyclic sigh and Box breathing only) | whole sit, custom 10 min | sync |

@@ -25,6 +25,7 @@ struct SitRecipe: Equatable {
     var mettaClose = MettaClose()
     var remindsToAllow = true
     var background = BackgroundSound()
+    var music = SitMusic()
     var minuteBells = false
     var minuteBell = MinuteBell.standard
     /// Haptics only in Settings: the sit is silent, so only the counts and the taps are named.
@@ -48,6 +49,7 @@ struct SitRecipe: Equatable {
             remindsToAllow: SessionController.remindsToAllow(mode, defaults: defaults),
             background: defaults.string(forKey: BackgroundSound.storageKey(mode)).flatMap(BackgroundSound.init(rawValue:))
                 ?? BackgroundSound(),
+            music: SitMusic.saved(mode, defaults: defaults),
             minuteBells: defaults.bool(forKey: SessionController.minuteBellKey(mode)),
             minuteBell: MinuteBell.saved(mode, defaults: defaults),
             hapticsOnly: defaults.bool(forKey: SitCues.hapticsOnlyKey) && Hardware.hasHaptics)
@@ -138,6 +140,11 @@ struct SitRecipe: Equatable {
                 Part(opening: String(localized: "\(kind.title) for \(minutes) min", comment: "Recipe line above a practice's lengths: a background sound that fades after some minutes; the sound's name comes capitalized at the line's start ('Brown noise') and as it reads mid-sentence after a ' · ' ('brown noise')"),
                      inLine: String(localized: "\(kind.titleInSentence) for \(minutes) min", comment: "Recipe line above a practice's lengths: a background sound that fades after some minutes; the sound's name comes capitalized at the line's start ('Brown noise') and as it reads mid-sentence after a ' · ' ('brown noise')"))
             } ?? Part(opening: kind.title, inLine: kind.titleInSentence))
+        }
+        if music.file != nil {
+            pieces.append(Part(
+                opening: String(localized: "Your music", comment: "The meditator's own audio file played under a sit: a row and its page in Practice settings, and the recipe line above a practice's lengths, at its start"),
+                inLine: String(localized: "your music", comment: "Recipe line above a practice's lengths, after a ' · ': the meditator's own audio file plays under the sit")))
         }
         if minuteBells {
             pieces.append(Part(

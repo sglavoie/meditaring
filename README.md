@@ -35,7 +35,7 @@ Vipassana sits end with mettā.
 - [Practices](docs/practices.md): the practices, body scan's pattern, closing with mettā, counting
   breaths, breath timing, the breath cue and open-ended sits.
 - [Sound and haptics](docs/sound-and-haptics.md): how sits play, on silent, face down, minute bells,
-  the return sound, background sound, headphones, and rendering every sound to a file to hear it.
+  the return sound, background sound, your music, headphones, and rendering every sound to a file to hear it.
 - [Sitting](docs/sitting.md): opening and closing a sit, catching a drift, the breath light, pausing
   and ending early, sitting on after the bell, the summary and fixing a sit.
 - [The tree](docs/tree.md): the tree up close, stats, a year of rings, the app icon, widgets, Siri
@@ -44,7 +44,7 @@ Vipassana sits end with mettā.
 - [Settings](docs/settings.md): how Settings is laid out.
 - [Your sits](docs/data.md): kept in iCloud, Apple Health and starting over.
 - [Languages](docs/languages.md): what's translated, how the language is chosen and the `l10n`
-  recipes; [docs/localization.md](docs/localization.md) has how it was done.
+  recipes; [docs/localization-style.md](docs/localization-style.md) has the words and tone.
 - [iPad and Mac](docs/ipad-and-mac.md): what each device has, clicks and keys in a sit, the layout
   on larger screens, and building and releasing the Mac app.
 - [Architecture](docs/architecture.md): how the code is laid out, and what still needs a real device.
